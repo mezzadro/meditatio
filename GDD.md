@@ -24,6 +24,18 @@
 - **Sospetto & Tradimento:** possibilità di non interrompere un bersaglio o rubarne una frazione di connessione come potere attivo; se il Sospetto sale, la squadra di eliminazione può voltarsi contro il giocatore.
 - **Endgame / Progressione:** svelata la cupola, le run si ribaltano verso le camere blindate dei fondatori immortali.
 
+### Shop & Economia di Piano (Ex Agente)
+- **Generazione:** stanze shop opzionali agganciate come rami laterali agli anelli del grafo (con `P_eff` basso o schermato, così offrono una pausa tattica senza azzerare la contaminazione).
+- **Economia (drop non garantito):** i nemici sconfitti hanno una probabilità non deterministica di droppare **monete** (es. recuperi/crediti dell'Organizzazione); nessuna garanzia di drop a ogni kill, così il budget resta un *push-your-luck*.
+- **Catalogo:**
+  - **Trinket:** oggetti tattici o di risonanza con effetti passivi/attivi mirati.
+  - **Potenziamenti (costosi):** upgrade strutturali ad alto costo (es. soglie di *Resonance*, copertura o efficacia contro il dominio), pensati per scelte di fine piano o risparmio tra run/stanze.
+- **NPC — L'Ex Agente:** un ex membro anziano della tua stessa squadra di eliminazione gestisce il banco. È possibile scambiare due parole (battute brevi, secche e in tono dossier/brutalista):
+  - Accenni ambigui sul tempo passato in servizio, sulle vecchie bonifiche e sul prezzo reale dell'immortalità (coerenti con il twist dei vertici immortali, senza spoilerarlo subito).
+  - Reazioni contestuali in base a `suspicion`, `playerResonance` e `contagionLayers` (es. notando se hai trattenuto una connessione).
+- **Coerenza visiva/audio (JS/Canvas + Web Audio):** banco e NPC in pixel art coerente con la palette base (`#0A0A0C`, `#80767B`, `#C4C9CD`, `#F2F2F0`) più un solo accento d'inventario; *ducking* leggero del bus di tensione durante il dialogo e *one-shot* secchi per transazioni.
+- **Nel gioco:** un solo banco per piano nei primi tre piani; il quarto non ne ha. Le monete valgono solo per la run e si perdono alla sua fine. Ogni piano offre 3 trinket e 2 potenziamenti; catalogo, prezzi e probabilità di drop stanno in `src/55_shop.js`.
+
 ## 4. Progressione dei Livelli / Boss (Natura → Controllo → Automazione)
 1. **Livello 1 — La Foresta (L'Eremita):** controllo biologico e istintivo.
    - *Periferia/Fase 1:* rami mobili, fauna ostile ma leggibile.

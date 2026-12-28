@@ -14,9 +14,9 @@ function tryLevel(seed,bi){
       const d=o[0];path[i].next=d;x+=DIRS[d][0];y+=DIRS[d][1];}}
   for(let i=0;i<n;i++){const d=path[i].next;path[i].doors[d]=path[i+1].k;path[i].toCore=d;path[i+1].doors[OPP[d]]=path[i].k;}
   // side rooms: a guarded relic, an archive, an empty room with a mat
-  const kinds=bi===3?['rest','relic']:['relic','archive','rest'];
+  const kinds=bi===3?['rest','relic']:['relic','archive','rest','shop']; // the shop comes last, so older seeds keep their floors
   for(const kd of kinds){const c=r.shuffle(path.slice(1,n-(bi===3?0:1)).concat(kd==='rest'?[path[n-1]]:[])).map(p=>({p,o:r.shuffle(['n','s','e','w']).filter(d=>!p.doors[d]&&!rooms[key(p.x+DIRS[d][0],p.y+DIRS[d][1])]&&Math.abs(p.y+DIRS[d][1])<=2)})).filter(q=>q.o.length);
-    if(!c.length)return null;const{p,o}=c[0],d=o[0],s=add(p.x+DIRS[d][0],p.y+DIRS[d][1],kd,Math.min(p.zone,2));p.doors[d]=s.k;s.doors[OPP[d]]=p.k;s.toCore=OPP[d];}
+    if(!c.length)return null;const{p,o}=c[0],d=o[0],s=add(p.x+DIRS[d][0],p.y+DIRS[d][1],kd,kd==='shop'?0:Math.min(p.zone,2));p.doors[d]=s.k;s.doors[OPP[d]]=p.k;s.toCore=OPP[d];}
   path[Math.max(1,n-2)].gift=true; // one relic is always on the main route
   if(bi===0)path[1].gift=true;
   for(const k in rooms)carve(rooms[k],bi);
@@ -28,6 +28,7 @@ function carve(rm,bi){
   for(let t=0;t<40;t++){const cov=[];const put=(c,q)=>{if(c>1&&c<28&&q>2&&q<13&&!cov.some(o=>o.c===c&&o.r===q))cov.push({c,r:q,v:r.int(0,SP.cover[bi].length-1)});};
     const sym=(c,q)=>{put(c,q);put(29-c,q);put(c,15-q);put(29-c,15-q);};
     if(rm.type==='core'){if(bi!==3){sym(5,4);sym(9,3);}else sym(3,4);}
+    else if(rm.type==='shop')sym(4,4);
     else if(rm.type==='entry'||rm.type==='rest'||rm.type==='archive'){sym(r.int(4,7),r.int(4,5));}
     else{const kind=r.int(0,6);
       if(kind===0){sym(6,5);sym(11,5);}
@@ -40,7 +41,7 @@ function carve(rm,bi){
     rm.cov=cov;if(connected(rm))return;}
   rm.cov=[];
 }
-function solidGrid(rm){const s=new Uint8Array(COLS*ROWS);for(let c=0;c<COLS;c++)for(let q=0;q<ROWS;q++)if(c<1||c>28||q<2||q>13)s[q*COLS+c]=1;for(const o of rm.cov)s[o.r*COLS+o.c]=2;return s;}
+function solidGrid(rm){const s=new Uint8Array(COLS*ROWS);for(let c=0;c<COLS;c++)for(let q=0;q<ROWS;q++)if(c<1||c>28||q<2||q>13)s[q*COLS+c]=1;for(const o of rm.cov)s[o.r*COLS+o.c]=2;if(rm.type==='shop'){for(let c=11;c<=18;c++)s[7*COLS+c]=1;for(let c=8;c<=21;c++)s[6*COLS+c]=1;}return s;}
 function connected(rm,grid){const s=grid||solidGrid(rm);let free=0,st=-1;for(let i=0;i<s.length;i++)if(!s[i]){free++;st=i;}
   const seen=new Uint8Array(s.length),q=[st];seen[st]=1;let n=0;while(q.length){const i=q.pop();n++;for(const d of[1,-1,COLS,-COLS]){const j=i+d;if(!s[j]&&!seen[j]){seen[j]=1;q.push(j);}}}
   if(n!==free)return false;for(const d of['n','s','e','w'])for(const[c,r]of doorCells[d]){if(s[r*COLS+c])return false;}

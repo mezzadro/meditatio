@@ -66,6 +66,9 @@ const AU={ctx:null,init(){
    case'casing':T(2500,.22,{v:.08,w:'triangle'});T(3150,.18,{v:.06,w:'triangle',d:.09});T(2800,.14,{v:.04,w:'triangle',d:.16});break;
    case'alarm':T(415,.34,{to:392,v:.13,w:'square'});break;
    case'gas':N(2,{f:5200,to:2600,v:.2,a:.35});break;
+   case'coin':T(2093,.05,{v:.07,w:'square'});T(3136,.12,{v:.06,w:'sine',d:.03});break;
+   case'sold':N(.04,{f:1500,v:.5});T(190,.09,{to:80,v:.3});T(2637,.16,{v:.06,w:'sine',d:.07});break;
+   case'bell':T(1568,.9,{v:.12,w:'sine'});T(2349,.6,{v:.05,w:'sine'});break;
    case'hum':N(2.2,{f:140,to:110,v:.3,a:.3,ft:'lowpass'});break;
    case'ding':T(1319,1.1,{v:.13,w:'sine'});T(1047,1.3,{v:.1,w:'sine',d:.22});break;
    case'slide':N(.85,{f:260,to:900,v:.2,a:.15});T(70,.7,{to:52,v:.12,w:'sawtooth',a:.1});break;
@@ -95,5 +98,6 @@ const AU={ctx:null,init(){
   if(inten>1&&i===10)this.tone(n(1,2),1.2,{m:1,v:.035,w:'sawtooth',to:n(0,2)});
   const t=this.ctx.currentTime;this.drone.forEach((d,k)=>{d.o.frequency.setTargetAtTime(rt*[1,1.5,2.006][k],t,.4);d.q.gain.setTargetAtTime(m.menu?.05:.045+.015*inten,t,.5);d.l.frequency.setTargetAtTime(140+(i<8?i*22:(16-i)*22)+inten*50,t,.15);});
  },
+ hold(v){if(!this.ctx)return;const t=this.ctx.currentTime;this.lp.frequency.setTargetAtTime(v?1500:9000,t,.1);this.mus.gain.setTargetAtTime((OPT.music/10)**2*(v?.5:.9),t,.12);}, // a light duck while he talks
  muffle(v){this.hush(false);if(v)this.rain(0);if(this.ctx)this.lp.frequency.setTargetAtTime(v?420:9000,this.ctx.currentTime,.08);}
 };

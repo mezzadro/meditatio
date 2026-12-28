@@ -69,15 +69,17 @@ function drawPlay(){if(GS.cs)return drawCS();
   for(const h of hz)if(!h.done||h.sh)if(!(h.done&&(h.k==='root'||h.k==='light'||h.k==='gaze')))drawHz(h,B);
   const V=rm.toCore?DIRS[rm.toCore]:null;for(const o of covers){longShadow(o,V);}
   for(const m of marks){const q=m.t/m.d;pxRing(m.x,m.y,14*(1-q)+3,B.hi,2,(14*(1-q)+3)*.6);dDisc(m.x,m.y,9*q,P.K,8,5*q);}
+  if(rm.type==='shop')shopFloor();
   if(rm.type==='rest'){dS(SP.mat,240,140);if(rm.rest>0)pxRing(240,133,20+Math.sin(GS.t*2)*2,P.S,3,11);}
-  for(const q of picks)if(q.k==='orb')dC(SP.orb[F(GS.t*5)%2],q.x,q.y-2);
+  for(const q of picks)if(q.k==='orb')dC(SP.orb[F(GS.t*5)%2],q.x,q.y-2);else if(q.k==='coin')dC(SP.coin[F(GS.t*4+q.x)%2],q.x,q.y-3);
   // player's breath ring: it closes on the body exactly at the peak
   if(GS.fight&&!GS.deadT){const q=toPeak();if(q<0){const r=9+(-q/(BR.P/2))*22;pxRing(p.x,p.y-1,r,q>-.2?P.W:P.S,q>-.2?1:3,r*.55);}else if(q<.2){pxRing(p.x,p.y-1,11+q*60,P.W,2,(11+q*60)*.55);}}
   if(p.still){const r=auraR();dDisc(p.x,p.y-8,r,P.W,p.res>70?3:2);pxRing(p.x,p.y-8,r,P.W,2);if(p.free<=0)pxRing(p.x,p.y-8,r-3,p.res>70?'#C53030':P.G,5);}
   const list=[];for(const o of covers)list.push([o.r*16+14-(o.dy||0)*16*(o.an||0),()=>drawCover(o,B)]);
   for(const e of ents){list.push([e.y+(e.fly?14:0),()=>drawEnemy(e,B)]);}
   for(const b of bosses)list.push([b.y+4,()=>drawBoss(b,B)]);
-  for(const q of picks)if(q.k!=='orb')list.push([q.y,()=>{const bob=Math.sin(GS.t*3)*1.5;if(q.k==='relic'){shadow(q.x,q.y,12);dS(SP.ped,q.x,q.y+4);dS(RI[q.opts?q.opts[0]:'echo'],q.x,q.y-11+bob,false,q.opts?null:P.S);}else{shadow(q.x,q.y,7);dS(q.k==='file'?SP.file:SP.medkit,q.x,q.y-2+bob);}}]);
+  if(rm.type==='shop')shopList(list);
+  for(const q of picks)if(q.k!=='orb'&&q.k!=='coin')list.push([q.y,()=>{const bob=Math.sin(GS.t*3)*1.5;if(q.k==='relic'){shadow(q.x,q.y,12);dS(SP.ped,q.x,q.y+4);dS(RI[q.opts?q.opts[0]:'echo'],q.x,q.y-11+bob,false,q.opts?null:P.S);}else{shadow(q.x,q.y,7);dS(q.k==='file'?SP.file:SP.medkit,q.x,q.y-2+bob);}}]);
   for(const h of hz)if(h.done&&(h.k==='root'||h.k==='light'||h.k==='gaze'))list.push([h.y,()=>drawHz(h,B)]);
   if(GS.trunks&&bosses.length&&!GS.over)for(const t of GS.trunks){const x=240+Math.cos(t.a)*68,y=134+Math.sin(t.a)*54;list.push([y+4,()=>{dDisc(x,y+4,24,P.K,8,9);dC(rot(SP.trunk,Math.atan2(Math.sin(t.a)*54,Math.cos(t.a)*68)),x,y-3);}]);}
   if(!GS.deadT||GS.deadT<.3)list.push([p.y,()=>{if(p.inv>0&&p.hitF<=0&&p.dash<=0&&F(GS.t*18)%2)return;const f=p.still?4:p.dash>0?5:p.moving?F(p.walk)%4:0,s=humC.agent[p.dir][f],j=p.res>60&&F(GS.t*11)%3===0?1:0,a=Math.atan2(p.ay-(p.y-9),p.ax-p.x);if(!p.still&&p.dir===2&&!GS.thr)agentGun(p.x,p.y-8,a,P.S);dS(s,p.x+j,p.y+1,p.fl,p.hitF>0?'#C53030':null);if(run.leaf&&p.dash<=0){const q=collar(p);drawLeaf(q[0]+j,q[1]+(p.moving&&f%2?1:0),p.fl);}if(run.sheet&&p.dash<=0)pocketSlip({x:p.x+j,y:p.y,dir:p.dir,fl:p.fl},p.moving&&f%2?1:0);if(run.shell&&p.dash<=0){const q=shoulder(p);drawCasing(q[0],q[1]+R(Math.sin(GS.t*3)),false);}if(!p.still&&p.dir!==2&&p.dash<=0&&!GS.thr)agentGun(p.x,p.y-8,a,P.S);if(p.gun>0){const c=Math.cos(a),q=Math.sin(a);dDisc(p.x+c*14,p.y-8+q*14,4,P.W,16);}if(p.hand){pxRing(p.x,p.y-9,13,'#D99B26',2);}}]);
@@ -109,16 +111,16 @@ function prompt(s,x,y,c){const w=tw(s);x=clamp(x,w/2+6,W-w/2-6);box(x-w/2-4,y-3,
 function drawHints(B){const K=KEYN();if(GS.over||GS.deadT)return;
   if(GS.tut){const s=GS.tut===5?T('tut5'):GS.tut===4?T('tut4'):GS.tut===3?T('tut3'):T('tut2');const t=s.replace('STILL',K.still);prompt(t,240,206,GS.tut===3||GS.tut===4?P.W:P.D4);if(GS.tut<5){const k=[[K.move,T('t_move')],[K.still,T('t_still')],[K.fire,T('t_fire')],[K.dash,T('t_dash')]];let x=30;k.forEach(([a,b])=>{const w=tw(a)+6;box(x,42,w,13,P.K,P.S);txt(a,x+3,45,P.W);txt(b,x+w+4,45,P.S);x+=w+tw(b)+16;});}}
   else if(run.level===0&&rm.type==='entry'&&!GS.fight&&run.st.rooms===0)prompt(T('tut1'),240,206);
-  if(GS.near){const q=GS.near;prompt('['+K.use+'] '+(q.k==='file'?T('file'):T('pick')),q.x,q.y-42,B.hi);}
+  if(GS.near){const q=GS.near;prompt('['+K.use+'] '+(q.k==='file'?T('file'):q.k==='shop'?ST('see'):T('pick')),q.x,q.y-42,B.hi);}
   if(rm.type==='rest'&&dist(pl.x,pl.y,240,132)<70)prompt(rm.rest>0?T('rest')+' ['+K.still+']':T('restUsed'),240,164);
   if(GS.thr){prompt(T('throne1'),240,46,B.hi);prompt(T('throne2'),240,62);if(GS.thr.still>0){box(200,80,80,5,P.K,P.G);g.fillStyle=B.hi;g.fillRect(201,81,R(78*Math.min(1,GS.thr.still/7)),3);}}}
 function bar(x,y,w,v,c,mark,seg){box(x,y,w,7,P.K,P.D4);const n=F((w-2)/3);const k=Math.ceil(v*n);for(let i=0;i<n;i++){g.fillStyle=i<k?c:P.D1;g.fillRect(x+2+i*3-(1),y+2,2,3);}if(mark){g.fillStyle=P.W;for(const m of mark)g.fillRect(x+R(m*(w-2)),y,1,2);}}
-function drawHUD(B){const y=RH,p=pl;g.fillStyle=P.K;g.fillRect(0,y,W,30);g.fillStyle=P.D4;g.fillRect(0,y,W,1);
+function drawHUD(B){drawCoins();const y=RH,p=pl;g.fillStyle=P.K;g.fillRect(0,y,W,30);g.fillStyle=P.D4;g.fillRect(0,y,W,1);
   // integrity and magazine
   for(let i=0;i<run.max;i++){const x=6+i*8,on=i<run.hp,low=run.hp===1&&F(GS.t*5)%2;box(x,y+5,7,8,on?(low?'#C53030':P.W):P.D1,on?null:P.D4);if(on){g.fillStyle=P.K;g.fillRect(x+2,y+7,1,2);g.fillRect(x+4,y+7,1,2);}}
   const ms=magSize();if(p.rel>0){if(F(GS.t*8)%2)txt(T('reload'),6,y+18,P.G);}else for(let i=0;i<ms;i++){g.fillStyle=i<p.ammo?(has('stamp')&&(p.shots+i)%4===3?'#C53030':P.S):P.D2;g.fillRect(6+i*4,y+18,2,6);}
   // resonance, suspicion
-  const X=92;const lr=T('reson'),ls=T('susp');txt(lr,X,y+5,p.res>78&&F(GS.t*8)%2?'#C53030':P.G);bar(X+60,y+5,70,p.res/100,p.res>78?'#C53030':p.res>50?B.hi:P.S,[.45]);txt(ls,X,y+18,P.G);bar(X+60,y+18,70,run.sus/100,'#C53030',[.4,.6,.75]);
+  const X=92;const lr=T('reson'),ls=T('susp'),hot=p.res>RM()-22;txt(lr,X,y+5,hot&&F(GS.t*8)%2?'#C53030':P.G);bar(X+60,y+5,70,p.res/RM(),hot?'#C53030':p.res>50?B.hi:P.S,[45/RM()]);txt(ls,X,y+18,P.G);bar(X+60,y+18,70,run.sus/100,'#C53030',[.4,.6,.75]);
   // breath trace: the pulse everyone shares
   const bx=232,bw=88;box(bx,y+4,bw,22,P.D1,P.D3);g.fillStyle=P.D3;g.fillRect(bx+bw/2,y+5,1,20);for(let i=0;i<bw-2;i++){const t=i/(bw-2),v=t<.5?t*2:2-t*2,h=R(Math.pow(v,1.4)*15);g.fillStyle=t<BR.t?(BR.t>=.5?B.hi:P.S):P.D4;g.fillRect(bx+1+i,y+22-h,1,t<BR.t?2:1);}
   const q=toPeak();g.fillStyle=Math.abs(q)<.2?P.W:P.G;g.fillRect(bx+1+R(BR.t*(bw-3)),y+5,1,20);if(Math.abs(q)<.2){g.fillStyle=P.W;g.fillRect(bx+bw/2-3,y+5,7,2);}
@@ -132,5 +134,5 @@ function drawHUD(B){const y=RH,p=pl;g.fillStyle=P.K;g.fillRect(0,y,W,30);g.fillS
 function drawMap(x,y,w,h){box(x,y,w,h,P.D1,P.D3);const c=L.rooms[L.cur];if(!c)return;const ox=x+w/2-4,oy=y+h/2-2;
   for(const k in L.rooms){const r=L.rooms[k];if(!r.seen&&!r.near)continue;const X=R(ox+(r.x-c.x)*11),Y=R(oy+(r.y-c.y)*7);if(X<x+2||X>x+w-10||Y<y+2||Y>y+h-7)continue;
     const cur=r===c,col=cur?P.W:r.type==='core'?BM().hi:r.cleared?P.G:r.seen?P.G:P.D4;if(r.cleared||cur||r.type==='core')box(X,Y,8,5,col);else box(X,Y,8,5,P.D1,col);
-    if(!cur&&(r.near||r.seen)){const t={relic:'#D99B26',archive:'#C53030',rest:P.W}[r.type];if(t&&!(r.cleared&&!(r.items||[]).some(i=>i.k!=='orb')&&!(r.rest>0))){g.fillStyle=t;g.fillRect(X+3,Y+1,2,3);}}
+    if(!cur&&(r.near||r.seen)){const t={relic:'#D99B26',archive:'#C53030',rest:P.W,shop:COIN}[r.type];if(t&&(r.type==='shop'||!(r.cleared&&!(r.items||[]).some(i=>i.k!=='orb'&&i.k!=='coin')&&!(r.rest>0)))){g.fillStyle=t;g.fillRect(X+3,Y+1,2,3);}}
     if(r.seen)for(const d in r.doors){const V=DIRS[d];g.fillStyle=P.G;if(V[0])g.fillRect(V[0]>0?X+8:X-3,Y+2,3,1);else g.fillRect(X+4,V[1]>0?Y+5:Y-2,1,2);}}}

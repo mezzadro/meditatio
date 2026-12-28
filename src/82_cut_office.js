@@ -82,4 +82,4 @@ const OFFICE={
   if(c.kind==='steal'&&s>=37){g.setTransform(1,0,0,1,0,0);const ox=clamp(R(pl.x)-120,0,W-240),oy=clamp(R(pl.y)-70,0,RH-120);if(s<39)drawSlip(pl.x+lerp(14,0,F((s-37)*4)/8),pl.y-lerp(-2,11,F((s-37)*4)/8));if(s>=39&&s<40)pxRing(pl.x,pl.y-10,(s-39)*14+3,P.K,2);g.drawImage(cv,ox,oy,240,120,0,0,W,RH);}
  }};
 function drawSlip(x,y){x=R(x);y=R(y);g.fillStyle=P.K;g.fillRect(x-1,y-1,5,6);g.fillStyle=P.W;g.fillRect(x,y,3,4);g.fillStyle='#C53030';g.fillRect(x,y+2,2,1);}
-function pocketSlip(p,b){if(p.dir!==2)drawSlip(p.x+(p.dir===1?(p.fl?-3:1):2),p.y-11+(b||0));}
+function pocketSlip(p,b){if(p.dir!==2)drawSlip(p.x+(p.dir===1?(p.fl?-3:1):1),p.y-11+(b||0));}

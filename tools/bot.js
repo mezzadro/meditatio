@@ -5,7 +5,7 @@ window.BOT={
  set(a,v){const c=BIND[a][0];if(v&&!inp.k[c])inp.h[c]=true;inp.k[c]=v;},
  move(x,y){const m=Math.hypot(x,y)||1;x/=m;y/=m;this.set('left',x<-.38);this.set('right',x>.38);this.set('up',y<-.38);this.set('down',y>.38);},
  think(pol,choice){const t=GS.t;inp.usePad=false;
-  if(panels.length){this.move(0,0);inp.k={};const p=panels[panels.length-1];if(((this.pt=(this.pt||0)+1)%20)===0){inp.h={};if(this.want===undefined&&screen==='play'&&GS.over==='wait'&&choice){const n={obey:0,steal:1,spare:2}[choice];this.nav_=(this.nav_||0);if(this.nav_<n&&!this.did){this.nav_++;inp.h.ArrowRight=true;return;}this.did=1;}inp.h.KeyE=true;}return;}
+  if(panels.length){this.move(0,0);inp.k={};const p=panels[panels.length-1];if(((this.pt=(this.pt||0)+1)%20)===0){inp.h={};if(p.shop){const it=p.shop.items,k=it.findIndex(q=>q.q&&!q.q.sold&&coins()>=q.q.price&&!(q.q.id==='flask'&&run.hp>run.max-2)&&!(q.q.id==='pass'&&run.sus<20)&&(!pol.save||KIT[q.q.id].up));p.shop.i=k<0?it.length-1:k;if(k>=0)(this.bought=this.bought||[]).push(it[k].q.id);else rm.botDone=1;inp.h.KeyE=true;return;}if(this.want===undefined&&screen==='play'&&GS.over==='wait'&&choice){const n={obey:0,steal:1,spare:2}[choice];this.nav_=(this.nav_||0);if(this.nav_<n&&!this.did){this.nav_++;inp.h.ArrowRight=true;return;}this.did=1;}inp.h.KeyE=true;}return;}
   this.did=0;this.nav_=0;
   const p=pl,foes=ents.concat(bosses.filter(b=>!b.dead));let e=null,bd=1e9;for(const q of foes){let d=dist(q.x,q.y,p.x,p.y);if(q.hp===undefined)continue;if(d<bd){bd=d;e=q;}}
   if(GS.thr){if(choice==='sit')this.set('still',true);else{const v=this.nav(240,220);p.y>205?this.move(0,1):this.move(...v);}return;}
@@ -28,6 +28,7 @@ window.BOT={
   this.set('fire',false);this.set('still',false);this.set('dash',false);
   if(p.res>40&&GS.gaze){this.move(Math.cos(t*2),Math.sin(t*2));return;}
   const it=picks.find(q=>q.k==='relic'||q.k==='file'||(q.k==='med'&&run.hp<run.max));if(it){if(dist(it.x,it.y,p.x,p.y)<20){this.move(0,0);if(F(t*10)%3===0)this.set('use',true);else this.set('use',false);if(it.k==='med')this.move(it.x-p.x,it.y-p.y);}else this.move(...this.nav(it.x,it.y));return;}
+  if(rm.type==='shop'&&!rm.botDone){if(shopNear()){this.move(0,0);this.set('use',F(t*10)%3===0);}else this.move(...this.nav(240,140));return;}
   if(rm.type==='rest'&&rm.rest>0&&run.hp<run.max){if(dist(p.x,p.y,240,132)<14){this.move(0,0);this.set('still',p.res<95&&!GS.gazeLock);}else this.move(...this.nav(240,132));return;}
   // explore: unseen side rooms first when the policy likes them, else follow the core
   let go=null;if(pol.explore){for(const d in rm.doors){const q=L.rooms[rm.doors[d]];if(!q.seen&&d!==rm.toCore)go=d;}}go=go||rm.toCore;if(!go)return;
@@ -39,5 +40,5 @@ window.BOT={
     if(L&&run&&screen==='play'){const k=run.level+':'+L.cur;if(k!==last){if(last)log.push([last,this.rt,+(run.st.time-t0).toFixed(1),hp0-run.hp]);last=k;this.rt=rm.type+rm.zone;t0=run.st.time;hp0=run.hp;}}
     if(o.god)run.hp=Math.max(run.hp,3);}
   if(last)log.push([last,this.rt,+(run.st.time-t0).toFixed(1),hp0-run.hp]);
-  inp.k={};inp.h={};return{seed,lvl:run.level,scr:screen,cause:GS.cause,hp:run.hp,room:rm&&rm.type+rm.zone,t:F(run.st.time),phase:GS.phase,ret:run.st.ret,kills:run.st.kills,rooms:run.st.rooms,res:run.st.res,sus:F(run.sus),relics:run.relics.length,log};}
+  inp.k={};inp.h={};return{seed,lvl:run.level,scr:screen,cause:GS.cause,hp:run.hp,room:rm&&rm.type+rm.zone,t:F(run.st.time),phase:GS.phase,ret:run.st.ret,kills:run.st.kills,rooms:run.st.rooms,res:run.st.res,sus:F(run.sus),relics:run.relics.length,coins:coins(),got:(run.kit||[]).join(),log};}
 };

@@ -1,14 +1,14 @@
 window.CHECKS=()=>{const out=[],ok=(n,c,x)=>out.push((c?'ok   ':'FAIL ')+n+(x!==undefined?' '+x:''));
  let bad=0,types={},hashA='',hashB='';
- for(let s=0;s<500;s++)for(let b=0;b<4;b++){try{const L1=genLevel('T'+s,b);const need=b===3?['core','rest','relic']:['core','rest','relic','archive'];const ks=Object.values(L1.rooms);if(!need.every(t=>ks.some(r=>r.type===t)))bad++;
+ for(let s=0;s<500;s++)for(let b=0;b<4;b++){try{const L1=genLevel('T'+s,b);const need=b===3?['core','rest','relic']:['core','rest','relic','archive','shop'];const ks=Object.values(L1.rooms);if(!need.every(t=>ks.some(r=>r.type===t)))bad++;
    for(const r of ks){if(!connected(r))bad++;for(const d in r.doors)if(!L1.rooms[r.doors[d]]||L1.rooms[r.doors[d]].doors[OPP[d]]!==r.k)bad++;
      for(let ph=1;ph<4;ph++)if(r.type==='fight'&&!encounter(r,b,ph).flat().length)bad++;}
    if(s<20){hashA+=JSON.stringify(ks.map(r=>[r.k,r.type,r.cov]));hashB+=JSON.stringify(Object.values(genLevel('T'+s,b).rooms).map(r=>[r.k,r.type,r.cov]));}}catch(e){bad++;}}
  ok('2000 floors: reachable, linked, complete',bad===0,bad);ok('same seed, same floor',hashA===hashB);
  for(const k of['it','en'])for(const q in TX.it)if(JSON.stringify(Object.keys(TX.it[q]))!==JSON.stringify(Object.keys(TX.en[q]||'')))if(typeof TX.it[q]==='object')ok('text '+q,false);
  ok('translations complete',Object.keys(TX.it).sort().join()===Object.keys(TX.en).sort().join(),Object.keys(TX.it).filter(k=>TX.en[k]===undefined)+'|'+Object.keys(TX.en).filter(k=>TX.it[k]===undefined));
- let miss=new Set();const scan=o=>{if(typeof o==='string'){for(const c of o)if(!GL[c]&&c!=='\n')miss.add(c);}else if(o)Object.values(o).forEach(scan);};[TX,RELICS,POWERS,SHOP,FILES].forEach(scan);ok('every glyph exists',!miss.size,[...miss].join(' '));
- ok('icons for all relics',[...Object.keys(RELICS),...Object.keys(POWERS)].every(k=>RI[k]));
+ let miss=new Set();const scan=o=>{if(typeof o==='string'){for(const c of o)if(!GL[c]&&c!=='\n')miss.add(c);}else if(o)Object.values(o).forEach(scan);};[TX,RELICS,POWERS,SHOP,FILES,KIT,SHT,SAY,WORDS].forEach(scan);ok('every glyph exists',!miss.size,[...miss].join(' '));
+ ok('icons for all relics',[...Object.keys(RELICS),...Object.keys(POWERS),...Object.keys(KIT)].every(k=>RI[k]));
  // Gaze, squad, powers, save and both endings, driven from fixtures
  const step=(n,f)=>{for(let i=0;i<n;i++){f&&f(i);update(STEP);inp.h={};if(i%10===0)draw();}};
  window.__manual=true;booted=true;panels=[];META.tut=true;const fresh=(lv)=>{panels=[];newRun('CHK');run.level=lv;screen='play';startLevel();run.hp=run.max=50;inp.k={};step(30);};
@@ -25,5 +25,19 @@ window.CHECKS=()=>{const out=[],ok=(n,c,x)=>out.push((c?'ok   ':'FAIL ')+n+(x!==
   META.cs=[];core();step(60);const s0=GS.cs.s;inp.h.Escape=true;step(1);step(60);ok(N+'pause holds the scene',panels.length===1&&GS.cs.s-s0<.2);panels=[];
   for(const[i,k]of['obey','steal','spare'].entries())for(const rp of[0,1]){core();if(GS.cs)cnt();hitBoss(bosses[0],9999,'r');step(160);for(let q=0;q<i;q++){inp.h.ArrowRight=true;step(1);}step(10);inp.h.KeyE=true;step(1);const kd=GS.cs&&GS.cs.kind,t=cnt();ok(N+'post-boss '+k+(rp?' replay':''),kd===k&&(rp?t<5.6:t>=7.9&&t<=15)&&(k==='obey'||lv===2?panels.length===1&&screen==='play':screen==='brief'&&run.level===lv+1)&&!!run[['leaf','shell','sheet'][lv]]===(k==='steal'),t.toFixed(1)+'s');if(k==='obey'){step(20);inp.h.KeyE=true;step(1);ok(N+'requisition then next step',lv===2?panels.length===1&&run.relics.length===1:screen==='brief'&&run.level===lv+1);}}
   META.cs=seen;}}
+ // the Ex-Agent: reachable counter, honest till, every item works, coins stay in the run
+ {const sh=lv=>{fresh(lv);const r=Object.values(L.rooms).find(q=>q.type==='shop');enterRoom(r.k,Object.keys(r.doors)[0]);GS.trans=null;step(5);};
+  sh(0);ok('shop: no fight, counter not in reach from the door',!GS.fight&&!shopNear());pl.x=240;pl.y=140;step(2);inp.h.KeyE=true;step(1);ok('shop: USE opens the counter',panels.length===1&&!!panels[0].shop);
+  const st=run.shopState.stock;ok('shop: 3 trinkets, 2 upgrades',st.length===5&&st.filter(q=>KIT[q.id].up).length===2);step(12);inp.h.KeyE=true;step(1);ok('shop: no coins, no sale',!st[0].sold&&run.wallet.coins===0&&!run.kit.length);
+  run.hp=1;run.sus=50;run.wallet.coins=st[0].price+3;inp.h.KeyE=true;step(1);ok('shop: buying takes the price once',st[0].sold&&run.wallet.coins===3);inp.h.KeyE=true;step(1);ok('shop: sold is sold',run.wallet.coins===3);
+  const said=new Set();let rep=0;for(let i=0;i<14;i++){const l=shopLine(false);if(l!==ST('end')&&said.has(l))rep++;said.add(l);}ok('shop: lines never repeat, then he stops',!rep&&shopLine(false)===ST('end'),said.size);inp.h.Escape=true;step(1);ok('shop: BACK leaves',!panels.length);
+  const again=JSON.stringify(st.map(q=>q.id)),sd=run.seed;fresh(0);ok('shop: same seed, same stock',JSON.stringify(shopStock().map(q=>q.id))===again);
+  const buy=id=>{run.wallet.coins=99;return shopBuy({id,price:KIT[id].price,sold:false});};
+  fresh(0);run.hp=3;run.max=9;buy('flask');const f1=run.hp===5;run.sus=40;buy('pass');const f2=run.sus===15;buy('lining');ok('shop: flask, pass, lining',f1&&f2&&run.max===11&&run.hp===7);
+  buy('reserve');run.hp=1;pl.inv=0;hurt('bullet');const a=run.hp===1&&!GS.deadT;pl.inv=0;hurt('bullet');ok('shop: standby contract saves once',a&&GS.deadT>0);
+  fresh(0);buy('thresh');pl.res=110;step(2);const g0=!GS.gaze;pl.res=131;step(1);ok('shop: high threshold moves the Gaze',g0&&!!GS.gaze);
+  fresh(0);buy('bell');pl.res=60;pl.bell=true;inp.h.KeyR=true;step(1);const b1=pl.res<21;pl.res=60;inp.h.KeyR=true;step(1);ok('shop: hand bell once per room',b1&&pl.res>55);
+  fresh(0);rm.type='fight';let dn=0,kn=400;for(let i=0;i<kn;i++){picks.length=0;dropCoins({type:'rifle',x:0,y:0});if(picks.length)dn++;}rm.type='entry';ok('coins: likely, never certain',dn/kn>.15&&dn/kn<.4,(dn/kn).toFixed(2));
+  fresh(1);run.wallet.coins=7;snapshot();const sv=Store.get('run');ok('coins: saved with the run',sv.wallet.coins===7);delete run.wallet;delete run.kit;delete run.shopState;startLevel();step(5);draw();ok('older saves still load',coins()===0&&run.kit.length===0);newRun('X2');startLevel();ok('coins: a new agent starts with none',coins()===0&&!('coins' in META));}
  fresh(0);run.hp=1;pl.inv=0;hurt('bullet');step(150);ok('death clears the run save',screen==='end'&&!Store.get('run'));
  panels=[];run=null;toTitle();return out.join('\n');};

@@ -1,8 +1,8 @@
 // All art is drawn in code: small rect-built sprites, baked once, optional 1px outline.
 function mk(w,h,fn,ol){const c=newC(w,h),x=c.getContext('2d');fn((X,Y,w2,h2,col)=>{x.fillStyle=col;x.fillRect(X,Y,w2,h2);},x);return ol===false?c:outline(c,ol||P.K);}
-function outline(c,col){const w=c.width,h=c.height,s=c.getContext('2d').getImageData(0,0,w,h).data,o=newC(w+2,h+2),x=o.getContext('2d');x.fillStyle=col;
+function outline(c,col,max){const w=c.width,h=c.height,s=c.getContext('2d').getImageData(0,0,w,h).data,o=newC(w+2,h+2),x=o.getContext('2d');x.fillStyle=col;
   const on=(i,j)=>i>=0&&j>=0&&i<w&&j<h&&s[(j*w+i)*4+3]>0;
-  for(let j=-1;j<=h;j++)for(let i=-1;i<=w;i++)if(!on(i,j)&&(on(i-1,j)||on(i+1,j)||on(i,j-1)||on(i,j+1)))x.fillRect(i+1,j+1,1,1);
+  for(let j=-1;j<=(max===undefined?h:max);j++)for(let i=-1;i<=w;i++)if(!on(i,j)&&(on(i-1,j)||on(i+1,j)||on(i,j-1)||on(i,j+1)))x.fillRect(i+1,j+1,1,1);
   x.drawImage(c,1,1);return o;}
 const tintC=new WeakMap();
 function tint(c,col){let m=tintC.get(c);if(!m)tintC.set(c,m={});if(m[col])return m[col];const o=newC(c.width,c.height),x=o.getContext('2d');x.drawImage(c,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,o.width,o.height);return m[col]=o;}
@@ -49,7 +49,35 @@ function human(o,dir,f){return mk(14,22,p=>{
 const humC={};
 function humanSet(key,o){const s=[];for(let d=0;d<3;d++){s[d]=[];for(let f=0;f<6;f++)s[d][f]=human(o,d,f);}return humC[key]=s;}
 const AG={leg:P.D1,coat:P.D2,hi:P.D4,seam:P.K,shirt:P.S,hand:P.S,hood:P.D1,hoodHi:P.D4,mask:P.W,maskS:P.S,eye:P.K,long:1,belt:P.K};
-humanSet('agent',AG);
+// The agent has a rig of his own: same 14x22 cell and feet anchor as human(), but a 9px body on axis x=6.
+// Shoulders 9, waist 5, hem 7, split tails, 1px neck. Bob and lean move whole parts; nothing is ever squashed sideways.
+const RIG={head:0,neck:7,sh:8,waist:11,skirt:13,hem:17,foot:22};
+function agentRig(o,dir,f){const st=f===4,ds=f===5,b=f===1||f===3?1:0,side=dir===1,lean=ds&&side?1:0,y=ds?1:b,sw=f===1?-1:f===3?1:0;
+  const c=mk(14,22,p=>{const A=RIG,T=A.sh+y,X=lean;
+    // legs: 2px each with a gap; a lifted foot shortens from below
+    if(st){p(5,A.hem,3,5,o.leg);p(5,A.hem,1,4,o.legHi);}
+    else if(side){const q=ds?[3,8]:f===1?[3,8]:f===3?[5,6]:[4,7];p(q[0],A.hem,2,ds||f===1?4:5,o.leg);p(q[1],A.hem,2,f===3?4:5,o.leg);if(ds)p(2,A.hem+3,2,1,o.leg);p(q[0],A.hem,1,4,o.legHi);p(q[1],A.hem,1,4,o.legHi);}
+    else{p(4,A.hem,2,f===1?3:ds?3:5,o.leg);p(7,A.hem,2,f===3?3:5,o.leg);p(4,A.hem,1,f===1||ds?2:4,o.legHi);p(7,A.hem,1,f===3?2:4,o.legHi);}
+    // coat: square shoulders, waist in 1px a side, taut tails that arrive one beat late
+    p((side?3:2)+X,T,side?7:9,1,o.coat);p(3+X,T+1,7,2,o.coat);p(4+X,A.waist+y,5,2,o.coat);
+    const h=A.hem-(ds?1:0);p(3,A.skirt+y,7,h-A.skirt-y,o.coat);p(3+(side&&ds?-1:sw),h-1,side?6:7,1,o.coat);
+    p(3,A.skirt+y,1,h-A.skirt-y,o.hi);p(4+X,A.waist+y,1,2,o.hi);p((side?3:2)+X,T,3,1,o.hi);
+    // one vertical guide from collar to split
+    if(side){p(8+X,T+1,1,A.skirt-A.sh,o.seam);p(6,A.skirt+2+y,1,h-A.skirt-2-y,o.seam);}
+    else{p(6,T,1,h-T,o.seam);if(dir===0){p(5,T,1,2,o.shirt);p(7,T,1,1,o.shirt);}p(4,A.skirt-1+y,5,1,o.belt);}
+    // arms: a column of floor shows between sleeve and waist
+    if(st){p(2,T+1,1,3,o.hi);p(10,T+1,1,3,o.coat);p(3,T+3,7,2,o.hi);p(5,T+3,3,2,o.hand);}
+    else if(side){const s=f===1?1:f===3?-1:0;const e=ds?-1:s;p(5+X,T+1,1,2,o.hi);p(5+X+e,T+3,1,2,o.hi);p(5+X+e,T+5,1,1,o.hand);p(4+X+e,T+3,1,2,o.seam);}
+    else{const l=f===1?1:0,r=f===3?1:0;p(2,T+1,1,4-l,o.hi);p(10,T+1,1,4-r,o.coat);p(2,T+5-l,1,1,o.hand);p(10,T+5-r,1,1,o.hand);}
+    // neck, then a head that tapers to the chin
+    const H=A.head+y,N=X*2;p(5+X,A.neck+y,3,1,P.K);
+    p(4+N,H,5,1,o.hood);p(3+N,H+1,7,5,o.hood);p(4+N,H+6,5,1,o.hood);p(4+N,H,3,1,o.hoodHi);p(3+N,H+1,1,3,o.hoodHi);
+    if(dir===0){p(4,H+2,5,4,o.mask);p(5,H+6,3,1,o.mask);p(8,H+2,1,4,o.maskS);p(5,H+3,1,st?1:2,o.eye);p(7,H+3,1,st?1:2,o.eye);}
+    else if(side){p(7+N,H+2,3,4,o.mask);p(7+N,H+6,2,1,o.mask);p(8+N,H+3,1,st?1:2,o.eye);}
+    else p(4,H+2,5,1,o.hoodHi);
+  },false);
+  return outline(c,P.K,RIG.hem);} // below the hem the ground shadow does the outline's job
+humC.agent=[0,1,2].map(d=>[0,1,2,3,4,5].map(f=>agentRig({...AG,legHi:P.D3,belt:P.D1},d,f)));
 humanSet('exec',{...AG,coat:P.G,hi:P.S,seam:P.D3,mask:'#C53030',maskS:'#7E2024',eye:P.K,hood:P.D2,belt:P.D2,band:P.W});
 humanSet('clerk',{leg:P.D2,coat:P.S,hi:P.W,seam:P.G,shirt:P.W,hand:'#80767B',hood:P.D2,hoodHi:P.D3,mask:P.G,maskS:P.D4,eye:P.W,tie:'#C53030',belt:P.D2});
 humanSet('guard',{leg:P.K,coat:'#8C7A58',hi:'#E2C799',seam:P.D2,shirt:'#E2C799',hand:'#E2C799',hood:'#8C7A58',hoodHi:'#E2C799',mask:P.K,maskS:P.D1,eye:'#E2C799',long:1});
