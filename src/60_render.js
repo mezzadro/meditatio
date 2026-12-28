@@ -11,7 +11,7 @@ function longShadow(o,V){ // covers cast hard shadows away from the nucleus
 function agentGun(x,y,a,col){const ca=Math.cos(a),sa=Math.sin(a);for(let i=5;i<12;i++){g.fillStyle=P.K;g.fillRect(R(x+ca*i)-1,R(y+sa*i)-1,3,3);}for(let i=5;i<12;i++){g.fillStyle=col;g.fillRect(R(x+ca*i),R(y+sa*i),1,1);}}
 function animF(e,sp){const f=GS.phase>=3||rm.zone>=3?5:sp||9;return F(F((e.t||0)*f)/f*8);} // limited animation when the domain is total
 function drawEnemy(e,B){
-  const w=e.fl>0?P.W:null,jt=(rm.zone>=2||GS.phase>=3)&&F(GS.t*9+e.x)%5===0?1:0,x=e.x+jt,y=e.y,warn=!e.stun&&(e.type==='stag'?e.st===1:!['moth','guard'].includes(e.type)&&!(e.type==='clerk'&&GS.phase<2&&rm.zone<1)&&warning(e,e.type==='clerk'?2:1));
+  const w=e.fl>0?P.W:null,jt=(rm.zone>=2||GS.phase>=3)&&F(GS.t*9+e.x)%5===0?1:0,x=e.x+jt,y=e.y,warn=!e.stun&&(e.type==='stag'?e.st===1:!['moth','guard','adept','reader'].includes(e.type)&&!(e.type==='clerk'&&GS.phase<2&&rm.zone<1)&&warning(e,e.type==='clerk'?2:1));
   const hot=w||(warn&&F(GS.t*16)%2?B.hi:null),f=animF(e);
   switch(e.type){
    case'stag':{const m=e.st===2?2:e.st===3?0:f%2;if(e.st===1){const L0=Math.min(1,e.n/.4)*190;pxLine(x,y-3,x+Math.cos(e.a)*L0,y-3+Math.sin(e.a)*L0,B.hi,3,3,-GS.t*30);}dS(SP.stag[m],x+(e.st===1?(F(GS.t*30)%2):0),y+1,e.face<0,hot);break;}
@@ -23,9 +23,11 @@ function drawEnemy(e,B){
    case'drone':dC(SP.drone[F(GS.t*20)%2],x,y-14+Math.sin(e.t*4)*1.5,false,hot);break;
    case'printer':dS(SP.printer[e.burst>0?1:0],x,y+1,false,hot);break;
    case'eye':dC(SP.eye[warn||e.t%4>.2?0:1],x,y-14+Math.sin(e.t*2)*2,false,hot);break;
+   case'adept':case'bender':case'reader':drawElite(e,B,hot);break;
    case'exec':case'guard':{const s=humC[e.type],a=Math.atan2(pl.y-e.y,pl.x-e.x),sd=Math.abs(Math.cos(a))>.6?1:Math.sin(a)>0?0:2,fr=e.aura>0?4:e.dsh>0?5:e.type==='guard'?(e.go?F(e.t*10)%4:0):F(e.t*8)%4;
      if(e.aura>0){dDisc(x,y-8,28,'#C53030',3);pxRing(x,y-8,28,'#C53030',2);}dS(s[sd][fr],x,y+1,sd===1&&Math.cos(a)<0,hot);if(e.type==='exec'&&!e.aura)agentGun(x,y-9,a,P.S);break;}
   }
+  if(e.again>0||e.rush>0)pxRing(x,y-e.ch,e.r+2+(e.again||0)*16,P.W,2);
   if(e.stun>0&&F(GS.t*8)%2)pxRing(x,y-e.ch,e.r+3,P.S,3);
   if(e.hp<e.max&&e.max>3){const n=16,q=Math.ceil(e.hp/e.max*n);g.fillStyle=P.K;g.fillRect(R(x-n/2)-1,R(y+3),n+2,3);g.fillStyle=B.hi;g.fillRect(R(x-n/2),R(y+4),q,1);}
 }
@@ -67,7 +69,8 @@ function drawPlay(){if(GS.cs)return drawCS();
   // third notch: the room leans toward the accent, under everything that moves
   if(OPT.corrupt&&!GS.deadT&&resK()>2){dRect(0,0,W,RH,B.lo,5+(BR.open?2:0));dRect(0,0,W,RH,B.hi,1);}
   // breath made visible around the nucleus
-  if(rm.type==='core'&&!GS.thr){const t=BR.t<.5?BR.t*2:2-BR.t*2;for(const b of bosses)if(!b.dead){dDisc(b.x,b.y,50+t*50+GS.bp*10,B.lo,3+GS.bp,(50+t*50+GS.bp*10)*.75);dDisc(b.x,b.y,30+t*24,B.hi,1+GS.bp,(30+t*24)*.75);}}
+  drawSages(B);
+  if(rm.type==='core'&&!GS.thr&&run.level<3){const t=BR.t<.5?BR.t*2:2-BR.t*2;for(const b of bosses)if(!b.dead){dDisc(b.x,b.y,50+t*50+GS.bp*10,B.lo,3+GS.bp,(50+t*50+GS.bp*10)*.75);dDisc(b.x,b.y,30+t*24,B.hi,1+GS.bp,(30+t*24)*.75);}}
   if(GS.belt){const[dx,dy]=GS.belt,o=(GS.t*30)%32;g.fillStyle=B.lo;for(let y=48;y<224;y+=32)for(let x=16;x<464;x+=32){let X=x+(dx?Math.sign(dx)*o:0),Y=y+(dy?Math.sign(dy)*o:0);X=16+((X-16)%448+448)%448;Y=32+((Y-32)%192+192)%192;for(let i=0;i<4;i++){if(dx){g.fillRect(R(X+(dx>0?i:-i)),R(Y+i),2,1);g.fillRect(R(X+(dx>0?i:-i)),R(Y+7-i),2,1);}else{g.fillRect(R(X+i),R(Y+(dy>0?i:-i)),1,2);g.fillRect(R(X+7-i),R(Y+(dy>0?i:-i)),1,2);}}}}
   drawDoors(B);
   for(const h of hz)if(!h.done||h.sh)if(!(h.done&&(h.k==='root'||h.k==='light'||h.k==='gaze')))drawHz(h,B);
@@ -94,6 +97,7 @@ function drawPlay(){if(GS.cs)return drawCS();
   for(const q of parts){if(q.ghost){if(F(q.t*60)%2)dS(q.ghost,q.x,q.y+1,q.fl,P.D4);}else{g.fillStyle=q.c;g.fillRect(R(q.x),R(q.y),q.s,q.s);}}
   if(GS.black>0){const l=F(GS.black*13);if(l>0){g.fillStyle=dith(P.K,l);const r=62,cy=R(p.y-8),cx=R(p.x);for(let y=0;y<RH;y++){const d=y-cy;if(Math.abs(d)>=r)g.fillRect(0,y,W,1);else{const w=F(Math.sqrt(r*r-d*d));g.fillRect(0,y,cx-w,1);g.fillRect(cx+w,y,W-cx-w,1);}}for(const e of ents){g.fillStyle=B.hi;g.fillRect(R(e.x)-3,R(e.y-e.ch),2,2);g.fillRect(R(e.x)+2,R(e.y-e.ch),2,2);}}}
   for(const b of bul)drawBullet(b,B);
+  drawEliteCues();drawSageLabels(B);
   if(GS.gaze)drawGaze(GS.gaze,B);
   for(const q of texts){const w=tw(q.s);dRect(q.x-w/2-2,q.y-2,w+4,11,P.K,12);txt(q.s,q.x,q.y,q.c,1);}
   // crosshair

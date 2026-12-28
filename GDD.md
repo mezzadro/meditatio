@@ -99,6 +99,51 @@
    - *Intermedia/Fase 2:* stampanti, droni e bracci robotici come torrette mobili; formazioni coordinate.
    - *Soglia-Nucleo/Fase 3:* architettura riconfigurata come catena di montaggio/espulsione.
 
+### Endgame — Il Livello dei Tre Saggi (`#E2C799` su `#0A0A0C`)
+*Stato: realizzato. I valori in uso sono in «Nel gioco», in fondo alla sezione.*
+
+- **Premessa & twist:** i Tre Saggi sono i vertici immortali dell'Organizzazione, i «fondatori» citati nel resto del documento. Sono immortali da troppo tempo: la loro risonanza attiva è spenta o residuale e non hanno la potenza bruta di chi sta meditando. Il loro vero potere è l'**influenza sistemica**. Per questo danno la caccia a ogni potenziale nuovo immortale: chi medita oggi è più forte di loro, e il monopolio regge solo se nessuno arriva alla soglia.
+- **Livello di accesso (la vera prova):** nettamente più ostico di Foresta, Base Militare e Ufficio.
+  - *Densità:* più nemici per stanza e più ondate che nell'Ufficio, senza periferia: si parte già dalla pressione della zona intermedia o della soglia.
+  - *Pressione ambientale:* coperture che si spostano a ogni respiro e `P_eff` alto in tutte le stanze di scontro.
+  - *Agenti d'élite:* molti usano poteri meditativi, uno solo per agente e sempre annunciato. Al massimo due élite attivi insieme, perché la stanza resti leggibile.
+
+    | Potere | Cosa fa | Come si risponde |
+    |---|---|---|
+    | Sincronizzazione | sul culmine del respiro azzera la ricarica dei compagni, che agiscono insieme | eliminarlo o interromperlo prima del culmine |
+    | Proiettili alterati | i colpi si fermano a mezz'aria e ripartono verso l'agente | non sostare sulla traiettoria, usare lo scatto alla ripartenza |
+    | Lettura di linea | aggancia la linea di tiro e anticipa chi corre dritto | spezzare la linea con una copertura o cambiare direzione |
+
+  - *Recupero:* scarso e a scelta. Nessun banco dell'Ex Agente; un rifugio, se raggiunto, cura solo in parte.
+- **Bossfight (attrito & logoramento):** i Saggi non sono una prova di riflessi né di danno al secondo.
+  - *Schemi:* pochi, lenti e leggibili, ripresi da quelli già imparati. Nessun colpo che uccide da integrità piena, nessun limite di tempo, nessuna furia finale.
+  - *Difficoltà:* viene da come si arriva, cioè con integrità ridotta, cariche consumate e residui di `resonance` e `suspicion`. Chi arriva integro deve trovare lo scontro abbordabile.
+  - *Influenza sistemica:* i Saggi restano seduti e agiscono per interposta persona, con protocolli, ordini e scorte. La loro arena non aggiunge risonanza: quella che pesa è già addosso all'agente.
+- **Regole di attrito:**
+  - All'ingresso dell'arena nessun ripristino: integrità, caricatore, cariche e ricariche dei poteri, `resonance` e `suspicion` restano quelli dell'ultima stanza.
+  - Uniche eccezioni: gli effetti espliciti di *Soppressione* o *Contagio*, mostrati a schermo quando si applicano.
+  - I Saggi non si adattano all'usura: non diventano più deboli se l'agente è ferito, né più forti se è integro.
+  - Uscire e riprendere riporta alla porta dell'arena con la stessa usura, mai con più risorse.
+- **Regia visiva e sonora:** due linguaggi che si contrastano.
+  - *I Saggi, istituzione:* simmetria, immobilità, avorio su nero, testi da protocollo. *Hum* continuo a bassa frequenza e *Zero-DB Cut* cerimoniali, uno per ogni cambio di fase.
+  - *L'agente, frammentazione:* i poteri rubati portano nell'arena frammenti di colore e di suono del bioma d'origine (Foresta, Base, Ufficio), brevi e fuori simmetria. Chi non ha rubato nulla affronta un'arena quasi muta.
+  - *Leggibilità:* *hum* e tagli non coprono mai i suoni di avviso; i frammenti di colore non coprono proiettili e telegraph.
+- **Integrazione tecnica (JS/Canvas + Web Audio):** due campi in `runState`, aggiunti con i valori predefiniti del sistema di salvataggio.
+  - `sagesEncounterState`: `{ phase: 'sealed' | 'protocol' | 'open' | 'done', hp: [n, n, n] }`. È la fase dello scontro con la vita dei tre Saggi; guida schemi, *hum* e tagli. Alla ripresa torna a `sealed`, con i Saggi a vita piena.
+  - `preBossAttritionSnapshot`: `{ hp, ammo, resonance, suspicion, powers: [{ id, ch, cd }] }`. Si scrive una sola volta, varcando la porta dell'arena, e si rilegge solo alla ripresa. Non serve a regolare la difficoltà.
+- **Nel gioco (realizzato):**
+  - *Livello:* quattro stanze di scontro, una stanza reperto (sorvegliata) e un rifugio, tutte alla pressione della soglia. Ogni stanza ha due ondate, tre nel 35% dei casi. La prima ondata porta un élite, le successive due.
+  - *Adepto (sincronizzazione):* inspira un respiro sì e uno no. Al culmine i compagni agiscono di nuovo insieme dopo 0,55 s e i custodi caricano per 1,2 s. Lo interrompono 4 danni durante l'inspirazione, uno stordimento o una Sincronizzazione del giocatore.
+  - *Deviatore (proiettili alterati):* ventaglio di 5 colpi al culmine, fermi 0,5 s a mezz'aria, poi diretti verso l'agente.
+  - *Lettore (lettura di linea):* linea tratteggiata per 1,15 s, poi ferma per 0,4 s, poi un colpo rapido lungo la linea. Mira dove l'agente sta andando.
+  - *Annuncio:* al primo incontro di ogni piano una scritta dà nome e risposta; una targhetta sopra la testa distingue i tre élite.
+  - *Recupero:* un solo uso del rifugio; niente medicazione garantita dopo gli scontri (32% di probabilità).
+  - *Arena:* 3 s sigillata, poi *Protocollo I* con un Saggio che presiede a turno, ogni due respiri: *Convocazione* (un custode alla volta e un anello lento), *Verifica* (3 colpi che inseguono), *Sanzione* (5 segni a terra, a croce). *Protocollo II*, con due Saggi che presiedono, parte alla prima caduta o sotto il 55% della vita totale. Vita 72 ciascuno; ogni colpo toglie al massimo 1 punto.
+  - *Regia:* il *hum* suona solo nell'arena e tace in pausa; lo *Zero-DB Cut* dura 0,4 s a ogni cambio di fase e ferma anche l'azione.
+  - *Ripresa:* se i Saggi sono già caduti, la run riprende dal trono.
+  - *Misure (bot, non giocatori):* partendo da 6/7 di integrità il profilo prudente arriva all'arena 41 volte su 70, con 3,9 punti in media, e vince 22 volte. Il profilo esperto, in run complete, arriva 18 volte su 22 con circa 7 punti su 9 e vince sempre.
+  - *Discesa (deciso: si mantiene):* scendendo al quarto livello si recuperano 2 punti di integrità, il caricatore torna pieno e la risonanza riparte dal minimo della run.
+
 ### Cutscene Pre- e Post-Boss (Direzione Pixel Art 2D, Zero Dialoghi Superflui)
 Tutte le cutscene rispettano l'estetica brutalista/editoriale: **poche battute o solo testi diegetici/dossier**, framing rigidi da 1 px, contrasto netto, palette shift verso il colore d'accento del bioma e transizioni basate sul "respiro" immobile del bersaglio. Durata breve (8–15 secondi) per non spezzare il ritmo roguelite.
 

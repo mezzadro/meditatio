@@ -1,6 +1,6 @@
 // Seeded floor generation. Each purpose has its own sub-seed, so play never shifts a later floor.
 const DIRS={n:[0,-1],s:[0,1],e:[1,0],w:[-1,0]},OPP={n:'s',s:'n',e:'w',w:'e'};
-const PATHLEN=[5,6,6,3];
+const PATHLEN=[5,6,6,5];
 function genLevel(seed,bi){
   for(let att=0;att<60;att++){const L=tryLevel(seed+':L'+bi+':'+att,bi);if(L)return L;}
   throw new Error('level generation failed '+seed);
@@ -27,7 +27,7 @@ function carve(rm,bi){
   const r=RNG(rm.seed+'grid');
   for(let t=0;t<40;t++){const cov=[];const put=(c,q)=>{if(c>1&&c<28&&q>2&&q<13&&!cov.some(o=>o.c===c&&o.r===q))cov.push({c,r:q,v:r.int(0,SP.cover[bi].length-1)});};
     const sym=(c,q)=>{put(c,q);put(29-c,q);put(c,15-q);put(29-c,15-q);};
-    if(rm.type==='core'){if(bi!==3){sym(5,4);sym(9,3);}else sym(3,4);}
+    if(rm.type==='core'){if(bi!==3){sym(5,4);sym(9,3);}else{sym(3,4);for(const o of cov)o.v=0;}}
     else if(rm.type==='shop')sym(4,4);
     else if(rm.type==='entry'||rm.type==='rest'||rm.type==='archive'){sym(r.int(4,7),r.int(4,5));}
     else{const kind=r.int(0,6);
@@ -52,8 +52,8 @@ const POOL=[ // [type,cost,minZone]
  [['moth',1,0],['stag',2,0],['pod',2,0],['pod',2,1]],
  [['rifle',2,0],['turret',2,0],['rifle',2,1],['tank',4,1]],
  [['clerk',1,0],['drone',2,0],['printer',2,1],['clerk',1,1]],
- [['guard',2,0],['eye',3,0],['exec',4,2]]];
-function encounter(rm,bi,phase,al){const r=RNG(rm.seed+'enc'+phase);let b=5+bi*1.3+rm.zone*1.7+(phase-1)*1.8;b*=1+.14*(al||0);const waves=r.chance(.35+rm.zone*.35)?2:1,out=[];b*=waves===2?1.55:1;
+ []]; // the last floor builds its own waves: encounterVault
+function encounter(rm,bi,phase,al){if(bi===3)return encounterVault(rm,al);const r=RNG(rm.seed+'enc'+phase);let b=5+bi*1.3+rm.zone*1.7+(phase-1)*1.8;b*=1+.14*(al||0);const waves=r.chance(.35+rm.zone*.35)?2:1,out=[];b*=waves===2?1.55:1;
   const pool=POOL[bi].filter(p=>rm.zone>=p[2]);
   for(let w=0;w<waves;w++){let k=b/waves,list=[],stat=0,guard=0;while(k>=1&&guard++<30){const p=r.pick(pool);if(p[1]>k+.5)continue;if((p[0]==='pod'||p[0]==='turret'||p[0]==='printer'||p[0]==='eye')&&stat++>=3)continue;
       const n=p[0]==='moth'?2:p[0]==='clerk'?2:1;for(let i=0;i<n;i++)list.push(p[0]);k-=p[1];}out.push(list);}

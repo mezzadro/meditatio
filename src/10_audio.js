@@ -9,6 +9,7 @@ const AU={ctx:null,init(){
   this.drone=[55,82.5,110.3].map((f,i)=>{const o=c.createOscillator(),q=c.createGain();o.type=i?'triangle':'sawtooth';o.frequency.value=f;q.gain.value=0;const l=c.createBiquadFilter();l.type='lowpass';l.frequency.value=220;o.connect(l);l.connect(q);q.connect(this.mus);o.start();return{o,q,l};});
   {const s=c.createBufferSource(),l=c.createBiquadFilter();this.rg=c.createGain();s.buffer=n;s.loop=true;l.type='bandpass';l.frequency.value=3400;l.Q.value=.5;this.rg.gain.value=0;s.connect(l);l.connect(this.rg);this.rg.connect(this.amb);s.start();}
   {const q=this.wg=c.createGain();q.gain.value=0;this.wo=[1,1.013].map(k=>{const o=c.createOscillator();o.frequency.value=1700*k;o.connect(q);o.start();return o;});q.connect(this.brt);}
+  {const q=this.hg=c.createGain(),l=c.createBiquadFilter();q.gain.value=0;l.type='lowpass';l.frequency.value=170;for(const f of[41.2,41.9,82.4,123.9]){const o=c.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(l);o.start();}l.connect(q);q.connect(this.amb);}
   this.vol();},
  // cutscene desk: rain bed, true silence, drone level, one drawn breath
  rain(v){if(this.ctx)this.rg.gain.setTargetAtTime(v,this.ctx.currentTime,.03);},
@@ -20,6 +21,7 @@ const AU={ctx:null,init(){
  vol(){if(!this.ctx)return;this.vm.gain.value=OPT.mute?0:(OPT.master/10)**2;this.mus.gain.value=this.amb.gain.value=this.lev('amb');this.sfx.gain.value=this.lev('sfx');this.brt.gain.value=this.lev('breath')*1.55;},
  // the Gaze: lock 0..1 raises a thin whine and, half way, takes the music out; -1 lets go
  gz:-1,gaze(l){l=l<0?-1:R(l*20)/20;if(!this.ctx||l===this.gz)return;this.gz=l;const t=this.ctx.currentTime;this.wg.gain.setTargetAtTime(l<0?0:.004+.03*l,t,.03);this.wo.forEach((o,i)=>o.frequency.setTargetAtTime((1700+1900*Math.max(0,l))*[1,1.013][i],t,.04));this.cutG.gain.setTargetAtTime(l>=.5?0:1,t,l>=.5?.008:.15);},
+ hv:0,sages(v){if(!this.ctx||v===this.hv)return;this.hv=v;this.hg.gain.setTargetAtTime(v*.16,this.ctx.currentTime,v?.5:.08);}, // the Sages' hum: low, level, never stopping while they sit
  cut0(d){if(!this.ctx)return;const q=this.duck.gain,t=this.ctx.currentTime;q.cancelScheduledValues(t);q.setValueAtTime(0,t);q.setValueAtTime(1,t+d);}, // zero-dB cut
  tone(f,t,o){const c=this.ctx;if(!c||c.state!=='running')return;o=o||{};const s=c.createOscillator(),q=c.createGain(),n=c.currentTime+(o.d||0);s.type=o.w||'square';
   s.frequency.setValueAtTime(f,n);if(o.to)s.frequency.exponentialRampToValueAtTime(Math.max(20,o.to),n+t);
@@ -88,6 +90,7 @@ const AU={ctx:null,init(){
    case'slump':N(.16,{f:320,to:90,v:.6});break;
    case'leafdown':N(.12,{f:1700,to:900,v:.12});break;
    case'rip':N(.09,{f:4600,v:.4});N(.24,{f:3600,to:1700,v:.4,d:.07});break;
+   case'gavel':N(.05,{f:700,v:.7,d:.42});T(82,.9,{to:41,v:.5,w:'sine',d:.42});T(123,.5,{to:82,v:.16,w:'square',d:.42});break;
    case'march':T(120,.05,{to:60,v:.1});break;
   }},
  scale:[[0,3,5,7,10],[0,1,5,7,8],[0,2,3,7,9],[0,1,4,7,11]],root:[55,49,58.27,51.91],
@@ -96,14 +99,16 @@ const AU={ctx:null,init(){
   const n=(d,o)=>rt*Math.pow(2,(sc[((d%5)+5)%5]+12*F(d/5)+(o||0)*12)/12);
   if(i===0){this.tone(rt,1.1,{m:1,v:.32,w:'sine'});}
   if(i===8){this.tone(rt*2,.7,{m:1,v:.2,w:'triangle',to:rt*1.98});if(m.fight)this.nz(.16,{m:1,f:180,v:.5,ft:'lowpass'});}
-  if(m.fight){
+  if(m.sages){ // no tune of their own: only the breath, and off-beat scraps from the places whose power you carry
+    for(const k of m.sages)if((i*5+m.bar*3+k*4)%16===2||(i*3+m.bar*7+k*5)%16===6)this.tone(this.root[k]*Math.pow(2,(this.scale[k][(i+m.bar)%5]+24)/12),.13,{m:1,d:.03+.05*k,v:.07,w:['triangle','square','sawtooth'][k]});
+  }else if(m.fight){
     if(i%4===0)this.tone(66,.1,{m:1,v:.3,to:36,w:'sine'});
     if(inten>0&&i%2===1)this.nz(.025,{m:1,f:7000,v:.05+.02*inten,ft:'highpass'});
     if(i%8===4)this.nz(.09,{m:1,f:1400,v:.13});
     const pat=[0,-1,0,2,-1,0,3,-1,1,-1,1,4,-1,3,2,-1][(i+m.bar*3)%16];
     if(pat>=0&&(inten>0||i%4===0))this.tone(n(pat,1),.16,{m:1,v:.08,w:b===0?'triangle':'square'});
   }
-  if(i%8===0&&(m.bar*7+i)%3===0)this.tone(n((m.bar*3+i/8)%7,3),1.8,{m:1,v:.045,w:'sine',a:.12});
+  if(!m.sages&&i%8===0&&(m.bar*7+i)%3===0)this.tone(n((m.bar*3+i/8)%7,3),1.8,{m:1,v:.045,w:'sine',a:.12});
   if(inten>1&&i===10)this.tone(n(1,2),1.2,{m:1,v:.035,w:'sawtooth',to:n(0,2)});
   const t=this.ctx.currentTime;this.drone.forEach((d,k)=>{d.o.frequency.setTargetAtTime(rt*[1,1.5,2.006][k],t,.4);d.q.gain.setTargetAtTime(m.menu?.05:.045+.015*inten,t,.5);d.l.frequency.setTargetAtTime(140+(i<8?i*22:(16-i)*22)+inten*50,t,.15);});
  },
