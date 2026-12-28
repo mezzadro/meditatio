@@ -1,7 +1,7 @@
 // Cutscenes. One clock `s` counts sixteenths of a breath: every picture and every cue hangs on it.
 // The live room is suspended while GS.cs exists; a finished scene stays on screen (done) until the next one opens.
 const CS={rx:240,ry:146,gc:null};
-const SCN=()=>[null,BASE,OFFICE][run.level]||null, csOn=id=>id!=='founders'&&id!=='climber'&&id!=='nomad'; // the forest lives in this file
+const SCN=()=>[null,BASE,OFFICE][run.level]||null, csOn=id=>id!=='founders'&&id!=='climber'&&id!=='nomad'&&id!=='diver'; // the forest lives in this file
 const csHas=k=>!CS.pv&&(META.cs||[]).includes(k);
 function csSeen(k){if(!CS.pv&&!csHas(k)){META.cs=(META.cs||[]).concat(k);saveMeta();}}
 function startPre(){

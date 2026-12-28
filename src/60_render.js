@@ -1,6 +1,6 @@
 // Presentation of the running level.
-const KEYN=()=>{if(inp.usePad)return{still:'LT',fire:'RT',dash:'A',use:'X',power:'Y',cycle:'R3',reload:'B',move:'STICK',pause:'START',map:'BACK'};const K=OPT.keys,n=a=>keyName(K[a][0]||K[a][1]),m=['up','left','down','right'].map(n);
-  return{still:n('still'),fire:n('fire'),dash:n('dash'),use:n('use'),power:n('power'),cycle:n('cycle'),reload:n('reload'),pause:'ESC',map:n('map'),move:m.every(q=>q.length===1)?m.join(''):m.join(' ').length<16?m.join(' '):T('keys4')};};
+const KEYN=()=>{if(inp.usePad)return{still:'LT',fire:'RT',dash:'A',use:'X',power:'Y',cycle:'R3',torch:'L3',reload:'B',move:'STICK',pause:'START',map:'BACK'};const K=OPT.keys,n=a=>keyName(K[a][0]||K[a][1]),m=['up','left','down','right'].map(n);
+  return{still:n('still'),fire:n('fire'),dash:n('dash'),use:n('use'),power:n('power'),cycle:n('cycle'),torch:n('torch'),reload:n('reload'),pause:'ESC',map:n('map'),move:m.every(q=>q.length===1)?m.join(''):m.join(' ').length<16?m.join(' '):T('keys4')};};
 function shadow(x,y,w,l){dDisc(x,y,w,P.K,l||9,w*.42);}
 function drawCover(o,B){const x=o.c*16+8-(o.dx||0)*16*(o.an||0),y=o.r*16+16-(o.dy||0)*16*(o.an||0),s=SP.cover[run.level][o.v%SP.cover[run.level].length];const j=o.mv&&BR.t>.6?((GS.t*24|0)%2):0;
   // tall cover thins to a screen when someone stands behind it
@@ -11,7 +11,7 @@ function longShadow(o,V){ // covers cast hard shadows away from the nucleus
 function agentGun(x,y,a,col){const ca=Math.cos(a),sa=Math.sin(a);for(let i=5;i<12;i++){g.fillStyle=P.K;g.fillRect(R(x+ca*i)-1,R(y+sa*i)-1,3,3);}for(let i=5;i<12;i++){g.fillStyle=col;g.fillRect(R(x+ca*i),R(y+sa*i),1,1);}}
 function animF(e,sp){const f=GS.phase>=3||rm.zone>=3?5:sp||9;return F(F((e.t||0)*f)/f*8);} // limited animation when the domain is total
 function drawEnemy(e,B){
-  const w=e.fl>0?P.W:null,jt=(rm.zone>=2||GS.phase>=3)&&F(GS.t*9+e.x)%5===0?1:0,x=e.x+jt,y=e.y,warn=!e.stun&&(e.type==='stag'?e.st===1:!['moth','guard','adept','reader'].includes(e.type)&&!(e.type==='clerk'&&GS.phase<2&&rm.zone<1)&&warning(e,e.type==='clerk'?2:1));
+  const w=e.fl>0?P.W:null,jt=(rm.zone>=2||GS.phase>=3)&&F(GS.t*9+e.x)%5===0?1:0,x=e.x+jt,y=e.y,warn=!e.stun&&(e.type==='stag'?e.st===1:!['moth','guard','adept','reader','fish','pike'].includes(e.type)&&!(e.type==='clerk'&&GS.phase<2&&rm.zone<1)&&warning(e,e.type==='clerk'?2:1));
   const hot=w||(warn&&F(GS.t*16)%2?B.hi:null),f=animF(e);
   switch(e.type){
    case'stag':{const m=e.st===2?2:e.st===3?0:f%2;if(e.st===1){const L0=Math.min(1,e.n/.4)*190;pxLine(x,y-3,x+Math.cos(e.a)*L0,y-3+Math.sin(e.a)*L0,B.hi,3,3,-GS.t*30);}dS(SP.stag[m],x+(e.st===1?(F(GS.t*30)%2):0),y+1,e.face<0,hot);break;}
@@ -24,6 +24,7 @@ function drawEnemy(e,B){
    case'printer':dS(SP.printer[e.burst>0?1:0],x,y+1,false,hot);break;
    case'wolf':case'rime':case'spire':case'frozen':drawFrost(e,B,w);break;
    case'spider':case'scorpion':case'snake':drawSand(e,B,w);break;
+   case'fish':case'jelly':case'pike':case'angler':case'siphon':drawDeep(e,B,w);break;
    case'eye':dC(SP.eye[warn||e.t%4>.2?0:1],x,y-14+Math.sin(e.t*2)*2,false,hot);break;
    case'adept':case'bender':case'reader':drawElite(e,B,hot);break;
    case'exec':case'guard':{const s=humC[e.type],a=Math.atan2(pl.y-e.y,pl.x-e.x),sd=Math.abs(Math.cos(a))>.6?1:Math.sin(a)>0?0:2,fr=e.aura>0?4:e.dsh>0?5:e.type==='guard'?(e.go?F(e.t*10)%4:0):F(e.t*8)%4;
@@ -47,7 +48,7 @@ function drawBullet(b,B){let x=b.x,y=b.y;const held=!!b.h;if(held){x+=F(GS.t*22+
 function drawHz(h,B){
   if(h.sh==='ring'){const q=h.t/h.l;pxRing(h.x,h.y,h.R*Math.sqrt(q),P.W,q>.5?3:1);return;}
   if(h.sh==='cloud'){const k=h.l-h.t<1?h.l-h.t:Math.min(1,h.t*3);dDisc(h.x+Math.sin(h.t*2)*2,h.y-2,h.r,B.hi,5*k,h.r*.75);dDisc(h.x-4,h.y-4,h.r*.6,B.lo,7*k,h.r*.45);return;}
-  if(h.sh==='rime'||h.sh==='slab')return drawCold(h);
+  if(h.sh==='rime'||h.sh==='slab')return drawCold(h);if(h.sh==='whirl')return drawWhirl(h);
   const q=clamp(h.t/h.warn,0,1),hot=h.k==='gaze'?P.W:B.hi;
   if(!h.done){
     if(h.sh==='c'){dDisc(h.x,h.y,h.r*q,hot,3+q*3,h.r*.75*q);pxRing(h.x,h.y,h.r,q>.8&&F(GS.t*20)%2?P.W:hot,2,h.r*.75);}
@@ -60,7 +61,7 @@ function drawHz(h,B){
     else{dDisc(h.x,h.y-3,h.r*(.7+u*.4),u<.3?P.W:B.hi,15*(1-u),h.r*.8);pxRing(h.x,h.y-2,h.r*(1+u*.4),P.W,2);}}
 }
 function drawBoss(b,B){const s=b.id==='founders'?SP.founders[b.i]:b.id==='hermit'?SP.hermitM:SP[b.id],open=bOpen(b),x=b.x,y=b.y+6;
-  if(b.id==='hermit')hermitSeat(x,y);else if(b.id==='soldier')crateSeat(x,y);else if(b.id==='manager')altarSeat(x,y);else if(b.id==='climber')iceSeat(x,y);else if(b.id==='nomad')sandSeat(x,y);else{g.fillStyle=P.K;g.fillRect(x-22,y-4,44,12);g.fillStyle=P.D4;g.fillRect(x-21,y-3,42,4);g.fillStyle=P.G;g.fillRect(x-21,y-3,42,1);g.fillStyle=P.D3;g.fillRect(x-21,y+1,42,6);g.fillStyle=B.hi;g.fillRect(x-21,y+1,42,1);}
+  if(b.id==='hermit')hermitSeat(x,y);else if(b.id==='soldier')crateSeat(x,y);else if(b.id==='manager')altarSeat(x,y);else if(b.id==='climber')iceSeat(x,y);else if(b.id==='nomad')sandSeat(x,y);else if(b.id==='diver')reefSeat(x,y);else{g.fillStyle=P.K;g.fillRect(x-22,y-4,44,12);g.fillStyle=P.D4;g.fillRect(x-21,y-3,42,4);g.fillStyle=P.G;g.fillRect(x-21,y-3,42,1);g.fillStyle=P.D3;g.fillRect(x-21,y+1,42,6);g.fillStyle=B.hi;g.fillRect(x-21,y+1,42,1);}
   if(b.gone)return;const f=GS.over||b.dead?0:(bT(b)<.5?0:1);if(b.dead){dS(s[1],x,y,false,P.D2);return;}
   dS(s[f],x,y,false,b.fl>0?P.W:null);
   if(!GS.over){if(!open){const q=bT(b)*2;pxRing(x,y-19,38,P.W,2);pxRing(x,y-19,38-q*4,B.hi,4);}else{const q=(bT(b)-.5)*2;pxRing(x,y-19,26+q*16,B.hi,5);}}
@@ -73,7 +74,7 @@ function drawPlay(){if(GS.cs)return drawCS();
   // third notch: the room leans toward the accent, under everything that moves
   if(OPT.corrupt&&!GS.deadT&&resK()>2){dRect(0,0,W,RH,B.lo,5+(BR.open?2:0));dRect(0,0,W,RH,B.hi,1);}
   // breath made visible around the nucleus
-  drawShade();drawTrails();drawSages(B);drawSummitArena(B);
+  drawShade();drawTrails();drawSages(B);drawSummitArena(B);drawWater();drawDeepArena(B);
   if(rm.type==='core'&&!GS.thr&&run.level!==LAST){const t=BR.t<.5?BR.t*2:2-BR.t*2;for(const b of bosses)if(!b.dead){dDisc(b.x,b.y,50+t*50+GS.bp*10,B.lo,3+GS.bp,(50+t*50+GS.bp*10)*.75);dDisc(b.x,b.y,30+t*24,B.hi,1+GS.bp,(30+t*24)*.75);}}
   if(GS.belt){const[dx,dy]=GS.belt,o=(GS.t*30)%32;g.fillStyle=B.lo;for(let y=48;y<224;y+=32)for(let x=16;x<464;x+=32){let X=x+(dx?Math.sign(dx)*o:0),Y=y+(dy?Math.sign(dy)*o:0);X=16+((X-16)%448+448)%448;Y=32+((Y-32)%192+192)%192;for(let i=0;i<4;i++){if(dx){g.fillRect(R(X+(dx>0?i:-i)),R(Y+i),2,1);g.fillRect(R(X+(dx>0?i:-i)),R(Y+7-i),2,1);}else{g.fillRect(R(X+i),R(Y+(dy>0?i:-i)),1,2);g.fillRect(R(X+7-i),R(Y+(dy>0?i:-i)),1,2);}}}}
   drawDoors(B);
@@ -95,15 +96,15 @@ function drawPlay(){if(GS.cs)return drawCS();
   for(const h of hz)if(h.done&&(h.k==='root'||h.k==='light'||h.k==='gaze'))list.push([h.y,()=>drawHz(h,B)]);
   if(GS.trunks&&bosses.length&&!GS.over)for(const t of GS.trunks){const x=240+Math.cos(t.a)*68,y=134+Math.sin(t.a)*54;list.push([y+4,()=>{dDisc(x,y+4,24,P.K,8,9);dC(rot(SP.trunk,Math.atan2(Math.sin(t.a)*54,Math.cos(t.a)*68)),x,y-3);}]);}
   if(GS.mir)list.push([GS.mir.y,()=>drawMirage(GS.mir)]);if(GS.camel&&!GS.mounted)list.push([GS.camel.y,()=>drawCamel(GS.camel.x,GS.camel.y,GS.camel.fl,2)]);
-  if(!GS.deadT||GS.deadT<.3)list.push([p.y,()=>{if(GS.mounted)return drawRider(p);if(p.inv>0&&p.hitF<=0&&p.dash<=0&&F(GS.t*18)%2)return;const f=p.still?4:p.dash>0?5:p.moving?F(p.walk)%4:0,s=humC.agent[p.dir][f],j=resK()>1&&F(GS.t*11)%3===0?1:0,a=Math.atan2(p.ay-(p.y-9),p.ax-p.x);if(!p.still&&p.dir===2&&!GS.thr)agentGun(p.x,p.y-8,a,P.S);dS(s,p.x+j,p.y+1,p.fl,p.hitF>0?'#C53030':null);if(run.leaf&&p.dash<=0){const q=collar(p);drawLeaf(q[0]+j,q[1]+(p.moving&&f%2?1:0),p.fl);}if(run.sheet&&p.dash<=0)pocketSlip({x:p.x+j,y:p.y,dir:p.dir,fl:p.fl},p.moving&&f%2?1:0);if(run.rime&&p.dash<=0)drawRime(p,j);if(run.dune&&p.dash<=0)drawDune(p,j);if(run.shell&&p.dash<=0){const q=shoulder(p);drawCasing(q[0],q[1]+R(Math.sin(GS.t*3)),false);}if(!p.still&&p.dir!==2&&p.dash<=0&&!GS.thr)agentGun(p.x,p.y-8,a,P.S);if(p.gun>0){const c=Math.cos(a),q=Math.sin(a);dDisc(p.x+c*14,p.y-8+q*14,4,P.W,16);}if(p.hand){pxRing(p.x,p.y-9,13,'#D99B26',2);}}]);
+  if(!GS.deadT||GS.deadT<.3)list.push([p.y,()=>{if(GS.mounted)return drawRider(p);if(p.inv>0&&p.hitF<=0&&p.dash<=0&&F(GS.t*18)%2)return;const f=p.still?4:p.dash>0?5:p.moving?F(p.walk)%4:0,s=humC.agent[p.dir][f],j=resK()>1&&F(GS.t*11)%3===0?1:0,a=Math.atan2(p.ay-(p.y-9),p.ax-p.x);if(!p.still&&p.dir===2&&!GS.thr)agentGun(p.x,p.y-8,a,P.S);dS(s,p.x+j,p.y+1,p.fl,p.hitF>0?'#C53030':null);if(onDeep()&&!roofed())drawHelm(p,j);if(run.leaf&&p.dash<=0){const q=collar(p);drawLeaf(q[0]+j,q[1]+(p.moving&&f%2?1:0),p.fl);}if(run.sheet&&p.dash<=0)pocketSlip({x:p.x+j,y:p.y,dir:p.dir,fl:p.fl},p.moving&&f%2?1:0);if(run.rime&&p.dash<=0)drawRime(p,j);if(run.dune&&p.dash<=0)drawDune(p,j);if(run.tide&&p.dash<=0&&!onDeep())drawTide(p,j);if(run.shell&&p.dash<=0){const q=shoulder(p);drawCasing(q[0],q[1]+R(Math.sin(GS.t*3)),false);}if(!p.still&&p.dir!==2&&p.dash<=0&&!GS.thr)agentGun(p.x,p.y-8,a,P.S);if(p.gun>0){const c=Math.cos(a),q=Math.sin(a);dDisc(p.x+c*14,p.y-8+q*14,4,P.W,16);}if(p.hand){pxRing(p.x,p.y-9,13,'#D99B26',2);}}]);
   else list.push([p.y,()=>{dDisc(p.x,p.y,16,P.K,14,6);g.fillStyle=P.D2;g.fillRect(R(p.x)-9,R(p.y)-4,18,5);g.fillStyle=P.W;g.fillRect(R(p.x)+5,R(p.y)-5,5,5);g.fillStyle=P.K;g.fillRect(R(p.x)+7,R(p.y)-4,1,2);}]);
   for(const e of ents)if(!e.under)shadow(e.x,e.y,e.type==='tank'?14:e.type==='stag'?12:7,e.fly?6:9);if(!GS.deadT)shadow(p.x,p.y,7);
   list.sort((a,b)=>a[0]-b[0]);for(const q of list)q[1]();
   for(const q of parts){if(q.ghost){if(F(q.t*60)%2)dS(q.ghost,q.x,q.y+1,q.fl,P.D4);}else{g.fillStyle=q.c;g.fillRect(R(q.x),R(q.y),q.s,q.s);}}
   if(GS.black>0){const l=F(GS.black*13);if(l>0){g.fillStyle=dith(P.K,l);const r=62,cy=R(p.y-8),cx=R(p.x);for(let y=0;y<RH;y++){const d=y-cy;if(Math.abs(d)>=r)g.fillRect(0,y,W,1);else{const w=F(Math.sqrt(r*r-d*d));g.fillRect(0,y,cx-w,1);g.fillRect(cx+w,y,W-cx-w,1);}}for(const e of ents){g.fillStyle=B.hi;g.fillRect(R(e.x)-3,R(e.y-e.ch),2,2);g.fillRect(R(e.x)+2,R(e.y-e.ch),2,2);}}}
-  drawSnow();drawStorm(B);
+  drawSnow();drawStorm(B);drawDark(B);
   for(const b of bul)drawBullet(b,B);
-  drawEliteCues();drawFrostCues();drawSandCues();drawSageLabels(B);
+  drawEliteCues();drawFrostCues();drawSandCues();drawDeepCues();drawSageLabels(B);
   if(GS.gaze)drawGaze(GS.gaze,B);
   for(const q of texts){const w=tw(q.s);dRect(q.x-w/2-2,q.y-2,w+4,11,P.K,12);txt(q.s,q.x,q.y,q.c,1);}
   // crosshair

@@ -18,6 +18,7 @@ window.BOT={
     let inH=false;for(const h of hz)if((h.sh==='c'||h.sh==='r')&&!h.done&&h.k!=='snow'){const cx=h.sh==='c'?h.x:h.x+h.w/2,cy=h.sh==='c'?h.y:h.y+h.h/2;if(inHz(h,p.x,p.y)||Math.hypot(p.x-cx,p.y-cy)<(h.r||30)+5){inH=true;mx+=(p.x-cx||1)/8;my+=(p.y-cy||1)/8;}}
     {const sn=hz.filter(h=>h.k==='snow'&&!h.done&&h.t>.45);if(sn.length){const l=[0,1,2,3].find(i=>!sn.some(h=>(h.y-32)/48===i)),y=56+l*48;if(Math.abs(p.y-y)>12){const v=this.nav(p.x,y),m=Math.hypot(...v)||1;mx=mx*.4+v[0]/m*2;my=v[1]/m*2.5;}else my*=.3;}} // walks to the lane left clear
     if(onDesert()&&pol.shade!==0&&(this.hot=p.thermalExposure>(this.hot?.12:.5))){let b=null,m=1e9;for(const o of covers){const[bx,by]=shadeAt(o),a=sunA();for(const l of[18,34]){const x=bx+Math.cos(a)*l,y=by+Math.sin(a)*l*SHADE.sq,d=dist(x,y,p.x,p.y);if(d<m&&x>26&&x<454&&y>46&&y<216&&!solid(x,y-3)){m=d;b=[x,y];}}}if(b&&m>5){const v=this.nav(...b),k=Math.hypot(...v)||1;mx=mx*.45+v[0]/k*1.3;my=my*.45+v[1]/k*1.3;}} // cools down in the shade
+    if(canTorch()){const w=pol.torch!==0;this.set('torch',!BIND.torch.some(c=>inp.k[c])&&p.torchActive!==w);}
     if(p.x<50)mx+=1.2;if(p.x>430)mx-=1.2;if(p.y<62)my+=1.2;if(p.y>206)my-=1.2;
     if(GS.tut)near=bul.some(b=>b.o==='e'&&dist(b.x,b.y,p.x,p.y-9)<44)?3:0;
     if(pol.wobble&&rnd()<pol.wobble){mx=-mx;}

@@ -45,7 +45,7 @@
     - *Contagio:* assorbire una connessione porta +30 nel piano successivo e, per il resto della partita, la barra non scende più sotto 8 per ogni connessione assorbita, fino a 32: oltre, lo Sguardo non potrebbe più chiudersi.
     - *`P_eff`:* negli scontri fuori dalla periferia la barra sale di 3 al secondo fino a un livello che dipende da vicinanza al nucleo e fase, al massimo il 35%. Da sola questa fonte non chiama mai lo Sguardo.
     - *Decadimento:* 1,5 s di pausa, poi 4 al secondo in scontro e 14 a stanza ripulita. Durante lo Sguardo il calo passivo si ferma: valgono solo le azioni elencate sotto *Lo Sguardo*.
-    - *Poteri:* i poteri presi dai Meditanti convivono in `acquiredPowers[]`; `activePowerIndex` indica quello in mano. Ognuno ha cariche e ricarica proprie: Radici 2 cariche, 5 s l'una; Spinta 1, 6 s; Protocollo 1, 9 s; Gelo 1, 7 s; Miraggio 1, 8 s. Il costo in risonanza non cambia. `Q` usa quello in mano, rotella o `C` lo cambiano, i tasti da `1` a `5` usano direttamente quello in quella posizione. Valori in `PWR`, `src/50_game.js`.
+    - *Poteri:* i poteri presi dai Meditanti convivono in `acquiredPowers[]`; `activePowerIndex` indica quello in mano. Ognuno ha cariche e ricarica proprie: Radici 2 cariche, 5 s l'una; Spinta 1, 6 s; Protocollo 1, 9 s; Gelo 1, 7 s; Miraggio 1, 8 s; Gorgo 1, 9 s. Il costo in risonanza non cambia. `Q` usa quello in mano, rotella o `C` lo cambiano, i tasti da `1` a `6` usano direttamente quello in quella posizione. Valori in `PWR`, `src/50_game.js`.
     - *Lo Sguardo:* si apre a 100 e resta almeno 6 s. Si chiude solo sotto 40, e aspettare allo scoperto non abbassa la barra.
       - *Aggancio:* finché la linea tra occhio e agente è libera, l'aggancio si completa in 1,15 s. La cornice precede chi corre dritto di 0,42 s.
       - *Colpo:* ad aggancio completo la cornice si ferma per 0,42 s, poi colpisce: 1 danno a chi è dentro, nemici compresi.
@@ -100,14 +100,14 @@
    - *Soglia-Nucleo/Fase 3:* architettura riconfigurata come catena di montaggio/espulsione.
 
 ### Boss Fight Aggiuntive — Meditanti Fuori Rotta (Vetta, Deserto, Fondale)
-*Stato: Vetta e Deserto realizzati; Fondale progettato, non ancora nel codice. I suoi numeri e colori sono valori di partenza, da provare.*
+*Stato: Vetta, Deserto e Fondale realizzati. Mancano le loro cutscene.*
 
 Tre meditanti isolati, lontani da ogni struttura. Ognuno ha un piano proprio, con le stesse regole degli altri: tre fasi, gradiente di prossimità, bersaglio immobile nel Nucleo. Cambia una cosa sola per piano: come ci si muove, dove si può sostare, quanto si vede.
 
 - **Posto nella run (deciso):** sono tappe obbligatorie, presenti in ogni run. *Fuori rotta* descrive i meditanti, lontani da ogni struttura, non il percorso.
   - *Ordine (deciso):* Foresta → Vetta → Deserto → Fondale → Base → Ufficio → Tre Saggi. Prima i paesaggi naturali, poi i luoghi costruiti dall'uomo. L'Ufficio resta l'ultimo prima dell'ascensore, quindi il primo finale e la discesa dai Saggi funzionano come oggi.
-  - *Oggi nel gioco:* Foresta → Vetta → Deserto → Base → Ufficio → Tre Saggi. Il Fondale entra quando è pronto.
   - *Durata:* la run passa da tre a sei piani prima dell'ascensore. Difficoltà, monete, cure e potenziamenti vanno ritarati sull'intero percorso; se risulta troppo lunga, si accorciano le stanze di ogni piano, non i boss.
+  - *Misura (bot, non giocatori):* 14 run intere con il profilo prudente, tutti e sette i piani: 12 arrivano ai Saggi e li battono, in 22–25 minuti.
 
 #### 1. Vetta Innevata — Il Meditante della Cima (`#5B7C99` + `#BFE3F0`)
 - **Contesto:** ha finito la scalata e non è più sceso. Si sale verso di lui tra neve compatta e lastre di ghiaccio, sempre più estese vicino al Nucleo.
@@ -181,11 +181,23 @@ Tre meditanti isolati, lontani da ogni struttura. Ognuno ha un piano proprio, co
   - *Fase 1:* il respiro inverte la corrente.
   - *Fase 2:* le luci della stanza si spengono a turno.
   - *Fase 3:* buio quasi totale. Gli attacchi si leggono dai lumi anche a torcia spenta.
+- **Potere, il Gorgo:** un vortice nel punto mirato attira i nemici e inghiotte i loro proiettili. Nemici fissi, Meditanti e colpi dell'agente non ne risentono.
+- **Nel gioco:** regole e valori in `src/59_deep.js`.
+  - *Corrente:* una direzione per stanza, 18 px al secondo; non agisce durante lo scatto, nel rifugio e al banco. Nel Nucleo il Meditante attira e respinge l'acqua a ogni respiro, fino a 28 px al secondo; in fase 3 scende a 16.
+  - *Buio:* cerchio visibile di 128 px nella fascia intermedia e di 60 nell'abisso. Restano sempre in vista proiettili, segni a terra, porte aperte, anello del boss, lumi e occhi dei nemici.
+  - *Torcia:* tasto `T` o `L3`, cono di 235 px. A torcia spenta anche la vampata dello sparo tradisce la posizione, al massimo una volta ogni 0,9 s. Un anello grigio mostra dove le creature credono che sia l'agente.
+  - *Superficie:* Pesce (gira in banco; quando uno punta, gli altri lo seguono), Medusa (lenta, anello di bolle).
+  - *Intermedia:* Luccio (carica in linea retta, si stordisce contro le coperture), Medusa.
+  - *Abisso:* Pescatrice (ventaglio di bolle), Sifonoforo (fermo, raffica in linea). Mirano alla luce; i loro lumi vanno e vengono, ma restano accesi quando stanno per colpire.
+  - *Boss:* vita 165. In fase 2 si spegne una lampada su quattro a turno, annunciata dal suo sfarfallio, e una Pescatrice esce dal quadrante buio.
+  - *Gorgo:* 1 carica, 9 s di ricarica, 25 di risonanza, dura 2,5 s, raggio 66 px.
+  - *Misura (bot, non giocatori):* piano superato 24 volte su 30 con la torcia sempre accesa, 28 su 30 sempre spenta, 0 su 10 senza mai fermarsi. Il bot non soffre il buio: misura solo il prezzo della luce.
+  - *Cutscene:* nessuna per ora.
 
 #### Regole comuni e integrazione tecnica (JS/Canvas + Web Audio)
 - **Leggibilità:** neve, sabbia e buio stanno sotto proiettili, telegraph e HUD, che restano sempre visibili. Le scene più fitte non superano due pressioni ambientali insieme.
 - **Rendering:** `480×270`, *integer scaling* e *Bayer dithering* a livelli; nessun *blur*. Il gioco oggi disegna solo in Canvas 2D: la maschera si può fare con i retini già in uso e WebGL non è necessario.
-- **Audio:** vento, sabbia e acqua sul bus ambientale. L'effetto ovattato del fondale non usa il *lowpass* della musica, che segnala già le soglie di `resonance`. I suoni di avviso restano puliti.
+- **Audio:** vento, sabbia e acqua sul bus ambientale. Per ora il fondale ha solo un rumore d'acqua basso; un eventuale effetto ovattato non userà il *lowpass* della musica, che segnala già le soglie di `resonance`. I suoni di avviso restano puliti.
 - **Parametri del piano:** letti dal loop a ogni passo. Negli altri piani valgono i valori neutri, quindi nulla cambia.
 
   | Parametro | Neutro | Da dove viene | Si salva? |
@@ -196,11 +208,11 @@ Tre meditanti isolati, lontani da ogni struttura. Ognuno ha un piano proprio, co
   | `depthFactor` | 0 | distanza della stanza dal Nucleo | no |
   | `torchActive` | `false` | scelta del giocatore | sì |
 
-- **Salvataggio:** in `run.floor` bastano `thermalExposure`, `torchActive` e `mounted` (in sella o no), campi nuovi con un valore predefinito. `thermalExposure` e `mounted` ci sono già.
+- **Salvataggio:** in `run.floor` bastano `thermalExposure`, `torchActive` e `mounted` (in sella o no), campi nuovi con un valore predefinito. Ci sono tutti e tre.
   - *Piani:* `run.level` resta l'identificativo del piano. Foresta, Base, Ufficio e Saggi tengono 0, 1, 2 e 3; Vetta, Deserto e Fondale prendono 4, 5 e 6. L'ordine sta in una tabella a parte, così le run già salvate restano valide.
-  - *Record:* `meta.best` conta i piani superati e cambia scala a ogni piano aggiunto: `SAVE_VERSION` 5 per la Vetta e 6 per il Deserto, ognuno con il suo passo di `migrateSave`. Ne servirà uno anche per il Fondale.
+  - *Record:* `meta.best` conta i piani superati e cambia scala a ogni piano aggiunto: `SAVE_VERSION` 5 per la Vetta, 6 per il Deserto e 7 per il Fondale, ognuno con il suo passo di `migrateSave`.
   - *Nel gioco:* l'ordine è `ORDER` in `src/00_core.js`, la difficoltà delle stanze `HARD` in `src/40_level.js`.
-- **Da decidere:** quale potere si ottiene dal Fondale, e le cutscene dei tre piani.
+- **Da decidere:** le cutscene dei tre piani.
 
 ### Endgame — Il Livello dei Tre Saggi (`#E2C799` su `#0A0A0C`)
 *Stato: realizzato. I valori in uso sono in «Nel gioco», in fondo alla sezione.*
@@ -241,7 +253,7 @@ Tre meditanti isolati, lontani da ogni struttura. Ognuno ha un piano proprio, co
   - *Lettore (lettura di linea):* linea tratteggiata per 1,15 s, poi ferma per 0,4 s, poi un colpo rapido lungo la linea. Mira dove l'agente sta andando.
   - *Annuncio:* al primo incontro di ogni piano una scritta dà nome e risposta; una targhetta sopra la testa distingue i tre élite.
   - *Recupero:* un solo uso del rifugio; niente medicazione garantita dopo gli scontri (32% di probabilità).
-  - *Arena:* 3 s sigillata, poi *Protocollo I* con un Saggio che presiede a turno, ogni due respiri: *Convocazione* (un custode alla volta e un anello lento), *Verifica* (3 colpi che inseguono), *Sanzione* (5 segni a terra, a croce). *Protocollo II*, con due Saggi che presiedono, parte alla prima caduta o sotto il 55% della vita totale. Vita 108 ciascuno, circa la metà se tutti i bersagli della run sono stati risparmiati; ogni colpo toglie al massimo 1 punto.
+  - *Arena:* 3 s sigillata, poi *Protocollo I* con un Saggio che presiede a turno, ogni due respiri: *Convocazione* (un custode alla volta e un anello lento), *Verifica* (3 colpi che inseguono), *Sanzione* (5 segni a terra, a croce). *Protocollo II*, con due Saggi che presiedono, parte alla prima caduta o sotto il 55% della vita totale. Vita 126 ciascuno, circa la metà se tutti i bersagli della run sono stati risparmiati; ogni colpo toglie al massimo 1 punto.
   - *Regia:* il *hum* suona solo nell'arena e tace in pausa; lo *Zero-DB Cut* dura 0,4 s a ogni cambio di fase e ferma anche l'azione.
   - *Ripresa:* se i Saggi sono già caduti, la run riprende dal trono.
   - *Misure (bot, non giocatori):* partendo da 6/7 di integrità il profilo prudente arriva all'arena 41 volte su 70, con 3,9 punti in media, e vince 22 volte. Il profilo esperto, in run complete, arriva 18 volte su 22 con circa 7 punti su 9 e vince sempre.

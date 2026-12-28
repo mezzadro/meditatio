@@ -1,7 +1,7 @@
 // Seeded floor generation. Each purpose has its own sub-seed, so play never shifts a later floor.
 const DIRS={n:[0,-1],s:[0,1],e:[1,0],w:[-1,0]},OPP={n:'s',s:'n',e:'w',w:'e'};
-const PATHLEN=[5,6,6,5,5,5];
-const HARD=[0,2.4,3.6,0,1.4,1.2]; // difficulty of a floor's rooms, apart from its id: later stops meet an agent with one more exhibit and one more heart
+const PATHLEN=[5,6,6,5,5,5,5];
+const HARD=[0,2.4,3.6,0,1.4,1.2,1.4]; // difficulty of a floor's rooms, apart from its id: later stops meet an agent with one more exhibit and one more heart
 function genLevel(seed,bi){
   for(let att=0;att<60;att++){const L=tryLevel(seed+':L'+bi+':'+att,bi);if(L)return L;}
   throw new Error('level generation failed '+seed);
@@ -20,6 +20,7 @@ function tryLevel(seed,bi){
     if(!c.length)return null;const{p,o}=c[0],d=o[0],s=add(p.x+DIRS[d][0],p.y+DIRS[d][1],kd,kd==='shop'?0:Math.min(p.zone,2));p.doors[d]=s.k;s.doors[OPP[d]]=p.k;s.toCore=OPP[d];}
   path[Math.max(1,n-2)].gift=true; // one relic is always on the main route
   if(bi===0)path[1].gift=true;
+  if(bi===6){path.forEach((p,i)=>p.depth=i/n);for(const k in rooms){const s=rooms[k];if(s.depth===undefined)s.depth=rooms[s.doors[s.toCore]].depth;}} // how far down: decides light and fauna
   for(const k in rooms){carve(rooms[k],bi);if(bi===4)carveIce(rooms[k]);}
   return{seed,bi,rooms,path:path.map(p=>p.k),cur:path[0].k,core:path[n].k};
 }
@@ -56,9 +57,10 @@ const POOL=[ // [type,cost,minZone]
  [['clerk',1,0],['drone',2,0],['printer',2,1],['clerk',1,1]],
  [], // the last floor builds its own waves: encounterVault
  [['wolf',1.5,0],['rime',2,0],['spire',2,0],['frozen',4,1]],
- [['spider',1.5,0],['scorpion',2,0],['snake',2,0],['spider',1.5,1]]];
+ [['spider',1.5,0],['scorpion',2,0],['snake',2,0],['spider',1.5,1]],
+ [['fish',1.5,0,1],['jelly',2,0,1],['pike',2,1,1],['pike',2,1,1],['angler',2.5,2],['siphon',2,2]]]; // [..,maxZone]: the fauna changes with the band
 function encounter(rm,bi,phase,al){if(bi===3)return encounterVault(rm,al);const r=RNG(rm.seed+'enc'+phase);let b=5+HARD[bi]*1.3+rm.zone*1.7+(phase-1)*1.8;b*=1+.14*(al||0);const waves=r.chance(.35+rm.zone*.35)?2:1,out=[];b*=waves===2?1.55:1;
-  const pool=POOL[bi].filter(p=>rm.zone>=p[2]);
-  for(let w=0;w<waves;w++){let k=b/waves,list=[],stat=0,guard=0;while(k>=1&&guard++<30){const p=r.pick(pool);if(p[1]>k+.5)continue;if((p[0]==='pod'||p[0]==='turret'||p[0]==='printer'||p[0]==='eye'||p[0]==='spire'||p[0]==='scorpion')&&stat++>=3)continue;
-      const n=p[0]==='moth'?2:p[0]==='clerk'?2:1;for(let i=0;i<n;i++)list.push(p[0]);k-=p[1];}out.push(list);}
+  const pool=POOL[bi].filter(p=>rm.zone>=p[2]&&rm.zone<=(p[3]===undefined?9:p[3]));
+  for(let w=0;w<waves;w++){let k=b/waves,list=[],stat=0,guard=0;while(k>=1&&guard++<30){const p=r.pick(pool);if(p[1]>k+.5)continue;if((p[0]==='pod'||p[0]==='turret'||p[0]==='printer'||p[0]==='eye'||p[0]==='spire'||p[0]==='scorpion'||p[0]==='siphon')&&stat++>=3)continue;
+      const n=p[0]==='moth'?2:p[0]==='clerk'?2:p[0]==='fish'?3:1;for(let i=0;i<n;i++)list.push(p[0]);k-=p[1];}out.push(list);}
   return out;}

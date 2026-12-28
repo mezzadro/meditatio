@@ -11,9 +11,10 @@ const BIOMES=[
   {id:'office',lo:'#2B6CB0',hi:'#C53030',lo2:'#1B3654',fl:'#3C3D44',fl2:'#46474F',boss:'manager'},
   {id:'vault', lo:'#8C7A58',hi:'#E2C799',lo2:'#3B342A',fl:'#1E1D21',fl2:'#26242A',boss:'founders'},
   {id:'summit',lo:'#5B7C99',hi:'#BFE3F0',lo2:'#33475A',fl:'#3A3F46',fl2:'#454B53',boss:'climber'},
-  {id:'desert',lo:'#9C4A2F',hi:'#F0A04B',lo2:'#5A2C1E',fl:'#4A3F38',fl2:'#54473E',boss:'nomad'}];
+  {id:'desert',lo:'#9C4A2F',hi:'#F0A04B',lo2:'#5A2C1E',fl:'#4A3F38',fl2:'#54473E',boss:'nomad'},
+  {id:'deep',lo:'#12405C',hi:'#4FD1C5',lo2:'#0B2233',fl:'#2A3840',fl2:'#32424B',boss:'diver'}];
 // `run.level` is a floor's identity and never changes meaning; ORDER is the road through them. A new floor gets the next id and a place here.
-const ORDER=[0,4,5,1,2,3],LAST=3,MAINS=ORDER.length-1,posOf=l=>ORDER.indexOf(l);
+const ORDER=[0,4,5,6,1,2,3],LAST=3,MAINS=ORDER.length-1,posOf=l=>ORDER.indexOf(l);
 
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, dist=(ax,ay,bx,by)=>Math.hypot(ax-bx,ay-by);
 const R=Math.round, F=Math.floor, TAU=Math.PI*2;
@@ -81,9 +82,9 @@ const Store={get(k,d){try{const v=localStorage.getItem('meditatio.'+k);return v?
   set(k,v){try{localStorage.setItem('meditatio.'+k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem('meditatio.'+k);}catch(e){}},
   raw(k){try{return localStorage.getItem('meditatio.'+k);}catch(e){return null;}},backup(k,raw){try{localStorage.setItem('meditatio.backup.'+k,raw);return true;}catch(e){return false;}}};
 // ---- Settings: their own key, outside progress and runs. Old `opt` preferences are carried over once and left in place.
-const ACTS=['up','down','left','right','dash','fire','still','use','reload','power','cycle','slot1','slot2','slot3','slot4','slot5','map','pause','mute'];
+const ACTS=['up','down','left','right','dash','fire','still','use','reload','power','cycle','slot1','slot2','slot3','slot4','slot5','slot6','torch','map','pause','mute'];
 const DEFAULT_KEYS={up:['KeyW','ArrowUp'],down:['KeyS','ArrowDown'],left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],dash:['ShiftLeft','KeyK'],fire:['Mouse0','KeyJ'],still:['Space','Mouse2'],use:['KeyE','Enter'],
-  reload:['KeyR',''],power:['KeyQ','KeyF'],cycle:['KeyC',''],slot1:['Digit1',''],slot2:['Digit2',''],slot3:['Digit3',''],slot4:['Digit4',''],slot5:['Digit5',''],map:['Tab','KeyM'],pause:['KeyP',''],mute:['KeyN','']};
+  reload:['KeyR',''],power:['KeyQ','KeyF'],cycle:['KeyC',''],slot1:['Digit1',''],slot2:['Digit2',''],slot3:['Digit3',''],slot4:['Digit4',''],slot5:['Digit5',''],slot6:['Digit6',''],torch:['KeyT',''],map:['Tab','KeyM'],pause:['KeyP',''],mute:['KeyN','']};
 const DEFAULT_SETTINGS={settingsVersion:1,scale:'auto',scan:false,corrupt:true,flash:true,shake:100,master:10,sfx:8,amb:6,breath:8,mute:false,assist:false,lang:(navigator.language||'en').toLowerCase().startsWith('it')?'it':'en'};
 function loadSettings(){const o=Object.assign({},DEFAULT_SETTINGS),K={};let s=Store.get('settingsState',null);
   if(!s||typeof s!=='object'){const q=Store.get('opt',null);s={};if(q&&typeof q==='object'){for(const k of['corrupt','flash','assist','lang','sfx'])s[k]=q[k];s.amb=q.music;s.shake=q.shake===false?0:100;s.scale=q.fill?'fit':'auto';if(q.music===0&&q.sfx===0){s.mute=true;s.amb=q._m;s.sfx=q._s;}}}
@@ -98,7 +99,7 @@ const OPT=loadSettings();
 const saveOpt=()=>Store.set('settingsState',OPT);
 
 // ---- Input: keyboard (physical keys), mouse, gamepad ---------------------------
-const PADS={fire:['Pad7','Pad5'],still:['Pad6','Pad4'],dash:['Pad0'],use:['Pad2'],power:['Pad3'],cycle:['Pad11'],reload:['Pad1'],pause:['Pad9'],map:['Pad8']};
+const PADS={fire:['Pad7','Pad5'],still:['Pad6','Pad4'],dash:['Pad0'],use:['Pad2'],power:['Pad3'],cycle:['Pad11'],reload:['Pad1'],torch:['Pad10'],pause:['Pad9'],map:['Pad8']};
 const BIND={};
 // Game actions follow the player's keys. Menus always keep arrows, Enter and Esc, so no choice of keys can lock anyone out.
 function rebind(){for(const a of ACTS)BIND[a]=OPT.keys[a].filter(c=>c).concat(PADS[a]||[]);BIND.pause.push('Escape');BIND.back=['Escape','Pad1'];

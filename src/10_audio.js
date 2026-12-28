@@ -63,6 +63,10 @@ const AU={ctx:null,init(){
    case'sting':N(.07,{f:3400,to:1500,v:.22});T(720,.09,{to:210,v:.1,w:'sawtooth'});break;
    case'camel':T(150,.42,{to:92,v:.13,w:'sawtooth',a:.05});N(.3,{f:420,v:.08,a:.08});break;
    case'mirage':T(784,.6,{to:760,v:.07,w:'sine',a:.05});T(791,.7,{to:820,v:.06,w:'sine',a:.05});N(.4,{f:3600,v:.05,a:.1});break;
+   case'bubble':T(190,.13,{to:520,v:.1,w:'sine'});T(260,.1,{to:640,v:.06,w:'sine',d:.06});N(.07,{f:700,v:.07});break;
+   case'torch':N(.02,{f:3200,v:.4});T(520,.12,{to:760,v:.07,w:'triangle',d:.02});break;
+   case'torchoff':N(.02,{f:2200,v:.35});T(420,.14,{to:170,v:.07,w:'triangle',d:.02});break;
+   case'whirl':N(1.6,{f:240,to:1300,v:.28,a:.3,q:1.4});T(92,1.4,{to:180,v:.14,w:'sine',a:.2});break;
    case'crack':N(.05,{f:4200,v:.3});N(.14,{f:2600,to:900,v:.16,d:.04});T(1500,.05,{to:700,v:.05,w:'triangle'});break;
    case'type':N(.015,{f:2600,v:.07});break;
    case'phase':T(65,1.4,{v:.4,w:'sawtooth',to:49});T(98,1.4,{v:.2,w:'square',to:73});break;
@@ -101,14 +105,14 @@ const AU={ctx:null,init(){
    case'gavel':N(.05,{f:700,v:.7,d:.42});T(82,.9,{to:41,v:.5,w:'sine',d:.42});T(123,.5,{to:82,v:.16,w:'square',d:.42});break;
    case'march':T(120,.05,{to:60,v:.1});break;
   }},
- scale:[[0,3,5,7,10],[0,1,5,7,8],[0,2,3,7,9],[0,1,4,7,11],[0,2,5,7,10],[0,1,4,5,7]],root:[55,49,58.27,51.91,61.74,65.41],
+ scale:[[0,3,5,7,10],[0,1,5,7,8],[0,2,3,7,9],[0,1,4,7,11],[0,2,5,7,10],[0,1,4,5,7],[0,1,3,7,10]],root:[55,49,58.27,51.91,61.74,65.41,46.25],
  // called 16 times per breath
  step(i,m){if(!this.ctx||this.ctx.state!=='running')return;const b=m.biome|0,rt=this.root[b],sc=this.scale[b],inten=m.inten;
   const n=(d,o)=>rt*Math.pow(2,(sc[((d%5)+5)%5]+12*F(d/5)+(o||0)*12)/12);
   if(i===0){this.tone(rt,1.1,{m:1,v:.32,w:'sine'});}
   if(i===8){this.tone(rt*2,.7,{m:1,v:.2,w:'triangle',to:rt*1.98});if(m.fight)this.nz(.16,{m:1,f:180,v:.5,ft:'lowpass'});}
   if(m.sages){ // no tune of their own: only the breath, and off-beat scraps from the places whose power you carry
-    for(const k of m.sages)if((i*5+m.bar*3+k*4)%16===2||(i*3+m.bar*7+k*5)%16===6)this.tone(this.root[k]*Math.pow(2,(this.scale[k][(i+m.bar)%5]+24)/12),.13,{m:1,d:.03+.05*k,v:.07,w:['triangle','square','sawtooth','sine','sine','triangle'][k]});
+    for(const k of m.sages)if((i*5+m.bar*3+k*4)%16===2||(i*3+m.bar*7+k*5)%16===6)this.tone(this.root[k]*Math.pow(2,(this.scale[k][(i+m.bar)%5]+24)/12),.13,{m:1,d:.03+.05*k,v:.07,w:['triangle','square','sawtooth','sine','sine','triangle','sine'][k]});
   }else if(m.fight){
     if(i%4===0)this.tone(66,.1,{m:1,v:.3,to:36,w:'sine'});
     if(inten>0&&i%2===1)this.nz(.025,{m:1,f:7000,v:.05+.02*inten,ft:'highpass'});
