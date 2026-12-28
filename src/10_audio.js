@@ -66,6 +66,16 @@ const AU={ctx:null,init(){
    case'casing':T(2500,.22,{v:.08,w:'triangle'});T(3150,.18,{v:.06,w:'triangle',d:.09});T(2800,.14,{v:.04,w:'triangle',d:.16});break;
    case'alarm':T(415,.34,{to:392,v:.13,w:'square'});break;
    case'gas':N(2,{f:5200,to:2600,v:.2,a:.35});break;
+   case'hum':N(2.2,{f:140,to:110,v:.3,a:.3,ft:'lowpass'});break;
+   case'ding':T(1319,1.1,{v:.13,w:'sine'});T(1047,1.3,{v:.1,w:'sine',d:.22});break;
+   case'slide':N(.85,{f:260,to:900,v:.2,a:.15});T(70,.7,{to:52,v:.12,w:'sawtooth',a:.1});break;
+   case'key':N(.018,{f:2500,v:.24});break;
+   case'print':N(.1,{f:3100,to:2300,v:.11});break;
+   case'clack':N(.03,{f:1900,v:.85});T(140,.075,{to:52,v:.45});break;
+   case'halt':T(320,.5,{to:34,v:.28,w:'sawtooth'});N(.12,{f:700,v:.4});break;
+   case'slump':N(.16,{f:320,to:90,v:.6});break;
+   case'leafdown':N(.12,{f:1700,to:900,v:.12});break;
+   case'rip':N(.09,{f:4600,v:.4});N(.24,{f:3600,to:1700,v:.4,d:.07});break;
    case'march':T(120,.05,{to:60,v:.1});break;
   }},
  scale:[[0,3,5,7,10],[0,1,5,7,8],[0,2,3,7,9],[0,1,4,7,11]],root:[55,49,58.27,51.91],

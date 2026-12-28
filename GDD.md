@@ -63,6 +63,13 @@ Tutte le cutscene rispettano l'estetica brutalista/editoriale: **poche battute o
 #### 3. L'Ufficio / Azienda di Macchinari — Il Dirigente (`#2B6CB0` + `#C53030`)
 - **Pre-Boss ("Turno Straordinario"):** le porte dell'ascensore/corridoio si aprono su un open space infinito e simmetrico, illuminato dal blu fluorescente `#2B6CB0`. Decine di dipendenti in trance battono sulla tastiera esattamente nello stesso istante (animazione a *step* identica per tutti). Al centro, su una scrivania rialzata come un altare, il Dirigente medita circondato da bracci robotici e stampanti industriali che vomitano fogli di dossier senza sosta. Un allarme silenzioso vira gli schermi al rosso timbro `#C53030`. Testo diegetico: `SOGGETTO 03 — AUTOMAZIONE COMPLETA`.
 - **Post-Boss ("Fine Turno"):** le macchine si bloccano di colpo a metà movimento; i dipendenti crollano sincroni sulle scrivanie o si risvegliano fissando il vuoto, mentre centinaia di fogli bianchi `#F2F2F0` piovono lentamente sullo schermo oscurando la palette. *Twist visivo:* l'ultimo foglio stampato cade ai piedi dell'agente e mostra in pixel art nitida il **logo dei fondatori immortali dell'Organizzazione** con una dicitura rossa: `ELIMINAZIONE APPROVATA — PROSSIMO BERSAGLIO: AGENTE`. È il gancio visivo che prepara il ribaltamento verso l'endgame.
+- **Nel gioco (Ufficio realizzato):**
+  - *Ordine:* nero con il solo respiro → ascensore che sale al piano 40 → open space blu → silenzio → un solo tasto, schermi rossi e tutti gli sguardi sull'agente. Dopo il boss: connessione spezzata → scelta → cutscene.
+  - *Foglio:* logo dei fondatori e `ELIMINAZIONE APPROVATA — PROSSIMO BERSAGLIO: AGENTE` compaiono con tutte e tre le scelte.
+  - *Sopprimi:* i dipendenti crollano sulle scrivanie e sul foglio viene timbrato il numero dell'agente.
+  - *Sottrai:* i dipendenti crollano; l'agente strappa l'angolo del foglio e lo tiene in tasca per tutta la partita.
+  - *Risparmia:* i dipendenti si risvegliano e fissano il vuoto; la casella del timbro resta vuota e il respiro riprende.
+  - *Durata e salto:* pre-boss come nella Foresta; post-boss 11 secondi, 5,5 dalla seconda visione.
 
 ## 5. Direzione Artistica (Pixel Art 2D)
 - **Estetica:** *Brutalismo Surreale & Chiaroscuro Editoriale* tradotto in pixel art pulita, ad alta leggibilità e a **bassa risoluzione nativa** (es. `480×270` o `320×180` scalata con integer scaling). Niente neon cyberpunk, anti-aliasing morbido o sfumature sporche ("pillow shading").
