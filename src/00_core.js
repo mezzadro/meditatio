@@ -74,7 +74,8 @@ function para(s,x,y,w,col,lh,max){let n=0;for(const l of wrap(s,w)){if(max!==und
 
 // ---- Storage ------------------------------------------------------------------
 const Store={get(k,d){try{const v=localStorage.getItem('meditatio.'+k);return v?JSON.parse(v):d;}catch(e){return d;}},
-  set(k,v){try{localStorage.setItem('meditatio.'+k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem('meditatio.'+k);}catch(e){}}};
+  set(k,v){try{localStorage.setItem('meditatio.'+k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem('meditatio.'+k);}catch(e){}},
+  raw(k){try{return localStorage.getItem('meditatio.'+k);}catch(e){return null;}},backup(k,raw){try{localStorage.setItem('meditatio.backup.'+k,raw);return true;}catch(e){return false;}}};
 const OPT=Object.assign({music:6,sfx:8,shake:true,corrupt:true,flash:true,fill:false,assist:false,lang:(navigator.language||'en').toLowerCase().startsWith('it')?'it':'en'},Store.get('opt',{}));
 const saveOpt=()=>Store.set('opt',OPT);
 

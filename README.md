@@ -26,10 +26,16 @@ Con butler: `butler push dist/web utente/meditatio:html5` e `butler push dist/wi
 Dopo ogni modifica a `src/` lancia `python tools/build.py`, poi fai commit e push: la pagina si aggiorna da sola.
 
 ## Modificarlo
-`src/` contiene il gioco: `30_text.js` testi, `40_level.js` livelli e incontri, `50_game.js` regole e boss, `55_shop.js` monete e banco dell'Ex Agente, `20_sprites.js` arte, `75_intro.js` briefing pre-run, `80_cutscene.js` regia delle cutscene e Foresta, `81_cut_base.js` Base, `82_cut_office.js` Ufficio.
+`src/` contiene il gioco: `30_text.js` testi, `40_level.js` livelli e incontri, `45_save.js` salvataggi e migrazioni, `50_game.js` regole e boss, `55_shop.js` monete e banco dell'Ex Agente, `20_sprites.js` arte, `75_intro.js` briefing pre-run, `80_cutscene.js` regia delle cutscene e Foresta, `81_cut_base.js` Base, `82_cut_office.js` Ufficio.
 **Provvisorio:** la voce di menu CUTSCENE sta in `src/90_preview.js`. Per toglierla prima di pubblicare, cancella il file e ricostruisci.
 
 **Versione:** sta solo nel file `VERSION` (es. `0.0.3` o `0.0.3-a`). Aggiornala prima di ricostruire e usa lo stesso numero nel messaggio del commit.
+
+**Salvataggi** (`src/45_save.js`): gli aggiornamenti non richiedono di cancellare i progressi.
+- *Campo nuovo:* aggiungilo con il suo valore in `DEFAULT_SAVE_STATE`. I vecchi salvataggi lo ricevono da soli.
+- *Campo rinominato o con un altro significato:* alza `SAVE_VERSION` e aggiungi un passo a `MIGRATIONS`. Non cancellare mai i passi vecchi.
+- *Briefing o cutscene riscritti:* alza il numero in `CONTENT_REV`; tutti rivedono la versione nuova per intero, una volta.
+- *Livelli generati in modo diverso:* non serve nulla. Riparte solo il piano in corso; agente, dotazioni, monete e dossier restano.
 
 `python tools/package.py` ricostruisce tutto (servono Python e Windows). `python tools/build.py --dev` crea anche la versione di prova usata da `tools/bot.js`, `matrix.js` e `checks.js`.
 

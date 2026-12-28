@@ -1,6 +1,7 @@
 let booted=false,lastT=0,acc=0;const STEP=1/60;
 onFirstInput=()=>{AU.init();};
-function onBlur(){if(!CS.pv&&screen==='play'&&!panels.length&&!GS.deadT&&booted){push(pausePanel());AU.muffle(true);}}
+addEventListener('pagehide',()=>saveNow());
+function onBlur(){saveNow();if(!CS.pv&&screen==='play'&&!panels.length&&!GS.deadT&&booted){push(pausePanel());AU.muffle(true);}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){onBlur();if(AU.ctx)AU.ctx.suspend();}else if(AU.ctx)AU.ctx.resume();});
 function update(dt){UT+=dt;
   if(!booted){if(inp.h.Mouse0||inp.hit('ok')){booted=true;inp.clear();toTitle();}return;}

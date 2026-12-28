@@ -1,0 +1,74 @@
+// Saves. Two separate keys, each stamped with saveVersion:
+//   meditatio.meta  what outlives a run (dossiers, unlocks, what was already seen)
+//   meditatio.run   the run in progress (sheet, wallet, and `floor`: where on the floor it stopped)
+// Adding a field? Give it a default below: older saves receive it on load, no migration needed.
+// Renaming, moving or changing a field's meaning? Raise SAVE_VERSION and add one step to MIGRATIONS. Never delete old steps.
+const SAVE_VERSION=3;
+// Rewrote the briefing or the cutscenes? Raise the number: everyone sees the new version in full, once.
+const CONTENT_REV={intro:1,cs:1};
+const DEFAULT_SAVE_STATE={
+ meta:{saveVersion:SAVE_VERSION,agent:431,residue:0,files:[],shop:{},tut:false,best:0,runs:0,ends:[],alertMax:0,alert:0,
+  cs:[],seenIntroBriefing:false,introKnown:0,trace:{sus:0,mark:0},rev:CONTENT_REV},
+ run:{saveVersion:SAVE_VERSION,seed:'',level:0,agent:431,hp:5,max:5,assist:false,al:0,introVariant:0,
+  relics:[],kit:[],power:null,sus:0,spared:0,org:0,conn:0,leaf:false,shell:false,sheet:false,carry:0,resCarry:0,
+  st:{time:0,kills:0,ret:0,rooms:0,res:0},wallet:{coins:0,n:0},shopState:{level:-1,stock:[],talk:[]},
+  floor:null} // {level,print,currentRoom,from,clock,player:{x,y,res,ammo,reserve},enemyStates:{room:'cleared'},rooms:{room:{seen,near,rest,cov,items}}}
+};
+const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),clone=o=>o===undefined?o:JSON.parse(JSON.stringify(o));
+// Defaults first, saved values on top. A value of the wrong type falls back to its default; unknown keys are kept.
+function mergeDefaults(def,src){
+  if(src===undefined)return clone(def);
+  if(def===null||def===undefined)return clone(src);
+  if(Array.isArray(def))return clone(Array.isArray(src)?src:def);
+  if(!isObj(def))return typeof src===typeof def&&(typeof def!=='number'||Number.isFinite(src))?src:def;
+  const out={};if(!isObj(src))src={};for(const k of new Set([...Object.keys(def),...Object.keys(src)]))if(k!=='__proto__')out[k]=mergeDefaults(def[k],src[k]);return out;}
+const saveVer=d=>{const v=d.saveVersion===undefined?d.v===undefined?1:d.v:d.saveVersion;if(!Number.isInteger(v)||v<1)throw new Error('bad saveVersion');return v;};
+const MIGRATIONS={
+ // v1 (0.0.1-0.0.6, all stamped v:1) -> v2: connections are counted; older runs only kept the power and the keepsakes
+ 1:{meta:d=>d,run:d=>{if(d.conn===undefined)d.conn=Math.max(d.power?1:0,['leaf','shell','sheet'].filter(k=>d[k]).length);return d;}},
+ // v2 -> v3: `v` becomes saveVersion; content revisions; the run remembers its floor
+ 2:{meta:d=>{delete d.v;d.rev={intro:1,cs:1};return d;},run:d=>{delete d.v;d.floor=null;return d;}}
+};
+function migrateSave(data,part='meta'){
+  if(!isObj(data))throw new Error('not a save');
+  let d=clone(data),v=saveVer(d);
+  while(v<SAVE_VERSION){d=MIGRATIONS[v][part](d);d.saveVersion=++v;}
+  return d;}
+const CHECK={
+ meta(m){const n=(k,lo,hi)=>m[k]=clamp(F(m[k]),lo,hi);n('agent',1,1e6);n('residue',0,1e9);n('alertMax',0,5);n('alert',0,m.alertMax);
+  m.files=[...new Set(m.files)].filter(i=>Number.isInteger(i)&&i>=0&&i<FILES.length);m.ends=m.ends.filter(k=>'ABC'.includes(k));
+  for(const o of SHOP)if(m.shop[o.id]!==undefined)m.shop[o.id]=clamp(F(+m.shop[o.id]||0),0,o.max);
+  if(m.rev.intro<CONTENT_REV.intro)m.seenIntroBriefing=false;if(m.rev.cs<CONTENT_REV.cs)m.cs=[];for(const k in CONTENT_REV)m.rev[k]=Math.max(m.rev[k],CONTENT_REV[k]);return m;},
+ run(r){if(!r.seed||!Number.isInteger(r.level)||!BIOMES[r.level]||!(r.hp>0)||!(r.max>0))throw new Error('run cannot be resumed');
+  r.relics=r.relics.filter(k=>RELICS[k]);r.kit=r.kit.filter(k=>KIT[k]);if(r.power&&!POWERS[r.power])r.power=null; // content removed by an update
+  r.shopState.stock=r.shopState.stock.filter(q=>q&&KIT[q.id]);r.wallet.coins=Math.max(0,F(r.wallet.coins));r.hp=Math.min(r.hp,r.max);return r;}};
+let saveNote=''; // key of the line shown on the title when something could not be used
+function loadPart(part){
+  const raw=Store.raw(part);if(raw===null)return part==='meta'?clone(DEFAULT_SAVE_STATE.meta):null;
+  try{
+    const data=JSON.parse(raw);
+    if(isObj(data)&&saveVer(data)>SAVE_VERSION){ // written by a newer build: never downgrade it
+      Store.backup(part,raw);saveNote='saveNew';if(part==='run')return null;return CHECK.meta(mergeDefaults(DEFAULT_SAVE_STATE.meta,data));}
+    return CHECK[part](mergeDefaults(DEFAULT_SAVE_STATE[part],migrateSave(data,part)));
+  }catch(e){
+    const kept=Store.backup(part,raw);console.warn('Meditatio: '+part+' save not usable, '+(kept?'copy kept in meditatio.backup.'+part:'no room for a copy')+'. '+e.message);
+    if(part==='run'){saveNote=saveNote==='saveBad'?saveNote:'saveRun';if(kept)Store.del('run');return null;}
+    saveNote='saveBad';return clone(DEFAULT_SAVE_STATE.meta);}}
+
+// ---- The floor of a run -----------------------------------------------------------------------
+// The seed rebuilds the floor; the save only says what changed. If an update changes how floors are built, the print
+// no longer matches and only the floor restarts: agent, relics, coins and dossiers stay.
+const floorPrint=l=>hash(JSON.stringify([l.path,Object.values(l.rooms).map(r=>[r.k,r.type,r.doors,r.gift?1:0])]));
+function captureFloor(){const f={level:run.level,print:floorPrint(L),currentRoom:L.cur,from:rm.from||null,clock:GS.clock,player:{x:pl.x,y:pl.y,res:pl.res,ammo:pl.ammo,reserve:pl.reserve},enemyStates:{},rooms:{}};
+  for(const k in L.rooms){const r=L.rooms[k];if(!r.seen&&!r.near)continue;const o=f.rooms[k]={seen:r.seen,near:r.near};if(!r.cleared)continue;
+    f.enemyStates[k]='cleared';o.rest=r.rest;o.cov=r.cov.map(c=>({c:c.c,r:c.r,v:c.v}));o.items=(r.items||[]).filter(q=>q.k!=='orb'&&!q.dead).map(q=>Object.assign({},q,{vx:0,vy:0}));}
+  return f;}
+function restoreFloor(f){ // true when the floor could be put back; otherwise the floor just built is left as new
+  try{if(!isObj(f)||f.level!==run.level)return false;
+    if(f.print!==floorPrint(L)||!L.rooms[f.currentRoom]||!Number.isFinite(f.clock)||!Object.keys(f.rooms).every(k=>L.rooms[k]))throw new Error('floor changed');
+    const bad=o=>!Number.isInteger(o.c)||!Number.isInteger(o.r)||o.c<1||o.c>28||o.r<2||o.r>13||!SP.cover[run.level][o.v];
+    const todo=Object.keys(f.rooms).map(k=>{const s=f.rooms[k],done=f.enemyStates[k]==='cleared',cov=done&&Array.isArray(s.cov)&&!s.cov.some(bad)&&connected({type:L.rooms[k].type,cov:s.cov})?s.cov:null;
+      return[L.rooms[k],{seen:!!s.seen,near:!!s.near,cleared:done},cov,done?(s.items||[]).filter(q=>['relic','file','med','coin'].includes(q.k)&&Number.isFinite(q.x)&&Number.isFinite(q.y)&&(!q.opts||q.opts.every(i=>RELICS[i]))):null,s.rest];});
+    for(const[r,o,cov,items,rest]of todo){Object.assign(r,o);if(cov)r.cov=cov;if(items)r.items=items;if(Number.isFinite(rest))r.rest=rest;}
+    return true;
+  }catch(e){console.warn('Meditatio: '+e.message+', the floor restarts');banner(T('floorNew'),P.W);return false;}}

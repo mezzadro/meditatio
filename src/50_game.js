@@ -1,6 +1,7 @@
 // Simulation: player, breath, enemies, hazards, rooms.
-const META=Object.assign({v:1,agent:431,residue:0,files:[],shop:{},tut:false,best:0,runs:0,ends:[],alertMax:0,alert:0},Store.get('meta',{}));
+const META=loadPart('meta');
 const saveMeta=()=>Store.set('meta',META);
+if(Store.raw('meta')!==null)saveMeta(); // an upgraded save is written back at once
 const shop=id=>META.shop[id]||0;
 let run=null,L=null,rm=null,pl=null,ents=[],bul=[],hz=[],parts=[],texts=[],picks=[],bosses=[],covers=[],marks=[];
 const G_={t:0,stop:0,shake:0,flash:0,clock:0,phase:1,bg:null,trans:null,banner:null,gaze:null,waves:[],waveT:0,fight:false,belt:null,black:0,over:null,choiceT:0,clockHold:0,flow:null,flowT:0,thr:null,bar:0,cause:'',tut:0,deadT:0,cs:null};
@@ -13,12 +14,18 @@ const PHT=[[75,165],[85,185],[100,215],[1e9,1e9]];let PH2=75,PH3=165;
 function newRun(seed){
   META.runs++;saveMeta();
   const hp=5+shop('hp')+(OPT.assist?3:0);
-  run={v:1,seed:seed||('R'+(Date.now()%1e9).toString(36).toUpperCase()),level:0,agent:META.agent,hp,max:hp,relics:[],power:null,sus:0,spared:0,carry:0,st:{time:0,kills:0,ret:0,rooms:0,res:0},assist:OPT.assist,introVariant:introLevel(),al:Math.min(META.alert||0,META.alertMax||0)};
+  run=mergeDefaults(DEFAULT_SAVE_STATE.run,{seed:seed||('R'+(Date.now()%1e9).toString(36).toUpperCase()),level:0,agent:META.agent,hp,max:hp,assist:OPT.assist,introVariant:introLevel(),al:Math.min(META.alert||0,META.alertMax||0)});
   if(shop('start')){const r=RNG(run.seed+'start');run.relics.push(r.pick(Object.keys(RELICS).filter(k=>k!=='fake')));if(has('wax')){run.max++;run.hp=run.max;}}
 }
-function snapshot(){Store.set('run',run);}
-function startLevel(){GS.cs=null;pl=pl||mkPlayer();shopInit();snapshot();L=genLevel(run.seed,run.level);[PH2,PH3]=PHT[run.level];GS.clock=run.carry||0;run.carry=0;GS.phase=phaseOf();pl=mkPlayer();pl.res=resFloor()+(run.resCarry||0);run.resCarry=0;pl.reserve=true;GS.gaze=null;GS.over=null;GS.deadT=0;GS.thr=null;GS.banner=null;GS.trans=null;GS.cause='';GS.stop=0;GS.gazeLock=false;BR.t=0;BR.i=0;
-  GS.tut=(run.level===0&&!META.tut)?1:0;enterRoom(L.cur,null);GS.trans={t:0,k:null,d:.35,half:true};}
+function snapshot(){if(!CS.pv)Store.set('run',run);}
+let resuming=false,savedAt=0; // Continue puts the floor back; every other start builds it new
+function autosave(){run.floor=captureFloor();savedAt=GS.t;snapshot();}
+function saveNow(){if(run&&L&&screen==='play'&&!CS.pv&&!GS.fight&&!GS.over&&!GS.thr&&!GS.cs&&!GS.deadT&&!GS.trans)autosave();} // on entering a room, then once a second while no fight is on: a fight is resumed from its door
+function startLevel(){const back=resuming?run.floor:null;resuming=false;GS.cs=null;GS.banner=null;pl=pl||mkPlayer();shopInit();snapshot();L=genLevel(run.seed,run.level);[PH2,PH3]=PHT[run.level];GS.clock=run.carry||0;run.carry=0;GS.phase=phaseOf();pl=mkPlayer();pl.res=resFloor()+(run.resCarry||0);run.resCarry=0;pl.reserve=true;GS.gaze=null;GS.over=null;GS.deadT=0;GS.thr=null;GS.trans=null;GS.cause='';GS.stop=0;GS.gazeLock=false;BR.t=0;BR.i=0;
+  GS.tut=(run.level===0&&!META.tut)?1:0;
+  const ok=back&&restoreFloor(back),q=ok?back.player||{}:0;if(ok){GS.clock=back.clock;GS.phase=phaseOf();if(Number.isFinite(q.res))pl.res=clamp(q.res,resFloor(),RM()*.95);if(q.ammo>0)pl.ammo=Math.min(magSize(),F(q.ammo));pl.reserve=q.reserve!==false;}
+  enterRoom(ok?back.currentRoom:L.cur,ok&&DOOR[back.from]?back.from:null);if(ok&&rm.cleared&&Number.isFinite(q.x)&&Number.isFinite(q.y)){pl.x=clamp(q.x,20,460);pl.y=clamp(q.y,40,220);unstickP();}
+  autosave();GS.trans={t:0,k:null,d:.35,half:true};}
 function mkPlayer(){return{x:240,y:150,vx:0,vy:0,still:false,stillT:0,cd:0,res:0,ammo:magSize(),rel:0,fireT:0,dash:0,dashCd:0,dx:1,dy:0,inv:0,dir:0,fl:false,walk:0,aim:0,held:0,speedT:0,hand:false,shots:0,plate:true,moving:false,gun:0,ax:240,ay:100,free:0,hitF:0,syncCritTimer:0,syncBar:-9,syncRun:0,resPause:0,resFl:0,streak:0,lastKill:-9};}
 const magSize=()=>8+shop('ammo')*2+(has('mag')?5:0);
 const auraR=()=>36*(1+.12*shop('aura'))*(has('sole')?1.4:1);
@@ -31,7 +38,7 @@ function shake(a){if(OPT.shake)GS.shake=Math.max(GS.shake,a);}
 
 // ---- Rooms -------------------------------------------------------------------------
 function enterRoom(k,from){
-  L.cur=k;rm=L.rooms[k];rm.seen=true;for(const d in rm.doors)L.rooms[rm.doors[d]].near=true;
+  L.cur=k;rm=L.rooms[k];rm.seen=true;rm.from=from;for(const d in rm.doors)L.rooms[rm.doors[d]].near=true;
   ents=[];bul=[];hz=[];parts=[];texts=[];picks=rm.items||(rm.items=[]);bosses=[];marks=[];covers=rm.cov;rm.sg=solidGrid(rm);GS.belt=null;GS.black=0;GS.waves=[];GS.waveT=0;GS.fight=false;GS.flowT=0;pl.plate=true;pl.bell=true;
   GS.bg=bakeRoom(rm,run.level,GS.phase);
   if(from){const D=DOOR[from];pl.x=D.x-D.dx*13;pl.y=D.y-D.dy*(from==='n'?14:8)+(from==='w'||from==='e'?4:0);}else{pl.x=240;pl.y=140;}
@@ -337,7 +344,7 @@ function updateFx(dt){for(const q of parts){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if
 
 function updatePlay(dt){
   GS.t+=dt;
-  if(GS.trans){const t=GS.trans;t.t+=dt;if(!t.half&&t.t>=t.d){enterRoom(t.k,t.from);t.half=true;t.t=0;}else if(t.half&&t.t>=t.d)GS.trans=null;if(!t.half)return;}
+  if(GS.trans){const t=GS.trans;t.t+=dt;if(!t.half&&t.t>=t.d){enterRoom(t.k,t.from);autosave();t.half=true;t.t=0;}else if(t.half&&t.t>=t.d)GS.trans=null;if(!t.half)return;}
   if(GS.cs){updateCS(dt);return;}
   if(GS.stop>0){GS.stop-=dt;return;}
   if(GS.deadT){GS.deadT+=dt;updateFx(dt*.4);if(GS.deadT>1.7)onDeath();return;}
@@ -356,6 +363,7 @@ function updatePlay(dt){
   if(GS.tut===5&&rm.type!=='entry')GS.tut=0;
   if(GS.over==='boss'){GS.choiceT-=dt;if(GS.choiceT<=0){GS.over='wait';if(run.level===3)startThrone();else openChoice();}}
   if(GS.thr)updateThrone(dt);
+  if(Math.abs(GS.t-savedAt)>1&&!panels.length)saveNow();
 }
 function startThrone(){GS.over=null;GS.fight=false;GS.thr={t:0,still:0};bosses.forEach(b=>b.gone=true);rm.doors={s:'exit'};GS.bg=bakeRoom(rm,3,1);AU.play('open');for(const c of covers)rm.sg[c.r*COLS+c.c]=0;covers.length=0;GS.gaze=null;pl.res=0;run.st.res+=20;META.residue+=20;}
 function updateThrone(dt){const t=GS.thr;t.t+=dt;if(pl.still){t.still+=dt;if(t.still>7)return finish('B');}else t.still=Math.max(0,t.still-dt*2);}

@@ -4,7 +4,7 @@
 <style>html,body{margin:0;height:100%;background:#0A0A0C;overflow:hidden;cursor:none}body{display:flex;align-items:center;justify-content:center}canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;touch-action:none;outline:none}</style></head>
 <body><canvas id="c" width="480" height="270" tabindex="0"></canvas>
 <script>
-(()=>{'use strict';const VERSION='0.0.6';
+(()=>{'use strict';const VERSION='0.0.7';
 // MEDITATIO — core: canvas, palette, dithering, bitmap font, input, rng
 const W=480,H=270,RH=240,TS=16,COLS=30,ROWS=15;
 const cv=document.getElementById('c');
@@ -81,7 +81,8 @@ function para(s,x,y,w,col,lh,max){let n=0;for(const l of wrap(s,w)){if(max!==und
 
 // ---- Storage ------------------------------------------------------------------
 const Store={get(k,d){try{const v=localStorage.getItem('meditatio.'+k);return v?JSON.parse(v):d;}catch(e){return d;}},
-  set(k,v){try{localStorage.setItem('meditatio.'+k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem('meditatio.'+k);}catch(e){}}};
+  set(k,v){try{localStorage.setItem('meditatio.'+k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem('meditatio.'+k);}catch(e){}},
+  raw(k){try{return localStorage.getItem('meditatio.'+k);}catch(e){return null;}},backup(k,raw){try{localStorage.setItem('meditatio.backup.'+k,raw);return true;}catch(e){return false;}}};
 const OPT=Object.assign({music:6,sfx:8,shake:true,corrupt:true,flash:true,fill:false,assist:false,lang:(navigator.language||'en').toLowerCase().startsWith('it')?'it':'en'},Store.get('opt',{}));
 const saveOpt=()=>Store.set('opt',OPT);
 
@@ -477,6 +478,7 @@ const TX={it:{
  music:'MUSICA',sfx:'EFFETTI',shake:'VIBRAZIONE SCHERMO',corrupt:'CORRUZIONE VISIVA',flash:'LAMPI',fill:'RIEMPI SCHERMO',assist:'ASSISTENZA (+3 INTEGRITÀ)',lang:'LINGUA',full:'SCHERMO INTERO',on:'SÌ',off:'NO',erase:'CANCELLA PROGRESSI',erase2:'PREMI ANCORA PER CANCELLARE',erased:'PROGRESSI CANCELLATI',
  paused:'SOSPESO',resume:'RIPRENDI',abandon:'ABBANDONA INCARICO',abandon2:'CONFERMA ABBANDONO',relics:'REPERTI',none:'nessuno',controls:'COMANDI',
  day:'GIORNO',phase:'FASE',integrity:'INTEGRITÀ',reson:'RISONANZA',susp:'SOSPETTO',breath:'RESPIRO',inhale:'inspira',exhale:'espira',
+ saveBad:'Progressi danneggiati: copia conservata, si riparte da zero.',saveRun:'Incarico in corso non recuperabile: progressi intatti.',saveNew:'Salvataggio di una versione più recente: copia conservata.',floorNew:'PIANO AGGIORNATO: SI RIPARTE DALL’INGRESSO',
  sync:'SINCRONIA',streak:'SERIE',gaze:'LO SGUARDO',gazeHint:'schiva finché la risonanza non scende alla prima tacca',reload:'RICARICA',locked:'BLOCCATO',
  t_move:'MUOVITI',t_still:'IMMOBILE',t_dash:'SCATTO',t_fire:'FUOCO',t_reload:'RICARICA',t_power:'POTERE',t_use:'USA',t_map:'MAPPA',
  tut1:'Raggiungi la porta. La trama a terra punta sempre verso il nucleo.',tut2:'Quando il respiro culmina, il baccello spara.',tut3:'Tieni premuto [STILL] e resta immobile: i colpi si fermano.',tut4:'Rilascia: ciò che hai fermato è tuo. Colpisci il baccello.',tut5:'Fermo sul culmine: tutti si bloccano, 3 s di colpi critici. La risonanza sale.',
@@ -503,6 +505,7 @@ const TX={it:{
  music:'MUSIC',sfx:'EFFECTS',shake:'SCREEN SHAKE',corrupt:'VISUAL CORRUPTION',flash:'FLASHES',fill:'FILL SCREEN',assist:'ASSIST (+3 INTEGRITY)',lang:'LANGUAGE',full:'FULLSCREEN',on:'YES',off:'NO',erase:'ERASE PROGRESS',erase2:'PRESS AGAIN TO ERASE',erased:'PROGRESS ERASED',
  paused:'SUSPENDED',resume:'RESUME',abandon:'ABANDON ASSIGNMENT',abandon2:'CONFIRM ABANDON',relics:'EXHIBITS',none:'none',controls:'CONTROLS',
  day:'DAY',phase:'PHASE',integrity:'INTEGRITY',reson:'RESONANCE',susp:'SUSPICION',breath:'BREATH',inhale:'inhale',exhale:'exhale',
+ saveBad:'Progress was damaged: a copy is kept, starting over.',saveRun:'The run in progress could not be used: progress is safe.',saveNew:'Save from a newer version: a copy is kept.',floorNew:'FLOOR UPDATED: STARTING AT THE ENTRANCE',
  sync:'SYNCHRONY',streak:'STREAK',gaze:'THE GAZE',gazeHint:'keep moving until resonance falls to the first notch',reload:'RELOAD',locked:'LOCKED',
  t_move:'MOVE',t_still:'BE STILL',t_dash:'DASH',t_fire:'FIRE',t_reload:'RELOAD',t_power:'POWER',t_use:'USE',t_map:'MAP',
  tut1:'Reach the door. The pattern on the floor always leans toward the nucleus.',tut2:'When the breath peaks, the pod fires.',tut3:'Hold [STILL] and stay motionless: the shots stop.',tut4:'Let go: what you stopped is yours. Hit the pod.',tut5:'Still on the peak: everyone halts, 3 s of critical shots. Your resonance rises.',
@@ -634,9 +637,85 @@ function encounter(rm,bi,phase,al){const r=RNG(rm.seed+'enc'+phase);let b=5+bi*1
       const n=p[0]==='moth'?2:p[0]==='clerk'?2:1;for(let i=0;i<n;i++)list.push(p[0]);k-=p[1];}out.push(list);}
   return out;}
 
+// Saves. Two separate keys, each stamped with saveVersion:
+//   meditatio.meta  what outlives a run (dossiers, unlocks, what was already seen)
+//   meditatio.run   the run in progress (sheet, wallet, and `floor`: where on the floor it stopped)
+// Adding a field? Give it a default below: older saves receive it on load, no migration needed.
+// Renaming, moving or changing a field's meaning? Raise SAVE_VERSION and add one step to MIGRATIONS. Never delete old steps.
+const SAVE_VERSION=3;
+// Rewrote the briefing or the cutscenes? Raise the number: everyone sees the new version in full, once.
+const CONTENT_REV={intro:1,cs:1};
+const DEFAULT_SAVE_STATE={
+ meta:{saveVersion:SAVE_VERSION,agent:431,residue:0,files:[],shop:{},tut:false,best:0,runs:0,ends:[],alertMax:0,alert:0,
+  cs:[],seenIntroBriefing:false,introKnown:0,trace:{sus:0,mark:0},rev:CONTENT_REV},
+ run:{saveVersion:SAVE_VERSION,seed:'',level:0,agent:431,hp:5,max:5,assist:false,al:0,introVariant:0,
+  relics:[],kit:[],power:null,sus:0,spared:0,org:0,conn:0,leaf:false,shell:false,sheet:false,carry:0,resCarry:0,
+  st:{time:0,kills:0,ret:0,rooms:0,res:0},wallet:{coins:0,n:0},shopState:{level:-1,stock:[],talk:[]},
+  floor:null} // {level,print,currentRoom,from,clock,player:{x,y,res,ammo,reserve},enemyStates:{room:'cleared'},rooms:{room:{seen,near,rest,cov,items}}}
+};
+const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),clone=o=>o===undefined?o:JSON.parse(JSON.stringify(o));
+// Defaults first, saved values on top. A value of the wrong type falls back to its default; unknown keys are kept.
+function mergeDefaults(def,src){
+  if(src===undefined)return clone(def);
+  if(def===null||def===undefined)return clone(src);
+  if(Array.isArray(def))return clone(Array.isArray(src)?src:def);
+  if(!isObj(def))return typeof src===typeof def&&(typeof def!=='number'||Number.isFinite(src))?src:def;
+  const out={};if(!isObj(src))src={};for(const k of new Set([...Object.keys(def),...Object.keys(src)]))if(k!=='__proto__')out[k]=mergeDefaults(def[k],src[k]);return out;}
+const saveVer=d=>{const v=d.saveVersion===undefined?d.v===undefined?1:d.v:d.saveVersion;if(!Number.isInteger(v)||v<1)throw new Error('bad saveVersion');return v;};
+const MIGRATIONS={
+ // v1 (0.0.1-0.0.7, all stamped v:1) -> v2: connections are counted; older runs only kept the power and the keepsakes
+ 1:{meta:d=>d,run:d=>{if(d.conn===undefined)d.conn=Math.max(d.power?1:0,['leaf','shell','sheet'].filter(k=>d[k]).length);return d;}},
+ // v2 -> v3: `v` becomes saveVersion; content revisions; the run remembers its floor
+ 2:{meta:d=>{delete d.v;d.rev={intro:1,cs:1};return d;},run:d=>{delete d.v;d.floor=null;return d;}}
+};
+function migrateSave(data,part='meta'){
+  if(!isObj(data))throw new Error('not a save');
+  let d=clone(data),v=saveVer(d);
+  while(v<SAVE_VERSION){d=MIGRATIONS[v][part](d);d.saveVersion=++v;}
+  return d;}
+const CHECK={
+ meta(m){const n=(k,lo,hi)=>m[k]=clamp(F(m[k]),lo,hi);n('agent',1,1e6);n('residue',0,1e9);n('alertMax',0,5);n('alert',0,m.alertMax);
+  m.files=[...new Set(m.files)].filter(i=>Number.isInteger(i)&&i>=0&&i<FILES.length);m.ends=m.ends.filter(k=>'ABC'.includes(k));
+  for(const o of SHOP)if(m.shop[o.id]!==undefined)m.shop[o.id]=clamp(F(+m.shop[o.id]||0),0,o.max);
+  if(m.rev.intro<CONTENT_REV.intro)m.seenIntroBriefing=false;if(m.rev.cs<CONTENT_REV.cs)m.cs=[];for(const k in CONTENT_REV)m.rev[k]=Math.max(m.rev[k],CONTENT_REV[k]);return m;},
+ run(r){if(!r.seed||!Number.isInteger(r.level)||!BIOMES[r.level]||!(r.hp>0)||!(r.max>0))throw new Error('run cannot be resumed');
+  r.relics=r.relics.filter(k=>RELICS[k]);r.kit=r.kit.filter(k=>KIT[k]);if(r.power&&!POWERS[r.power])r.power=null; // content removed by an update
+  r.shopState.stock=r.shopState.stock.filter(q=>q&&KIT[q.id]);r.wallet.coins=Math.max(0,F(r.wallet.coins));r.hp=Math.min(r.hp,r.max);return r;}};
+let saveNote=''; // key of the line shown on the title when something could not be used
+function loadPart(part){
+  const raw=Store.raw(part);if(raw===null)return part==='meta'?clone(DEFAULT_SAVE_STATE.meta):null;
+  try{
+    const data=JSON.parse(raw);
+    if(isObj(data)&&saveVer(data)>SAVE_VERSION){ // written by a newer build: never downgrade it
+      Store.backup(part,raw);saveNote='saveNew';if(part==='run')return null;return CHECK.meta(mergeDefaults(DEFAULT_SAVE_STATE.meta,data));}
+    return CHECK[part](mergeDefaults(DEFAULT_SAVE_STATE[part],migrateSave(data,part)));
+  }catch(e){
+    const kept=Store.backup(part,raw);console.warn('Meditatio: '+part+' save not usable, '+(kept?'copy kept in meditatio.backup.'+part:'no room for a copy')+'. '+e.message);
+    if(part==='run'){saveNote=saveNote==='saveBad'?saveNote:'saveRun';if(kept)Store.del('run');return null;}
+    saveNote='saveBad';return clone(DEFAULT_SAVE_STATE.meta);}}
+
+// ---- The floor of a run -----------------------------------------------------------------------
+// The seed rebuilds the floor; the save only says what changed. If an update changes how floors are built, the print
+// no longer matches and only the floor restarts: agent, relics, coins and dossiers stay.
+const floorPrint=l=>hash(JSON.stringify([l.path,Object.values(l.rooms).map(r=>[r.k,r.type,r.doors,r.gift?1:0])]));
+function captureFloor(){const f={level:run.level,print:floorPrint(L),currentRoom:L.cur,from:rm.from||null,clock:GS.clock,player:{x:pl.x,y:pl.y,res:pl.res,ammo:pl.ammo,reserve:pl.reserve},enemyStates:{},rooms:{}};
+  for(const k in L.rooms){const r=L.rooms[k];if(!r.seen&&!r.near)continue;const o=f.rooms[k]={seen:r.seen,near:r.near};if(!r.cleared)continue;
+    f.enemyStates[k]='cleared';o.rest=r.rest;o.cov=r.cov.map(c=>({c:c.c,r:c.r,v:c.v}));o.items=(r.items||[]).filter(q=>q.k!=='orb'&&!q.dead).map(q=>Object.assign({},q,{vx:0,vy:0}));}
+  return f;}
+function restoreFloor(f){ // true when the floor could be put back; otherwise the floor just built is left as new
+  try{if(!isObj(f)||f.level!==run.level)return false;
+    if(f.print!==floorPrint(L)||!L.rooms[f.currentRoom]||!Number.isFinite(f.clock)||!Object.keys(f.rooms).every(k=>L.rooms[k]))throw new Error('floor changed');
+    const bad=o=>!Number.isInteger(o.c)||!Number.isInteger(o.r)||o.c<1||o.c>28||o.r<2||o.r>13||!SP.cover[run.level][o.v];
+    const todo=Object.keys(f.rooms).map(k=>{const s=f.rooms[k],done=f.enemyStates[k]==='cleared',cov=done&&Array.isArray(s.cov)&&!s.cov.some(bad)&&connected({type:L.rooms[k].type,cov:s.cov})?s.cov:null;
+      return[L.rooms[k],{seen:!!s.seen,near:!!s.near,cleared:done},cov,done?(s.items||[]).filter(q=>['relic','file','med','coin'].includes(q.k)&&Number.isFinite(q.x)&&Number.isFinite(q.y)&&(!q.opts||q.opts.every(i=>RELICS[i]))):null,s.rest];});
+    for(const[r,o,cov,items,rest]of todo){Object.assign(r,o);if(cov)r.cov=cov;if(items)r.items=items;if(Number.isFinite(rest))r.rest=rest;}
+    return true;
+  }catch(e){console.warn('Meditatio: '+e.message+', the floor restarts');banner(T('floorNew'),P.W);return false;}}
+
 // Simulation: player, breath, enemies, hazards, rooms.
-const META=Object.assign({v:1,agent:431,residue:0,files:[],shop:{},tut:false,best:0,runs:0,ends:[],alertMax:0,alert:0},Store.get('meta',{}));
+const META=loadPart('meta');
 const saveMeta=()=>Store.set('meta',META);
+if(Store.raw('meta')!==null)saveMeta(); // an upgraded save is written back at once
 const shop=id=>META.shop[id]||0;
 let run=null,L=null,rm=null,pl=null,ents=[],bul=[],hz=[],parts=[],texts=[],picks=[],bosses=[],covers=[],marks=[];
 const G_={t:0,stop:0,shake:0,flash:0,clock:0,phase:1,bg:null,trans:null,banner:null,gaze:null,waves:[],waveT:0,fight:false,belt:null,black:0,over:null,choiceT:0,clockHold:0,flow:null,flowT:0,thr:null,bar:0,cause:'',tut:0,deadT:0,cs:null};
@@ -649,12 +728,18 @@ const PHT=[[75,165],[85,185],[100,215],[1e9,1e9]];let PH2=75,PH3=165;
 function newRun(seed){
   META.runs++;saveMeta();
   const hp=5+shop('hp')+(OPT.assist?3:0);
-  run={v:1,seed:seed||('R'+(Date.now()%1e9).toString(36).toUpperCase()),level:0,agent:META.agent,hp,max:hp,relics:[],power:null,sus:0,spared:0,carry:0,st:{time:0,kills:0,ret:0,rooms:0,res:0},assist:OPT.assist,introVariant:introLevel(),al:Math.min(META.alert||0,META.alertMax||0)};
+  run=mergeDefaults(DEFAULT_SAVE_STATE.run,{seed:seed||('R'+(Date.now()%1e9).toString(36).toUpperCase()),level:0,agent:META.agent,hp,max:hp,assist:OPT.assist,introVariant:introLevel(),al:Math.min(META.alert||0,META.alertMax||0)});
   if(shop('start')){const r=RNG(run.seed+'start');run.relics.push(r.pick(Object.keys(RELICS).filter(k=>k!=='fake')));if(has('wax')){run.max++;run.hp=run.max;}}
 }
-function snapshot(){Store.set('run',run);}
-function startLevel(){GS.cs=null;pl=pl||mkPlayer();shopInit();snapshot();L=genLevel(run.seed,run.level);[PH2,PH3]=PHT[run.level];GS.clock=run.carry||0;run.carry=0;GS.phase=phaseOf();pl=mkPlayer();pl.res=resFloor()+(run.resCarry||0);run.resCarry=0;pl.reserve=true;GS.gaze=null;GS.over=null;GS.deadT=0;GS.thr=null;GS.banner=null;GS.trans=null;GS.cause='';GS.stop=0;GS.gazeLock=false;BR.t=0;BR.i=0;
-  GS.tut=(run.level===0&&!META.tut)?1:0;enterRoom(L.cur,null);GS.trans={t:0,k:null,d:.35,half:true};}
+function snapshot(){if(!CS.pv)Store.set('run',run);}
+let resuming=false,savedAt=0; // Continue puts the floor back; every other start builds it new
+function autosave(){run.floor=captureFloor();savedAt=GS.t;snapshot();}
+function saveNow(){if(run&&L&&screen==='play'&&!CS.pv&&!GS.fight&&!GS.over&&!GS.thr&&!GS.cs&&!GS.deadT&&!GS.trans)autosave();} // on entering a room, then once a second while no fight is on: a fight is resumed from its door
+function startLevel(){const back=resuming?run.floor:null;resuming=false;GS.cs=null;GS.banner=null;pl=pl||mkPlayer();shopInit();snapshot();L=genLevel(run.seed,run.level);[PH2,PH3]=PHT[run.level];GS.clock=run.carry||0;run.carry=0;GS.phase=phaseOf();pl=mkPlayer();pl.res=resFloor()+(run.resCarry||0);run.resCarry=0;pl.reserve=true;GS.gaze=null;GS.over=null;GS.deadT=0;GS.thr=null;GS.trans=null;GS.cause='';GS.stop=0;GS.gazeLock=false;BR.t=0;BR.i=0;
+  GS.tut=(run.level===0&&!META.tut)?1:0;
+  const ok=back&&restoreFloor(back),q=ok?back.player||{}:0;if(ok){GS.clock=back.clock;GS.phase=phaseOf();if(Number.isFinite(q.res))pl.res=clamp(q.res,resFloor(),RM()*.95);if(q.ammo>0)pl.ammo=Math.min(magSize(),F(q.ammo));pl.reserve=q.reserve!==false;}
+  enterRoom(ok?back.currentRoom:L.cur,ok&&DOOR[back.from]?back.from:null);if(ok&&rm.cleared&&Number.isFinite(q.x)&&Number.isFinite(q.y)){pl.x=clamp(q.x,20,460);pl.y=clamp(q.y,40,220);unstickP();}
+  autosave();GS.trans={t:0,k:null,d:.35,half:true};}
 function mkPlayer(){return{x:240,y:150,vx:0,vy:0,still:false,stillT:0,cd:0,res:0,ammo:magSize(),rel:0,fireT:0,dash:0,dashCd:0,dx:1,dy:0,inv:0,dir:0,fl:false,walk:0,aim:0,held:0,speedT:0,hand:false,shots:0,plate:true,moving:false,gun:0,ax:240,ay:100,free:0,hitF:0,syncCritTimer:0,syncBar:-9,syncRun:0,resPause:0,resFl:0,streak:0,lastKill:-9};}
 const magSize=()=>8+shop('ammo')*2+(has('mag')?5:0);
 const auraR=()=>36*(1+.12*shop('aura'))*(has('sole')?1.4:1);
@@ -667,7 +752,7 @@ function shake(a){if(OPT.shake)GS.shake=Math.max(GS.shake,a);}
 
 // ---- Rooms -------------------------------------------------------------------------
 function enterRoom(k,from){
-  L.cur=k;rm=L.rooms[k];rm.seen=true;for(const d in rm.doors)L.rooms[rm.doors[d]].near=true;
+  L.cur=k;rm=L.rooms[k];rm.seen=true;rm.from=from;for(const d in rm.doors)L.rooms[rm.doors[d]].near=true;
   ents=[];bul=[];hz=[];parts=[];texts=[];picks=rm.items||(rm.items=[]);bosses=[];marks=[];covers=rm.cov;rm.sg=solidGrid(rm);GS.belt=null;GS.black=0;GS.waves=[];GS.waveT=0;GS.fight=false;GS.flowT=0;pl.plate=true;pl.bell=true;
   GS.bg=bakeRoom(rm,run.level,GS.phase);
   if(from){const D=DOOR[from];pl.x=D.x-D.dx*13;pl.y=D.y-D.dy*(from==='n'?14:8)+(from==='w'||from==='e'?4:0);}else{pl.x=240;pl.y=140;}
@@ -973,7 +1058,7 @@ function updateFx(dt){for(const q of parts){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if
 
 function updatePlay(dt){
   GS.t+=dt;
-  if(GS.trans){const t=GS.trans;t.t+=dt;if(!t.half&&t.t>=t.d){enterRoom(t.k,t.from);t.half=true;t.t=0;}else if(t.half&&t.t>=t.d)GS.trans=null;if(!t.half)return;}
+  if(GS.trans){const t=GS.trans;t.t+=dt;if(!t.half&&t.t>=t.d){enterRoom(t.k,t.from);autosave();t.half=true;t.t=0;}else if(t.half&&t.t>=t.d)GS.trans=null;if(!t.half)return;}
   if(GS.cs){updateCS(dt);return;}
   if(GS.stop>0){GS.stop-=dt;return;}
   if(GS.deadT){GS.deadT+=dt;updateFx(dt*.4);if(GS.deadT>1.7)onDeath();return;}
@@ -992,6 +1077,7 @@ function updatePlay(dt){
   if(GS.tut===5&&rm.type!=='entry')GS.tut=0;
   if(GS.over==='boss'){GS.choiceT-=dt;if(GS.choiceT<=0){GS.over='wait';if(run.level===3)startThrone();else openChoice();}}
   if(GS.thr)updateThrone(dt);
+  if(Math.abs(GS.t-savedAt)>1&&!panels.length)saveNow();
 }
 function startThrone(){GS.over=null;GS.fight=false;GS.thr={t:0,still:0};bosses.forEach(b=>b.gone=true);rm.doors={s:'exit'};GS.bg=bakeRoom(rm,3,1);AU.play('open');for(const c of covers)rm.sg[c.r*COLS+c.c]=0;covers.length=0;GS.gaze=null;pl.res=0;run.st.res+=20;META.residue+=20;}
 function updateThrone(dt){const t=GS.thr;t.t+=dt;if(pl.still){t.still+=dt;if(t.still>7)return finish('B');}else t.still=Math.max(0,t.still-dt*2);}
@@ -1260,7 +1346,7 @@ const push=p=>{panels.push(p);inp.clear();},pop=()=>{panels.pop();inp.clear();};
 
 function optionsPanel(){let er=0;const tog=(k,f)=>({s:()=>T(k),v:()=>OPT[k]?T('on'):T('off'),go(){OPT[k]=!OPT[k];saveOpt();f&&f();},adj(){OPT[k]=!OPT[k];saveOpt();f&&f();}}),vol=k=>({s:()=>T(k),v:()=>'■'.repeat(OPT[k])+'□'.repeat(10-OPT[k]),go(){OPT[k]=(OPT[k]+1)%11;saveOpt();AU.vol();},adj(d){OPT[k]=clamp(OPT[k]+d,0,10);saveOpt();AU.vol();AU.play('pick');}});
   const items=[vol('music'),vol('sfx'),tog('shake'),tog('corrupt'),tog('flash'),tog('fill',resize),tog('assist'),{s:()=>T('lang'),v:()=>OPT.lang==='it'?'ITALIANO':'ENGLISH',go(){OPT.lang=OPT.lang==='it'?'en':'it';saveOpt();},adj(){this.go();}},{s:()=>T('full'),v:()=>document.fullscreenElement||window.__nativeFull?T('on'):T('off'),go:toggleFull}];
-  if(!run||screen==='title')items.push({s:()=>[T('erase'),T('erase2'),T('erased')][er],go(){if(er===1){Store.del('meta');Store.del('run');Object.assign(META,{agent:431,residue:0,files:[],shop:{},tut:false,best:0,runs:0,ends:[],alertMax:0,alert:0,cs:[],seenIntroBriefing:false,introKnown:0,trace:null});er=2;}else if(er===0)er=1;}});
+  if(!run||screen==='title')items.push({s:()=>[T('erase'),T('erase2'),T('erased')][er],go(){if(er===1){for(const k of['meta','run','backup.meta','backup.run'])Store.del(k);for(const k in META)delete META[k];Object.assign(META,clone(DEFAULT_SAVE_STATE.meta));saveNote='';er=2;}else if(er===0)er=1;}});
   items.push({s:()=>T('back'),go:pop});const m=new Menu(items);return{update(){if(inp.hit('back')){pop();return;}m.update();},draw(){frame(110,24,260,222,T('options'));m.items.forEach((q,i)=>mrow(q,122,50+i*17,236,i===m.i));}};}
 function frame(x,y,w,h,title,c){dRect(0,0,W,H,P.K,11);box(x,y,w,h,P.K,c||P.S);g.fillStyle=c||P.S;g.fillRect(x,y,w,14);txt(title,x+6,y+4,P.K);for(let i=0;i<5;i++)g.fillRect(x+w-6-i*4,y+h-4,2,2);}
 function pausePanel(){let ab=0;const m=new Menu([{s:()=>T('resume'),go:()=>{pop();AU.muffle(false);}},{s:()=>T('options'),go:()=>push(optionsPanel())},{s:()=>ab?T('abandon2'):T('abandon'),go(){if(!ab){ab=1;return;}panels=[];AU.muffle(false);run.hp=0;GS.cause='';onDeath();}},{s:()=>T('menu')+' ('+T('saved')+')',go(){panels=[];AU.muffle(false);saveMeta();toTitle();}}]);
@@ -1284,8 +1370,8 @@ function openChoice(){const id=BM().boss,pw={hermit:'roots',soldier:'kinetic',ma
   push({update(){m.update();},draw(){const B=BM();dRect(0,0,W,H,P.K,13);const s=SP[id][0];g.drawImage(s,0,0,s.width,s.height,W/2-s.width,14,s.width*2,s.height*2);{const ex=W/2-s.width,k=Math.min(2,F(this.t2=(this.t2||0)+.08));for(const e of[16,20]){g.fillStyle=k?P.W:P.K;g.fillRect(ex+e*2,14+14,4,k*2);g.fillStyle=P.K;if(k>1)g.fillRect(ex+e*2+1,14+15,2,2);}}txt(T('broken'),W/2,92,B.hi,1);txt(T('choice'),W/2,105,P.S,1);
     m.items.forEach((q,i)=>{const x=20+i*150,y=122,w=140,sel=i===m.i;q.r=[x,y,w,122];box(x,y,w,122,sel?P.W:P.K,sel?P.W:P.D4);txt(q.s(),x+w/2,y+10,sel?P.K:P.W,1);g.fillStyle=sel?'#C53030':P.D4;g.fillRect(x+10,y+21,w-20,1);para(q.d(),x+8,y+30,w-16,sel?P.D2:P.G,11);});}});}
 function addSusRaw(n){run.sus=clamp(run.sus+n,0,100);}
-function afterChoice(){saveMeta();if(run.level===2){openLift();return;}run.carry=0;run.level++;openBrief();}
-function openLift(){const ok=META.files.length>=6||run.spared>0||run.sus>=60;const m=new Menu([{s:()=>T('down'),d:()=>ok?T('downD'):T('downL'),off:!ok,go(){pop();run.level=3;run.hp=Math.min(run.max,run.hp+2);openBrief();}},{s:()=>T('up'),d:()=>T('upD'),go(){pop();finish('A');}}]);
+function afterChoice(){saveMeta();if(run.level===2){openLift();return;}run.carry=0;run.level++;snapshot();openBrief();}
+function openLift(){const ok=META.files.length>=6||run.spared>0||run.sus>=60;const m=new Menu([{s:()=>T('down'),d:()=>ok?T('downD'):T('downL'),off:!ok,go(){pop();run.level=3;run.hp=Math.min(run.max,run.hp+2);snapshot();openBrief();}},{s:()=>T('up'),d:()=>T('upD'),go(){pop();finish('A');}}]);
   push({update(){m.update();},draw(){g.fillStyle=P.K;g.fillRect(0,0,W,H);for(let i=0;i<6;i++)dRect(60+i*4,20+i*3,W-120-i*8,H-40-i*6,P.D3,3+i);txt(T('lift'),W/2,46,P.W,1,2);m.items.forEach((q,i)=>{const y=86+i*70,sel=i===m.i;q.r=[90,y,300,56];box(90,y,300,56,sel?P.D2:P.K,sel?P.W:P.D4);g.fillStyle=i?P.G:(ok?'#E2C799':P.D3);g.fillRect(102,y+20,14,14);txt(q.s(),128,y+10,q.off?P.G:P.W);para(q.d(),128,y+24,254,q.off?P.G:P.S,11);});}});}
 function openBrief(){GS.cs=null;const id=BM().boss,days=[31,64,92,'—'][run.level],key='b'+UT;screen='brief';const go=()=>{pop();screen='play';startLevel();};
   push({update(){if(!typeS[key])return;if(inp.hit('ok')||inp.h.Mouse0){const s=T('brief')[id];if(typeS[key].n<s.length&&UT-typeS[key].t>.2)typeS[key].t=-99;else if(UT-typeS[key].t>.4)go();}},draw(){const B=BM();g.fillStyle=P.K;g.fillRect(0,0,W,H);
@@ -1307,7 +1393,7 @@ function finish(kind){AU.play('break');introTrace();const e={A:'endA',B:'endB',C
 function archivePanel(){let i=0;const m=new Menu(FILES.map((f,j)=>({s:()=>String(j+1).padStart(2,'0')+' '+(META.files.includes(j)?L2(f)[0]:'————————'),go(){}})).concat([{s:()=>T('back'),go:pop}]));return{update(){if(inp.hit('back')){pop();return;}m.update();},draw(){frame(20,14,440,242,T('archive')+' '+META.files.length+'/12');m.items.forEach((q,j)=>mrow(q,28,36+j*16,176,j===m.i));g.fillStyle=P.D4;g.fillRect(212,34,1,214);const k=m.i;if(k<12){if(META.files.includes(k)){const d=L2(FILES[k]);txt(d[0].toUpperCase(),224,40,P.W);para(d[1],224,58,224,P.S,13);}else txt(T('locked2'),224,40,P.D4);}}};}
 function depotPanel(){const m=new Menu(SHOP.map(o=>({s:()=>L2(o)[0],o,go(){const l=shop(o.id);if(l>=o.max||META.residue<o.cost[l]){AU.play('empty');return;}META.residue-=o.cost[l];META.shop[o.id]=l+1;saveMeta();AU.play('relic');}})).concat([{s:()=>T('back'),go:pop}]));return{update(){if(inp.hit('back')){pop();return;}m.update();},draw(){frame(50,24,380,216,T('depot'));txt(T('residue')+' '+META.residue,240,48,P.W,1);m.items.forEach((q,i)=>{const y=66+i*22;if(q.o){const l=shop(q.o.id),mx=l>=q.o.max,can=!mx&&META.residue>=q.o.cost[l];q.r=[60,y-4,360,20];if(i===m.i)box(60,y-4,360,20,P.D2,P.W);txt(q.s(),68,y+2,can||mx?P.W:P.G);txt(L2(q.o)[1],186,y+2,P.G);txt(mx?T('maxed'):'□'.repeat(q.o.max-l)+' '+q.o.cost[l],412,y+2,mx?P.G:can?'#D99B26':P.D4,2);}else mrow(q,60,y+4,120,i===m.i);});}};}
 let titleM=null;
-function toTitle(){screen='title';panels=[];run=null;GS.fight=false;GS.phase=1;const sv=Store.get('run',null),it=[];if(sv&&sv.v===1)it.push({s:()=>T('cont')+' · 0'+sv.agent+' · '+T('sub')[BIOMES[sv.level].id],go(){run=sv;openBrief();}});
+function toTitle(){screen='title';panels=[];run=null;GS.fight=false;GS.phase=1;const sv=loadPart('run'),it=[];if(sv)it.push({s:()=>T('cont')+' · 0'+sv.agent+' · '+T('sub')[BIOMES[sv.level].id],go(){run=sv;resuming=true;openBrief();}});
   it.push({s:()=>T('newrun'),go:beginRun},...(META.alertMax?[{s:()=>T('alert')+' « '+(META.alert||0)+' »',adj(d){META.alert=clamp((META.alert||0)+d,0,META.alertMax);saveMeta();},go(){META.alert=((META.alert||0)+1)%(META.alertMax+1);saveMeta();}}]:[]),{s:()=>T('archive')+' '+META.files.length+'/12',go(){push(archivePanel());}},{s:()=>T('depot')+' · '+META.residue,go(){push(depotPanel());}},{s:()=>introLabel(),go(){openIntro(introLevel());}},{s:()=>T('options'),go(){push(optionsPanel());}});
   if(typeof previewPanel==='function')it.push({s:()=>PVN[OPT.lang].t,go(){push(previewPanel());}});
   if(window.chrome&&chrome.webview)it.push({s:()=>T('quit'),go(){chrome.webview.postMessage('quit');}});titleM=new Menu(it);}
@@ -1324,6 +1410,7 @@ function drawTitle(){const t=UT;
   // logo, cut by one still line
   const big='MEDITATIO';txt(big,24,34,P.W,0,4);const lw=tw(big,4);g.fillStyle=P.K;g.fillRect(24,47,lw,1);dRect(24,54,lw,9,P.K,5);g.fillStyle='#C53030';g.fillRect(24,70,lw,1);txt(T('tagline'),24,77,P.G);
   titleM.items.forEach((q,i)=>mrow(q,18,108+i*Math.min(17,F(126/(titleM.items.length-1))),Math.max(150,tw(q.s())+14),i===titleM.i&&!panels.length));
+  if(saveNote&&!panels.length){const s=T(saveNote);box(W-tw(s)-18,6,tw(s)+10,14,P.K,P.D4);txt(s,W-13,9,P.S,2);}
   txt(T('agent')+' 0'+META.agent,24,250,P.D4);txt('v'+VERSION,W-10,254,P.D4,2);['A','B','C'].forEach((k,i)=>{box(120+i*10,250,7,7,META.ends.includes(k)?'#E2C799':P.K,P.D4);});}
 function toggleFull(){if(window.chrome&&chrome.webview){chrome.webview.postMessage('fullscreen');return;}if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});}
 
@@ -1344,7 +1431,7 @@ function introLevel(){const f=META.files.length,t=META.trace||{sus:0,mark:0};ret
 function introTrace(){const t=META.trace||{sus:0,mark:0};META.trace={sus:Math.max(t.sus,F(run.sus)),mark:Math.max(t.mark,(run.leaf?1:0)+(run.shell?1:0)+(run.sheet?1:0))};}
 const introNew=()=>!!META.seenIntroBriefing&&introLevel()>(META.introKnown||0);
 const introLabel=short=>INT(introNew()?(short?'updS':'upd'):(short?'btnS':'btn'));
-function beginRun(){newRun();if(META.seenIntroBriefing)openBrief();else{screen='brief';openIntro(run.introVariant,openBrief);}}
+function beginRun(){resuming=false;newRun();if(META.seenIntroBriefing)openBrief();else{screen='brief';openIntro(run.introVariant,openBrief);}}
 
 SP.sitter=seated({robe:P.D4,hi:P.G,dk:P.D2,skin:P.S,skinS:P.G,extra:(p,y)=>{p(12,1+y,12,3,P.D3);p(12,3+y,2,4,P.D3);p(13,1+y,5,1,P.D4);}});
 const big=(s,x,y,k)=>g.drawImage(s,0,0,s.width,s.height,R(x-s.width*k/2),R(y-s.height*k),s.width*k,s.height*k);
@@ -1697,7 +1784,7 @@ const PVN={it:{t:'CUTSCENE (PROVVISORIO)',pre:'PRIMA DEL BOSS'},en:{t:'CUTSCENES
 function previewPanel(at){const it=[];[0,1,2].forEach(lv=>['pre','obey','steal','spare'].forEach(k=>it.push({lv,k,s:()=>k==='pre'?PVN[OPT.lang].pre:T(k),go(){playPreview(lv,k,m.i);}})));it.push({s:()=>T('back'),go:pop});
   const m=new Menu(it);m.i=at||0;return{update(){if(inp.hit('back')){pop();return;}m.update();},draw(){frame(120,12,240,242,PVN[OPT.lang].t);it.forEach((q,i)=>{const y=i===12?238:48+q.lv*64+(i%4)*12;if(q.k==='pre')txt(T('tn')[BIOMES[q.lv].boss].toUpperCase(),132,y-13,BIOMES[q.lv].hi);mrow(q,132,y,216,i===m.i);});}};}
 function playPreview(lv,kind,at){ // a throwaway run: nothing here reaches the saves
-  panels=[];CS.pv={at};run={v:1,seed:'PV'+Date.now(),level:lv,agent:META.agent,hp:5,max:5,relics:[],power:null,sus:0,spared:0,carry:0,al:0,st:{time:0,kills:0,ret:0,rooms:0,res:0}};
+  panels=[];CS.pv={at};run=mergeDefaults(DEFAULT_SAVE_STATE.run,{seed:'PV'+Date.now(),level:lv,agent:META.agent});
   L=genLevel(run.seed,lv);[PH2,PH3]=PHT[lv];Object.assign(GS,{cs:null,clock:0,phase:1,gaze:null,over:null,deadT:0,thr:null,banner:null,trans:null,stop:0,shake:0,flash:0,tut:0});pl=mkPlayer();screen='play';
   if(kind!=='pre'&&AU.ctx)AU.last.door=AU.ctx.currentTime;
   enterRoom(L.core,Object.keys(L.rooms[L.core].doors)[0]);if(kind!=='pre'){GS.cs=null;GS.banner=null;GS.fight=false;GS.over='wait';pl.x=196;pl.y=186;startPost(kind,endPreview);}}
@@ -1705,7 +1792,8 @@ function endPreview(){const at=CS.pv.at;CS.pv=null;GS.cs=null;GS.over=null;AU.hu
 
 let booted=false,lastT=0,acc=0;const STEP=1/60;
 onFirstInput=()=>{AU.init();};
-function onBlur(){if(!CS.pv&&screen==='play'&&!panels.length&&!GS.deadT&&booted){push(pausePanel());AU.muffle(true);}}
+addEventListener('pagehide',()=>saveNow());
+function onBlur(){saveNow();if(!CS.pv&&screen==='play'&&!panels.length&&!GS.deadT&&booted){push(pausePanel());AU.muffle(true);}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){onBlur();if(AU.ctx)AU.ctx.suspend();}else if(AU.ctx)AU.ctx.resume();});
 function update(dt){UT+=dt;
   if(!booted){if(inp.h.Mouse0||inp.hit('ok')){booted=true;inp.clear();toTitle();}return;}

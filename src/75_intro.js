@@ -15,7 +15,7 @@ function introLevel(){const f=META.files.length,t=META.trace||{sus:0,mark:0};ret
 function introTrace(){const t=META.trace||{sus:0,mark:0};META.trace={sus:Math.max(t.sus,F(run.sus)),mark:Math.max(t.mark,(run.leaf?1:0)+(run.shell?1:0)+(run.sheet?1:0))};}
 const introNew=()=>!!META.seenIntroBriefing&&introLevel()>(META.introKnown||0);
 const introLabel=short=>INT(introNew()?(short?'updS':'upd'):(short?'btnS':'btn'));
-function beginRun(){newRun();if(META.seenIntroBriefing)openBrief();else{screen='brief';openIntro(run.introVariant,openBrief);}}
+function beginRun(){resuming=false;newRun();if(META.seenIntroBriefing)openBrief();else{screen='brief';openIntro(run.introVariant,openBrief);}}
 
 SP.sitter=seated({robe:P.D4,hi:P.G,dk:P.D2,skin:P.S,skinS:P.G,extra:(p,y)=>{p(12,1+y,12,3,P.D3);p(12,3+y,2,4,P.D3);p(13,1+y,5,1,P.D4);}});
 const big=(s,x,y,k)=>g.drawImage(s,0,0,s.width,s.height,R(x-s.width*k/2),R(y-s.height*k),s.width*k,s.height*k);
