@@ -26,7 +26,7 @@ Con butler: `butler push dist/web utente/meditatio:html5` e `butler push dist/wi
 Dopo ogni modifica a `src/` lancia `python tools/build.py`, poi fai commit e push: la pagina si aggiorna da sola.
 
 ## Modificarlo
-`src/` contiene il gioco: `30_text.js` testi, `40_level.js` livelli e incontri, `45_save.js` salvataggi e migrazioni, `50_game.js` regole e boss, `55_shop.js` monete e banco dell'Ex Agente, `57_sages.js` ultimo livello, élite e Tre Saggi, `58_summit.js` Vetta Innevata, `59_desert.js` Deserto, `59_deep.js` Fondale Marino, `62_gaze.js` disegno dello Sguardo, `72_options.js` opzioni, `65_hud.js` HUD, mappa e icone delle stanze, `20_sprites.js` arte, `75_intro.js` briefing pre-run, `80_cutscene.js` regia delle cutscene e Foresta, `81_cut_base.js` Base, `82_cut_office.js` Ufficio.
+`src/` contiene il gioco: `30_text.js` testi, `40_level.js` livelli e incontri, `45_save.js` salvataggi e migrazioni, `50_game.js` regole e boss, `55_shop.js` monete e banco dell'Ex Agente, `57_sages.js` ultimo livello, élite e Tre Saggi, `58_summit.js` Vetta Innevata, `59_desert.js` Deserto, `59_deep.js` Fondale Marino, `62_gaze.js` disegno dello Sguardo, `72_options.js` opzioni, `65_hud.js` HUD, mappa e icone delle stanze, `20_sprites.js` arte, `75_intro.js` briefing pre-run, `80_cutscene.js` regia delle cutscene e Foresta, `81_cut_base.js` Base, `82_cut_office.js` Ufficio, `83_cut_summit.js` Vetta, `84_cut_desert.js` Deserto, `85_cut_deep.js` Fondale.
 **Provvisorio:** la voce di menu CUTSCENE sta in `src/90_preview.js`. Per toglierla prima di pubblicare, cancella il file e ricostruisci.
 
 **Versione:** sta solo nel file `VERSION` (es. `0.0.3` o `0.0.3-a`). Aggiornala prima di ricostruire e usa lo stesso numero nel messaggio del commit.

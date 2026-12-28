@@ -100,7 +100,7 @@
    - *Soglia-Nucleo/Fase 3:* architettura riconfigurata come catena di montaggio/espulsione.
 
 ### Boss Fight Aggiuntive — Meditanti Fuori Rotta (Vetta, Deserto, Fondale)
-*Stato: Vetta, Deserto e Fondale realizzati. Mancano le loro cutscene.*
+*Stato: Vetta, Deserto e Fondale realizzati, con le loro cutscene.*
 
 Tre meditanti isolati, lontani da ogni struttura. Ognuno ha un piano proprio, con le stesse regole degli altri: tre fasi, gradiente di prossimità, bersaglio immobile nel Nucleo. Cambia una cosa sola per piano: come ci si muove, dove si può sostare, quanto si vede.
 
@@ -129,7 +129,7 @@ Tre meditanti isolati, lontani da ogni struttura. Ognuno ha un piano proprio, co
   - *Nemici:* Lupo (salta in linea retta), Brina (vola e spara 3 schegge), Guglia (ferma, alterna schegge e gelo a terra), Scalatore congelato (lento e resistente). Il gelo a terra rallenta ma non toglie integrità.
   - *Boss:* vita 140. Le raffiche ci sono in fase 1 e 2; in fase 3 la prima valanga seppellisce il ghiaccio, così restano due pressioni. La corsia libera è al massimo a una di distanza dall'agente.
   - *Gelo:* 1 carica, 7 s di ricarica, 25 di risonanza, lastra di 4 s.
-  - *Cutscene:* nessuna per ora.
+  - *Cutscene:* realizzata, vedi la sezione Cutscene.
 
 #### 2. Deserto — Il Meditante delle Dune (`#9C4A2F` + `#F0A04B`)
 - **Contesto:** siede in mezzo al nulla, senza riparo. Stanze ampie, poche coperture, ombre corte.
@@ -161,7 +161,7 @@ Tre meditanti isolati, lontani da ogni struttura. Ognuno ha un piano proprio, co
   - *Cammello:* aspetta nella prima stanza e segue l'agente di stanza in stanza. `E` per salire e scendere; si scende anche restando immobili. Non entra nel rifugio, al banco e nel Nucleo.
   - *Boss:* vita 155. I bracci di proiettili seguono la direzione delle ombre. In fase 3 la sabbia seppellisce due rocce su quattro e le ombre si accorciano del 28%.
   - *Miraggio:* 1 carica, 8 s di ricarica, 25 di risonanza, dura 4 s.
-  - *Cutscene:* nessuna per ora.
+  - *Cutscene:* realizzata, vedi la sezione Cutscene.
 
 #### 3. Fondale Marino — Il Meditante dell'Abisso (`#12405C` + `#4FD1C5`)
 - **Contesto:** discesa con attrezzatura da palombaro, sopra il rig attuale. Non c'è un timer dell'ossigeno: la pressione viene dal buio, non dall'orologio.
@@ -192,7 +192,7 @@ Tre meditanti isolati, lontani da ogni struttura. Ognuno ha un piano proprio, co
   - *Boss:* vita 165. In fase 2 si spegne una lampada su quattro a turno, annunciata dal suo sfarfallio, e una Pescatrice esce dal quadrante buio.
   - *Gorgo:* 1 carica, 9 s di ricarica, 25 di risonanza, dura 2,5 s, raggio 66 px.
   - *Misura (bot, non giocatori):* piano superato 24 volte su 30 con la torcia sempre accesa, 28 su 30 sempre spenta, 0 su 10 senza mai fermarsi. Il bot non soffre il buio: misura solo il prezzo della luce.
-  - *Cutscene:* nessuna per ora.
+  - *Cutscene:* realizzata, vedi la sezione Cutscene.
 
 #### Regole comuni e integrazione tecnica (JS/Canvas + Web Audio)
 - **Leggibilità:** neve, sabbia e buio stanno sotto proiettili, telegraph e HUD, che restano sempre visibili. Le scene più fitte non superano due pressioni ambientali insieme.
@@ -212,7 +212,7 @@ Tre meditanti isolati, lontani da ogni struttura. Ognuno ha un piano proprio, co
   - *Piani:* `run.level` resta l'identificativo del piano. Foresta, Base, Ufficio e Saggi tengono 0, 1, 2 e 3; Vetta, Deserto e Fondale prendono 4, 5 e 6. L'ordine sta in una tabella a parte, così le run già salvate restano valide.
   - *Record:* `meta.best` conta i piani superati e cambia scala a ogni piano aggiunto: `SAVE_VERSION` 5 per la Vetta, 6 per il Deserto e 7 per il Fondale, ognuno con il suo passo di `migrateSave`.
   - *Nel gioco:* l'ordine è `ORDER` in `src/00_core.js`, la difficoltà delle stanze `HARD` in `src/40_level.js`.
-- **Da decidere:** le cutscene dei tre piani.
+- **Da decidere:** niente in sospeso per i tre piani.
 
 ### Endgame — Il Livello dei Tre Saggi (`#E2C799` su `#0A0A0C`)
 *Stato: realizzato. I valori in uso sono in «Nel gioco», in fondo alla sezione.*
@@ -291,6 +291,31 @@ Tutte le cutscene rispettano l'estetica brutalista/editoriale: **poche battute o
   - *Sottrai:* i dipendenti crollano; l'agente strappa l'angolo del foglio e lo tiene in tasca per tutta la partita.
   - *Risparmia:* i dipendenti si risvegliano e fissano il vuoto; la casella del timbro resta vuota e il respiro riprende.
   - *Durata e salto:* pre-boss come nella Foresta; post-boss 11 secondi, 5,5 dalla seconda visione.
+
+#### 4. Vetta Innevata — Il Meditante della Cima (`#5B7C99` + `#BFE3F0`)
+- **Pre-Boss ("Cordata"):** l'agente segue una corda fissata lungo una cresta larga un uomo, con il vuoto ai lati. La bufera soffia quando il Meditante espira e copre quasi tutto. Poi il respiro si ferma e l'aria si svuota di colpo: intorno a lui, legati alla stessa corda, ci sono gli scalatori saliti prima. Uno schiocco: tutte le corde si tendono, una arriva all'agente, e gli scalatori aprono gli occhi verso di lui. Testo diegetico: `FUORI ROTTA 01 — CORDATA SENZA DISCESA`.
+- **Post-Boss ("La neve risale"):** il Meditante si sfalda in neve dalla testa in giù, e la neve della stanza torna verso l'alto lasciando la roccia nuda e grigia. La corda resta a terra: ai due capi non c'è nessuno. *Bivio visivo:* con Sopprimi l'Organizzazione cala un traliccio con una lampada rossa al suo posto; con Sottrai due fiocchi non risalgono, si posano sulle spalle dell'agente e non si sciolgono più.
+- **Nel gioco (Vetta realizzata):** in `src/83_cut_summit.js`.
+  - *Risparmia:* il nodo attorno all'agente si scioglie e la corda torna indietro, il Meditante richiude gli occhi e la neve cade dritta, senza vento.
+  - *Inizio dello scontro:* la bufera si richiude e gli scalatori si disfano in neve.
+  - *Numerazione:* `FUORI ROTTA` ha un conteggio a parte, così i Soggetti 01, 02 e 03 non cambiano.
+  - *Durata e salto:* come nella Foresta.
+
+#### 5. Deserto — Il Meditante delle Dune (`#9C4A2F` + `#F0A04B`)
+- **Pre-Boss ("Mezzogiorno"):** l'agente cammina tra due dune su molte file di impronte che vanno tutte in avanti; una sola torna, storta. Il cammello si sdraia e non prosegue. Nella stanza le ombre girano con il respiro del Meditante, che è l'unico a non averne. Poi il respiro si ferma: è mezzogiorno, le ombre si ritirano fino a sparire e sulla sabbia restano coppie di impronte ferme, senza nessuno sopra. Uno schiocco: le ombre tornano tutte insieme, puntate verso l'agente, e da ogni coppia di impronte parte l'ombra di una persona che non c'è. Testo diegetico: `FUORI ROTTA 02 — NESSUNA OMBRA PROPRIA`.
+- **Post-Boss ("Clessidra"):** il Meditante si svuota in sabbia e tutta la sabbia della stanza scende con lui in un foro al centro, come in una clessidra. Sotto c'è argilla secca e grigia, con le borracce di chi lo aveva seguito. *Bivio visivo:* con Sopprimi l'Organizzazione pianta file di picchetti e divide il deserto in lotti; con Sottrai un filo di sabbia esce dal foro, sale lungo il cappotto dell'agente e non smette più di cadere.
+- **Nel gioco (Deserto realizzato):** in `src/84_cut_desert.js`.
+  - *Risparmia:* il Meditante richiude gli occhi e per la prima volta proietta un'ombra, che gira insieme alle altre.
+  - *Inizio dello scontro:* le ombre senza corpo si disfano in sabbia.
+  - *Durata e salto:* come nella Foresta.
+
+#### 6. Fondale Marino — Il Meditante dell'Abisso (`#12405C` + `#4FD1C5`)
+- **Pre-Boss ("Fine del cavo"):** l'agente segue un cavo posato sul fondo, con una lampada ogni pochi passi: ognuna si spegne quando la supera. Davanti alla porta il cavo finisce con il gancio aperto. L'acqua va e viene con il respiro del Meditante. Nella stanza si spengono una alla volta anche le quattro lampade alle pareti, e resta il buio, con due riflessi dietro il vetro del casco e le bolle dell'agente. Un colpo sordo: sotto di loro si apre un occhio grande quanto la stanza. Il Meditante siede nella pupilla, e l'occhio guarda l'agente. Testo diegetico: `FUORI ROTTA 03 — CAVO ESAURITO, DISCESA IN CORSO`.
+- **Post-Boss ("Bassa marea"):** l'aria esce dal colletto in una colonna di bolle, lo scafandro si affloscia vuoto e il casco rotola a terra: dietro il vetro non c'è nessuno. L'acqua si ritira verso i bordi e scopre fango grigio e due file di costole: la stanza era dentro qualcosa. *Bivio visivo:* con Sopprimi l'Organizzazione cala quattro riflettori e illumina tutto, anche se non c'è più nessuno da cercare; con Sottrai una bolla non risale, raggiunge il casco dell'agente e resta con lui.
+- **Nel gioco (Fondale realizzato):** in `src/85_cut_deep.js`.
+  - *Risparmia:* le luci dietro il vetro si abbassano, le quattro lampade si riaccendono una alla volta e nel buio compaiono puntini di plancton che si muovono con il respiro.
+  - *Inizio dello scontro:* l'occhio si chiude e le lampade tornano.
+  - *Durata e salto:* come nella Foresta.
 
 ## 5. Direzione Artistica (Pixel Art 2D)
 - **Estetica:** *Brutalismo Surreale & Chiaroscuro Editoriale* tradotto in pixel art pulita, ad alta leggibilità e a **bassa risoluzione nativa** (es. `480×270` o `320×180` scalata con integer scaling). Niente neon cyberpunk, anti-aliasing morbido o sfumature sporche ("pillow shading").
