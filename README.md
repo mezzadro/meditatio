@@ -21,6 +21,10 @@ WASD muoviti · mouse mira · clic fuoco · **Spazio o clic destro: resta immobi
 
 Con butler: `butler push dist/web utente/meditatio:html5` e `butler push dist/windows utente/meditatio:windows`.
 
+## Giocarlo da GitHub Pages
+`docs/index.html` è il gioco completo in un solo file. Su GitHub: *Settings → Pages → Deploy from a branch*, ramo `main`, cartella `/docs`.
+Dopo ogni modifica a `src/` lancia `python tools/build.py`, poi fai commit e push: la pagina si aggiorna da sola.
+
 ## Modificarlo
 `src/` contiene il gioco: `30_text.js` testi, `40_level.js` livelli e incontri, `50_game.js` regole e boss, `20_sprites.js` arte.
 `python tools/package.py` ricostruisce tutto (servono Python e Windows). `python tools/build.py --dev` crea anche la versione di prova usata da `tools/bot.js`, `matrix.js` e `checks.js`.

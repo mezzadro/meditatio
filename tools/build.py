@@ -9,6 +9,7 @@ def write(path, extra=""):
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(shell.replace("/*__GAME__*/", body))
 write(os.path.join(root, "dist", "web", "index.html"))
+write(os.path.join(root, "docs", "index.html"))  # served by GitHub Pages
 if "--dev" in sys.argv:
     write(os.path.join(root, "dev", "index.html"), "\nwindow.__ev=s=>eval(s);")
 print("ok", os.path.getsize(os.path.join(root, "dist", "web", "index.html")))
