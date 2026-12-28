@@ -62,6 +62,8 @@ function drawPlay(){if(GS.cs)return drawCS();
   const B=BM(),p=pl;g.setTransform(1,0,0,1,0,0);g.fillStyle=P.K;g.fillRect(0,0,W,H);
   const sx=GS.shake>0?R(rnd(-1,1)*Math.min(2,GS.shake)):0,sy=GS.shake>0?R(rnd(-1,1)*Math.min(2,GS.shake)):0;g.translate(sx,sy);
   g.drawImage(GS.bg,0,0);
+  // third notch: the room leans toward the accent, under everything that moves
+  if(OPT.corrupt&&!GS.deadT&&resK()>2){dRect(0,0,W,RH,B.lo,5+(BR.open?2:0));dRect(0,0,W,RH,B.hi,1);}
   // breath made visible around the nucleus
   if(rm.type==='core'&&!GS.thr){const t=BR.t<.5?BR.t*2:2-BR.t*2;for(const b of bosses)if(!b.dead){dDisc(b.x,b.y,50+t*50+GS.bp*10,B.lo,3+GS.bp,(50+t*50+GS.bp*10)*.75);dDisc(b.x,b.y,30+t*24,B.hi,1+GS.bp,(30+t*24)*.75);}}
   if(GS.belt){const[dx,dy]=GS.belt,o=(GS.t*30)%32;g.fillStyle=B.lo;for(let y=48;y<224;y+=32)for(let x=16;x<464;x+=32){let X=x+(dx?Math.sign(dx)*o:0),Y=y+(dy?Math.sign(dy)*o:0);X=16+((X-16)%448+448)%448;Y=32+((Y-32)%192+192)%192;for(let i=0;i<4;i++){if(dx){g.fillRect(R(X+(dx>0?i:-i)),R(Y+i),2,1);g.fillRect(R(X+(dx>0?i:-i)),R(Y+7-i),2,1);}else{g.fillRect(R(X+i),R(Y+(dy>0?i:-i)),1,2);g.fillRect(R(X+7-i),R(Y+(dy>0?i:-i)),1,2);}}}}
@@ -75,7 +77,7 @@ function drawPlay(){if(GS.cs)return drawCS();
   // player's breath ring: it closes on the body exactly at the peak
   if(GS.fight&&!GS.deadT){const q=toPeak();if(q<0){const r=9+(-q/(BR.P/2))*22;pxRing(p.x,p.y-1,r,q>-.2?P.W:P.S,q>-.2?1:3,r*.55);}else if(q<.2){pxRing(p.x,p.y-1,11+q*60,P.W,2,(11+q*60)*.55);}}
   if(p.syncCritTimer>0&&!GS.deadT){const n=24,k=Math.ceil(p.syncCritTimer/SYNC.crit*n);g.fillStyle='#D99B26';for(let i=0;i<k;i++){const a=-Math.PI/2+i/n*TAU;g.fillRect(R(p.x+Math.cos(a)*15)-1,R(p.y-1+Math.sin(a)*8),2,1);}}
-  if(p.still){const r=auraR();dDisc(p.x,p.y-8,r,P.W,p.res>70?3:2);pxRing(p.x,p.y-8,r,P.W,2);if(p.free<=0)pxRing(p.x,p.y-8,r-3,p.res>70?'#C53030':P.G,5);}
+  if(p.still){const r=auraR();dDisc(p.x,p.y-8,r,P.W,resK()>1?3:2);pxRing(p.x,p.y-8,r,P.W,2);if(p.free<=0)pxRing(p.x,p.y-8,r-3,resK()>1?'#C53030':P.G,5);}
   const list=[];for(const o of covers)list.push([o.r*16+14-(o.dy||0)*16*(o.an||0),()=>drawCover(o,B)]);
   for(const e of ents){list.push([e.y+(e.fly?14:0),()=>drawEnemy(e,B)]);}
   for(const b of bosses)list.push([b.y+4,()=>drawBoss(b,B)]);
@@ -83,7 +85,7 @@ function drawPlay(){if(GS.cs)return drawCS();
   for(const q of picks)if(q.k!=='orb'&&q.k!=='coin')list.push([q.y,()=>{const bob=Math.sin(GS.t*3)*1.5;if(q.k==='relic'){shadow(q.x,q.y,12);dS(SP.ped,q.x,q.y+4);dS(RI[q.opts?q.opts[0]:'echo'],q.x,q.y-11+bob,false,q.opts?null:P.S);}else{shadow(q.x,q.y,7);dS(q.k==='file'?SP.file:SP.medkit,q.x,q.y-2+bob);}}]);
   for(const h of hz)if(h.done&&(h.k==='root'||h.k==='light'||h.k==='gaze'))list.push([h.y,()=>drawHz(h,B)]);
   if(GS.trunks&&bosses.length&&!GS.over)for(const t of GS.trunks){const x=240+Math.cos(t.a)*68,y=134+Math.sin(t.a)*54;list.push([y+4,()=>{dDisc(x,y+4,24,P.K,8,9);dC(rot(SP.trunk,Math.atan2(Math.sin(t.a)*54,Math.cos(t.a)*68)),x,y-3);}]);}
-  if(!GS.deadT||GS.deadT<.3)list.push([p.y,()=>{if(p.inv>0&&p.hitF<=0&&p.dash<=0&&F(GS.t*18)%2)return;const f=p.still?4:p.dash>0?5:p.moving?F(p.walk)%4:0,s=humC.agent[p.dir][f],j=p.res>60&&F(GS.t*11)%3===0?1:0,a=Math.atan2(p.ay-(p.y-9),p.ax-p.x);if(!p.still&&p.dir===2&&!GS.thr)agentGun(p.x,p.y-8,a,P.S);dS(s,p.x+j,p.y+1,p.fl,p.hitF>0?'#C53030':null);if(run.leaf&&p.dash<=0){const q=collar(p);drawLeaf(q[0]+j,q[1]+(p.moving&&f%2?1:0),p.fl);}if(run.sheet&&p.dash<=0)pocketSlip({x:p.x+j,y:p.y,dir:p.dir,fl:p.fl},p.moving&&f%2?1:0);if(run.shell&&p.dash<=0){const q=shoulder(p);drawCasing(q[0],q[1]+R(Math.sin(GS.t*3)),false);}if(!p.still&&p.dir!==2&&p.dash<=0&&!GS.thr)agentGun(p.x,p.y-8,a,P.S);if(p.gun>0){const c=Math.cos(a),q=Math.sin(a);dDisc(p.x+c*14,p.y-8+q*14,4,P.W,16);}if(p.hand){pxRing(p.x,p.y-9,13,'#D99B26',2);}}]);
+  if(!GS.deadT||GS.deadT<.3)list.push([p.y,()=>{if(p.inv>0&&p.hitF<=0&&p.dash<=0&&F(GS.t*18)%2)return;const f=p.still?4:p.dash>0?5:p.moving?F(p.walk)%4:0,s=humC.agent[p.dir][f],j=resK()>1&&F(GS.t*11)%3===0?1:0,a=Math.atan2(p.ay-(p.y-9),p.ax-p.x);if(!p.still&&p.dir===2&&!GS.thr)agentGun(p.x,p.y-8,a,P.S);dS(s,p.x+j,p.y+1,p.fl,p.hitF>0?'#C53030':null);if(run.leaf&&p.dash<=0){const q=collar(p);drawLeaf(q[0]+j,q[1]+(p.moving&&f%2?1:0),p.fl);}if(run.sheet&&p.dash<=0)pocketSlip({x:p.x+j,y:p.y,dir:p.dir,fl:p.fl},p.moving&&f%2?1:0);if(run.shell&&p.dash<=0){const q=shoulder(p);drawCasing(q[0],q[1]+R(Math.sin(GS.t*3)),false);}if(!p.still&&p.dir!==2&&p.dash<=0&&!GS.thr)agentGun(p.x,p.y-8,a,P.S);if(p.gun>0){const c=Math.cos(a),q=Math.sin(a);dDisc(p.x+c*14,p.y-8+q*14,4,P.W,16);}if(p.hand){pxRing(p.x,p.y-9,13,'#D99B26',2);}}]);
   else list.push([p.y,()=>{dDisc(p.x,p.y,16,P.K,14,6);g.fillStyle=P.D2;g.fillRect(R(p.x)-9,R(p.y)-4,18,5);g.fillStyle=P.W;g.fillRect(R(p.x)+5,R(p.y)-5,5,5);g.fillStyle=P.K;g.fillRect(R(p.x)+7,R(p.y)-4,1,2);}]);
   for(const e of ents)shadow(e.x,e.y,e.type==='tank'?14:e.type==='stag'?12:7,e.fly?6:9);if(!GS.deadT)shadow(p.x,p.y,7);
   list.sort((a,b)=>a[0]-b[0]);for(const q of list)q[1]();
@@ -104,8 +106,8 @@ function drawPlay(){if(GS.cs)return drawCS();
 function drawDoors(B){const open=doorsOpen();for(const s in rm.doors){const core=rm.toCore===s,D=DOOR[s];
   if(!open){const c=B.lo;if(s==='n'||s==='s'){const y=s==='n'?4:225;for(let i=0;i<8;i++){g.fillStyle=P.D4;g.fillRect(225+i*4,y,2,s==='n'?27:14);}g.fillStyle=c;g.fillRect(224,s==='n'?16:231,32,2);}else{const x=s==='w'?1:465;for(let i=0;i<8;i++){g.fillStyle=P.D4;g.fillRect(x,113+i*4,14,2);}g.fillStyle=c;g.fillRect(s==='w'?7:471,112,2,32);}}
   else{const t=F(GS.t*4)%3,c=core?B.hi:P.G;g.fillStyle=c;for(let k=0;k<3;k++){if(!core&&k)break;const o=(core?k*5+t:4)+ (s==='n'?4:2);for(let i=0;i<4;i++){const px=D.x-D.dx*0,py=D.y;if(D.dy){const y=py-D.dy*(o+i+(s==='n'?4:4));g.fillRect(px-1-i,y,2,1);g.fillRect(px-1+i,y,2,1);}else{const x=px-D.dx*(o+i+4);g.fillRect(x,py-1-i,1,2);g.fillRect(x,py-1+i,1,2);}}}}}}
-function corrupt(){if(!OPT.corrupt||!pl)return;const q=pl.res;if(q<65)return;const n=q>90?5:q>78?3:1;for(let i=0;i<n;i++){const h=F(1+((GS.t*7+i*37)%4)),y=F((GS.t*53*(i+1)+i*61)%(RH-h));if((F(GS.t*10)+i)%3===0)g.drawImage(cv,0,y,W,h,i%2?1:-1,y,W,h);}
-  if(q>78&&F(GS.t*6)%7===0){dRect(0,F(GS.t*97)%RH,W,1,BM().hi,8);}}
+function corrupt(){if(!OPT.corrupt||!pl)return;if(resK()<3||GS.deadT)return;const q=pl.res/RM()*100,n=q>90?4:2;for(let i=0;i<n;i++){const h=F(1+((GS.t*7+i*37)%4)),y=F((GS.t*53*(i+1)+i*61)%(RH-h));if((F(GS.t*10)+i)%3===0)g.drawImage(cv,0,y,W,h,i%2?1:-1,y,W,h);}
+  if(F(GS.t*6)%7===0){dRect(0,F(GS.t*97)%RH,W,1,BM().hi,8);}}
 function drawBanner(B){const b=GS.banner;if(!b)return; // sits on the back wall, never over the arena
   const w=clamp(b.t*6,0,1)*clamp((2.6-b.t)*5,0,1),hh=b.sub?28:17,y=2;g.fillStyle=P.K;g.fillRect(0,R(y+hh/2*(1-w)),W,R(hh*w));if(w>.9){g.fillStyle=b.c;g.fillRect(0,y,W,1);g.fillRect(0,y+hh-1,W,1);txt(b.s,W/2,y+5,b.c,1);if(b.sub)txt(b.sub,W/2,y+16,P.S,1);}}
 function prompt(s,x,y,c){const w=tw(s);x=clamp(x,w/2+6,W-w/2-6);box(x-w/2-4,y-3,w+8,14,P.K,c||P.D4);txt(s,x,y,P.W,1);}
@@ -121,7 +123,7 @@ function drawHUD(B){drawCoins();const y=RH,p=pl;g.fillStyle=P.K;g.fillRect(0,y,W
   for(let i=0;i<run.max;i++){const x=6+i*8,on=i<run.hp,low=run.hp===1&&F(GS.t*5)%2;box(x,y+5,7,8,on?(low?'#C53030':P.W):P.D1,on?null:P.D4);if(on){g.fillStyle=P.K;g.fillRect(x+2,y+7,1,2);g.fillRect(x+4,y+7,1,2);}}
   const ms=magSize();if(p.rel>0){if(F(GS.t*8)%2)txt(T('reload'),6,y+18,P.G);}else for(let i=0;i<ms;i++){g.fillStyle=i<p.ammo?p.syncCritTimer>0?'#D99B26':(has('stamp')&&(p.shots+i)%4===3?'#C53030':P.S):P.D2;g.fillRect(6+i*4,y+18,2,6);}
   // resonance, suspicion
-  const X=92;const lr=T('reson'),ls=T('susp'),hot=p.res>RM()-22;txt(lr,X,y+5,hot&&F(GS.t*8)%2?'#C53030':P.G);bar(X+60,y+5,70,p.res/RM(),hot?'#C53030':p.res>50?B.hi:P.S,[45/RM()]);txt(ls,X,y+18,P.G);bar(X+60,y+18,70,run.sus/100,'#C53030',[.4,.6,.75]);
+  const X=92;const lr=T('reson'),ls=T('susp'),rk=resK(),hot=rk>2;txt(lr,X,y+5,hot&&F(GS.t*8)%2?'#C53030':P.G);bar(X+60,y+5,70,p.res/RM(),p.resFl>0?P.W:[P.S,'#D99B26','#DD6B20','#C53030','#C53030'][rk],[.4,.6,.8,.985]);txt(ls,X,y+18,P.G);bar(X+60,y+18,70,run.sus/100,'#C53030',[.4,.6,.75]);
   // breath trace: the pulse everyone shares
   const bx=232,bw=88;box(bx,y+4,bw,22,P.D1,P.D3);g.fillStyle=P.D3;g.fillRect(bx+bw/2,y+5,1,20);for(let i=0;i<bw-2;i++){const t=i/(bw-2),v=t<.5?t*2:2-t*2,h=R(Math.pow(v,1.4)*15);g.fillStyle=t<BR.t?(BR.t>=.5?B.hi:P.S):P.D4;g.fillRect(bx+1+i,y+22-h,1,t<BR.t?2:1);}
   const q=toPeak();g.fillStyle=Math.abs(q)<.2?P.W:P.G;g.fillRect(bx+1+R(BR.t*(bw-3)),y+5,1,20);if(Math.abs(q)<.2){g.fillStyle=P.W;g.fillRect(bx+bw/2-3,y+5,7,2);}

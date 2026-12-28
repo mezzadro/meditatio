@@ -8,6 +8,7 @@ function update(dt){UT+=dt;
   if(panels.length){panels[panels.length-1].update();if(screen!=='play')stepBreath(dt);}
   else if(screen==='title'){titleM.update();stepBreath(dt);}
   else if(screen==='play'){if(CS.pv&&inp.hit('pause')){inp.clear();endPreview();}else if(inp.hit('pause')&&!GS.deadT){push(pausePanel());AU.muffle(true);AU.play('ui');}else updatePlay(dt);}
+  AU.res(screen==='play'&&pl&&rm&&!GS.cs&&!GS.deadT?resK():0);
 }
 const NATIVE=!!(window.chrome&&window.chrome.webview);
 if(NATIVE){addEventListener('keydown',e=>{if(e.code==='F11'&&!e.repeat){e.preventDefault();toggleFull();}});setTimeout(()=>{AU.init();booted=true;toTitle();},50);}

@@ -99,6 +99,9 @@ const AU={ctx:null,init(){
   if(inten>1&&i===10)this.tone(n(1,2),1.2,{m:1,v:.035,w:'sawtooth',to:n(0,2)});
   const t=this.ctx.currentTime;this.drone.forEach((d,k)=>{d.o.frequency.setTargetAtTime(rt*[1,1.5,2.006][k],t,.4);d.q.gain.setTargetAtTime(m.menu?.05:.045+.015*inten,t,.5);d.l.frequency.setTargetAtTime(140+(i<8?i*22:(16-i)*22)+inten*50,t,.15);});
  },
- hold(v){if(!this.ctx)return;const t=this.ctx.currentTime;this.lp.frequency.setTargetAtTime(v?1500:9000,t,.1);this.mus.gain.setTargetAtTime((OPT.music/10)**2*(v?.5:.9),t,.12);}, // a light duck while he talks
- muffle(v){this.hush(false);if(v)this.rain(0);if(this.ctx)this.lp.frequency.setTargetAtTime(v?420:9000,this.ctx.currentTime,.08);}
+ // resonance notches close the music filter; warnings live on the effects bus and stay clear
+ k:0,muf:false,base(){return[9000,3200,1500,650,650][this.k];},
+ res(k){if(k===this.k)return;this.k=k;if(this.ctx&&!this.muf)this.lp.frequency.setTargetAtTime(this.base(),this.ctx.currentTime,.25);},
+ hold(v){this.muf=!!v;if(!this.ctx)return;const t=this.ctx.currentTime;this.lp.frequency.setTargetAtTime(v?1500:this.base(),t,.1);this.mus.gain.setTargetAtTime((OPT.music/10)**2*(v?.5:.9),t,.12);}, // a light duck while he talks
+ muffle(v){this.muf=!!v;this.hush(false);if(v)this.rain(0);if(this.ctx)this.lp.frequency.setTargetAtTime(v?420:this.base(),this.ctx.currentTime,.08);}
 };

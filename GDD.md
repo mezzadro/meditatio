@@ -20,7 +20,32 @@
 - **Rischio/Ritmo (Tempo vs. Preparazione):**
   - *Corsa veloce:* ambienti meno mutati e meno ostili, ma meno risorse/potenziamenti.
   - *Soste / esplorazione:* reliquie e sinergie più forti, ma escalation ambientale e rischio di allerta.
-- **Paradosso dell'esecutore:** brevi momenti di immobilità possono resettare la firma, sincronizzare o neutralizzare un'aura, ma fanno salire la *propria* risonanza esponendo a sguardi/predatori.
+- **Paradosso dell'esecutore:** brevi momenti di immobilità possono resettare la firma, sincronizzare o neutralizzare un'aura, ma fanno salire la *propria* risonanza esponendo a sguardi/predatori. È una scelta tattica e rischiosa, non l'unica causa della risonanza.
+- **Risonanza del giocatore (Resonance):** sale soprattutto agendo, non solo restando fermi. In un action-roguelike ci si ferma di rado: se contasse solo l'immobilità, la barra non sarebbe mai un rischio reale.
+  - *Fonti attive (`resonanceGainSources`):*
+    - **Sincronizzazione:** ogni attivazione, e quindi ogni finestra critica di 3 s, alza la barra; ripeterla a ogni respiro costa sempre di più.
+    - **Contagio:** la alzano sia l'assorbimento di una connessione sia ogni uso del potere ottenuto.
+    - **Stanze con `P_eff` elevato:** durante lo scontro la barra sale piano fino a un livello più alto vicino al nucleo. In periferia, nello shop e a stanza ripulita questa fonte è spenta.
+    - **Streak aggressivi:** le uccisioni ravvicinate danno piccoli aumenti crescenti; rallentare interrompe la serie.
+    - **Immobilità:** dopo una breve tolleranza la barra sale finché si resta fermi.
+  - *Decadimento (`resonanceDecayRate`):* graduale, mai istantaneo. Riparte dopo una breve pausa dall'ultimo aumento ed è abbastanza lento perché due abusi vicini si sommino. È più rapido a stanza ripulita e nello shop.
+  - *Soglie:* quattro tacche sempre visibili sulla barra dell'HUD, in percentuale del massimo. Gli effetti si sommano salendo e si ritirano uno alla volta scendendo.
+
+    | Soglia | Audio | Rendering | Gioco |
+    |---|---|---|---|
+    | 40% | *lowpass* leggero sulla musica | la barra cambia colore | primo avviso, nessuna penalità |
+    | 60% | *lowpass* più chiuso | *jitter* di 1 px sull'agente | il rischio diventa visibile |
+    | 80% | musica ovattata, respiro in primo piano | *palette shift* verso l'accento del bioma | ultimo avviso prima dello Sguardo |
+    | 100% | colpo secco dello Sguardo | lo Sguardo appare in scena | *Gaze*/predatori attaccano finché la barra non scende |
+
+  - *Leggibilità:* il *lowpass* agisce sulla musica e non sui suoni di avviso; *jitter* e *palette shift* non coprono mai proiettili e telegraph.
+  - *Bilanciamento:* un uso isolato di Sincronizzazione o Contagio si riassorbe; usarli insieme o di seguito porta allo Sguardo.
+  - *Nel gioco:* valori in `resonanceGainSources` e `resonanceDecayRate`, `src/50_game.js`.
+    - *Fonti:* Sincronizzazione +15/30/45, potere +25 o +30, serie di uccisioni entro 2,5 s da +1,5 a +6 l'una, immobilità 15 al secondo, nubi di spore 22 al secondo.
+    - *Contagio:* assorbire una connessione porta +30 nel piano successivo e, per il resto della partita, la barra non scende più sotto 8 per ogni connessione assorbita.
+    - *`P_eff`:* negli scontri fuori dalla periferia la barra sale di 3 al secondo fino a un livello che dipende da vicinanza al nucleo e fase, al massimo il 35%. Da sola questa fonte non chiama mai lo Sguardo.
+    - *Decadimento:* 1,5 s di pausa, poi 4 al secondo in scontro e 14 a stanza ripulita. Durante lo Sguardo cala di 9 al secondo e lo Sguardo se ne va sotto la prima tacca.
+    - *Misura (50 partite simulate per stile, livello medio raggiunto):* senza cercare il ritmo 2,16; Sincronizzazione prudente 2,56; abuso continuo 1,16, con quasi 6 Sguardi a partita.
 - **Sincronizzazione:**
   - *Stasi & Finestra Critica:* quando attivi la sincronizzazione e fermi le creature nella stanza, per circa **3 secondi** tutti i tuoi colpi sono **colpi critici**.
   - *Reset delle azioni (no proiettili):* la sincronizzazione **resetta le azioni/AI dei nemici** (telegraph, caricamenti, pattern in corso), ma **non rimuove né ferma i proiettili già attivi**, che restano in traiettoria e vanno comunque letti/evitati.
