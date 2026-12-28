@@ -90,6 +90,20 @@ function seated(o){return [0,1].map(f=>mk(36,34,p=>{const y=f;
   if(o.extra)o.extra(p,y);
 }));}
 SP.hermit=seated({robe:'#3D5A45',hi:'#6B8B72',dk:'#24332A',skin:P.S,skinS:P.G,extra:(p,y)=>{p(12,2+y,3,8,P.G);p(21,2+y,3,8,P.G);p(13,0+y,10,3,P.G);p(14,9+y,8,8,P.W);p(16,17+y,4,3,P.W);p(17,8+y,2,1,P.K);p(8,20+y,2,3,'#D99B26');p(27,18+y,2,3,'#D99B26');}});
+// the same man after a season on the ground: moss, bark plates, a root over the knee
+SP.hermitM=seated({robe:'#3D5A45',hi:'#6B8B72',dk:'#24332A',skin:P.S,skinS:P.G,extra:(p,y)=>{p(12,2+y,3,8,P.G);p(21,2+y,3,8,P.G);p(13,0+y,10,3,P.G);p(14,9+y,8,8,P.W);p(16,17+y,4,3,P.W);p(17,8+y,2,1,P.K);
+  p(12,0+y,8,2,'#5E8069');p(12,2+y,2,3,'#3D5A45');p(19,1+y,4,1,'#3D5A45');p(14,14+y,3,3,'#5E8069');p(20,11+y,2,3,'#5E8069');p(8,15+y,4,7,'#4A4244');p(8,15+y,1,6,'#6A5F5A');p(24,17+y,4,6,'#4A4244');p(24,17+y,1,5,'#6A5F5A');p(8,14+y,3,1,'#5E8069');p(24,16+y,3,1,'#5E8069');
+  p(1,26,9,3,'#4A4244');p(1,26,8,1,'#6A5F5A');p(9,28,4,2,'#4A4244');p(24,27,8,3,'#4A4244');p(25,27,6,1,'#6A5F5A');p(14,25,7,1,'#5E8069');p(29,24,2,2,'#D99B26');p(11,22,2,2,'#D99B26');}});
+{const br='#6A5F5A';SP.deer=[0,1,2,3].map(v=>mk(34,33,p=>{ // grazing, facing us, looking back, facing away
+  p(6,14,17,9,br);p(5,15,2,5,br);p(7,13,14,1,P.G);p(7,22,15,1,P.D3);p(4,14,2,3,P.S);p(10,16,1,1,P.G);p(14,17,1,1,P.G);p(18,16,1,1,P.G);
+  p(7,23,2,9,P.D3);p(10,23,2,9,br);p(17,23,2,9,P.D3);p(20,23,2,9,br);
+  if(v===0){p(21,15,5,5,br);p(24,18,4,6,br);p(25,23,7,4,br);p(31,25,2,2,P.D2);p(28,24,1,1,P.K);p(27,16,1,7,P.S);p(30,15,1,7,P.S);p(27,18,4,1,P.S);return;}
+  p(19,8,5,8,br);p(19,9,1,6,P.G);
+  if(v===2){p(14,5,9,5,br);p(11,7,5,3,br);p(11,8,1,1,P.K);p(15,6,2,1,P.W);p(22,4,3,2,br);p(18,0,1,5,P.S);p(21,0,1,5,P.S);p(15,1,4,1,P.S);p(21,1,4,1,P.S);p(15,0,1,1,P.S);p(24,0,1,1,P.S);return;}
+  p(18,4,7,6,br);p(15,4,3,2,br);p(25,4,3,2,br);p(18,0,1,4,P.S);p(16,0,1,2,P.S);p(16,1,3,1,P.S);p(24,0,1,4,P.S);p(26,0,1,2,P.S);p(24,1,3,1,P.S);
+  if(v===1){p(20,8,3,4,P.G);p(20,11,3,1,P.K);p(18,6,2,1,P.W);p(23,6,2,1,P.W);}
+}));}
+SP.odrone=[0,1].map(f=>mk(30,14,p=>{p(f?0:3,1,f?11:5,1,P.W);p(f?19:22,1,f?11:5,1,P.W);p(5,2,1,3,P.G);p(24,2,1,3,P.G);p(4,5,22,4,P.S);p(8,4,14,8,P.S);p(8,4,14,1,P.W);p(8,11,14,1,P.G);p(12,8,6,3,P.K);p(6,9,1,4,P.G);p(23,9,1,4,P.G);p(18,6,3,1,'#C53030');}));
 SP.soldier=seated({robe:'#2F6B4C',hi:'#5FB487',dk:'#1B3D2E',skin:P.S,skinS:P.G,extra:(p,y)=>{p(12,0+y,12,5,'#2F855A');p(11,4+y,14,1,'#1B3D2E');p(12,0+y,5,1,'#5FB487');p(16,15+y,4,1,P.S);p(17,16+y,1,3,P.W);p(19,17+y,1,3,P.W);p(9,14+y,4,2,'#DD6B20');}});
 SP.manager=seated({robe:P.D3,hi:P.G,dk:P.D1,skin:P.S,skinS:P.G,extra:(p,y)=>{p(13,1+y,10,2,P.D1);p(12,2+y,2,4,P.D1);p(16,12+y,4,4,P.W);p(17,13+y,2,9,'#C53030');p(14,5+y,3,3,'#2B6CB0');p(19,5+y,3,3,'#2B6CB0');p(17,6+y,2,1,P.K);}});
 SP.founders=['#E2C799',P.W,'#8C7A58'].map((c,i)=>seated({robe:c,hi:P.W,dk:i===2?P.D2:'#8C7A58',skin:P.K,skinS:P.D1,extra:(p,y)=>{p(15,6+y,2,1,'#E2C799');p(19,6+y,2,1,'#E2C799');if(i===0){p(12,-0+y,12,2,'#E2C799');p(17,0,2,2,P.W);}if(i===1){p(12,1+y,2,14,P.W);p(22,1+y,2,14,P.W);p(13,0+y,10,2,P.W);}if(i===2){p(10,2+y,16,1,'#E2C799');p(13,0+y,10,2,'#8C7A58');}}}));
@@ -163,11 +177,12 @@ function bakeRoom(rm,bi,phase){
     for(let j=2;j<14;j++)for(let i=1;i<29;i++)if((i*j)%7===0)q(i*16+7,j*16+7,2,2,B.lo2);
   }
   // directional dither: always densest on the side of the core
-  const im=x.getImageData(0,0,W,RH),d=im.data,cl=hexRGB(B.lo),dk=hexRGB(B.lo2),V={n:[0,-1],s:[0,1],e:[1,0],w:[-1,0]}[rm.toCore];
+  const im=x.getImageData(0,0,W,RH),d=im.data,cl=hexRGB(B.lo),dk=hexRGB(B.lo2),ring=hexRGB(P.D4),V={n:[0,-1],s:[0,1],e:[1,0],w:[-1,0]}[rm.toCore];
   const maxA=[.1,.3,.52,.6][z]+.09*(phase-1);
   for(let y=32;y<224;y++)for(let X=16;X<464;X++){let t;
     if(z===3){t=1-Math.hypot(X-240,(y-128)*1.25)/230;t=Math.max(0,t);t=t*t*1.3;}else if(V){const u=((X-240)/224*V[0]+(y-128)/96*V[1]+1)/2,s=1-Math.min(1,Math.abs(V[0]?(y-128)/96:(X-240)/224));t=Math.pow(clamp(u,0,1),2.2)*(.55+.45*s)*1.5;}else t=.2;
-    const lv=clamp(t,0,1)*maxA*16,b=BAYER[(y&3)*4+(X&3)];if(b<lv){const p=(y*W+X)*4,k=b<lv*.62?cl:dk;d[p]=k[0];d[p+1]=k[1];d[p+2]=k[2];}}
+    const lv=clamp(t,0,1)*maxA*16,b=BAYER[(y&3)*4+(X&3)];if(b<lv){const p=(y*W+X)*4,k=b<lv*.62?cl:dk;d[p]=k[0];d[p+1]=k[1];d[p+2]=k[2];}
+    if(z===3&&bi===0){const e=Math.hypot(X-240,y-128),k=e>94&&e<95.5?ring:e>95.5&&b<8?dk:null;if(k){const p=(y*W+X)*4;d[p]=k[0];d[p+1]=k[1];d[p+2]=k[2];}}} // the clearing is a perfect circle
   x.putImageData(im,0,0);
   // walls
   const cap=bi===3?P.K:P.D1,face=[ '#2B2A2C','#4A4C50','#5A5C66','#17161A'][bi],face2=['#3A3533','#3C3E42','#4C4E58',B.lo2][bi];

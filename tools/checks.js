@@ -17,5 +17,13 @@ window.CHECKS=()=>{const out=[],ok=(n,c,x)=>out.push((c?'ok   ':'FAIL ')+n+(x!==
  fresh(1);run.sus=100;let sq=0;for(const k of L.path.slice(1,-1)){enterRoom(k,'w');if(GS.waves.flat().includes('exec'))sq++;}ok('squad hunts a suspected agent',sq>0,sq+' rooms');
  fresh(1);const sv=Store.get('run');ok('run saved at level start',sv&&sv.level===1&&sv.seed==='CHK');
  for(const e of['B','C']){fresh(3);enterRoom(L.core,Object.keys(L.rooms[L.core].doors)[0]);step(60);bosses.slice().forEach(b=>hitBoss(b,999,'r'));step(200);const th=!!GS.thr;pl.x=240;pl.y=190;if(e==='B'){inp.k.Space=true;step(60*8);}else{inp.k.KeyS=true;step(150);}inp.k={};ok('ending '+e,th&&screen==='end'&&META.ends.includes(e));step(30);}
+ // forest cutscenes: length, short replay, hold-to-skip, pause, and every branch reaches its next screen
+ const core=()=>{fresh(0);enterRoom(L.core,Object.keys(L.rooms[L.core].doors)[0]);GS.trans=null;},cnt=()=>{let n=0;while(GS.cs&&!GS.cs.done&&n<3000){step(1);n++;}return n/60;};
+ {const seen=META.cs;META.cs=[];for(const ph of[1,2,3]){META.cs=[];core();GS.cs.P=[4,3.6,3.2][ph-1];const t=cnt();ok('pre-boss length, phase '+ph,t>=8&&t<=15,t.toFixed(1)+'s');}
+  ok('fight waits for the scene',!GS.cs&&GS.fight&&bosses[0].hp===bosses[0].max&&!bul.length);core();let t=cnt();ok('pre-boss replay is short',t<5.2,t.toFixed(1)+'s');
+  META.cs=[];inp.k.KeyE=true;fresh(0);inp.k.KeyE=true;enterRoom(L.core,Object.keys(L.rooms[L.core].doors)[0]);GS.trans=null;step(60);ok('key held on entry does not skip',!!GS.cs);inp.k={};step(2);inp.k.KeyE=true;step(40);ok('holding USE skips',!GS.cs);inp.k={};
+  META.cs=[];core();step(60);const s0=GS.cs.s;inp.h.Escape=true;step(1);step(60);ok('pause holds the scene',panels.length===1&&GS.cs.s-s0<.2);panels=[];
+  for(const[i,k]of['obey','steal','spare'].entries())for(const rp of[0,1]){core();if(GS.cs)cnt();hitBoss(bosses[0],9999,'r');step(160);for(let q=0;q<i;q++){inp.h.ArrowRight=true;step(1);}step(10);inp.h.KeyE=true;step(1);const kd=GS.cs&&GS.cs.kind,t=cnt();ok('post-boss '+k+(rp?' replay':''),kd===k&&(rp?t<4.2:t>=7.9&&t<=15)&&(k==='obey'?panels.length===1&&screen==='play':screen==='brief'&&run.level===1)&&!!run.leaf===(k==='steal'),t.toFixed(1)+'s');if(k==='obey'){step(20);inp.h.KeyE=true;step(1);ok('requisition then next brief',screen==='brief'&&run.level===1);}}
+  META.cs=seen;}
  fresh(0);run.hp=1;pl.inv=0;hurt('bullet');step(150);ok('death clears the run save',screen==='end'&&!Store.get('run'));
  panels=[];run=null;toTitle();return out.join('\n');};

@@ -1,0 +1,89 @@
+# MEDITATIO — Context Document / Compact GDD (2D Pixel Art)
+
+## 1. High Concept
+**Meditatio** è un roguelike/roguelite d'azione/tattica in **pixel art 2D** (visuale top-down / 3/4 isometrica) in cui il giocatore interpreta un agente di una squadra di eliminazione incaricata di neutralizzare persone che stanno tentando di raggiungere l'immortalità tramite la meditazione immobile. Più a lungo un Meditante resta in stasi, più la sua "risonanza" cresce: diventa percepibile agli Immortali già esistenti e assoggetta l'ambiente circostante. Col progredire delle run emerge il twist: l'Organizzazione ai vertici è composta da Immortali che usano le squadre di eliminazione per proteggere il proprio monopolio.
+
+## 2. Storia & Twist Narrativo
+- **Premessa pubblica:** meditare immobili per giorni/settimane consente l'ascensione all'immortalità. Un'Organizzazione mondiale mantiene il segreto e invia squadre di bonifica per fermare chi medita troppo a lungo.
+- **Legge della risonanza:** la meditazione prolungata aumenta la firma spirituale/psichica del soggetto, rendendolo rintracciabile da altri Immortali e ampliando il suo controllo sull'ambiente.
+- **Protagonista & Twist:** il giocatore è un esecutore. All'inizio la missione appare come contenimento e sicurezza; tramite dossier recuperati, anomalie e cicli di sostituzione si scopre che i vertici sono Immortali che eliminano potenziali rivali.
+- **Meta-narrazione roguelite:** la morte sostituisce l'agente, ma i dossier e i residui di risonanza restano. A metà/fine run il giocatore può deviare verso il tradimento (sospetto dell'Organizzazione e ribaltamento verso i fondatori come endgame).
+
+## 3. Core Loop & Meccaniche Roguelike/Roguelite
+- **Loop di run:** *Caccia → Infiltrazione → Soppressione (o Contagio)*.
+- **Il livello come boss:** i Meditanti non si muovono né attaccano direttamente; il dominio evolve su **3 fasi** al crescere del tempo di meditazione.
+- **Gradiente di prossimità per stanza:** la tematizzazione del livello resta costante, ma l'influenza del Meditante scala in base alla distanza dal nucleo:
+  - *Periferia (ingresso / corridoi esterni):* massima leggibilità, palette swap minima, pattern quasi ordinari e finestre di recupero.
+  - *Zona intermedia (snodi / magazzini / laboratori):* dithering direzionale verso il centro, prime sincronizzazioni forzate e coperture che iniziano a mutare.
+  - *Soglia / antecamera:* perdita della funzione pratica, geometria distorta, jitter a 1 px sulle silhouette, hazards combinati e pressione sulla Risonanza.
+  - *Nucleo (stanza del boss):* dominio totale; il Meditante è immobile al centro e l'arena è un sistema reattivo a fasi legato al suo respiro.
+- **Rischio/Ritmo (Tempo vs. Preparazione):**
+  - *Corsa veloce:* ambienti meno mutati e meno ostili, ma meno risorse/potenziamenti.
+  - *Soste / esplorazione:* reliquie e sinergie più forti, ma escalation ambientale e rischio di allerta.
+- **Paradosso dell'esecutore:** brevi momenti di immobilità possono resettare la firma, sincronizzare o neutralizzare un'aura, ma fanno salire la *propria* risonanza esponendo a sguardi/predatori.
+- **Sospetto & Tradimento:** possibilità di non interrompere un bersaglio o rubarne una frazione di connessione come potere attivo; se il Sospetto sale, la squadra di eliminazione può voltarsi contro il giocatore.
+- **Endgame / Progressione:** svelata la cupola, le run si ribaltano verso le camere blindate dei fondatori immortali.
+
+## 4. Progressione dei Livelli / Boss (Natura → Controllo → Automazione)
+1. **Livello 1 — La Foresta (L'Eremita):** controllo biologico e istintivo.
+   - *Periferia/Fase 1:* rami mobili, fauna ostile ma leggibile.
+   - *Intermedia/Fase 2:* flora in sincrono, corridoi chiusi, trappole di spore.
+   - *Soglia-Nucleo/Fase 3:* ecosistema unificato, alberi sradicati come barriere/armi.
+2. **Livello 2 — La Base Militare (Il Soldato):** controllo cinetico e tattico.
+   - *Periferia/Fase 1:* sensori, torrette, armi nelle rastrelliere che levitano e mirano.
+   - *Intermedia/Fase 2:* proiettili telecinetici, veicoli senza pilota, blackout tattici.
+   - *Soglia-Nucleo/Fase 3:* bombardamento orchestrato dal respiro immobile del bersaglio.
+3. **Livello 3 — L'Ufficio / Azienda di Macchinari (Il Dirigente):** controllo sistemico e industriale.
+   - *Periferia/Fase 1:* dipendenti in trance con pattern rigidi, blocchi d'accesso.
+   - *Intermedia/Fase 2:* stampanti, droni e bracci robotici come torrette mobili; formazioni coordinate.
+   - *Soglia-Nucleo/Fase 3:* architettura riconfigurata come catena di montaggio/espulsione.
+
+### Cutscene Pre- e Post-Boss (Direzione Pixel Art 2D, Zero Dialoghi Superflui)
+Tutte le cutscene rispettano l'estetica brutalista/editoriale: **poche battute o solo testi diegetici/dossier**, framing rigidi da 1 px, contrasto netto, palette shift verso il colore d'accento del bioma e transizioni basate sul "respiro" immobile del bersaglio. Durata breve (8–15 secondi) per non spezzare il ritmo roguelite.
+
+#### 1. La Foresta — L'Eremita (`#3D5A45` + `#D99B26`)
+- **Pre-Boss ("Radici in Apnea"):** la camera scorre dal corridoio di tronchi sradicati verso una radura perfettamente circolare. Al centro, l'Eremita è seduto a terra, coperto di muschio e corteccia, gli occhi chiusi. La pioggia si ferma a mezz'aria in sincrono col suo respiro. Un cervo e decine di insetti ruotano la testa di scatto verso l'ingresso. Dithering ocra pesante lungo i bordi; l'HUD stampa una sola riga fredda: `SOGGETTO 01 — STATO: RADICAMENTO CRITICO`.
+- **Post-Boss ("Scomparsa del Bosco"):** l'Eremita non cade di lato ma si dissolve letteralmente in spore ocra `#D99B26` che risucchiano il verde dalla mappa, lasciando la stanza spoglia e grigia (`#80767B`). Le radici si ritirano nel terreno con un rumore sordo. *Bivio visivo:* se il giocatore sceglie di assorbire la connessione, una singola foglia verde si attacca al colletto del trench dell'agente; se sopprime il bersaglio, un drone dell'Organizzazione cala dall'alto per sigillare il suolo in cemento.
+- **Nel gioco (Foresta realizzata):**
+  - *Ordine:* connessione spezzata → scelta → cutscene. L'Eremita si dissolve solo con Sopprimi o Sottrai.
+  - *Risparmia:* l'Eremita richiude gli occhi, il respiro riprende, la pioggia ricomincia a cadere e il cervo torna a brucare.
+  - *Attesa:* entrati nella stanza, 2 s di nero con il solo respiro dell'Eremita, poi l'immagine riaffiora in dithering (1 s dalla seconda visione).
+  - *Durata:* pre-boss 2 s di nero + 3 respiri (11,6–14 s), post-boss 8 s; dalla seconda visione 5 s e 4 s. Tenere premuto il tasto USA salta la scena.
+
+#### 2. La Base Militare — Il Soldato (`#2F855A` + `#DD6B20`)
+- **Pre-Boss ("Balistica Silenziosa"):** l'agente varca la porta blindata del bunker. Tutte le luci si spengono di colpo; resta solo il verde notturno `#2F855A` dei visori e dei radar. Al centro della stanza vuota, il Soldato è in posizione di loto su una cassa di munizioni. Intorno a lui, decine di fucili, granate e bossoli levitano immobili formando anelli concentrici perfettamente geometrici. Un unico click metallico: tutte le canne puntano simultaneamente verso il giocatore, accendendo traccianti arancioni `#DD6B20`. Testo diegetico: `SOGGETTO 02 — CONTROLLO CINETICO TOTALE`.
+- **Post-Boss ("Caduta Libera"):** l'ultima raffica si spezza a metà corsa; l'intero arsenale sospeso cade all'unisono sul pavimento di acciaio `#C4C9CD` con uno *screen-shake* secco di 2 px e un boato metallico. Il radar al centro smette di ruotare e si ferma sul profilo del Soldato immobile. *Bivio visivo:* se il giocatore assorbe la risonanza, un singolo bossolo vuoto resta sospeso a mezz'aria dietro la sua spalla; se sopprime, il sistema di sicurezza automatico avvia la procedura di sterilizzazione della stanza con un timbro rosso su schermo.
+
+#### 3. L'Ufficio / Azienda di Macchinari — Il Dirigente (`#2B6CB0` + `#C53030`)
+- **Pre-Boss ("Turno Straordinario"):** le porte dell'ascensore/corridoio si aprono su un open space infinito e simmetrico, illuminato dal blu fluorescente `#2B6CB0`. Decine di dipendenti in trance battono sulla tastiera esattamente nello stesso istante (animazione a *step* identica per tutti). Al centro, su una scrivania rialzata come un altare, il Dirigente medita circondato da bracci robotici e stampanti industriali che vomitano fogli di dossier senza sosta. Un allarme silenzioso vira gli schermi al rosso timbro `#C53030`. Testo diegetico: `SOGGETTO 03 — AUTOMAZIONE COMPLETA`.
+- **Post-Boss ("Fine Turno"):** le macchine si bloccano di colpo a metà movimento; i dipendenti crollano sincroni sulle scrivanie o si risvegliano fissando il vuoto, mentre centinaia di fogli bianchi `#F2F2F0` piovono lentamente sullo schermo oscurando la palette. *Twist visivo:* l'ultimo foglio stampato cade ai piedi dell'agente e mostra in pixel art nitida il **logo dei fondatori immortali dell'Organizzazione** con una dicitura rossa: `ELIMINAZIONE APPROVATA — PROSSIMO BERSAGLIO: AGENTE`. È il gancio visivo che prepara il ribaltamento verso l'endgame.
+
+## 5. Direzione Artistica (Pixel Art 2D)
+- **Estetica:** *Brutalismo Surreale & Chiaroscuro Editoriale* tradotto in pixel art pulita, ad alta leggibilità e a **bassa risoluzione nativa** (es. `480×270` o `320×180` scalata con integer scaling). Niente neon cyberpunk, anti-aliasing morbido o sfumature sporche ("pillow shading").
+- **Trattamento Pixel:**
+  - *Silhouette nette:* sprite del protagonista compatto (es. `16×24` o `24×32` px), trench scuro, maschera chiara di 2-3 pixel per massima visibilità.
+  - *Dithering selettivo:* pattern geometrici/retini a scacchiera al posto dei gradienti per ombre lunghe, nebbia e zone di risonanza.
+  - *Outlines:* contorni scuri o colorati solo sugli elementi interattivi (nemici, proiettili, coperture) per staccarli dallo sfondo piatto.
+- **Evoluzione visiva per prossimità/fase (via palette swap e animazione):**
+  - *Periferia / Fase 1:* tileset architettonico rigido, palette base fredda, animazioni regolari.
+  - *Intermedia / Fase 2:* *palette shift* progressivo verso il colore d'accento del bioma, ombre allungate radiali verso il centro, leggero offset/jitter di 1 px quando la risonanza sale.
+  - *Soglia-Nucleo / Fase 3:* sfondi ridotti a masse piatte e dithering pesante, sprite nemici ad altissimo contrasto e animazioni a frame rate ribassato/scattoso (*limited animation*).
+- **UI/HUD diegetico:** font bitmap nitidi (stile terminale/dossier governativo), cornici da 1 px, timer di meditazione a scatti, effetto di *screen-shake* da 1 px e corruzione cromatica minima quando sale la risonanza.
+- **Riferimenti:** *Signalis* (atmosfera e contrasto), *Hyper Light Drifter* (silhouette e composizione cromatica), *Katana ZERO* (animazione chirurgica e game feel), *Into the Breach* (leggibilità della griglia e UI pulita).
+
+## 6. Palette Cromatica (Ottimizzata per Pixel Art)
+Palette ristretta: pochi toni netti per evitare rumore visivo, massima leggibilità sprite/sfondo.
+
+- **Base (Organizzazione, Protagonista, UI):**
+  - Nero Assoluto / Grafite: `#0A0A0C` (ombre, outline, vuoti)
+  - Grigio Pietra / Talpa: `#80767B` (architetture secondarie, mezzitoni)
+  - Bianco Gesso: `#F2F2F0` (maschera protagonista, flash, testi critici)
+  - Acciaio Freddo: `#C4C9CD` (superfici metalliche, luci dirette, linee tattiche)
+- **Accenti per Bioma (Ramp a 2 colori: ombra/attivo):**
+  - *1. Foresta:* Verde Muschio Ossido `#3D5A45` + Ocra Spore `#D99B26`
+  - *2. Base Militare:* Verde Notturno/Radar `#2F855A` + Arancione Balistico `#DD6B20`
+  - *3. Ufficio:* Blu Fluorescente/Freddo `#2B6CB0` + Rosso Timbro/Allarme `#C53030`
+  - *Endgame (Capi Immortali):* Oro Pallido / Avorio `#E2C799` su `#0A0A0C`
+
+## 7. Istruzioni per l'Assistente (Claude)
+Mantieni coerenza con questo documento in ogni risposta: rispetta il tono editoriale/brutalista, la progressione tematica Foresta → Base Militare → Ufficio e i vincoli della pixel art 2D (bassa risoluzione, palette limitata, dithering, leggibilità delle silhouette, gradiente di prossimità per stanza). Non introdurre estetiche neon o fantasy generiche salvo esplicita richiesta e lega sempre le proposte meccaniche alla tensione tra immobilità, risonanza e sospetto dell'Organizzazione.
