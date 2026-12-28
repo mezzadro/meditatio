@@ -76,31 +76,56 @@ function para(s,x,y,w,col,lh,max){let n=0;for(const l of wrap(s,w)){if(max!==und
 const Store={get(k,d){try{const v=localStorage.getItem('meditatio.'+k);return v?JSON.parse(v):d;}catch(e){return d;}},
   set(k,v){try{localStorage.setItem('meditatio.'+k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem('meditatio.'+k);}catch(e){}},
   raw(k){try{return localStorage.getItem('meditatio.'+k);}catch(e){return null;}},backup(k,raw){try{localStorage.setItem('meditatio.backup.'+k,raw);return true;}catch(e){return false;}}};
-const OPT=Object.assign({music:6,sfx:8,shake:true,corrupt:true,flash:true,fill:false,assist:false,lang:(navigator.language||'en').toLowerCase().startsWith('it')?'it':'en'},Store.get('opt',{}));
-const saveOpt=()=>Store.set('opt',OPT);
+// ---- Settings: their own key, outside progress and runs. Old `opt` preferences are carried over once and left in place.
+const ACTS=['up','down','left','right','dash','fire','still','use','reload','power','cycle','slot1','slot2','slot3','map','pause','mute'];
+const DEFAULT_KEYS={up:['KeyW','ArrowUp'],down:['KeyS','ArrowDown'],left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],dash:['ShiftLeft','KeyK'],fire:['Mouse0','KeyJ'],still:['Space','Mouse2'],use:['KeyE','Enter'],
+  reload:['KeyR',''],power:['KeyQ','KeyF'],cycle:['KeyC',''],slot1:['Digit1',''],slot2:['Digit2',''],slot3:['Digit3',''],map:['Tab','KeyM'],pause:['KeyP',''],mute:['KeyN','']};
+const DEFAULT_SETTINGS={settingsVersion:1,scale:'auto',scan:false,corrupt:true,flash:true,shake:100,master:10,sfx:8,amb:6,breath:8,mute:false,assist:false,lang:(navigator.language||'en').toLowerCase().startsWith('it')?'it':'en'};
+function loadSettings(){const o=Object.assign({},DEFAULT_SETTINGS),K={};let s=Store.get('settingsState',null);
+  if(!s||typeof s!=='object'){const q=Store.get('opt',null);s={};if(q&&typeof q==='object'){for(const k of['corrupt','flash','assist','lang','sfx'])s[k]=q[k];s.amb=q.music;s.shake=q.shake===false?0:100;s.scale=q.fill?'fit':'auto';if(q.music===0&&q.sfx===0){s.mute=true;s.amb=q._m;s.sfx=q._s;}}}
+  for(const k in s)if(k!=='keys'&&(!(k in o)||typeof s[k]===typeof o[k]))o[k]=s[k];
+  for(const k of['master','sfx','amb','breath'])o[k]=clamp(F(o[k])||0,0,10);o.shake=clamp(F(o.shake/10)*10||0,0,100);if(!/^(auto|fit|[1-8])$/.test(o.scale))o.scale='auto';if(o.lang!=='it'&&o.lang!=='en')o.lang='en';
+  const used=new Set(),ks=s.keys&&typeof s.keys==='object'?s.keys:{}; // a damaged or missing entry gets its default back; no key serves two actions
+  for(const a of ACTS)if(Array.isArray(ks[a]))K[a]=[0,1].map(i=>{const c=ks[a][i];if(typeof c!=='string'||!c||used.has(c)||!bindable(c))return'';used.add(c);return c;});
+  for(const a of ACTS)if(!K[a]||!K[a][0]&&!K[a][1])K[a]=DEFAULT_KEYS[a].map(c=>{if(!c||used.has(c))return'';used.add(c);return c;});
+  o.keys=K;return o;}
+function bindable(c){return/^(Key[A-Z]|Digit\d|Numpad\w+|Arrow\w+|Mouse[0-4]|Space|Enter|Tab|Backspace|ShiftLeft|CapsLock|Insert|Delete|Home|End|PageUp|PageDown|Minus|Equal|BracketLeft|BracketRight|Backslash|Semicolon|Quote|Backquote|Comma|Period|Slash|IntlBackslash|IntlRo|IntlYen)$/.test(c);}
+const OPT=loadSettings();
+const saveOpt=()=>Store.set('settingsState',OPT);
 
 // ---- Input: keyboard (physical keys), mouse, gamepad ---------------------------
-const BIND={up:['KeyW','ArrowUp'],down:['KeyS','ArrowDown'],left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],
-  fire:['Mouse0','KeyJ','Pad7','Pad5'],still:['Space','Mouse2','Pad6','Pad4'],dash:['ShiftLeft','ShiftRight','KeyK','Pad0'],use:['KeyE','Enter','Pad2'],
-  power:['KeyQ','KeyF','Pad3'],reload:['KeyR','Pad1'],pause:['Escape','KeyP','Pad9'],map:['Tab','KeyM','Pad8'],
-  ok:['Enter','Space','KeyE','Pad0'],back:['Escape','Pad1'],mute:['KeyN']};
-const inp={k:{},h:{},mx:W/2,my:H/2,mmoved:false,pad:null,usePad:false,ax:0,ay:0,rx:0,ry:0,wheel:0,
+const PADS={fire:['Pad7','Pad5'],still:['Pad6','Pad4'],dash:['Pad0'],use:['Pad2'],power:['Pad3'],cycle:['Pad11'],reload:['Pad1'],pause:['Pad9'],map:['Pad8']};
+const BIND={};
+// Game actions follow the player's keys. Menus always keep arrows, Enter and Esc, so no choice of keys can lock anyone out.
+function rebind(){for(const a of ACTS)BIND[a]=OPT.keys[a].filter(c=>c).concat(PADS[a]||[]);BIND.pause.push('Escape');BIND.back=['Escape','Pad1'];
+  const free=c=>!/^(Mouse|Arrow)/.test(c);BIND.ok=[...new Set(['Enter','Space',...OPT.keys.use.filter(c=>c&&free(c)),'Pad0'])];
+  for(const[a,c]of[['up','ArrowUp'],['down','ArrowDown'],['left','ArrowLeft'],['right','ArrowRight']])BIND['n'+a]=[c,...OPT.keys[a].filter(q=>q&&!/^(Mouse|Arrow)/.test(q)&&!BIND.ok.includes(q))];}
+rebind();
+// Gives key `code` to cell i of an action. If another action has it, the two cells trade keys; refused if that would leave the other one without any.
+function setKey(a,i,code){const K=OPT.keys,old=K[a][i];if(code===old)return{ok:true};
+  const j=1-i;if(K[a][j]===code){K[a][j]=old;K[a][i]=code;}
+  else{const o=ACTS.find(q=>q!==a&&K[q].includes(code));if(o){const k=K[o].indexOf(code);if(!old&&!K[o][1-k])return{ok:false,other:o};K[o][k]=old;K[a][i]=code;rebind();saveOpt();return{ok:true,other:o,swap:old};}K[a][i]=code;}
+  rebind();saveOpt();return{ok:true};}
+let LAY=null;try{if(navigator.keyboard&&navigator.keyboard.getLayoutMap)navigator.keyboard.getLayoutMap().then(m=>{LAY=m;},()=>{});}catch(e){}
+function keyName(c){const it=OPT.lang==='it';if(!c)return'—';const N={Space:it?'SPAZIO':'SPACE',Mouse0:it?'CLIC':'CLICK',Mouse1:it?'CLIC CEN':'MIDDLE',Mouse2:it?'CLIC DX':'R CLICK',ShiftLeft:'SHIFT',Enter:it?'INVIO':'ENTER',ArrowUp:it?'SU':'UP',ArrowDown:it?'GIÙ':'DOWN',ArrowLeft:it?'SIN':'LEFT',ArrowRight:it?'DES':'RIGHT',Backspace:'BACK',CapsLock:'CAPS',Insert:'INS',Delete:it?'CANC':'DEL',PageUp:'PAG+',PageDown:'PAG-'}[c];if(N)return N;
+  const q=LAY&&LAY.get(c);if(q&&GL[q.toUpperCase()])return q.toUpperCase();return c.replace(/^Key|^Digit/,'').replace('Numpad','NUM').toUpperCase().slice(0,8);}
+const inp={k:{},h:{},mx:W/2,my:H/2,mmoved:false,pad:null,usePad:false,grab:null,eat:false,ax:0,ay:0,rx:0,ry:0,wheel:0,
   down(a){return BIND[a].some(c=>this.k[c]);},hit(a){return BIND[a].some(c=>this.h[c]);},
   clear(){this.h={};this.mmoved=false;this.wheel=0;},release(){this.k={};this.h={};}};
 let onFirstInput=()=>{};
-function press(c){if(!inp.k[c])inp.h[c]=true;inp.k[c]=true;}
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(!/^F\d+$/.test(e.code))e.preventDefault();if(!e.repeat){press(e.code);inp.usePad=false;}onFirstInput();});
-addEventListener('keyup',e=>{inp.k[e.code]=false;});
+function press(c){if(inp.eat&&c.startsWith('Mouse'))return;if(!inp.k[c])inp.h[c]=true;inp.k[c]=true;}
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(!/^F\d+$/.test(e.code))e.preventDefault();if(!e.repeat){const c=e.code==='ShiftRight'?'ShiftLeft':e.code;if(inp.grab){inp.grab(c);return;}press(c);inp.usePad=false;}onFirstInput();});
+addEventListener('keyup',e=>{inp.k[e.code==='ShiftRight'?'ShiftLeft':e.code]=false;});
 addEventListener('blur',()=>{inp.release();if(typeof onBlur==='function')onBlur();});
 addEventListener('contextmenu',e=>e.preventDefault());
 let view={s:2,x:0,y:0};
 function mpos(e){const r=cv.getBoundingClientRect();inp.mx=clamp((e.clientX-r.left)/r.width*W,0,W-1);inp.my=clamp((e.clientY-r.top)/r.height*H,0,H-1);}
 addEventListener('pointermove',e=>{mpos(e);inp.mmoved=true;inp.usePad=false;if(e.pointerType==='mouse')[[1,'Mouse0'],[2,'Mouse2']].forEach(([b,k])=>{if(e.buttons&b)press(k);else inp.k[k]=false;});});
-addEventListener('pointerdown',e=>{mpos(e);window.focus();press('Mouse'+e.button);inp.mmoved=true;inp.usePad=false;onFirstInput();});
+addEventListener('pointerdown',e=>{mpos(e);window.focus();if(inp.grab){inp.eat=true;inp.grab('Mouse'+e.button);return;}press('Mouse'+e.button);inp.mmoved=true;inp.usePad=false;onFirstInput();});
 addEventListener('pointerup',e=>{inp.k['Mouse'+e.button]=false;});
 // chorded buttons only fire pointermove: mouse events keep every button honest
 addEventListener('mousedown',e=>{press('Mouse'+e.button);if(e.button===1)e.preventDefault();});
-addEventListener('mouseup',e=>{inp.k['Mouse'+e.button]=false;});
+addEventListener('mouseup',e=>{inp.eat=false;inp.k['Mouse'+e.button]=false;});
 addEventListener('wheel',e=>{inp.wheel+=Math.sign(e.deltaY);},{passive:true});
 function pollPad(){const ps=navigator.getGamepads?navigator.getGamepads():[];let p=null;for(const q of ps)if(q&&q.connected&&q.mapping==='standard'){p=q;break;}
   if(!p){if(inp.pad){for(const k in inp.k)if(k.startsWith('Pad'))inp.k[k]=false;inp.ax=inp.ay=inp.rx=inp.ry=0;inp.pad=null;}return;}
@@ -110,6 +135,6 @@ function pollPad(){const ps=navigator.getGamepads?navigator.getGamepads():[];let
   p.buttons.forEach((b,i)=>{const c='Pad'+i,d=b.pressed||b.value>.4;if(d){if(!inp.k[c]){inp.usePad=true;onFirstInput();}press(c);}else inp.k[c]=false;});
   const m={12:'ArrowUp',13:'ArrowDown',14:'ArrowLeft',15:'ArrowRight'};for(const i in m){const d=p.buttons[i]&&p.buttons[i].pressed;const c='PadD'+i;if(d&&!inp.k[c])inp.h[m[i]]=true;if(d)inp.k[m[i]]=true;else if(inp.k[c])inp.k[m[i]]=false;inp.k[c]=d;}
 }
-function resize(){const dpr=window.devicePixelRatio||1,pw=innerWidth*dpr,ph=innerHeight*dpr;let s=Math.min(pw/W,ph/H);if(!OPT.fill&&s>=1)s=F(s);
+function resize(){const dpr=window.devicePixelRatio||1,pw=innerWidth*dpr,ph=innerHeight*dpr;let s=Math.min(pw/W,ph/H);if(OPT.scale!=='fit'&&s>=1){s=F(s);if(OPT.scale!=='auto')s=Math.min(s,+OPT.scale);}
   cv.style.width=(W*s/dpr)+'px';cv.style.height=(H*s/dpr)+'px';}
 addEventListener('resize',resize);

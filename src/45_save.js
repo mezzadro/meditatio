@@ -3,16 +3,16 @@
 //   meditatio.run   the run in progress (sheet, wallet, and `floor`: where on the floor it stopped)
 // Adding a field? Give it a default below: older saves receive it on load, no migration needed.
 // Renaming, moving or changing a field's meaning? Raise SAVE_VERSION and add one step to MIGRATIONS. Never delete old steps.
-const SAVE_VERSION=3;
+const SAVE_VERSION=4;
 // Rewrote the briefing or the cutscenes? Raise the number: everyone sees the new version in full, once.
 const CONTENT_REV={intro:1,cs:1};
 const DEFAULT_SAVE_STATE={
  meta:{saveVersion:SAVE_VERSION,agent:431,residue:0,files:[],shop:{},tut:false,best:0,runs:0,ends:[],alertMax:0,alert:0,
   cs:[],seenIntroBriefing:false,introKnown:0,trace:{sus:0,mark:0},rev:CONTENT_REV},
  run:{saveVersion:SAVE_VERSION,seed:'',level:0,agent:431,hp:5,max:5,assist:false,al:0,introVariant:0,
-  relics:[],kit:[],power:null,sus:0,spared:0,org:0,conn:0,leaf:false,shell:false,sheet:false,carry:0,resCarry:0,
+  relics:[],kit:[],acquiredPowers:[],activePowerIndex:0,sus:0,spared:0,org:0,conn:0,leaf:false,shell:false,sheet:false,carry:0,resCarry:0,
   st:{time:0,kills:0,ret:0,rooms:0,res:0},wallet:{coins:0,n:0},shopState:{level:-1,stock:[],talk:[]},
-  floor:null} // {level,print,currentRoom,from,clock,player:{x,y,res,ammo,reserve},enemyStates:{room:'cleared'},rooms:{room:{seen,near,rest,cov,items}}}
+  floor:null} // acquiredPowers: [{id,ch:charges left,cd:seconds to the next one}]; floor: {level,print,currentRoom,from,clock,player:{x,y,res,ammo,reserve},enemyStates:{room:'cleared'},rooms:{room:{seen,near,rest,cov,items}}}
 };
 const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),clone=o=>o===undefined?o:JSON.parse(JSON.stringify(o));
 // Defaults first, saved values on top. A value of the wrong type falls back to its default; unknown keys are kept.
@@ -27,7 +27,10 @@ const MIGRATIONS={
  // v1 (0.0.1-0.0.6, all stamped v:1) -> v2: connections are counted; older runs only kept the power and the keepsakes
  1:{meta:d=>d,run:d=>{if(d.conn===undefined)d.conn=Math.max(d.power?1:0,['leaf','shell','sheet'].filter(k=>d[k]).length);return d;}},
  // v2 -> v3: `v` becomes saveVersion; content revisions; the run remembers its floor
- 2:{meta:d=>{delete d.v;d.rev={intro:1,cs:1};return d;},run:d=>{delete d.v;d.floor=null;return d;}}
+ 2:{meta:d=>{delete d.v;d.rev={intro:1,cs:1};return d;},run:d=>{delete d.v;d.floor=null;return d;}},
+ // v3 -> v4: one power slot becomes a list. The keepsakes tell which powers a run had taken, so the overwritten ones come back
+ 3:{meta:d=>d,run:d=>{const had=[['roots','leaf'],['kinetic','shell'],['protocol','sheet']].filter(([p,k])=>d.power===p||d[k]).map(q=>q[0]);
+  d.acquiredPowers=had.map(id=>({id}));d.activePowerIndex=Math.max(0,had.indexOf(d.power));delete d.power;return d;}}
 };
 function migrateSave(data,part='meta'){
   if(!isObj(data))throw new Error('not a save');
@@ -40,7 +43,9 @@ const CHECK={
   for(const o of SHOP)if(m.shop[o.id]!==undefined)m.shop[o.id]=clamp(F(+m.shop[o.id]||0),0,o.max);
   if(m.rev.intro<CONTENT_REV.intro)m.seenIntroBriefing=false;if(m.rev.cs<CONTENT_REV.cs)m.cs=[];for(const k in CONTENT_REV)m.rev[k]=Math.max(m.rev[k],CONTENT_REV[k]);return m;},
  run(r){if(!r.seed||!Number.isInteger(r.level)||!BIOMES[r.level]||!(r.hp>0)||!(r.max>0))throw new Error('run cannot be resumed');
-  r.relics=r.relics.filter(k=>RELICS[k]);r.kit=r.kit.filter(k=>KIT[k]);if(r.power&&!POWERS[r.power])r.power=null; // content removed by an update
+  r.relics=r.relics.filter(k=>RELICS[k]);r.kit=r.kit.filter(k=>KIT[k]); // content removed by an update
+  const got=new Set();r.acquiredPowers=r.acquiredPowers.filter(q=>isObj(q)&&POWERS[q.id]&&PWR[q.id]&&!got.has(q.id)&&got.add(q.id)).map(q=>{const w=PWR[q.id],ch=Number.isInteger(q.ch)?clamp(q.ch,0,w.max):w.max;return{id:q.id,ch,cd:ch<w.max?clamp(+q.cd||w.cd,0,w.cd):0};});
+  r.activePowerIndex=clamp(F(r.activePowerIndex),0,Math.max(0,r.acquiredPowers.length-1));
   r.shopState.stock=r.shopState.stock.filter(q=>q&&KIT[q.id]);r.wallet.coins=Math.max(0,F(r.wallet.coins));r.hp=Math.min(r.hp,r.max);return r;}};
 let saveNote=''; // key of the line shown on the title when something could not be used
 function loadPart(part){

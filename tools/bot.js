@@ -7,7 +7,9 @@ window.BOT={
  think(pol,choice){const t=GS.t;inp.usePad=false;
   if(panels.length){this.move(0,0);inp.k={};const p=panels[panels.length-1];if(((this.pt=(this.pt||0)+1)%20)===0){inp.h={};if(p.shop){const it=p.shop.items,k=it.findIndex(q=>q.q&&!q.q.sold&&coins()>=q.q.price&&!(q.q.id==='flask'&&run.hp>run.max-2)&&!(q.q.id==='pass'&&run.sus<20)&&(!pol.save||KIT[q.q.id].up));p.shop.i=k<0?it.length-1:k;if(k>=0)(this.bought=this.bought||[]).push(it[k].q.id);else rm.botDone=1;inp.h.KeyE=true;return;}if(this.want===undefined&&screen==='play'&&GS.over==='wait'&&choice){const n={obey:0,steal:1,spare:2}[choice];this.nav_=(this.nav_||0);if(this.nav_<n&&!this.did){this.nav_++;inp.h.ArrowRight=true;return;}this.did=1;}inp.h.KeyE=true;}return;}
   this.did=0;this.nav_=0;
-  const p=pl,foes=ents.concat(bosses.filter(b=>!b.dead));let e=null,bd=1e9;for(const q of foes){let d=dist(q.x,q.y,p.x,p.y);if(q.hp===undefined)continue;if(d<bd){bd=d;e=q;}}
+  // the Gaze: look for a cover to stand behind, step off the frame when it freezes
+  const GZe=GS.gaze,p=pl;let gv=null;if(GZe&&!pol.dumbGaze){if(GZe.st==='aim'){if(GZe.n>(pol.gazeReact||.2))gv=[p.x<GZe.x?-1:1,p.y<GZe.y?-.5:.5];}else if(GZe.los){let b=null,bd=pol.cover||110;for(const o of rm.cov){const x=o.c*16+8,y=o.r*16+8,a=Math.atan2(y-30,x-240),X=x+Math.cos(a)*22,Y=y+Math.sin(a)*22;if(X<22||X>458||Y<44||Y>218||solid(X,Y-3))continue;const d=dist(X,Y,p.x,p.y);if(d<bd){bd=d;b=[X,Y];}}if(b)gv=this.nav(...b);}else gv=[0,0];}
+  const foes=ents.concat(bosses.filter(b=>!b.dead));let e=null,bd=1e9;for(const q of foes){let d=dist(q.x,q.y,p.x,p.y);if(q.hp===undefined)continue;if(d<bd){bd=d;e=q;}}
   if(GS.thr){if(choice==='sit')this.set('still',true);else{const v=this.nav(240,220);p.y>205?this.move(0,1):this.move(...v);}return;}
   if(e){inp.mx=e.x+(e.vx||0)*.1;inp.my=e.y-(e.ch||16)+(pol.aimErr?rnd(-pol.aimErr,pol.aimErr):0);}
   if(GS.fight){
@@ -18,16 +20,17 @@ window.BOT={
     if(GS.tut)near=bul.some(b=>b.o==='e'&&dist(b.x,b.y,p.x,p.y-9)<44)?3:0;
     if(pol.wobble&&rnd()<pol.wobble){mx=-mx;}
     if(bodyHit(p.x+Math.sign(mx)*6,p.y-3,4,3))my+=this.sp||1;
+    if(gv){const m=Math.hypot(...gv)||1,k=GZe.st==='aim'?3:1.4;mx=mx*.5+gv[0]/m*k;my=my*.5+gv[1]/m*k;}
     this.move(mx,my);
     let wantStill=pol.still==='spam'?(p.res<92&&!GS.gazeLock&&(p.still?p.stillT<1.2:true)):pol.still==='good'?((p.still?(p.stillT<.55&&p.res<88):(near>=(pol.near||2)&&p.res<70&&!GS.gaze&&(rnd()<(pol.react||.25))))):false;
     if(pol.sync&&Math.abs(toPeak())<.13&&GS.bar-p.syncBar>=(pol.gap||1)&&p.res<(pol.cap||70)&&!GS.gaze)wantStill=true;
     this.set('still',wantStill);if(!wantStill||GS.tut)0;
     this.set('fire',!!e&&!wantStill&&!pol.pacifist&&(!bosses.length||pol.dumb||bOpen(e)||e.hp===undefined||ents.includes(e)));
     let ch=foes.find(q=>q.st===2&&dist(q.x,q.y,p.x,p.y)<60);this.set('dash',((inH&&rnd()<.06)||(ch&&rnd()<.2))&&p.dashCd<=0);
-    if(run.power&&pol.still==='good'&&p.res<40&&rnd()<.01)this.set('power',true);else this.set('power',false);
+    if(run.acquiredPowers.length&&pol.still==='good'&&p.res<40&&rnd()<.01){run.activePowerIndex=F(rnd()*run.acquiredPowers.length);this.set('power',true);}else this.set('power',false);
     return;}
   this.set('fire',false);this.set('still',false);this.set('dash',false);
-  if(p.res>40&&GS.gaze){this.move(Math.cos(t*2),Math.sin(t*2));return;}
+  if(GS.gaze){gv?this.move(...gv):this.move(Math.cos(t*2),Math.sin(t*2));return;}
   const it=picks.find(q=>q.k==='relic'||q.k==='file'||(q.k==='med'&&run.hp<run.max));if(it){if(dist(it.x,it.y,p.x,p.y)<20){this.move(0,0);if(F(t*10)%3===0)this.set('use',true);else this.set('use',false);if(it.k==='med')this.move(it.x-p.x,it.y-p.y);}else this.move(...this.nav(it.x,it.y));return;}
   if(rm.type==='shop'&&!rm.botDone){if(shopNear()){this.move(0,0);this.set('use',F(t*10)%3===0);}else this.move(...this.nav(240,140));return;}
   if(rm.type==='rest'&&rm.rest>0&&run.hp<run.max){if(dist(p.x,p.y,240,132)<14){this.move(0,0);this.set('still',p.res<95&&!GS.gazeLock);}else this.move(...this.nav(240,132));return;}

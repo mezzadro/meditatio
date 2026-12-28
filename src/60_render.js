@@ -1,5 +1,6 @@
 // Presentation of the running level.
-const KEYN=()=>inp.usePad?{still:'LT',fire:'RT',dash:'A',use:'X',power:'Y',reload:'B',move:'STICK',pause:'START',map:'BACK'}:{still:OPT.lang==='it'?'SPAZIO':'SPACE',fire:OPT.lang==='it'?'CLIC':'CLICK',dash:'SHIFT',use:'E',power:'Q',reload:'R',move:'WASD',pause:'ESC',map:'TAB'};
+const KEYN=()=>{if(inp.usePad)return{still:'LT',fire:'RT',dash:'A',use:'X',power:'Y',cycle:'R3',reload:'B',move:'STICK',pause:'START',map:'BACK'};const K=OPT.keys,n=a=>keyName(K[a][0]||K[a][1]),m=['up','left','down','right'].map(n);
+  return{still:n('still'),fire:n('fire'),dash:n('dash'),use:n('use'),power:n('power'),cycle:n('cycle'),reload:n('reload'),pause:'ESC',map:n('map'),move:m.every(q=>q.length===1)?m.join(''):m.join(' ').length<16?m.join(' '):T('keys4')};};
 function shadow(x,y,w,l){dDisc(x,y,w,P.K,l||9,w*.42);}
 function drawCover(o,B){const x=o.c*16+8-(o.dx||0)*16*(o.an||0),y=o.r*16+16-(o.dy||0)*16*(o.an||0),s=SP.cover[run.level][o.v%SP.cover[run.level].length];const j=o.mv&&BR.t>.6?((GS.t*24|0)%2):0;
   // tall cover thins to a screen when someone stands behind it
@@ -47,7 +48,8 @@ function drawHz(h,B){
     else{const m=(1-q)*h.h/2;dRect(h.x+2,h.y+2+m,h.w-4,h.h-4-m*2,hot,h.soft?3+q*2:4+q*3);const c=q>.8&&F(GS.t*20)%2?P.W:hot;pxLine(h.x+1,h.y+1,h.x+h.w-2,h.y+1,c,3,2);pxLine(h.x+1,h.y+h.h-2,h.x+h.w-2,h.y+h.h-2,c,3,2);pxLine(h.x+1,h.y+1,h.x+1,h.y+h.h-2,c,3,2);pxLine(h.x+h.w-2,h.y+1,h.x+h.w-2,h.y+h.h-2,c,3,2);}
   }else{const u=(h.t-h.warn)/.28;
     if(h.k==='root'){const H0=R((1-u)*20);g.fillStyle=P.K;g.fillRect(R(h.x)-5,R(h.y)-H0,10,H0+2);g.fillStyle='#4A4244';g.fillRect(R(h.x)-4,R(h.y)-H0+2,8,H0);g.fillStyle='#6A5F5A';g.fillRect(R(h.x)-4,R(h.y)-H0+2,3,H0);g.fillStyle='#4A4244';g.fillRect(R(h.x)-2,R(h.y)-H0-4,4,7);}
-    else if(h.k==='light'||h.k==='gaze'){const w=R(h.r*(1-u));dRect(h.x-w,0,w*2,h.y,h.k==='gaze'?P.W:B.hi,12);dDisc(h.x,h.y,h.r,P.W,14*(1-u),h.r*.75);}
+    else if(h.k==='gaze'){const w=R(h.w/2*(1-u)),cx=R(h.x+h.w/2);g.fillStyle=u<.3?P.W:'#C53030';g.fillRect(cx-w,34,w*2,R(h.y+h.h)-34);g.fillStyle=P.K;g.fillRect(cx-1,34,2,R(h.y+h.h)-34);box(h.x,h.y,h.w,h.h,null,P.W);}
+    else if(h.k==='light'){const w=R(h.r*(1-u));dRect(h.x-w,0,w*2,h.y,B.hi,12);dDisc(h.x,h.y,h.r,P.W,14*(1-u),h.r*.75);}
     else if(h.k==='stamp'){dRect(h.x,h.y,h.w,h.h,u<.35?P.W:B.hi,h.soft?9*(1-u):15*(1-u));}
     else{dDisc(h.x,h.y-3,h.r*(.7+u*.4),u<.3?P.W:B.hi,15*(1-u),h.r*.8);pxRing(h.x,h.y-2,h.r*(1+u*.4),P.W,2);}}
 }
@@ -60,7 +62,7 @@ function drawBoss(b,B){const s=b.id==='founders'?SP.founders[b.i]:b.id==='hermit
 }
 function drawPlay(){if(GS.cs)return drawCS();
   const B=BM(),p=pl;g.setTransform(1,0,0,1,0,0);g.fillStyle=P.K;g.fillRect(0,0,W,H);
-  const sx=GS.shake>0?R(rnd(-1,1)*Math.min(2,GS.shake)):0,sy=GS.shake>0?R(rnd(-1,1)*Math.min(2,GS.shake)):0;g.translate(sx,sy);
+  const sx=shk(),sy=shk();g.translate(sx,sy);
   g.drawImage(GS.bg,0,0);
   // third notch: the room leans toward the accent, under everything that moves
   if(OPT.corrupt&&!GS.deadT&&resK()>2){dRect(0,0,W,RH,B.lo,5+(BR.open?2:0));dRect(0,0,W,RH,B.hi,1);}
@@ -92,7 +94,7 @@ function drawPlay(){if(GS.cs)return drawCS();
   for(const q of parts){if(q.ghost){if(F(q.t*60)%2)dS(q.ghost,q.x,q.y+1,q.fl,P.D4);}else{g.fillStyle=q.c;g.fillRect(R(q.x),R(q.y),q.s,q.s);}}
   if(GS.black>0){const l=F(GS.black*13);if(l>0){g.fillStyle=dith(P.K,l);const r=62,cy=R(p.y-8),cx=R(p.x);for(let y=0;y<RH;y++){const d=y-cy;if(Math.abs(d)>=r)g.fillRect(0,y,W,1);else{const w=F(Math.sqrt(r*r-d*d));g.fillRect(0,y,cx-w,1);g.fillRect(cx+w,y,W-cx-w,1);}}for(const e of ents){g.fillStyle=B.hi;g.fillRect(R(e.x)-3,R(e.y-e.ch),2,2);g.fillRect(R(e.x)+2,R(e.y-e.ch),2,2);}}}
   for(const b of bul)drawBullet(b,B);
-  if(GS.gaze){const z=GS.gaze,f=z.t<.15?0:z.t<.3?1:2;dC(SP.gaze[z.cy>1.25?1:f],240,22);pxRing(z.x,z.y,24,z.cy>.75?P.W:P.S,z.cy>.75?1:3,18);dDisc(z.x,z.y,24*clamp(z.cy/1.25,0,1),P.W,4,18*clamp(z.cy/1.25,0,1));pxLine(240,30,z.x,z.y,P.W,1,5,GS.t*20);}
+  if(GS.gaze)drawGaze(GS.gaze,B);
   for(const q of texts){const w=tw(q.s);dRect(q.x-w/2-2,q.y-2,w+4,11,P.K,12);txt(q.s,q.x,q.y,q.c,1);}
   // crosshair
   if(!GS.over&&!GS.deadT&&!GS.thr){const x=R(p.ax),y=R(p.ay),c=p.rel>0?P.G:P.W;for(const[a,b]of[[-6,0],[4,0],[0,-6],[0,4]]){g.fillStyle=P.K;g.fillRect(x+a-(a?0:1),y+b-(b?0:1),a?3:3,b?3:3);g.fillStyle=c;g.fillRect(x+a,y+b,a?3:1,b?3:1);}g.fillStyle=c;g.fillRect(x,y,1,1);if(p.rel>0){const q=1-p.rel/.95;g.fillStyle=P.K;g.fillRect(x-8,y+9,17,3);g.fillStyle=P.W;g.fillRect(x-7,y+10,R(15*q),1);}}
@@ -107,9 +109,10 @@ function drawDoors(B){const open=doorsOpen();for(const s in rm.doors){const core
   if(!open){const c=B.lo;if(s==='n'||s==='s'){const y=s==='n'?4:225;for(let i=0;i<8;i++){g.fillStyle=P.D4;g.fillRect(225+i*4,y,2,s==='n'?27:14);}g.fillStyle=c;g.fillRect(224,s==='n'?16:231,32,2);}else{const x=s==='w'?1:465;for(let i=0;i<8;i++){g.fillStyle=P.D4;g.fillRect(x,113+i*4,14,2);}g.fillStyle=c;g.fillRect(s==='w'?7:471,112,2,32);}}
   else{const t=F(GS.t*4)%3,c=core?B.hi:P.G;g.fillStyle=c;for(let k=0;k<3;k++){if(!core&&k)break;const o=(core?k*5+t:4)+ (s==='n'?4:2);for(let i=0;i<4;i++){const px=D.x-D.dx*0,py=D.y;if(D.dy){const y=py-D.dy*(o+i+(s==='n'?4:4));g.fillRect(px-1-i,y,2,1);g.fillRect(px-1+i,y,2,1);}else{const x=px-D.dx*(o+i+4);g.fillRect(x,py-1-i,1,2);g.fillRect(x,py-1+i,1,2);}}}}}}
 function corrupt(){if(!OPT.corrupt||!pl)return;if(resK()<3||GS.deadT)return;const q=pl.res/RM()*100,n=q>90?4:2;for(let i=0;i<n;i++){const h=F(1+((GS.t*7+i*37)%4)),y=F((GS.t*53*(i+1)+i*61)%(RH-h));if((F(GS.t*10)+i)%3===0)g.drawImage(cv,0,y,W,h,i%2?1:-1,y,W,h);}
+  split();
   if(F(GS.t*6)%7===0){dRect(0,F(GS.t*97)%RH,W,1,BM().hi,8);}}
 function drawBanner(B){const b=GS.banner;if(!b)return; // sits on the back wall, never over the arena
-  const w=clamp(b.t*6,0,1)*clamp((2.6-b.t)*5,0,1),hh=b.sub?28:17,y=2;g.fillStyle=P.K;g.fillRect(0,R(y+hh/2*(1-w)),W,R(hh*w));if(w>.9){g.fillStyle=b.c;g.fillRect(0,y,W,1);g.fillRect(0,y+hh-1,W,1);txt(b.s,W/2,y+5,b.c,1);if(b.sub)txt(b.sub,W/2,y+16,P.S,1);}}
+  const w=clamp(b.t*6,0,1)*clamp((2.6-b.t)*5,0,1),hh=b.sub?28:17,y=b.low?RH-hh-2:2;g.fillStyle=P.K;g.fillRect(0,R(y+hh/2*(1-w)),W,R(hh*w));if(w>.9){g.fillStyle=b.c;g.fillRect(0,y,W,1);g.fillRect(0,y+hh-1,W,1);txt(b.s,W/2,y+5,b.c,1);if(b.sub)txt(b.sub,W/2,y+16,P.S,1);}}
 function prompt(s,x,y,c){const w=tw(s);x=clamp(x,w/2+6,W-w/2-6);box(x-w/2-4,y-3,w+8,14,P.K,c||P.D4);txt(s,x,y,P.W,1);}
 function drawHints(B){const K=KEYN();if(GS.over||GS.deadT)return;
   if(GS.tut){const s=GS.tut===5?T('tut5'):GS.tut===4?T('tut4'):GS.tut===3?T('tut3'):T('tut2');const t=s.replace('STILL',K.still);prompt(t,240,206,GS.tut===3||GS.tut===4?P.W:P.D4);if(GS.tut<5){const k=[[K.move,T('t_move')],[K.still,T('t_still')],[K.fire,T('t_fire')],[K.dash,T('t_dash')]];let x=30;k.forEach(([a,b])=>{const w=tw(a)+6;box(x,42,w,13,P.K,P.S);txt(a,x+3,45,P.W);txt(b,x+w+4,45,P.S);x+=w+tw(b)+16;});}}

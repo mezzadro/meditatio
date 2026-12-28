@@ -17,10 +17,10 @@ const kindCol=k=>({relic:'#D99B26',archive:'#C53030',shop:COIN,altar:BM().hi,cor
 // a panel on the back wall; it thins out when the agent walks behind it
 function hudBox(x,y,w,h,line){const n=pl.y<60&&pl.x>x-12&&pl.x<x+w+12;if(n)dRect(x,y,w,h,P.K,7);box(x,y,w,h,n?null:P.K,line);}
 // meter with thresholds: cells up to the next one are lit faintly, its tick is white and the number says how far it is
-function meter(x,y,w,v,c,marks,hot){v=clamp(v,0,1);box(x,y,w,8,P.K,P.D4);const n=F((w-2)/3),k=Math.ceil(v*n-1e-6),nx=marks.find(m=>v<m-1e-6),lim=(nx||1)*n;
+function meter(x,y,w,v,c,marks,hot,tgt){v=clamp(v,0,1);box(x,y,w,8,P.K,P.D4);const n=F((w-2)/3),k=Math.ceil(v*n-1e-6),nx=marks.find(m=>v<m-1e-6),lim=(nx||1)*n;
   for(let i=0;i<n;i++){g.fillStyle=i<k?c:i<lim?P.D4:P.D1;g.fillRect(x+2+i*3,y+2,2,4);}
   for(const m of marks)if(m<1){const X=x+1+R(m*(w-2));g.fillStyle=P.K;g.fillRect(X-1,y+1,3,6);g.fillStyle=m===nx?P.W:P.G;g.fillRect(X,m===nx?y-1:y+1,1,m===nx?10:6);}
-  const p=F(v*100+1e-6),q=nx?R(nx*100):100,near=q-p<=8;txt(p+'/'+q,x+w+5,y+1,near&&F(GS.t*6)%2?hot:near?P.W:P.S);}
+  const p=F(v*100+1e-6),q=nx?R(nx*100):100,near=q-p<=8;if(tgt){const X=x+1+R(tgt*(w-2));g.fillStyle=P.K;g.fillRect(X-1,y-1,3,10);g.fillStyle=P.W;g.fillRect(X,y-1,1,10);txt(p+' » '+R(tgt*100),x+w+5,y+1,F(GS.t*6)%2?'#C53030':P.W);}else txt(p+'/'+q,x+w+5,y+1,near&&F(GS.t*6)%2?hot:near?P.W:P.S);}
 function drawHUD(B){if(!GS.banner)drawCoins();const y=RH,p=pl,K=KEYN();g.fillStyle=P.K;g.fillRect(0,y,W,30);g.fillStyle=P.D4;g.fillRect(0,y,W,1);
   // top left: integrity, then the magazine
   const ms=magSize(),hs=Math.min(9,96/run.max),low=run.hp===1,bl=F(GS.t*5)%2;hudBox(4,4,R(Math.max(run.max*hs,ms*5))+7,24,low&&bl?'#C53030':P.D4);
@@ -31,19 +31,22 @@ function drawHUD(B){if(!GS.banner)drawCoins();const y=RH,p=pl,K=KEYN();g.fillSty
   // top right: floor, pull of the nucleus (P_eff in steps of 6%), key, nearby rooms
   hudBox(368,4,43,24,P.D4);txt(run.level<3?run.level+1+'/3':'4',372,7,P.S);const pn=Math.min(6,rm.zone*2+GS.phase-1),on=peff()>0;
   for(let i=0;i<6;i++){const h=2+i;g.fillStyle=i<pn?on&&i===pn-1&&bl?P.W:B.hi:P.D3;g.fillRect(390+i*3,14-h,2,h);}
-  const kw=tw(K.map)+6;box(371,16,kw,10,P.D1,P.G);txt(K.map,374,17,P.W);
+  const km=K.map.slice(0,5),kw=tw(km)+6;box(371,16,kw,10,P.D1,P.G);txt(km,374,17,P.W);
   drawMap(410,4,66,24);
   // below: power and day, the two meters, the breath
-  if(run.power){g.drawImage(RI[run.power],6,y+7);txt(K.power,26,y+12,P.W);}
-  const base=[31,64,92,0][run.level],cx=42;if(run.level<3){const st=F(GS.clock/5);txt(T('day')+' '+(base+F(st/4)),cx,y+6,GS.clockHold>0&&F(GS.t*6)%2?P.D4:P.W);const pr=GS.phase===1?GS.clock/PH2:GS.phase===2?(GS.clock-PH2)/(PH3-PH2):1;for(let i=0;i<10;i++){g.fillStyle=i<F(pr*10)?B.hi:P.D2;g.fillRect(cx+i*5,y+20,4,3);}}else txt('1871',cx,y+6,P.W);
-  txt('I'.repeat(rm.type==='core'?Math.max(GS.phase,GS.bp||1):GS.phase),cx+54,y+18,B.hi);
+  // powers: icon, charges below, a blind that lifts as the next charge comes; a frame marks the one in hand
+  const pw=run.acquiredPowers;pw.forEach((s,i)=>{const x=5+i*19,on=i===run.activePowerIndex,w=PWR[s.id];if(on&&pw.length>1)box(x-1,y+2,19,19,null,P.W);g.drawImage(RI[s.id],x,y+3);if(s.ch<1)dRect(x,y+3,17,Math.ceil(17*s.cd/w.cd),P.K,12);
+    for(let k=0;k<w.max;k++){g.fillStyle=k<s.ch?P.W:P.D4;g.fillRect(x+(w.max>1?2:5)+k*7,y+23,w.max>1?6:7,2);}if(pw.length>1){box(x+10,y+13,8,9,P.K);txt(i+1,x+12,y+14,on?P.W:P.G);}});
+  if(pw.length===1)txt(K.power.slice(0,3),24,y+12,P.W);const mp=pw.length>1;
+  const base=[31,64,92,0][run.level],cx=mp?64:42;if(run.level<3){const st=F(GS.clock/5);txt(T('day')+' '+(base+F(st/4)),cx,y+6,GS.clockHold>0&&F(GS.t*6)%2?P.D4:P.W);const pr=GS.phase===1?GS.clock/PH2:GS.phase===2?(GS.clock-PH2)/(PH3-PH2):1;for(let i=0;i<10;i++){g.fillStyle=i<F(pr*10)?B.hi:P.D2;g.fillRect(cx+i*(mp?4:5),y+20,mp?3:4,3);}}else txt('1871',cx,y+6,P.W);
+  txt('I'.repeat(rm.type==='core'?Math.max(GS.phase,GS.bp||1):GS.phase),cx+(mp?43:54),y+18,B.hi);
   const X=122,rk=resK(),RC=['#D99B26','#DD6B20','#C53030','#C53030','#C53030'];
-  txt(T('reson'),X,y+6,rk>2&&F(GS.t*8)%2?'#C53030':P.S);meter(X+60,y+5,130,p.res/RM(),p.resFl>0?P.W:rk?RC[rk-1]:P.S,RT,RC[rk]);
+  txt(T('reson'),X,y+6,rk>2&&F(GS.t*8)%2?'#C53030':P.S);meter(X+60,y+5,130,p.res/RM(),p.resFl>0?P.W:rk?RC[rk-1]:P.S,RT,RC[rk],GS.gaze?RT[0]:0);
   txt(T('susp'),X,y+18,P.S);meter(X+60,y+17,130,run.sus/100,'#C53030',[.4,.6,.75,1],'#C53030');
   const bx=386,bw=88;box(bx,y+4,bw,22,P.D1,P.D3);g.fillStyle=P.D3;g.fillRect(bx+bw/2,y+5,1,20);for(let i=0;i<bw-2;i++){const t=i/(bw-2),v=t<.5?t*2:2-t*2,h=R(Math.pow(v,1.4)*15);g.fillStyle=t<BR.t?(BR.t>=.5?B.hi:P.S):P.D4;g.fillRect(bx+1+i,y+22-h,1,t<BR.t?2:1);}
   const q=toPeak();g.fillStyle=Math.abs(q)<.2?P.W:P.G;g.fillRect(bx+1+R(BR.t*(bw-3)),y+5,1,20);if(Math.abs(q)<.2){g.fillStyle=P.W;g.fillRect(bx+bw/2-3,y+5,7,2);}
   // boss: on the wall opposite the only door
-  if(rm.type==='core'&&bosses.length===1&&!GS.over&&!GS.banner){const b=bosses[0],w=180,x=150,Y=rm.doors.n?229:8;box(x,Y,w,7,P.K,P.G);const op=bOpen(b);g.fillStyle=op?B.hi:P.G;g.fillRect(x+2,Y+2,R((w-4)*b.hp/b.max),3);g.fillStyle=P.K;g.fillRect(x+2+R((w-4)*.36),Y+2,1,3);g.fillRect(x+2+R((w-4)*.7),Y+2,1,3);}
+  if(rm.type==='core'&&bosses.length===1&&!GS.over&&!GS.banner){const b=bosses[0],w=180,x=150,Y=rm.doors.n||GS.gaze?229:8;box(x,Y,w,7,P.K,P.G);const op=bOpen(b);g.fillStyle=op?B.hi:P.G;g.fillRect(x+2,Y+2,R((w-4)*b.hp/b.max),3);g.fillStyle=P.K;g.fillRect(x+2+R((w-4)*.36),Y+2,1,3);g.fillRect(x+2+R((w-4)*.7),Y+2,1,3);}
 }
 function drawMap(x,y,w,h){box(x,y,w,h,P.D1,P.D4);const c=L.rooms[L.cur];if(!c)return;const ox=x+w/2-4,oy=y+h/2-2;
   for(const k in L.rooms){const r=L.rooms[k];if(!r.seen&&!r.near)continue;const X=R(ox+(r.x-c.x)*11),Y=R(oy+(r.y-c.y)*7);if(X<x+2||X>x+w-10||Y<y+2||Y>y+h-7)continue;

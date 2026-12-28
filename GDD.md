@@ -36,7 +36,7 @@
     | 40% | *lowpass* leggero sulla musica | la barra cambia colore | primo avviso, nessuna penalità |
     | 60% | *lowpass* più chiuso | *jitter* di 1 px sull'agente | il rischio diventa visibile |
     | 80% | musica ovattata, respiro in primo piano | *palette shift* verso l'accento del bioma | ultimo avviso prima dello Sguardo |
-    | 100% | colpo secco dello Sguardo | lo Sguardo appare in scena | *Gaze*/predatori attaccano finché la barra non scende |
+    | 100% | colpo secco dello Sguardo | lo Sguardo appare in scena | lo Sguardo aggancia e colpisce finché la barra non viene abbassata sotto 40 |
 
   - *Leggibilità:* il *lowpass* agisce sulla musica e non sui suoni di avviso; *jitter* e *palette shift* non coprono mai proiettili e telegraph.
   - *Bilanciamento:* un uso isolato di Sincronizzazione o Contagio si riassorbe; usarli insieme o di seguito porta allo Sguardo.
@@ -44,8 +44,17 @@
     - *Fonti:* Sincronizzazione +15/30/45, potere +25 o +30, serie di uccisioni entro 2,5 s da +1,5 a +6 l'una, immobilità 15 al secondo, nubi di spore 22 al secondo.
     - *Contagio:* assorbire una connessione porta +30 nel piano successivo e, per il resto della partita, la barra non scende più sotto 8 per ogni connessione assorbita.
     - *`P_eff`:* negli scontri fuori dalla periferia la barra sale di 3 al secondo fino a un livello che dipende da vicinanza al nucleo e fase, al massimo il 35%. Da sola questa fonte non chiama mai lo Sguardo.
-    - *Decadimento:* 1,5 s di pausa, poi 4 al secondo in scontro e 14 a stanza ripulita. Durante lo Sguardo cala di 9 al secondo e lo Sguardo se ne va sotto la prima tacca.
-    - *Misura (50 partite simulate per stile, livello medio raggiunto):* senza cercare il ritmo 2,16; Sincronizzazione prudente 2,56; abuso continuo 1,16, con quasi 6 Sguardi a partita.
+    - *Decadimento:* 1,5 s di pausa, poi 4 al secondo in scontro e 14 a stanza ripulita. Durante lo Sguardo il calo passivo si ferma: valgono solo le azioni elencate sotto *Lo Sguardo*.
+    - *Poteri:* i poteri presi dai Meditanti convivono in `acquiredPowers[]`; `activePowerIndex` indica quello in mano. Ognuno ha cariche e ricarica proprie: Radici 2 cariche, 5 s l'una; Spinta 1, 6 s; Protocollo 1, 9 s. Il costo in risonanza non cambia. `Q` usa quello in mano, rotella o `C` lo cambiano, `1` `2` `3` usano direttamente il primo, il secondo o il terzo. Valori in `PWR`, `src/50_game.js`.
+    - *Lo Sguardo:* si apre a 100 e resta almeno 6 s. Si chiude solo sotto 40, e aspettare allo scoperto non abbassa la barra.
+      - *Aggancio:* finché la linea tra occhio e agente è libera, l'aggancio si completa in 1,15 s. La cornice precede chi corre dritto di 0,42 s.
+      - *Colpo:* ad aggancio completo la cornice si ferma per 0,42 s, poi colpisce: 1 danno a chi è dentro, nemici compresi.
+      - *Sospetto:* sale mentre la linea è libera, da 2 fino a 5 al secondo più lo Sguardo dura.
+      - *Squadra:* in uno scontro normale, dopo 14 s arriva un esecutore e dopo 22 s un secondo.
+      - *Difesa:* dietro una copertura la risonanza cala di 14 al secondo; ogni colpo a vuoto toglie 12, ogni uccisione 6. Finché è aperto non si può stare immobili né sincronizzarsi.
+      - *Suono:* un fischio sale con l'aggancio, a metà la musica si spegne, ad aggancio completo c'è un taglio di 0,12 s di silenzio totale.
+      - *Immagine:* lastra di cemento con palpebre meccaniche a scatti, sagoma tagliata a 45°, pupilla a fessura che segue l'agente un pixel alla volta, rosso `#C53030` durante l'aggancio. Valori in `GAZE`, disegno in `src/62_gaze.js`.
+    - *Misura (40 partite simulate per stile, livello medio raggiunto):* Sincronizzazione prudente 2,58; abuso continuo reagendo allo Sguardo 1,88, con 0,4 colpi a partita; abuso continuo ignorandolo 1,05, con 6 colpi a partita.
 - **Sincronizzazione:**
   - *Stasi & Finestra Critica:* quando attivi la sincronizzazione e fermi le creature nella stanza, per circa **3 secondi** tutti i tuoi colpi sono **colpi critici**.
   - *Reset delle azioni (no proiettili):* la sincronizzazione **resetta le azioni/AI dei nemici** (telegraph, caricamenti, pattern in corso), ma **non rimuove né ferma i proiettili già attivi**, che restano in traiettoria e vanno comunque letti/evitati.
@@ -134,7 +143,12 @@ Tutte le cutscene rispettano l'estetica brutalista/editoriale: **poche battute o
   - *Intermedia / Fase 2:* *palette shift* progressivo verso il colore d'accento del bioma, ombre allungate radiali verso il centro, leggero offset/jitter di 1 px quando la risonanza sale.
   - *Soglia-Nucleo / Fase 3:* sfondi ridotti a masse piatte e dithering pesante, sprite nemici ad altissimo contrasto e animazioni a frame rate ribassato/scattoso (*limited animation*).
 - **UI/HUD diegetico:** font bitmap nitidi (stile terminale/dossier governativo), cornici da 1 px, timer di meditazione a scatti, effetto di *screen-shake* da 1 px e corruzione cromatica minima quando sale la risonanza.
-  - **Nel gioco:** integrità e caricatore in alto a sinistra; piano, `P_eff`, tasto mappa e stanze vicine in alto a destra; Risonanza e Sospetto sotto l'arena, con il valore attuale e la prossima soglia (es. 34/40). `Tab` o `M` apre la mappa ad anelli, che ferma il gioco: un anello per ogni zona, il Nucleo al centro, la via principale nel colore d'accento. Le stanze secondarie compaiono solo quando sono vicine o visitate. L'Altare di contagio non è una stanza a sé: è il Nucleo dopo la sconfitta del bersaglio.
+  - **Nel gioco:** integrità e caricatore in alto a sinistra; piano, `P_eff`, tasto mappa e stanze vicine in alto a destra; Risonanza e Sospetto sotto l'arena, con il valore attuale e la prossima soglia (es. 34/40). `Tab` o `M` apre la mappa ad anelli, che ferma il gioco: un anello per ogni zona, il Nucleo al centro, la via principale nel colore d'accento. Le stanze secondarie compaiono solo quando sono vicine o visitate. L'Altare di contagio non è una stanza a sé: è il Nucleo dopo la sconfitta del bersaglio. I poteri stanno in basso a sinistra, uno accanto all'altro, con le cariche sotto l'icona e una cornice su quello in mano.
+  - **Opzioni:** tre schede, dal menu o dalla pausa.
+    - *Video:* scala intera automatica, fissa o a schermo pieno; schermo intero; linee di scansione; tremolio e separazione colore; vibrazione 0–100%; lampi; lingua; assistenza.
+    - *Audio:* Generale, Effetti, Ambiente (musica e pioggia), Respiro e tensione (respiro e Sguardo), più Muto.
+    - *Comandi:* due tasti per azione. Un tasto già usato viene scambiato; se toglierlo lascerebbe l'altra azione senza tasti, la modifica è rifiutata. `Esc`, frecce e `Invio` nei menu e i tasti del gamepad sono fissi.
+    - *Salvataggio:* `settingsState`, separato da run e progressi; *Cancella progressi* non lo tocca.
 - **Riferimenti:** *Signalis* (atmosfera e contrasto), *Hyper Light Drifter* (silhouette e composizione cromatica), *Katana ZERO* (animazione chirurgica e game feel), *Into the Breach* (leggibilità della griglia e UI pulita).
 
 ## 6. Palette Cromatica (Ottimizzata per Pixel Art)

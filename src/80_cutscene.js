@@ -87,7 +87,7 @@ function csDeer(c,alert){const x=240+c.deer*62,v=!alert?0:c.D.dx?(c.D.dx===-c.de
 function drawRain(c,held,n){for(let i=0;i<(n===undefined?c.drops.length:n);i++){const d=c.drops[i],x=d.x,y=R(d.y);g.fillStyle=i%3?P.G:P.S;g.fillRect(x,y,1,held?3:d.l);if(held){g.fillStyle=P.W;g.fillRect(x,y+2,1,2);}}}
 function halo(b,B,k){const t=b<.5?b*2:2-b*2;dDisc(240,140,50+t*50,B.lo,4*k,(50+t*50)*.75);dDisc(240,140,30+t*24,B.hi,2.5*k,(30+t*24)*.75);}
 function drawCS(){const c=GS.cs,B=BM(),s=c.s,b=(s%16)/16,x0=CS.rx,y0=CS.ry;
-  g.setTransform(1,0,0,1,0,0);g.fillStyle=P.K;g.fillRect(0,0,W,H);const sh=GS.shake>0?R(rnd(-1,1)*Math.min(2,GS.shake)):0;
+  g.setTransform(1,0,0,1,0,0);g.fillStyle=P.K;g.fillRect(0,0,W,H);const sh=shk();
   const X=SCN();if(X){if(c.id==='pre')X.preDraw(c,s,B);else{g.translate(sh,sh);X.postDraw(c,s,B);}g.setTransform(1,0,0,1,0,0);}
   else if(c.id==='pre'){
     const q=c.bg?clamp((s-1)/14,0,1):1,V=[c.D.dx*W,c.D.dy*RH],ox=-F(V[0]*(1-q)),oy=-F(V[1]*(1-q)),alert=s>=26;g.translate(ox,oy);
