@@ -19,7 +19,7 @@ function newRun(seed){
 function snapshot(){Store.set('run',run);}
 function startLevel(){GS.cs=null;pl=pl||mkPlayer();shopInit();snapshot();L=genLevel(run.seed,run.level);[PH2,PH3]=PHT[run.level];GS.clock=run.carry||0;run.carry=0;GS.phase=phaseOf();pl=mkPlayer();pl.reserve=true;GS.gaze=null;GS.over=null;GS.deadT=0;GS.thr=null;GS.banner=null;GS.trans=null;GS.cause='';GS.stop=0;GS.gazeLock=false;BR.t=0;BR.i=0;
   GS.tut=(run.level===0&&!META.tut)?1:0;enterRoom(L.cur,null);GS.trans={t:0,k:null,d:.35,half:true};}
-function mkPlayer(){return{x:240,y:150,vx:0,vy:0,still:false,stillT:0,cd:0,res:0,ammo:magSize(),rel:0,fireT:0,dash:0,dashCd:0,dx:1,dy:0,inv:0,dir:0,fl:false,walk:0,aim:0,held:0,speedT:0,hand:false,shots:0,plate:true,moving:false,gun:0,ax:240,ay:100,free:0,hitF:0};}
+function mkPlayer(){return{x:240,y:150,vx:0,vy:0,still:false,stillT:0,cd:0,res:0,ammo:magSize(),rel:0,fireT:0,dash:0,dashCd:0,dx:1,dy:0,inv:0,dir:0,fl:false,walk:0,aim:0,held:0,speedT:0,hand:false,shots:0,plate:true,moving:false,gun:0,ax:240,ay:100,free:0,hitF:0,syncCritTimer:0,syncBar:-9,syncRun:0};}
 const magSize=()=>8+shop('ammo')*2+(has('mag')?5:0);
 const auraR=()=>36*(1+.12*shop('aura'))*(has('sole')?1.4:1);
 const phaseOf=()=>GS.clock>PH3?3:GS.clock>PH2?2:1;
@@ -93,7 +93,7 @@ function updatePlayer(dt){
     if(best){p.ax=best.x;p.ay=best.y-9;}else{p.ax=p.x+Math.cos(p.aim)*120;p.ay=p.y-9+Math.sin(p.aim)*120;}}
   else{p.ax=inp.mx;p.ay=Math.min(inp.my,RH);p.aim=Math.atan2(p.ay-(p.y-9),p.ax-p.x);}
   const aimA=Math.atan2(p.ay-(p.y-9),p.ax-p.x);
-  p.cd-=dt;p.fireT-=dt;p.dashCd-=dt;p.inv-=dt;p.speedT-=dt;p.gun-=dt;p.hitF-=dt;
+  p.cd-=dt;p.fireT-=dt;p.dashCd-=dt;p.inv-=dt;p.speedT-=dt;p.gun-=dt;p.hitF-=dt;p.syncCritTimer=Math.max(0,p.syncCritTimer-dt);
   // stillness
   const want=inp.down('still')&&p.dash<=0&&!GS.gazeLock;
   if(want&&!p.still&&p.cd<=0)enterStill();else if(!want&&p.still)leaveStill();
@@ -119,7 +119,7 @@ function updatePlayer(dt){
   else if(inp.hit('reload')&&p.rel<=0&&hk('bell')&&p.bell&&p.res>10&&p.ammo>=magSize()){p.bell=false;p.res=Math.max(0,p.res-40);AU.play('bell');float(ST('bell'),p.x,p.y-30,COIN);hz.push({sh:'ring',x:p.x,y:p.y-6,t:0,l:.45,R:60});}
   if(inp.down('fire')&&!p.still&&p.dash<=0&&p.fireT<=0&&p.rel<=0&&!GS.over&&!GS.noFire){
     if(p.ammo>0){const one=hk('first')&&p.ammo===magSize();p.ammo--;p.fireT=.17;p.shots++;p.gun=.08;let d=one?3:1;const heavy=one||(has('stamp')&&p.shots%4===0)||p.hand;if(has('stamp')&&p.shots%4===0)d*=3;if(p.hand){d*=4;p.hand=false;}
-      const a=aimA+rnd(-.025,.025);bul.push({x:p.x+Math.cos(a)*9,y:p.y-9+Math.sin(a)*9,vx:Math.cos(a)*330,vy:Math.sin(a)*330,o:'p',d,r:heavy?3:2,t:0,k:heavy?'heavy':'shot'});
+      const a=aimA+rnd(-.025,.025);bul.push({x:p.x+Math.cos(a)*9,y:p.y-9+Math.sin(a)*9,vx:Math.cos(a)*330,vy:Math.sin(a)*330,o:'p',d:d*(p.syncCritTimer>0?SYNC.mul:1),crit:p.syncCritTimer>0,r:heavy?3:2,t:0,k:heavy?'heavy':'shot'});
       parts.push({x:p.x-Math.cos(a)*2,y:p.y-10,vx:-Math.cos(a)*30+rnd(-20,20),vy:-50,grav:260,t:0,l:.4,c:'#D99B26',s:1});AU.play('shot');p.vx-=Math.cos(a)*14;p.vy-=Math.sin(a)*14;
       if(p.ammo===0){p.rel=.95;AU.play('reload');}
     }}
@@ -130,10 +130,14 @@ function updatePlayer(dt){
   if(doorsOpen()&&!GS.trans){const d=p.y<22?'n':p.y>231?'s':p.x<8?'w':p.x>472?'e':null;if(d&&rm.doors[d]){if(GS.thr)return finish('C');if(p.still)leaveStill(true);GS.trans={t:0,d:.16,k:rm.doors[d],from:OPP[d]};AU.play('step');}}
 }
 function unstickP(){const p=pl;if(bodyHit(p.x,p.y-3,3,2,true))unstick(p);}
+// Synchrony: going still on the peak halts the room, wipes what every enemy was about to do and opens a critical window.
+// It costs resonance, more for each breath in a row (15, 30, 45...), and it never touches `bul`: shots already in the air keep flying. Bosses keep their breath.
+const SYNC={crit:3,mul:2,res:15,stun:.8};
+function resetAction(e){if(e.aura>0){e.aura=0;relHeld(e);}e.st=0;e.n=0;e.burst=0;e.bt=0;e.dsh=0;e.mv=0;e.cool=Math.max(e.cool,rnd(.7,1.1));}
 function enterStill(){const p=pl;p.still=true;p.stillT=0;p.held=0;p.free=has('metronome')?.8:.12;AU.play('still');
-  const q=toPeak();if(Math.abs(q)<.2&&(GS.fight||GS.tut)){p.res=Math.max(0,p.res-15);p.free=Math.max(p.free,.9);AU.play('sync');float(T('sync'),p.x,p.y-30,P.W);hz.push({sh:'ring',x:p.x,y:p.y-6,t:0,l:.45,R:100});for(const e of ents)if(dist(e.x,e.y,p.x,p.y)<100)e.stun=Math.max(e.stun||0,.8);}}
+  const q=toPeak();if(Math.abs(q)<.2&&(GS.fight||GS.tut)&&p.syncBar!==GS.bar){p.syncRun=GS.bar-p.syncBar===1?p.syncRun+1:1;p.syncBar=GS.bar;p.syncCritTimer=SYNC.crit;p.res=Math.min(RM(),p.res+SYNC.res*p.syncRun);AU.play('sync');float(T('sync')+(p.syncRun>1?' x'+p.syncRun:''),p.x,p.y-30,p.syncRun>1?'#D99B26':P.W);hz.push({sh:'ring',x:p.x,y:p.y-6,t:0,l:.5,R:300});for(const e of ents)if(!e.tut){e.stun=Math.max(e.stun||0,SYNC.stun);resetAction(e);}}}
 function leaveStill(silent){const p=pl;p.still=false;p.cd=.16;let n=0;if(has('smoke')&&p.stillT>.15)p.speedT=1.5;
-  for(const b of bul)if(b.h==='p'){n++;if(silent){b.dead=true;continue;}let dx=p.ax-b.x,dy=p.ay-b.y,m=Math.hypot(dx,dy);if(m<14){dx=Math.cos(p.aim);dy=Math.sin(p.aim);m=1;}b.h=null;b.o='r';b.vx=dx/m*285;b.vy=dy/m*285;b.d=2;b.t=0;b.tk=0;b.hom=0;b.r=Math.max(b.r,3);b.pierce=has('casing')?3:0;b.hs=null;}
+  for(const b of bul)if(b.h==='p'){n++;if(silent){b.dead=true;continue;}let dx=p.ax-b.x,dy=p.ay-b.y,m=Math.hypot(dx,dy);if(m<14){dx=Math.cos(p.aim);dy=Math.sin(p.aim);m=1;}b.h=null;b.o='r';b.vx=dx/m*285;b.vy=dy/m*285;b.crit=p.syncCritTimer>0;b.d=b.crit?2*SYNC.mul:2;b.t=0;b.tk=0;b.hom=0;b.r=Math.max(b.r,3);b.pierce=has('casing')?3:0;b.hs=null;}
   if(n&&!silent){run.st.ret+=n;AU.play('release');shake(1);hz.push({sh:'ring',x:p.x,y:p.y-6,t:0,l:.2,R:auraR()+14});}p.held=0;}
 function usePower(){const p=pl,c={roots:25,kinetic:30,protocol:30}[run.power];if(p.res+c>=RM()){AU.play('empty');float(T('locked'),p.x,p.y-28,P.G);return;}p.res+=c;AU.play('release');shake(1);
   if(run.power==='roots'){for(let i=0;i<7;i++){const a=i/6*TAU,x=p.ax+(i?Math.cos(a)*26:0),y=p.ay+6+(i?Math.sin(a)*18:0);hz.push({sh:'c',x,y,r:15,t:0,warn:.12+i*.02,k:'root',ally:true,d:5});}for(const e of ents)if(dist(e.x,e.y,p.ax,p.ay)<54)e.stun=1.6;}
@@ -269,12 +273,13 @@ function updateBullets(dt){const p=pl,ar=auraR();
     if(b.t>9||b.x<14||b.x>466||b.y<18||b.y>222||(solid(b.x,b.y+7)&&rm.sg[F((b.y+7)/16)*COLS+F(b.x/16)]!==3)){b.dead=true;spark(b.x,b.y,3,b.o==='e'?[BM().hi]:[P.S,P.W],45,.2);continue;}
     if(b.o==='e'){if(dist(b.x,b.y,p.x,p.y-9)<b.r+3.5&&p.dash<=0){if(hurt(b.src==='exec'?'exec':'bullet'))b.dead=true;}}
     else if(b.o==='p'||b.o==='r'){
-      for(const e of ents)if(!e.dead&&b.skip!==e&&dist(b.x,b.y,e.x,e.y-e.ch-e.al*.3)<e.r+b.r){hitEnemy(e,b.d,b.o);e.kx+=b.vx*.12*(e.stat?0:1);e.ky+=b.vy*.12*(e.stat?0:1);if(b.pierce>0){b.pierce--;b.skip=e;}else{b.dead=true;}break;}
-      if(!b.dead)for(const q of bosses)if(!q.dead&&dist(b.x,b.y,q.x,q.y-14)<q.r+b.r){hitBoss(q,b.d,b.o);b.dead=true;break;}}
+      for(const e of ents)if(!e.dead&&b.skip!==e&&dist(b.x,b.y,e.x,e.y-e.ch-e.al*.3)<e.r+b.r){if(b.crit)critFx(b);hitEnemy(e,b.d,b.o);e.kx+=b.vx*.12*(e.stat?0:1);e.ky+=b.vy*.12*(e.stat?0:1);if(b.pierce>0){b.pierce--;b.skip=e;}else{b.dead=true;}break;}
+      if(!b.dead)for(const q of bosses)if(!q.dead&&dist(b.x,b.y,q.x,q.y-14)<q.r+b.r){if(b.crit)critFx(b);hitBoss(q,b.d,b.o);b.dead=true;break;}}
   }
   bul=bul.filter(b=>!b.dead);if(bul.length>420)bul.splice(0,bul.length-420);
   if(p.still)p.held=bul.reduce((n,b)=>n+(b.h==='p'?1:0),0);
 }
+function critFx(b){AU.play('crit');spark(b.x,b.y,7,['#D99B26',P.W],130,.3);}
 function inHz(h,x,y){if(h.sh==='c')return Math.hypot(x-h.x,(y-h.y)/.75)<h.r;return x>h.x+2&&x<h.x+h.w-2&&y>h.y+2&&y<h.y+h.h-1;}
 function updateHazards(dt){const p=pl;
   for(const h of hz){h.t+=dt;if(h.sh==='ring'){if(h.t>h.l)h.dead=true;continue;}

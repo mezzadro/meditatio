@@ -188,6 +188,7 @@ const AU={ctx:null,init(){
    case'casing':T(2500,.22,{v:.08,w:'triangle'});T(3150,.18,{v:.06,w:'triangle',d:.09});T(2800,.14,{v:.04,w:'triangle',d:.16});break;
    case'alarm':T(415,.34,{to:392,v:.13,w:'square'});break;
    case'gas':N(2,{f:5200,to:2600,v:.2,a:.35});break;
+   case'crit':T(1240,.07,{to:620,v:.1});N(.05,{f:4200,v:.16});break;
    case'coin':T(2093,.05,{v:.07,w:'square'});T(3136,.12,{v:.06,w:'sine',d:.03});break;
    case'sold':N(.04,{f:1500,v:.5});T(190,.09,{to:80,v:.3});T(2637,.16,{v:.06,w:'sine',d:.07});break;
    case'bell':T(1568,.9,{v:.12,w:'sine'});T(2349,.6,{v:.05,w:'sine'});break;
@@ -475,7 +476,7 @@ const TX={it:{
  day:'GIORNO',phase:'FASE',integrity:'INTEGRITÀ',reson:'RISONANZA',susp:'SOSPETTO',breath:'RESPIRO',inhale:'inspira',exhale:'espira',
  sync:'SINCRONIA',gaze:'LO SGUARDO',gazeHint:'muoviti finché la risonanza non cala',reload:'RICARICA',locked:'BLOCCATO',
  t_move:'MUOVITI',t_still:'IMMOBILE',t_dash:'SCATTO',t_fire:'FUOCO',t_reload:'RICARICA',t_power:'POTERE',t_use:'USA',t_map:'MAPPA',
- tut1:'Raggiungi la porta. La trama a terra punta sempre verso il nucleo.',tut2:'Quando il respiro culmina, il baccello spara.',tut3:'Tieni premuto [STILL] e resta immobile: i colpi si fermano.',tut4:'Rilascia: ciò che hai fermato è tuo. Colpisci il baccello.',tut5:'Fermarsi sul culmine è gratis. Restare fermi troppo attira lo Sguardo.',
+ tut1:'Raggiungi la porta. La trama a terra punta sempre verso il nucleo.',tut2:'Quando il respiro culmina, il baccello spara.',tut3:'Tieni premuto [STILL] e resta immobile: i colpi si fermano.',tut4:'Rilascia: ciò che hai fermato è tuo. Colpisci il baccello.',tut5:'Fermo sul culmine: tutti si bloccano, 3 s di colpi critici. La risonanza sale.',
  pick:'SCEGLI UN REPERTO',pickOrg:'DOTAZIONE STRAORDINARIA',pickSub:'il tempo di meditazione è sospeso',take:'PRENDI',
  rest:'Resta immobile sulla stuoia per recuperare integrità',restUsed:'La stuoia è fredda',file:'DOSSIER RECUPERATO',fileOld:'Copia già in archivio: +4 residui',cont2:'CONTINUA',
  target:'BERSAGLIO',days:'giorni immobile',begin:'INFILTRAZIONE',
@@ -501,7 +502,7 @@ const TX={it:{
  day:'DAY',phase:'PHASE',integrity:'INTEGRITY',reson:'RESONANCE',susp:'SUSPICION',breath:'BREATH',inhale:'inhale',exhale:'exhale',
  sync:'SYNCHRONY',gaze:'THE GAZE',gazeHint:'keep moving until your resonance drops',reload:'RELOAD',locked:'LOCKED',
  t_move:'MOVE',t_still:'BE STILL',t_dash:'DASH',t_fire:'FIRE',t_reload:'RELOAD',t_power:'POWER',t_use:'USE',t_map:'MAP',
- tut1:'Reach the door. The pattern on the floor always leans toward the nucleus.',tut2:'When the breath peaks, the pod fires.',tut3:'Hold [STILL] and stay motionless: the shots stop.',tut4:'Let go: what you stopped is yours. Hit the pod.',tut5:'Stopping right on the peak is free. Stay still too long and the Gaze finds you.',
+ tut1:'Reach the door. The pattern on the floor always leans toward the nucleus.',tut2:'When the breath peaks, the pod fires.',tut3:'Hold [STILL] and stay motionless: the shots stop.',tut4:'Let go: what you stopped is yours. Hit the pod.',tut5:'Still on the peak: everyone halts, 3 s of critical shots. Your resonance rises.',
  pick:'CHOOSE AN EXHIBIT',pickOrg:'SPECIAL REQUISITION',pickSub:'meditation time is suspended',take:'TAKE',
  rest:'Stay still on the mat to recover integrity',restUsed:'The mat is cold',file:'DOSSIER RECOVERED',fileOld:'Copy already on file: +4 residue',cont2:'CONTINUE',
  target:'TARGET',days:'days motionless',begin:'INFILTRATE',
@@ -651,7 +652,7 @@ function newRun(seed){
 function snapshot(){Store.set('run',run);}
 function startLevel(){GS.cs=null;pl=pl||mkPlayer();shopInit();snapshot();L=genLevel(run.seed,run.level);[PH2,PH3]=PHT[run.level];GS.clock=run.carry||0;run.carry=0;GS.phase=phaseOf();pl=mkPlayer();pl.reserve=true;GS.gaze=null;GS.over=null;GS.deadT=0;GS.thr=null;GS.banner=null;GS.trans=null;GS.cause='';GS.stop=0;GS.gazeLock=false;BR.t=0;BR.i=0;
   GS.tut=(run.level===0&&!META.tut)?1:0;enterRoom(L.cur,null);GS.trans={t:0,k:null,d:.35,half:true};}
-function mkPlayer(){return{x:240,y:150,vx:0,vy:0,still:false,stillT:0,cd:0,res:0,ammo:magSize(),rel:0,fireT:0,dash:0,dashCd:0,dx:1,dy:0,inv:0,dir:0,fl:false,walk:0,aim:0,held:0,speedT:0,hand:false,shots:0,plate:true,moving:false,gun:0,ax:240,ay:100,free:0,hitF:0};}
+function mkPlayer(){return{x:240,y:150,vx:0,vy:0,still:false,stillT:0,cd:0,res:0,ammo:magSize(),rel:0,fireT:0,dash:0,dashCd:0,dx:1,dy:0,inv:0,dir:0,fl:false,walk:0,aim:0,held:0,speedT:0,hand:false,shots:0,plate:true,moving:false,gun:0,ax:240,ay:100,free:0,hitF:0,syncCritTimer:0,syncBar:-9,syncRun:0};}
 const magSize=()=>8+shop('ammo')*2+(has('mag')?5:0);
 const auraR=()=>36*(1+.12*shop('aura'))*(has('sole')?1.4:1);
 const phaseOf=()=>GS.clock>PH3?3:GS.clock>PH2?2:1;
@@ -725,7 +726,7 @@ function updatePlayer(dt){
     if(best){p.ax=best.x;p.ay=best.y-9;}else{p.ax=p.x+Math.cos(p.aim)*120;p.ay=p.y-9+Math.sin(p.aim)*120;}}
   else{p.ax=inp.mx;p.ay=Math.min(inp.my,RH);p.aim=Math.atan2(p.ay-(p.y-9),p.ax-p.x);}
   const aimA=Math.atan2(p.ay-(p.y-9),p.ax-p.x);
-  p.cd-=dt;p.fireT-=dt;p.dashCd-=dt;p.inv-=dt;p.speedT-=dt;p.gun-=dt;p.hitF-=dt;
+  p.cd-=dt;p.fireT-=dt;p.dashCd-=dt;p.inv-=dt;p.speedT-=dt;p.gun-=dt;p.hitF-=dt;p.syncCritTimer=Math.max(0,p.syncCritTimer-dt);
   // stillness
   const want=inp.down('still')&&p.dash<=0&&!GS.gazeLock;
   if(want&&!p.still&&p.cd<=0)enterStill();else if(!want&&p.still)leaveStill();
@@ -751,7 +752,7 @@ function updatePlayer(dt){
   else if(inp.hit('reload')&&p.rel<=0&&hk('bell')&&p.bell&&p.res>10&&p.ammo>=magSize()){p.bell=false;p.res=Math.max(0,p.res-40);AU.play('bell');float(ST('bell'),p.x,p.y-30,COIN);hz.push({sh:'ring',x:p.x,y:p.y-6,t:0,l:.45,R:60});}
   if(inp.down('fire')&&!p.still&&p.dash<=0&&p.fireT<=0&&p.rel<=0&&!GS.over&&!GS.noFire){
     if(p.ammo>0){const one=hk('first')&&p.ammo===magSize();p.ammo--;p.fireT=.17;p.shots++;p.gun=.08;let d=one?3:1;const heavy=one||(has('stamp')&&p.shots%4===0)||p.hand;if(has('stamp')&&p.shots%4===0)d*=3;if(p.hand){d*=4;p.hand=false;}
-      const a=aimA+rnd(-.025,.025);bul.push({x:p.x+Math.cos(a)*9,y:p.y-9+Math.sin(a)*9,vx:Math.cos(a)*330,vy:Math.sin(a)*330,o:'p',d,r:heavy?3:2,t:0,k:heavy?'heavy':'shot'});
+      const a=aimA+rnd(-.025,.025);bul.push({x:p.x+Math.cos(a)*9,y:p.y-9+Math.sin(a)*9,vx:Math.cos(a)*330,vy:Math.sin(a)*330,o:'p',d:d*(p.syncCritTimer>0?SYNC.mul:1),crit:p.syncCritTimer>0,r:heavy?3:2,t:0,k:heavy?'heavy':'shot'});
       parts.push({x:p.x-Math.cos(a)*2,y:p.y-10,vx:-Math.cos(a)*30+rnd(-20,20),vy:-50,grav:260,t:0,l:.4,c:'#D99B26',s:1});AU.play('shot');p.vx-=Math.cos(a)*14;p.vy-=Math.sin(a)*14;
       if(p.ammo===0){p.rel=.95;AU.play('reload');}
     }}
@@ -762,10 +763,14 @@ function updatePlayer(dt){
   if(doorsOpen()&&!GS.trans){const d=p.y<22?'n':p.y>231?'s':p.x<8?'w':p.x>472?'e':null;if(d&&rm.doors[d]){if(GS.thr)return finish('C');if(p.still)leaveStill(true);GS.trans={t:0,d:.16,k:rm.doors[d],from:OPP[d]};AU.play('step');}}
 }
 function unstickP(){const p=pl;if(bodyHit(p.x,p.y-3,3,2,true))unstick(p);}
+// Synchrony: going still on the peak halts the room, wipes what every enemy was about to do and opens a critical window.
+// It costs resonance, more for each breath in a row (15, 30, 45...), and it never touches `bul`: shots already in the air keep flying. Bosses keep their breath.
+const SYNC={crit:3,mul:2,res:15,stun:.8};
+function resetAction(e){if(e.aura>0){e.aura=0;relHeld(e);}e.st=0;e.n=0;e.burst=0;e.bt=0;e.dsh=0;e.mv=0;e.cool=Math.max(e.cool,rnd(.7,1.1));}
 function enterStill(){const p=pl;p.still=true;p.stillT=0;p.held=0;p.free=has('metronome')?.8:.12;AU.play('still');
-  const q=toPeak();if(Math.abs(q)<.2&&(GS.fight||GS.tut)){p.res=Math.max(0,p.res-15);p.free=Math.max(p.free,.9);AU.play('sync');float(T('sync'),p.x,p.y-30,P.W);hz.push({sh:'ring',x:p.x,y:p.y-6,t:0,l:.45,R:100});for(const e of ents)if(dist(e.x,e.y,p.x,p.y)<100)e.stun=Math.max(e.stun||0,.8);}}
+  const q=toPeak();if(Math.abs(q)<.2&&(GS.fight||GS.tut)&&p.syncBar!==GS.bar){p.syncRun=GS.bar-p.syncBar===1?p.syncRun+1:1;p.syncBar=GS.bar;p.syncCritTimer=SYNC.crit;p.res=Math.min(RM(),p.res+SYNC.res*p.syncRun);AU.play('sync');float(T('sync')+(p.syncRun>1?' x'+p.syncRun:''),p.x,p.y-30,p.syncRun>1?'#D99B26':P.W);hz.push({sh:'ring',x:p.x,y:p.y-6,t:0,l:.5,R:300});for(const e of ents)if(!e.tut){e.stun=Math.max(e.stun||0,SYNC.stun);resetAction(e);}}}
 function leaveStill(silent){const p=pl;p.still=false;p.cd=.16;let n=0;if(has('smoke')&&p.stillT>.15)p.speedT=1.5;
-  for(const b of bul)if(b.h==='p'){n++;if(silent){b.dead=true;continue;}let dx=p.ax-b.x,dy=p.ay-b.y,m=Math.hypot(dx,dy);if(m<14){dx=Math.cos(p.aim);dy=Math.sin(p.aim);m=1;}b.h=null;b.o='r';b.vx=dx/m*285;b.vy=dy/m*285;b.d=2;b.t=0;b.tk=0;b.hom=0;b.r=Math.max(b.r,3);b.pierce=has('casing')?3:0;b.hs=null;}
+  for(const b of bul)if(b.h==='p'){n++;if(silent){b.dead=true;continue;}let dx=p.ax-b.x,dy=p.ay-b.y,m=Math.hypot(dx,dy);if(m<14){dx=Math.cos(p.aim);dy=Math.sin(p.aim);m=1;}b.h=null;b.o='r';b.vx=dx/m*285;b.vy=dy/m*285;b.crit=p.syncCritTimer>0;b.d=b.crit?2*SYNC.mul:2;b.t=0;b.tk=0;b.hom=0;b.r=Math.max(b.r,3);b.pierce=has('casing')?3:0;b.hs=null;}
   if(n&&!silent){run.st.ret+=n;AU.play('release');shake(1);hz.push({sh:'ring',x:p.x,y:p.y-6,t:0,l:.2,R:auraR()+14});}p.held=0;}
 function usePower(){const p=pl,c={roots:25,kinetic:30,protocol:30}[run.power];if(p.res+c>=RM()){AU.play('empty');float(T('locked'),p.x,p.y-28,P.G);return;}p.res+=c;AU.play('release');shake(1);
   if(run.power==='roots'){for(let i=0;i<7;i++){const a=i/6*TAU,x=p.ax+(i?Math.cos(a)*26:0),y=p.ay+6+(i?Math.sin(a)*18:0);hz.push({sh:'c',x,y,r:15,t:0,warn:.12+i*.02,k:'root',ally:true,d:5});}for(const e of ents)if(dist(e.x,e.y,p.ax,p.ay)<54)e.stun=1.6;}
@@ -901,12 +906,13 @@ function updateBullets(dt){const p=pl,ar=auraR();
     if(b.t>9||b.x<14||b.x>466||b.y<18||b.y>222||(solid(b.x,b.y+7)&&rm.sg[F((b.y+7)/16)*COLS+F(b.x/16)]!==3)){b.dead=true;spark(b.x,b.y,3,b.o==='e'?[BM().hi]:[P.S,P.W],45,.2);continue;}
     if(b.o==='e'){if(dist(b.x,b.y,p.x,p.y-9)<b.r+3.5&&p.dash<=0){if(hurt(b.src==='exec'?'exec':'bullet'))b.dead=true;}}
     else if(b.o==='p'||b.o==='r'){
-      for(const e of ents)if(!e.dead&&b.skip!==e&&dist(b.x,b.y,e.x,e.y-e.ch-e.al*.3)<e.r+b.r){hitEnemy(e,b.d,b.o);e.kx+=b.vx*.12*(e.stat?0:1);e.ky+=b.vy*.12*(e.stat?0:1);if(b.pierce>0){b.pierce--;b.skip=e;}else{b.dead=true;}break;}
-      if(!b.dead)for(const q of bosses)if(!q.dead&&dist(b.x,b.y,q.x,q.y-14)<q.r+b.r){hitBoss(q,b.d,b.o);b.dead=true;break;}}
+      for(const e of ents)if(!e.dead&&b.skip!==e&&dist(b.x,b.y,e.x,e.y-e.ch-e.al*.3)<e.r+b.r){if(b.crit)critFx(b);hitEnemy(e,b.d,b.o);e.kx+=b.vx*.12*(e.stat?0:1);e.ky+=b.vy*.12*(e.stat?0:1);if(b.pierce>0){b.pierce--;b.skip=e;}else{b.dead=true;}break;}
+      if(!b.dead)for(const q of bosses)if(!q.dead&&dist(b.x,b.y,q.x,q.y-14)<q.r+b.r){if(b.crit)critFx(b);hitBoss(q,b.d,b.o);b.dead=true;break;}}
   }
   bul=bul.filter(b=>!b.dead);if(bul.length>420)bul.splice(0,bul.length-420);
   if(p.still)p.held=bul.reduce((n,b)=>n+(b.h==='p'?1:0),0);
 }
+function critFx(b){AU.play('crit');spark(b.x,b.y,7,['#D99B26',P.W],130,.3);}
 function inHz(h,x,y){if(h.sh==='c')return Math.hypot(x-h.x,(y-h.y)/.75)<h.r;return x>h.x+2&&x<h.x+h.w-2&&y>h.y+2&&y<h.y+h.h-1;}
 function updateHazards(dt){const p=pl;
   for(const h of hz){h.t+=dt;if(h.sh==='ring'){if(h.t>h.l)h.dead=true;continue;}
@@ -1108,8 +1114,8 @@ function drawEnemy(e,B){
 }
 function drawBullet(b,B){let x=b.x,y=b.y;const held=!!b.h;if(held){x+=F(GS.t*22+b.x)%2;}
   const mine=b.o==='p'||b.o==='r',c=mine?P.W:held?P.W:B.hi,x0=R(x),y0=R(y),a=Math.atan2(b.vy,b.vx);
-  if(b.o==='p'){const l=b.k==='heavy'?9:6;pxLine(x-Math.cos(a)*l,y-Math.sin(a)*l,x,y,b.k==='heavy'?'#D99B26':P.S);g.fillStyle=P.W;g.fillRect(x0-1,y0-1,b.k==='heavy'?3:2,b.k==='heavy'?3:2);return;}
-  if(b.o==='r')pxLine(x-Math.cos(a)*10,y-Math.sin(a)*10,x,y,P.S,1,1);
+  if(b.o==='p'){const l=b.crit?13:b.k==='heavy'?9:6;pxLine(x-Math.cos(a)*l,y-Math.sin(a)*l,x,y,b.crit||b.k==='heavy'?'#D99B26':P.S);g.fillStyle=P.W;g.fillRect(x0-1,y0-1,b.k==='heavy'?3:2,b.k==='heavy'?3:2);return;}
+  if(b.o==='r')pxLine(x-Math.cos(a)*(b.crit?15:10),y-Math.sin(a)*(b.crit?15:10),x,y,b.crit?'#D99B26':P.S,b.crit?2:1,1);
   const bx=(X,Y,w,h,col)=>{g.fillStyle=col;g.fillRect(x0+X,y0+Y,w,h);};
   if(b.k==='paper'){bx(-5,-4,9,8,P.K);bx(-4,-3,7,6,c);if(!mine&&!held)bx(-3,-2,5,1,P.W);bx(-3,0,4,1,mine||held?P.G:P.W);}
   else if(b.k==='slug'){const ca=Math.cos(a),sa=Math.sin(a);for(let i=-3;i<=3;i++)bx(R(ca*i)-2,R(sa*i)-2,4,4,P.K);for(let i=-3;i<=2;i++)bx(R(ca*i)-1,R(sa*i)-1,2,2,c);bx(R(ca*2)-1,R(sa*2)-1,2,2,P.W);}
@@ -1152,6 +1158,7 @@ function drawPlay(){if(GS.cs)return drawCS();
   for(const q of picks)if(q.k==='orb')dC(SP.orb[F(GS.t*5)%2],q.x,q.y-2);else if(q.k==='coin')dC(SP.coin[F(GS.t*4+q.x)%2],q.x,q.y-3);
   // player's breath ring: it closes on the body exactly at the peak
   if(GS.fight&&!GS.deadT){const q=toPeak();if(q<0){const r=9+(-q/(BR.P/2))*22;pxRing(p.x,p.y-1,r,q>-.2?P.W:P.S,q>-.2?1:3,r*.55);}else if(q<.2){pxRing(p.x,p.y-1,11+q*60,P.W,2,(11+q*60)*.55);}}
+  if(p.syncCritTimer>0&&!GS.deadT){const n=24,k=Math.ceil(p.syncCritTimer/SYNC.crit*n);g.fillStyle='#D99B26';for(let i=0;i<k;i++){const a=-Math.PI/2+i/n*TAU;g.fillRect(R(p.x+Math.cos(a)*15)-1,R(p.y-1+Math.sin(a)*8),2,1);}}
   if(p.still){const r=auraR();dDisc(p.x,p.y-8,r,P.W,p.res>70?3:2);pxRing(p.x,p.y-8,r,P.W,2);if(p.free<=0)pxRing(p.x,p.y-8,r-3,p.res>70?'#C53030':P.G,5);}
   const list=[];for(const o of covers)list.push([o.r*16+14-(o.dy||0)*16*(o.an||0),()=>drawCover(o,B)]);
   for(const e of ents){list.push([e.y+(e.fly?14:0),()=>drawEnemy(e,B)]);}
@@ -1196,7 +1203,7 @@ function bar(x,y,w,v,c,mark,seg){box(x,y,w,7,P.K,P.D4);const n=F((w-2)/3);const 
 function drawHUD(B){drawCoins();const y=RH,p=pl;g.fillStyle=P.K;g.fillRect(0,y,W,30);g.fillStyle=P.D4;g.fillRect(0,y,W,1);
   // integrity and magazine
   for(let i=0;i<run.max;i++){const x=6+i*8,on=i<run.hp,low=run.hp===1&&F(GS.t*5)%2;box(x,y+5,7,8,on?(low?'#C53030':P.W):P.D1,on?null:P.D4);if(on){g.fillStyle=P.K;g.fillRect(x+2,y+7,1,2);g.fillRect(x+4,y+7,1,2);}}
-  const ms=magSize();if(p.rel>0){if(F(GS.t*8)%2)txt(T('reload'),6,y+18,P.G);}else for(let i=0;i<ms;i++){g.fillStyle=i<p.ammo?(has('stamp')&&(p.shots+i)%4===3?'#C53030':P.S):P.D2;g.fillRect(6+i*4,y+18,2,6);}
+  const ms=magSize();if(p.rel>0){if(F(GS.t*8)%2)txt(T('reload'),6,y+18,P.G);}else for(let i=0;i<ms;i++){g.fillStyle=i<p.ammo?p.syncCritTimer>0?'#D99B26':(has('stamp')&&(p.shots+i)%4===3?'#C53030':P.S):P.D2;g.fillRect(6+i*4,y+18,2,6);}
   // resonance, suspicion
   const X=92;const lr=T('reson'),ls=T('susp'),hot=p.res>RM()-22;txt(lr,X,y+5,hot&&F(GS.t*8)%2?'#C53030':P.G);bar(X+60,y+5,70,p.res/RM(),hot?'#C53030':p.res>50?B.hi:P.S,[45/RM()]);txt(ls,X,y+18,P.G);bar(X+60,y+18,70,run.sus/100,'#C53030',[.4,.6,.75]);
   // breath trace: the pulse everyone shares

@@ -21,6 +21,11 @@
   - *Corsa veloce:* ambienti meno mutati e meno ostili, ma meno risorse/potenziamenti.
   - *Soste / esplorazione:* reliquie e sinergie più forti, ma escalation ambientale e rischio di allerta.
 - **Paradosso dell'esecutore:** brevi momenti di immobilità possono resettare la firma, sincronizzare o neutralizzare un'aura, ma fanno salire la *propria* risonanza esponendo a sguardi/predatori.
+- **Sincronizzazione:**
+  - *Stasi & Finestra Critica:* quando attivi la sincronizzazione e fermi le creature nella stanza, per circa **3 secondi** tutti i tuoi colpi sono **colpi critici**.
+  - *Reset delle azioni (no proiettili):* la sincronizzazione **resetta le azioni/AI dei nemici** (telegraph, caricamenti, pattern in corso), ma **non rimuove né ferma i proiettili già attivi**, che restano in traiettoria e vanno comunque letti/evitati.
+  - *Impatto sul Resonance:* resta invariato il legame con il paradosso dell'esecutore (la sincronizzazione fa salire la tua risonanza esponendo a sguardi/predatori o al Sospetto).
+  - *Nel gioco:* si attiva andando immobili sul culmine del respiro, una volta per respiro. Ferma tutta la stanza per 0,8 s e ne azzera le azioni; i critici fanno danno doppio. Costa 15 di risonanza, 30 e poi 45 se ripetuta a ogni respiro di fila. L'aura di immobilità continua a catturare i proiettili che arrivano addosso. I boss non si azzerano, ma subiscono i critici. Valori in `SYNC`, `src/50_game.js`.
 - **Sospetto & Tradimento:** possibilità di non interrompere un bersaglio o rubarne una frazione di connessione come potere attivo; se il Sospetto sale, la squadra di eliminazione può voltarsi contro il giocatore.
 - **Endgame / Progressione:** svelata la cupola, le run si ribaltano verso le camere blindate dei fondatori immortali.
 

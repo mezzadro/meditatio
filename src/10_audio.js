@@ -66,6 +66,7 @@ const AU={ctx:null,init(){
    case'casing':T(2500,.22,{v:.08,w:'triangle'});T(3150,.18,{v:.06,w:'triangle',d:.09});T(2800,.14,{v:.04,w:'triangle',d:.16});break;
    case'alarm':T(415,.34,{to:392,v:.13,w:'square'});break;
    case'gas':N(2,{f:5200,to:2600,v:.2,a:.35});break;
+   case'crit':T(1240,.07,{to:620,v:.1});N(.05,{f:4200,v:.16});break;
    case'coin':T(2093,.05,{v:.07,w:'square'});T(3136,.12,{v:.06,w:'sine',d:.03});break;
    case'sold':N(.04,{f:1500,v:.5});T(190,.09,{to:80,v:.3});T(2637,.16,{v:.06,w:'sine',d:.07});break;
    case'bell':T(1568,.9,{v:.12,w:'sine'});T(2349,.6,{v:.05,w:'sine'});break;
