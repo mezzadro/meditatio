@@ -1,7 +1,7 @@
 // Per-user installer (no admin): unpacks the embedded build, adds shortcuts and an "Installed apps" entry.
 // Switches: /S silent, /D=<folder>, /NOREG skip shortcuts and registry, /UNINSTALL
 using System; using System.Diagnostics; using System.IO; using System.IO.Compression; using System.Reflection; using System.Windows.Forms; using Microsoft.Win32;
-[assembly: AssemblyTitle("Meditatio Setup")] [assembly: AssemblyProduct("Meditatio")] [assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyTitle("Meditatio Setup")] [assembly: AssemblyProduct("Meditatio")]
 static class Setup {
   const string Key = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Meditatio";
   static bool it = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "it";
@@ -23,7 +23,7 @@ static class Setup {
     string exe = Path.Combine(dir, "Meditatio.exe"), un = Path.Combine(dir, "Uninstall.exe"); File.Copy(Application.ExecutablePath, un, true);
     if (reg) {
       Link(Menu, exe, dir); Link(Desk, exe, dir);
-      using (RegistryKey k = Registry.CurrentUser.CreateSubKey(Key)) { k.SetValue("DisplayName", "Meditatio"); k.SetValue("DisplayVersion", "1.0.0"); k.SetValue("DisplayIcon", exe); k.SetValue("InstallLocation", dir); k.SetValue("UninstallString", "\"" + un + "\" /UNINSTALL"); k.SetValue("NoModify", 1); k.SetValue("NoRepair", 1); }
+      using (RegistryKey k = Registry.CurrentUser.CreateSubKey(Key)) { k.SetValue("DisplayName", "Meditatio"); k.SetValue("DisplayVersion", Ver.Text); k.SetValue("DisplayIcon", exe); k.SetValue("InstallLocation", dir); k.SetValue("UninstallString", "\"" + un + "\" /UNINSTALL"); k.SetValue("NoModify", 1); k.SetValue("NoRepair", 1); }
     }
     if (!silent && MessageBox.Show(L("Installazione completata. Avviare il gioco?", "Installed. Start the game?"), "Meditatio", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes) Process.Start(new ProcessStartInfo(exe) { WorkingDirectory = dir });
     return 0;

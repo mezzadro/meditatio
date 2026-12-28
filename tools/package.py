@@ -21,18 +21,23 @@ def png(n):
 sizes=[32,64,256]; imgs=[png(n) for n in sizes]; off=6+16*len(sizes); ico=struct.pack("<HHH",0,1,len(sizes))
 for n,d in zip(sizes,imgs): ico+=struct.pack("<BBBBHHII",n%256,n%256,0,0,1,32,len(d),off); off+=len(d)
 open(J("native","icon.ico"),"wb").write(ico+b"".join(imgs))
+# version stamp for both executables; a letter suffix becomes the fourth number (0.0.3-a = 0.0.3.1)
+version=open(J("VERSION"),encoding="utf-8-sig").read().strip().lstrip("v"); num,_,suf=version.partition("-"); four=num+"."+str(ord(suf)-96 if suf else 0)
+VER=J("dist","Version.cs"); A="[assembly: System.Reflection.Assembly"
+open(VER,"w").write(A+f'Version("{four}")]\n'+A+f'FileVersion("{four}")]\n'+A+f'InformationalVersion("{version}")]\nstatic class Ver {{ public const string Text = "{version}"; }}\n')
 win=J("dist","windows"); os.makedirs(os.path.join(win,"game"),exist_ok=True)
 for f in os.listdir(J("native","webview2")): shutil.copy(J("native","webview2",f),win)
 shutil.copy(J("dist","web","index.html"),os.path.join(win,"game","index.html"))
-shutil.copy(J("native","LEGGIMI.txt"),win); shutil.copy(J("native","THIRD_PARTY.txt"),win); shutil.copy(J("native","itch.toml"),os.path.join(win,".itch.toml"))
+open(os.path.join(win,"LEGGIMI.txt"),"wb").write(open(J("native","LEGGIMI.txt"),"rb").read().replace(b"@VERSION@",version.encode())); shutil.copy(J("native","THIRD_PARTY.txt"),win); shutil.copy(J("native","itch.toml"),os.path.join(win,".itch.toml"))
 open(os.path.join(win,"Meditatio.exe.config"),"w").write('<?xml version="1.0"?><configuration><startup><supportedRuntime version="v4.0" sku=".NETFramework,Version=v4.6.2"/></startup></configuration>')
 FW=os.path.dirname(CSC); base=[CSC,"/nologo","/target:winexe","/platform:x64","/optimize+","/win32icon:"+J("native","icon.ico"),"/r:System.Windows.Forms.dll","/r:System.Drawing.dll"]
-subprocess.check_call(base+["/out:"+os.path.join(win,"Meditatio.exe"),"/r:"+J("native","webview2","Microsoft.Web.WebView2.Core.dll"),"/r:"+J("native","webview2","Microsoft.Web.WebView2.WinForms.dll"),J("native","Meditatio.cs")])
+subprocess.check_call(base+["/out:"+os.path.join(win,"Meditatio.exe"),"/r:"+J("native","webview2","Microsoft.Web.WebView2.Core.dll"),"/r:"+J("native","webview2","Microsoft.Web.WebView2.WinForms.dll"),J("native","Meditatio.cs"),VER])
 def zipdir(src,out):
     if os.path.exists(out): os.remove(out)
     with zipfile.ZipFile(out,"w",zipfile.ZIP_DEFLATED,compresslevel=9) as z:
         for d,_,fs in os.walk(src):
             for f in sorted(fs): p=os.path.join(d,f); z.write(p,os.path.relpath(p,src).replace(os.sep,"/"))
 zipdir(J("dist","web"),J("dist","meditatio-web.zip")); zipdir(win,J("dist","meditatio-windows.zip"))
-subprocess.check_call(base+["/out:"+J("dist","Meditatio-Setup.exe"),"/r:System.IO.Compression.dll","/r:System.IO.Compression.FileSystem.dll","/res:"+J("dist","meditatio-windows.zip")+",payload.zip",J("native","Setup.cs")])
+subprocess.check_call(base+["/out:"+J("dist","Meditatio-Setup.exe"),"/r:System.IO.Compression.dll","/r:System.IO.Compression.FileSystem.dll","/res:"+J("dist","meditatio-windows.zip")+",payload.zip",J("native","Setup.cs"),VER])
+os.remove(VER)
 for f in ("meditatio-web.zip","meditatio-windows.zip","Meditatio-Setup.exe"): print(f, os.path.getsize(J("dist",f)))

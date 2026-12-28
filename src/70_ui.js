@@ -80,5 +80,5 @@ function drawTitle(){const t=UT;
   // logo, cut by one still line
   const big='MEDITATIO';txt(big,24,34,P.W,0,4);const lw=tw(big,4);g.fillStyle=P.K;g.fillRect(24,47,lw,1);dRect(24,54,lw,9,P.K,5);g.fillStyle='#C53030';g.fillRect(24,70,lw,1);txt(T('tagline'),24,77,P.G);
   titleM.items.forEach((q,i)=>mrow(q,18,108+i*17,Math.max(150,tw(q.s())+14),i===titleM.i&&!panels.length));
-  txt(T('agent')+' 0'+META.agent,24,250,P.D4);txt('v1.0',W-10,254,P.D4,2);['A','B','C'].forEach((k,i)=>{box(120+i*10,250,7,7,META.ends.includes(k)?'#E2C799':P.K,P.D4);});}
+  txt(T('agent')+' 0'+META.agent,24,250,P.D4);txt('v'+VERSION,W-10,254,P.D4,2);['A','B','C'].forEach((k,i)=>{box(120+i*10,250,7,7,META.ends.includes(k)?'#E2C799':P.K,P.D4);});}
 function toggleFull(){if(window.chrome&&chrome.webview){chrome.webview.postMessage('fullscreen');return;}if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});}

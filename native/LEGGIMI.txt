@@ -1,4 +1,4 @@
-MEDITATIO 1.0
+MEDITATIO @VERSION@
 
 Avvia Meditatio.exe. / Run Meditatio.exe.
 

@@ -29,6 +29,8 @@ Dopo ogni modifica a `src/` lancia `python tools/build.py`, poi fai commit e pus
 `src/` contiene il gioco: `30_text.js` testi, `40_level.js` livelli e incontri, `50_game.js` regole e boss, `55_shop.js` monete e banco dell'Ex Agente, `20_sprites.js` arte, `80_cutscene.js` regia delle cutscene e Foresta, `81_cut_base.js` Base, `82_cut_office.js` Ufficio.
 **Provvisorio:** la voce di menu CUTSCENE sta in `src/90_preview.js`. Per toglierla prima di pubblicare, cancella il file e ricostruisci.
 
+**Versione:** sta solo nel file `VERSION` (es. `0.0.3` o `0.0.3-a`). Aggiornala prima di ricostruire e usa lo stesso numero nel messaggio del commit.
+
 `python tools/package.py` ricostruisce tutto (servono Python e Windows). `python tools/build.py --dev` crea anche la versione di prova usata da `tools/bot.js`, `matrix.js` e `checks.js`.
 
 Il guscio Windows usa le librerie Microsoft WebView2 1.0.1264.42 in `native/webview2` (licenza in `native/THIRD_PARTY.txt`).

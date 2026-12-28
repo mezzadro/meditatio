@@ -4,7 +4,7 @@
 <style>html,body{margin:0;height:100%;background:#0A0A0C;overflow:hidden;cursor:none}body{display:flex;align-items:center;justify-content:center}canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;touch-action:none;outline:none}</style></head>
 <body><canvas id="c" width="480" height="270" tabindex="0"></canvas>
 <script>
-(()=>{'use strict';
+(()=>{'use strict';const VERSION='0.0.3';
 // MEDITATIO — core: canvas, palette, dithering, bitmap font, input, rng
 const W=480,H=270,RH=240,TS=16,COLS=30,ROWS=15;
 const cv=document.getElementById('c');
@@ -1297,7 +1297,7 @@ function drawTitle(){const t=UT;
   // logo, cut by one still line
   const big='MEDITATIO';txt(big,24,34,P.W,0,4);const lw=tw(big,4);g.fillStyle=P.K;g.fillRect(24,47,lw,1);dRect(24,54,lw,9,P.K,5);g.fillStyle='#C53030';g.fillRect(24,70,lw,1);txt(T('tagline'),24,77,P.G);
   titleM.items.forEach((q,i)=>mrow(q,18,108+i*17,Math.max(150,tw(q.s())+14),i===titleM.i&&!panels.length));
-  txt(T('agent')+' 0'+META.agent,24,250,P.D4);txt('v1.0',W-10,254,P.D4,2);['A','B','C'].forEach((k,i)=>{box(120+i*10,250,7,7,META.ends.includes(k)?'#E2C799':P.K,P.D4);});}
+  txt(T('agent')+' 0'+META.agent,24,250,P.D4);txt('v'+VERSION,W-10,254,P.D4,2);['A','B','C'].forEach((k,i)=>{box(120+i*10,250,7,7,META.ends.includes(k)?'#E2C799':P.K,P.D4);});}
 function toggleFull(){if(window.chrome&&chrome.webview){chrome.webview.postMessage('fullscreen');return;}if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});}
 
 // Cutscenes. One clock `s` counts sixteenths of a breath: every picture and every cue hangs on it.

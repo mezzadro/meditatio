@@ -1,7 +1,7 @@
 // Meditatio for Windows: a small native window around the bundled page (WebView2 runtime, offline).
 using System; using System.Drawing; using System.IO; using System.Reflection; using System.Threading; using System.Threading.Tasks; using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core; using Microsoft.Web.WebView2.WinForms;
-[assembly: AssemblyTitle("Meditatio")] [assembly: AssemblyProduct("Meditatio")] [assembly: AssemblyVersion("1.0.0.0")] [assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyTitle("Meditatio")] [assembly: AssemblyProduct("Meditatio")]
 static class Program {
   [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetProcessDPIAware();
   [STAThread] static void Main(string[] args) {
