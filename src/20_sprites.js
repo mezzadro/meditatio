@@ -76,7 +76,7 @@ function agentRig(o,dir,f){const st=f===4,ds=f===5,b=f===1||f===3?1:0,side=dir==
     else if(side){p(7+N,H+2,3,4,o.mask);p(7+N,H+6,2,1,o.mask);p(8+N,H+3,1,st?1:2,o.eye);}
     else p(4,H+2,5,1,o.hoodHi);
   },false);
-  return outline(c,P.K,RIG.hem);} // below the hem the ground shadow does the outline's job
+  const out=outline(c,P.K,RIG.hem);out.bare=c;return out;} // below the hem the ground shadow does the outline's job
 humC.agent=[0,1,2].map(d=>[0,1,2,3,4,5].map(f=>agentRig({...AG,legHi:P.D3,belt:P.D1},d,f)));
 humanSet('exec',{...AG,coat:P.G,hi:P.S,seam:P.D3,mask:'#C53030',maskS:'#7E2024',eye:P.K,hood:P.D2,belt:P.D2,band:P.W});
 humanSet('clerk',{leg:P.D2,coat:P.S,hi:P.W,seam:P.G,shirt:P.W,hand:'#80767B',hood:P.D2,hoodHi:P.D3,mask:P.G,maskS:P.D4,eye:P.W,tie:'#C53030',belt:P.D2});
