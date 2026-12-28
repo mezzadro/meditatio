@@ -1,0 +1,28 @@
+# MEDITATIO
+
+Roguelite d'azione in pixel art (480×270). Italiano e inglese. JavaScript puro, arte e suoni generati dal codice.
+
+## Provarlo
+- Browser: apri `dist/web/index.html` con un doppio clic.
+- Windows, installato: `dist/Meditatio-Setup.exe` (per utente, senza permessi di amministratore).
+- Windows, portatile: estrai `dist/meditatio-windows.zip` e avvia `Meditatio.exe`.
+
+## Comandi
+WASD muoviti · mouse mira · clic fuoco · **Spazio o clic destro: resta immobile** · Shift scatto · R ricarica · Q potere · E usa · N muto · Esc pausa · F11 finestra (Windows). Gamepad supportato.
+
+## Pubblicarlo su itch.io
+1. *Create new project*, **Kind of project: HTML**.
+2. Carica `dist/meditatio-web.zip` e spunta **This file will be played in the browser**.
+3. Viewport **960 × 540**, attiva **Fullscreen button**. Lascia spento *Mobile friendly*: servono tastiera o gamepad.
+4. Carica `dist/meditatio-windows.zip` e spunta **Windows**. È questo il file che l'app di itch installa e aggiorna. `Meditatio-Setup.exe` è facoltativo, per chi scarica dal sito.
+5. Copertina e schermate sono in `itch/`.
+6. Compila la sezione **AI Disclosure**: codice, grafica, suoni e testi sono stati realizzati con un'IA.
+7. Salva come *Draft*, prova la pagina, poi pubblica.
+
+Con butler: `butler push dist/web utente/meditatio:html5` e `butler push dist/windows utente/meditatio:windows`.
+
+## Modificarlo
+`src/` contiene il gioco: `30_text.js` testi, `40_level.js` livelli e incontri, `50_game.js` regole e boss, `20_sprites.js` arte.
+`python tools/package.py` ricostruisce tutto (servono Python e Windows). `python tools/build.py --dev` crea anche la versione di prova usata da `tools/bot.js`, `matrix.js` e `checks.js`.
+
+Il guscio Windows usa le librerie Microsoft WebView2 1.0.1264.42 in `native/webview2` (licenza in `native/THIRD_PARTY.txt`).

@@ -1,0 +1,10 @@
+MEDITATIO 1.0
+
+Avvia Meditatio.exe. / Run Meditatio.exe.
+
+WASD muoviti/move   MOUSE mira/aim   CLIC fuoco/fire   SPAZIO (o clic destro) immobile/be still
+SHIFT scatto/dash   R ricarica/reload   Q potere/power   E usa/use   N muto/mute   ESC pausa/pause   F11 finestra/window
+Gamepad: stick, RT, LT, A, B, Y, X, START
+
+I progressi stanno in %LOCALAPPDATA%\Meditatio. / Progress is stored in %LOCALAPPDATA%\Meditatio.
+Richiede / requires: Microsoft Edge WebView2 Runtime (incluso in Windows 11 e in Windows 10 aggiornato).

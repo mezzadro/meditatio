@@ -1,0 +1,114 @@
+// MEDITATIO — core: canvas, palette, dithering, bitmap font, input, rng
+const W=480,H=270,RH=240,TS=16,COLS=30,ROWS=15;
+const cv=document.getElementById('c');
+const g=cv.getContext('2d',{alpha:false});
+g.imageSmoothingEnabled=false;
+
+const P={K:'#0A0A0C',D1:'#17161A',D2:'#26242A',D3:'#3A373E',D4:'#575159',G:'#80767B',S:'#C4C9CD',W:'#F2F2F0'};
+const BIOMES=[
+  {id:'forest',lo:'#3D5A45',hi:'#D99B26',lo2:'#24332A',fl:'#333337',fl2:'#3B3B3E',boss:'hermit'},
+  {id:'base',  lo:'#2F855A',hi:'#DD6B20',lo2:'#1B3D2E',fl:'#36383C',fl2:'#3F4145',boss:'soldier'},
+  {id:'office',lo:'#2B6CB0',hi:'#C53030',lo2:'#1B3654',fl:'#3C3D44',fl2:'#46474F',boss:'manager'},
+  {id:'vault', lo:'#8C7A58',hi:'#E2C799',lo2:'#3B342A',fl:'#1E1D21',fl2:'#26242A',boss:'founders'}];
+
+const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, dist=(ax,ay,bx,by)=>Math.hypot(ax-bx,ay-by);
+const R=Math.round, F=Math.floor, TAU=Math.PI*2;
+
+function hash(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function RNG(seed){let s=(typeof seed==='string'?hash(seed):seed)>>>0;
+  const f=()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};
+  f.int=(a,b)=>a+F(f()*(b-a+1)); f.pick=a=>a[F(f()*a.length)]; f.chance=p=>f()<p;
+  f.shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=F(f()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  return f;}
+const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a); // cosmetic only / in-fight AI noise
+
+function newC(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
+function hexRGB(h){return[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];}
+
+// ---- Bayer dithering -------------------------------------------------------
+const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+const patCache={};
+function dith(color,level){ // level 0..16
+  level=clamp(R(level),0,16);const k=color+level;
+  if(patCache[k])return patCache[k];
+  const c=newC(4,4),x=c.getContext('2d');x.fillStyle=color;
+  for(let i=0;i<16;i++)if(BAYER[i]<level)x.fillRect(i&3,i>>2,1,1);
+  return patCache[k]=g.createPattern(c,'repeat');
+}
+function dRect(x,y,w,h,color,level){if(level<=0)return;g.fillStyle=level>=16?color:dith(color,level);g.fillRect(R(x),R(y),R(w),R(h));}
+function dDisc(cx,cy,r,color,level,ry){ // hard-edged dithered ellipse, no antialiasing
+  if(level<=0||r<1)return;ry=ry||r;cx=R(cx);cy=R(cy);g.fillStyle=level>=16?color:dith(color,level);
+  const n=R(ry);for(let y=-n;y<=n;y++){const w=F(r*Math.sqrt(Math.max(0,1-(y*y)/(ry*ry))));if(w>0)g.fillRect(cx-w,cy+y,w*2,1);}
+}
+function pxRing(cx,cy,r,color,step,ry){ // 1px ring; step>1 => dotted
+  if(r<1)return;ry=ry||r;g.fillStyle=color;const n=Math.max(8,F(TAU*Math.max(r,ry)));step=step||1;
+  for(let i=0;i<n;i+=step){const a=i/n*TAU;g.fillRect(R(cx+Math.cos(a)*r),R(cy+Math.sin(a)*ry),1,1);}
+}
+function pxLine(x0,y0,x1,y1,color,on,off,ph){ // bresenham with dash
+  x0=R(x0);y0=R(y0);x1=R(x1);y1=R(y1);g.fillStyle=color;on=on||1;off=off||0;let i=F(ph||0);
+  const dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=dx+dy;
+  for(let k=0;k<900;k++){if(off===0||((i++)%(on+off))<on)g.fillRect(x0,y0,1,1);if(x0===x1&&y0===y1)break;const e2=2*e;if(e2>=dy){e+=dy;x0+=sx;}if(e2<=dx){e+=dx;y0+=sy;}}
+}
+function box(x,y,w,h,fill,line){x=R(x);y=R(y);if(fill){g.fillStyle=fill;g.fillRect(x,y,w,h);}if(line){g.fillStyle=line;g.fillRect(x,y,w,1);g.fillRect(x,y+h-1,w,1);g.fillRect(x,y,1,h);g.fillRect(x+w-1,y,1,h);}}
+
+// ---- Bitmap font 5x7, proportional ------------------------------------------
+const FD="0000000000 00005F0000 0007000700 147F147F14 242A7F2A12 2313086462 3649562050 0005030000 001C224100 0041221C00 2A1C7F1C2A 08083E0808 0050300000 0808080808 0060600000 2010080402 3E5149453E 00427F4000 4261514946 2141454B31 1814127F10 2745454539 3C4A494930 0171090503 3649494936 064949291E 0036360000 0056360000 0814224100 1414141414 0041221408 0201510906 324979413E 7E1111117E 7F49494936 3E41414122 7F4141221C 7F49494941 7F09090901 3E4149497A 7F0808087F 00417F4100 2040413F01 7F08142241 7F40404040 7F020C027F 7F0408107F 3E4141413E 7F09090906 3E4151215E 7F09192946 4649494931 01017F0101 3F4040403F 1F2040201F 3F4038403F 6314081463 0708700807 6151494543 007F414100 0204081020 0041417F00 0402010204 4040404040 0001020400 2054545478 7F48444438 3844444420 384444487F 3854545418 087E090102 0C5252523E 7F08040478 00447D4000 2040443D00 7F10284400 00417F4000 7C04180478 7C08040478 3844444438 7C14141408 081414187C 7C08040408 4854545420 043F444020 3C4040207C 1C2040201C 3C4030403C 4428102844 0C5050503C 4464544C44 0008364100 00007F0000 0041360800 1008081008".split(' ');
+const GL={};
+FD.forEach((h,i)=>{let c=[];for(let k=0;k<5;k++)c.push(parseInt(h.substr(k*2,2),16));
+  if(i===0)c=[0,0,0];else if(!(i+32>=48&&i+32<=57)){while(c.length>1&&c[0]===0)c.shift();while(c.length>1&&c[c.length-1]===0)c.pop();}
+  GL[String.fromCharCode(32+i)]={c,a:0};});
+[['à','a',1],['è','e',1],['ì','i',1],['ò','o',1],['ù','u',1],['é','e',2],['À','A',1],['È','E',1],['Ì','I',1],['Ò','O',1],['Ù','U',1],['É','E',2]].forEach(([k,b,a])=>{GL[k]={c:b==='i'?[0x44,0x7C,0x40]:GL[b].c,a,up:b<'a'};});
+GL['·']={c:[0x08],a:0};GL['—']={c:[8,8,8,8,8,8,8],a:0};GL['°']={c:[7,5,7],a:0};GL['’']=GL["'"];GL['«']={c:[8,0x14,0x2A,0x14,0x22],a:0};GL['»']={c:[0x22,0x14,0x2A,0x14,8],a:0};
+GL['■']={c:[0x3E,0x3E,0x3E,0x3E,0x3E],a:0};GL['□']={c:[0x3E,0x22,0x22,0x22,0x3E],a:0};GL['▶']={c:[0x7F,0x3E,0x1C,0x08],a:0};
+let fx=0;for(const k in GL){GL[k].x=fx;fx+=GL[k].c.length+1;}
+const atlasCache={};
+function atlas(col){if(atlasCache[col])return atlasCache[col];const c=newC(fx,10),x=c.getContext('2d');x.fillStyle=col;
+  for(const k in GL){const q=GL[k],n=q.c.length;q.c.forEach((b,i)=>{for(let r=0;r<7;r++)if(b>>r&1)x.fillRect(q.x+i,r+3,1,1);});
+    if(q.a){const m=n>>1,y=q.up?0:3;if(q.a===1){x.fillRect(q.x+m-1,y,1,1);x.fillRect(q.x+m,y+1,1,1);}else{x.fillRect(q.x+m+1,y,1,1);x.fillRect(q.x+m,y+1,1,1);}}}
+  return atlasCache[col]=c;}
+function tw(s,sc){let w=0;for(const ch of String(s)){const q=GL[ch]||GL['?'];w+=q.c.length+1;}return Math.max(0,w-1)*(sc||1);}
+function txt(s,x,y,col,al,sc){s=String(s);sc=sc||1;col=col||P.W;const a=atlas(col);x=R(x);y=R(y);if(al===1)x-=F(tw(s,sc)/2);else if(al===2)x-=tw(s,sc);
+  for(const ch of s){const q=GL[ch]||GL['?'],n=q.c.length;if(ch!==' ')g.drawImage(a,q.x,0,n,10,x,y-3*sc,n*sc,10*sc);x+=(n+1)*sc;}return x;}
+function wrap(s,w){const out=[];for(const para of String(s).split('\n')){let line='';for(const word of para.split(' ')){const t=line?line+' '+word:word;if(tw(t)>w&&line){out.push(line);line=word;}else line=t;}out.push(line);}return out;}
+function para(s,x,y,w,col,lh,max){let n=0;for(const l of wrap(s,w)){if(max!==undefined&&n>=max)break;txt(l,x,y+n*(lh||11),col);n++;}return n*(lh||11);}
+
+// ---- Storage ------------------------------------------------------------------
+const Store={get(k,d){try{const v=localStorage.getItem('meditatio.'+k);return v?JSON.parse(v):d;}catch(e){return d;}},
+  set(k,v){try{localStorage.setItem('meditatio.'+k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem('meditatio.'+k);}catch(e){}}};
+const OPT=Object.assign({music:6,sfx:8,shake:true,corrupt:true,flash:true,fill:false,assist:false,lang:(navigator.language||'en').toLowerCase().startsWith('it')?'it':'en'},Store.get('opt',{}));
+const saveOpt=()=>Store.set('opt',OPT);
+
+// ---- Input: keyboard (physical keys), mouse, gamepad ---------------------------
+const BIND={up:['KeyW','ArrowUp'],down:['KeyS','ArrowDown'],left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],
+  fire:['Mouse0','KeyJ','Pad7','Pad5'],still:['Space','Mouse2','Pad6','Pad4'],dash:['ShiftLeft','ShiftRight','KeyK','Pad0'],use:['KeyE','Enter','Pad2'],
+  power:['KeyQ','KeyF','Pad3'],reload:['KeyR','Pad1'],pause:['Escape','KeyP','Pad9'],map:['Tab','KeyM','Pad8'],
+  ok:['Enter','Space','KeyE','Pad0'],back:['Escape','Pad1'],mute:['KeyN']};
+const inp={k:{},h:{},mx:W/2,my:H/2,mmoved:false,pad:null,usePad:false,ax:0,ay:0,rx:0,ry:0,wheel:0,
+  down(a){return BIND[a].some(c=>this.k[c]);},hit(a){return BIND[a].some(c=>this.h[c]);},
+  clear(){this.h={};this.mmoved=false;this.wheel=0;},release(){this.k={};this.h={};}};
+let onFirstInput=()=>{};
+function press(c){if(!inp.k[c])inp.h[c]=true;inp.k[c]=true;}
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(!/^F\d+$/.test(e.code))e.preventDefault();if(!e.repeat){press(e.code);inp.usePad=false;}onFirstInput();});
+addEventListener('keyup',e=>{inp.k[e.code]=false;});
+addEventListener('blur',()=>{inp.release();if(typeof onBlur==='function')onBlur();});
+addEventListener('contextmenu',e=>e.preventDefault());
+let view={s:2,x:0,y:0};
+function mpos(e){const r=cv.getBoundingClientRect();inp.mx=clamp((e.clientX-r.left)/r.width*W,0,W-1);inp.my=clamp((e.clientY-r.top)/r.height*H,0,H-1);}
+addEventListener('pointermove',e=>{mpos(e);inp.mmoved=true;inp.usePad=false;if(e.pointerType==='mouse')[[1,'Mouse0'],[2,'Mouse2']].forEach(([b,k])=>{if(e.buttons&b)press(k);else inp.k[k]=false;});});
+addEventListener('pointerdown',e=>{mpos(e);window.focus();press('Mouse'+e.button);inp.mmoved=true;inp.usePad=false;onFirstInput();});
+addEventListener('pointerup',e=>{inp.k['Mouse'+e.button]=false;});
+// chorded buttons only fire pointermove: mouse events keep every button honest
+addEventListener('mousedown',e=>{press('Mouse'+e.button);if(e.button===1)e.preventDefault();});
+addEventListener('mouseup',e=>{inp.k['Mouse'+e.button]=false;});
+addEventListener('wheel',e=>{inp.wheel+=Math.sign(e.deltaY);},{passive:true});
+function pollPad(){const ps=navigator.getGamepads?navigator.getGamepads():[];let p=null;for(const q of ps)if(q&&q.connected&&q.mapping==='standard'){p=q;break;}
+  if(!p){if(inp.pad){for(const k in inp.k)if(k.startsWith('Pad'))inp.k[k]=false;inp.ax=inp.ay=inp.rx=inp.ry=0;inp.pad=null;}return;}
+  inp.pad=p;const dz=(x,y)=>{const m=Math.hypot(x,y);if(m<.22)return[0,0];const k=Math.min(1,(m-.22)/.7)/m;return[x*k,y*k];};
+  [inp.ax,inp.ay]=dz(p.axes[0]||0,p.axes[1]||0);[inp.rx,inp.ry]=dz(p.axes[2]||0,p.axes[3]||0);
+  if(inp.ax||inp.ay||inp.rx||inp.ry)inp.usePad=true;
+  p.buttons.forEach((b,i)=>{const c='Pad'+i,d=b.pressed||b.value>.4;if(d){if(!inp.k[c]){inp.usePad=true;onFirstInput();}press(c);}else inp.k[c]=false;});
+  const m={12:'ArrowUp',13:'ArrowDown',14:'ArrowLeft',15:'ArrowRight'};for(const i in m){const d=p.buttons[i]&&p.buttons[i].pressed;const c='PadD'+i;if(d&&!inp.k[c])inp.h[m[i]]=true;if(d)inp.k[m[i]]=true;else if(inp.k[c])inp.k[m[i]]=false;inp.k[c]=d;}
+}
+function resize(){const dpr=window.devicePixelRatio||1,pw=innerWidth*dpr,ph=innerHeight*dpr;let s=Math.min(pw/W,ph/H);if(!OPT.fill&&s>=1)s=F(s);
+  cv.style.width=(W*s/dpr)+'px';cv.style.height=(H*s/dpr)+'px';}
+addEventListener('resize',resize);

@@ -1,0 +1,21 @@
+let booted=false,lastT=0,acc=0;const STEP=1/60;
+onFirstInput=()=>{AU.init();};
+function onBlur(){if(screen==='play'&&!panels.length&&!GS.deadT&&booted){push(pausePanel());AU.muffle(true);}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){onBlur();if(AU.ctx)AU.ctx.suspend();}else if(AU.ctx)AU.ctx.resume();});
+function update(dt){UT+=dt;
+  if(!booted){if(inp.h.Mouse0||inp.hit('ok')){booted=true;inp.clear();toTitle();}return;}
+  if(inp.hit('mute')){const z=OPT.music+OPT.sfx>0;if(z){OPT._m=OPT.music;OPT._s=OPT.sfx;OPT.music=OPT.sfx=0;}else{OPT.music=OPT._m||6;OPT.sfx=OPT._s||8;}saveOpt();AU.vol();}
+  if(panels.length){panels[panels.length-1].update();if(screen!=='play')stepBreath(dt);}
+  else if(screen==='title'){titleM.update();stepBreath(dt);}
+  else if(screen==='play'){if(inp.hit('pause')&&!GS.deadT){push(pausePanel());AU.muffle(true);AU.play('ui');}else updatePlay(dt);}
+}
+const NATIVE=!!(window.chrome&&window.chrome.webview);
+if(NATIVE){addEventListener('keydown',e=>{if(e.code==='F11'&&!e.repeat){e.preventDefault();toggleFull();}});setTimeout(()=>{AU.init();booted=true;toTitle();},50);}
+function draw(){g.setTransform(1,0,0,1,0,0);
+  if(!booted){g.fillStyle=P.K;g.fillRect(0,0,W,H);txt('MEDITATIO',W/2,104,P.W,1,3);const r=10+Math.abs(Math.sin(UT*1.2))*14;pxRing(W/2,160,r,P.G,2);if(F(UT*1.6)%2===0)txt(T('boxClick'),W/2,196,P.S,1);return;}
+  if(screen==='title')drawTitle();else if(screen==='play')drawPlay();else{g.fillStyle=P.K;g.fillRect(0,0,W,H);}
+  for(const p of panels)p.draw();
+  if((panels.length||screen!=='play')&&!inp.usePad){const x=R(inp.mx),y=R(inp.my);g.fillStyle=P.K;for(let i=0;i<8;i++)g.fillRect(x-1,y-1+i,i<7?i+3:4,1);g.fillStyle=P.W;for(let i=0;i<6;i++)g.fillRect(x,y+i,i+1,1);}
+}
+function loop(t){requestAnimationFrame(loop);const d=Math.min(.1,(t-lastT)/1000||0);lastT=t;if(window.__manual)return;pollPad();acc+=d;let n=0;while(acc>=STEP&&n++<6){update(STEP);inp.clear();acc-=STEP;}if(n>=6)acc=0;draw();}
+resize();requestAnimationFrame(loop);

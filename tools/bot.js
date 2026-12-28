@@ -1,0 +1,43 @@
+// Dev-only automated player. Evaluated inside the game's scope; drives inp.k / inp.h like a real device.
+window.BOT={
+ nav(tx,ty){const s=clamp(F((ty-3)/16),2,13)*COLS+clamp(F(tx/16),1,28),f=new Int16Array(COLS*ROWS).fill(-1),q=[s];f[s]=0;for(let h=0;h<q.length;h++){const i=q[h];for(const d of[1,-1,COLS,-COLS]){const j=i+d;if(!rm.sg[j]&&f[j]<0){f[j]=f[i]+1;q.push(j);}}}
+  const c=clamp(F(pl.x/16),1,28),r=clamp(F((pl.y-3)/16),2,13);let b=f[r*COLS+c],o=null;if(b<=0)return[tx-pl.x,ty-pl.y];for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const v=f[(r+dy)*COLS+c+dx];if(v>=0&&v<b){b=v;o=[dx,dy];}}if(!o)return[tx-pl.x,ty-pl.y];return[(c+o[0])*16+8-pl.x,(r+o[1])*16+11-pl.y];},
+ set(a,v){const c=BIND[a][0];if(v&&!inp.k[c])inp.h[c]=true;inp.k[c]=v;},
+ move(x,y){const m=Math.hypot(x,y)||1;x/=m;y/=m;this.set('left',x<-.38);this.set('right',x>.38);this.set('up',y<-.38);this.set('down',y>.38);},
+ think(pol,choice){const t=GS.t;inp.usePad=false;
+  if(panels.length){this.move(0,0);inp.k={};const p=panels[panels.length-1];if(((this.pt=(this.pt||0)+1)%20)===0){inp.h={};if(this.want===undefined&&screen==='play'&&GS.over==='wait'&&choice){const n={obey:0,steal:1,spare:2}[choice];this.nav_=(this.nav_||0);if(this.nav_<n&&!this.did){this.nav_++;inp.h.ArrowRight=true;return;}this.did=1;}inp.h.KeyE=true;}return;}
+  this.did=0;this.nav_=0;
+  const p=pl,foes=ents.concat(bosses.filter(b=>!b.dead));let e=null,bd=1e9;for(const q of foes){let d=dist(q.x,q.y,p.x,p.y);if(q.hp===undefined)continue;if(d<bd){bd=d;e=q;}}
+  if(GS.thr){if(choice==='sit')this.set('still',true);else{const v=this.nav(240,220);p.y>205?this.move(0,1):this.move(...v);}return;}
+  if(e){inp.mx=e.x+(e.vx||0)*.1;inp.my=e.y-(e.ch||16)+(pol.aimErr?rnd(-pol.aimErr,pol.aimErr):0);}
+  if(GS.fight){
+    let mx=0,my=0;if(e){const dx=p.x-e.x,dy=p.y-e.y,d=bd||1,w=bosses.length?95:105;const s=this.sp||(this.sp=1);if(rnd()<.006)this.sp*=-1;mx=(d<w?dx/d:-dx/d*.5)-dy/d*.8*s;my=(d<w?dy/d:-dy/d*.5)+dx/d*.8*s;}
+    if(e&&ents.includes(e)&&!e.fly&&bd>30&&!los(p.x,p.y-3,e.x,e.y-3)){const v=this.nav(e.x,e.y),m=Math.hypot(...v)||1;mx=v[0]/m*1.3;my=v[1]/m*1.3;}let near=0;for(const b of bul)if(b.o==='e'&&!b.h){const d=dist(b.x,b.y,p.x,p.y-9);if(d<(pol.see||50)){const tt=((p.x-b.x)*b.vx+(p.y-9-b.y)*b.vy)>0;if(tt){near++;if(pol.blind&&((b.vx*977|0)%10+10)%10<pol.blind)continue;const k=(50-d)/50*2.2,s=Math.sign((p.x-b.x)*b.vy-(p.y-9-b.y)*b.vx)||1;const v=Math.hypot(b.vx,b.vy)||1;mx+=b.vy/v*k*s;my+=-b.vx/v*k*s;}}}
+    let inH=false;for(const h of hz)if((h.sh==='c'||h.sh==='r')&&!h.done){const cx=h.sh==='c'?h.x:h.x+h.w/2,cy=h.sh==='c'?h.y:h.y+h.h/2;if(inHz(h,p.x,p.y)||Math.hypot(p.x-cx,p.y-cy)<(h.r||30)+5){inH=true;mx+=(p.x-cx||1)/8;my+=(p.y-cy||1)/8;}}
+    if(p.x<50)mx+=1.2;if(p.x>430)mx-=1.2;if(p.y<62)my+=1.2;if(p.y>206)my-=1.2;
+    if(GS.tut)near=bul.some(b=>b.o==='e'&&dist(b.x,b.y,p.x,p.y-9)<44)?3:0;
+    if(pol.wobble&&rnd()<pol.wobble){mx=-mx;}
+    if(bodyHit(p.x+Math.sign(mx)*6,p.y-3,4,3))my+=this.sp||1;
+    this.move(mx,my);
+    const wantStill=pol.still==='spam'?(p.res<92&&!GS.gazeLock&&(p.still?p.stillT<1.2:true)):pol.still==='good'?((p.still?(p.stillT<.55&&p.res<88):(near>=(pol.near||2)&&p.res<70&&!GS.gaze&&(rnd()<(pol.react||.25))))):false;
+    this.set('still',wantStill);if(!wantStill||GS.tut)0;
+    this.set('fire',!!e&&!wantStill&&!pol.pacifist&&(!bosses.length||pol.dumb||bOpen(e)||e.hp===undefined||ents.includes(e)));
+    let ch=foes.find(q=>q.st===2&&dist(q.x,q.y,p.x,p.y)<60);this.set('dash',((inH&&rnd()<.06)||(ch&&rnd()<.2))&&p.dashCd<=0);
+    if(run.power&&pol.still==='good'&&p.res<40&&rnd()<.01)this.set('power',true);else this.set('power',false);
+    return;}
+  this.set('fire',false);this.set('still',false);this.set('dash',false);
+  if(p.res>40&&GS.gaze){this.move(Math.cos(t*2),Math.sin(t*2));return;}
+  const it=picks.find(q=>q.k==='relic'||q.k==='file'||(q.k==='med'&&run.hp<run.max));if(it){if(dist(it.x,it.y,p.x,p.y)<20){this.move(0,0);if(F(t*10)%3===0)this.set('use',true);else this.set('use',false);if(it.k==='med')this.move(it.x-p.x,it.y-p.y);}else this.move(...this.nav(it.x,it.y));return;}
+  if(rm.type==='rest'&&rm.rest>0&&run.hp<run.max){if(dist(p.x,p.y,240,132)<14){this.move(0,0);this.set('still',p.res<95&&!GS.gazeLock);}else this.move(...this.nav(240,132));return;}
+  // explore: unseen side rooms first when the policy likes them, else follow the core
+  let go=null;if(pol.explore){for(const d in rm.doors){const q=L.rooms[rm.doors[d]];if(!q.seen&&d!==rm.toCore)go=d;}}go=go||rm.toCore;if(!go)return;
+  const D=DOOR[go];if(D.dx?(p.x-D.x)*D.dx>-14&&Math.abs(p.y-131)<9:(p.y-D.y)*D.dy>-14&&Math.abs(p.x-240)<8){this.move(D.dx,D.dy);return;}if(Math.hypot(p.x-(D.x-D.dx*8),p.y-(D.y-D.dy*8+(D.dx?4:0)))<12)this.move(D.dx,D.dy);else this.move(...this.nav(D.x-D.dx*8,D.y-D.dy*(go==='n'?-10:8)+(D.dx?4:0)));
+ },
+ // plays one run; returns a trace
+ play(seed,pol,o){o=o||{};window.__manual=true;booted=true;panels=[];META.tut=!o.tut;newRun(seed);if(o.level!==undefined)run.level=o.level;if(o.setup)o.setup();openBrief();const log=[];let last='',t0=0,hp0=run.hp,lastS=0;this.want=undefined;
+  for(let i=0;i<60*60*(o.min||14);i++){if(screen==='end'||(o.until&&o.until()))break;UT+=0;this.think(pol,o.choice);update(STEP);inp.h={};if((o.draw&&i%o.draw===0)||(panels.length&&i%20===0))draw();
+    if(L&&run&&screen==='play'){const k=run.level+':'+L.cur;if(k!==last){if(last)log.push([last,this.rt,+(run.st.time-t0).toFixed(1),hp0-run.hp]);last=k;this.rt=rm.type+rm.zone;t0=run.st.time;hp0=run.hp;}}
+    if(o.god)run.hp=Math.max(run.hp,3);}
+  if(last)log.push([last,this.rt,+(run.st.time-t0).toFixed(1),hp0-run.hp]);
+  inp.k={};inp.h={};return{seed,lvl:run.level,scr:screen,cause:GS.cause,hp:run.hp,room:rm&&rm.type+rm.zone,t:F(run.st.time),phase:GS.phase,ret:run.st.ret,kills:run.st.kills,rooms:run.st.rooms,res:run.st.res,sus:F(run.sus),relics:run.relics.length,log};}
+};
