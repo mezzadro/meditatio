@@ -134,6 +134,7 @@ Tutte le cutscene rispettano l'estetica brutalista/editoriale: **poche battute o
   - *Intermedia / Fase 2:* *palette shift* progressivo verso il colore d'accento del bioma, ombre allungate radiali verso il centro, leggero offset/jitter di 1 px quando la risonanza sale.
   - *Soglia-Nucleo / Fase 3:* sfondi ridotti a masse piatte e dithering pesante, sprite nemici ad altissimo contrasto e animazioni a frame rate ribassato/scattoso (*limited animation*).
 - **UI/HUD diegetico:** font bitmap nitidi (stile terminale/dossier governativo), cornici da 1 px, timer di meditazione a scatti, effetto di *screen-shake* da 1 px e corruzione cromatica minima quando sale la risonanza.
+  - **Nel gioco:** integrità e caricatore in alto a sinistra; piano, `P_eff`, tasto mappa e stanze vicine in alto a destra; Risonanza e Sospetto sotto l'arena, con il valore attuale e la prossima soglia (es. 34/40). `Tab` o `M` apre la mappa ad anelli, che ferma il gioco: un anello per ogni zona, il Nucleo al centro, la via principale nel colore d'accento. Le stanze secondarie compaiono solo quando sono vicine o visitate. L'Altare di contagio non è una stanza a sé: è il Nucleo dopo la sconfitta del bersaglio.
 - **Riferimenti:** *Signalis* (atmosfera e contrasto), *Hyper Light Drifter* (silhouette e composizione cromatica), *Katana ZERO* (animazione chirurgica e game feel), *Into the Breach* (leggibilità della griglia e UI pulita).
 
 ## 6. Palette Cromatica (Ottimizzata per Pixel Art)

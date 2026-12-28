@@ -84,5 +84,12 @@ window.CHECKS=()=>{const out=[],ok=(n,c,x)=>out.push((c?'ok   ':'FAIL ')+n+(x!==
   run.sus=45;screen='play';onDeath();ok('briefing: past suspicion raises variant 1',introLevel()===1&&introNew());key('KeyE');for(let i=0;i<9;i++)update(STEP);key('KeyE');ok('briefing: retry goes straight in',screen==='brief'&&!top().intro&&run.introVariant===1);
   run.leaf=run.shell=true;screen='play';onDeath();ok('briefing: kept connections raise variant 2',introLevel()===2);panels=[];toTitle();openIntro(introLevel());for(let i=0;i<6;i++){draw();key('KeyE');}ok('briefing: DOSSIER replays and returns to the menu',!panels.length&&screen==='title'&&!introNew());
   for(const k in META)delete META[k];Object.assign(META,JSON.parse(keep));saveMeta();}
+ // HUD and full map
+ {fresh(0);let near=0,on=0;for(let s=0;s<60;s++)for(let b=0;b<4;b++){run.level=b;const l=genLevel('M'+s,b),p=mapLayout(l),v=Object.keys(l.rooms).map(k=>p[k]);v.forEach((q,i)=>{if(q[0]<26||q[0]>284||q[1]<32||q[1]>252)on++;for(let j=0;j<i;j++)if(Math.max(Math.abs(q[0]-v[j][0]),Math.abs(q[1]-v[j][1]))<19)near++;});}
+  ok('map: 240 floors, no icon overlaps or leaves the panel',!near&&!on,near+' '+on);
+  const im=Object.keys(MI).map(k=>MI[k].join('/'));ok('map: nine distinct 11x11 icons, all named',new Set(im).size===9&&Object.values(MI).every(m=>m.length===11&&m.every(q=>q.length===11))&&Object.keys(MI).every(k=>TX.it.mk[k]&&TX.en.mk[k]));
+  for(const close of['KeyM','Tab','Escape']){fresh(1);const tap=c=>{inp.h={[c]:true};update(STEP);inp.h={};};tap(close==='Escape'?'KeyM':close);const o=panels.length===1&&!!panels[0].map,t=GS.clock,x=GS.t;step(30);const still=GS.clock===t&&GS.t===x;tap(close);ok('map: '+close+' closes, game waits meanwhile',o&&still&&!panels.length,o+' '+still);}
+  fresh(1);GS.deadT=.1;inp.h={KeyM:true};update(STEP);inp.h={};ok('map: not while dying',!panels.length);
+  const wide=['it','en'].flatMap(l=>['floorNew','squad','gaze','gazeHint','phaseUp','spared'].map(k=>TX[l][k])).filter(q=>typeof q==='string'&&tw(q)>250);ok('hud: banners fit between the corners',!wide.length,wide.join('|'));}
  fresh(0);run.hp=1;pl.inv=0;hurt('bullet');step(150);ok('death clears the run save',screen==='end'&&!Store.get('run'));
  panels=[];run=null;toTitle();return out.join('\n');};

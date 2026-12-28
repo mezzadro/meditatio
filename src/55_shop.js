@@ -88,7 +88,7 @@ const SHX=[-56,-38,-20,22,42]; // trinkets to the left of him, upgrades to the r
 function shopFloor(){dDisc(240,124,96,P.S,1.6,58);dDisc(240,122,64,COIN,1.4,38);dS(SP.rack,150,112);dS(SP.rack,330,112);}
 function shopList(list){const f=F(GS.t*1.1)%5===0&&GS.t*1.1%1<.12?1:0;list.push([110,()=>{shadow(240,111,10);dS(SP.exag[f],240,113);}]);
   list.push([128,()=>{dS(SP.counter,240,130);shopStock().forEach((q,i)=>{const x=240+SHX[i];if(q.sold){g.fillStyle=P.D4;g.fillRect(x-5,108,10,1);}else{dS(RI[q.id],x,113);if(coins()>=q.price){g.fillStyle=COIN;g.fillRect(x-1,115,2,1);}}});}]);}
-function drawCoins(){if(run.level>2||!run.wallet||(!coins()&&rm.type!=='shop'))return;const s=String(coins()),w=tw(s)+16;box(W-w-4,4,w,13,P.K,P.D4);dC(SP.coin[0],W-w+4,10.5);txt(s,W-8,7,COIN,2);}
+function drawCoins(){if(run.level>2||!run.wallet||(!coins()&&rm.type!=='shop'))return;const s=String(coins()),w=tw(s)+16;box(365-w,4,w,13,P.K,P.D4);dC(SP.coin[0],373-w,10.5);txt(s,361,7,COIN,2);}
 const shopNear=()=>rm.type==='shop'&&Math.abs(pl.x-240)<74&&pl.y>126&&pl.y<158;
 function openShop(){const stock=shopStock();let line=shopLine(true),key='sh'+UT;const say=s=>{if(s){line=s;key='sh'+UT;}};AU.hold(true);
   const close=()=>{AU.hold(false);pop();};

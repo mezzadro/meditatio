@@ -117,25 +117,3 @@ function drawHints(B){const K=KEYN();if(GS.over||GS.deadT)return;
   if(GS.near){const q=GS.near;prompt('['+K.use+'] '+(q.k==='file'?T('file'):q.k==='shop'?ST('see'):T('pick')),q.x,q.y-42,B.hi);}
   if(rm.type==='rest'&&dist(pl.x,pl.y,240,132)<70)prompt(rm.rest>0?T('rest')+' ['+K.still+']':T('restUsed'),240,164);
   if(GS.thr){prompt(T('throne1'),240,46,B.hi);prompt(T('throne2'),240,62);if(GS.thr.still>0){box(200,80,80,5,P.K,P.G);g.fillStyle=B.hi;g.fillRect(201,81,R(78*Math.min(1,GS.thr.still/7)),3);}}}
-function bar(x,y,w,v,c,mark,seg){box(x,y,w,7,P.K,P.D4);const n=F((w-2)/3);const k=Math.ceil(v*n);for(let i=0;i<n;i++){g.fillStyle=i<k?c:P.D1;g.fillRect(x+2+i*3-(1),y+2,2,3);}if(mark){g.fillStyle=P.W;for(const m of mark)g.fillRect(x+R(m*(w-2)),y,1,2);}}
-function drawHUD(B){drawCoins();const y=RH,p=pl;g.fillStyle=P.K;g.fillRect(0,y,W,30);g.fillStyle=P.D4;g.fillRect(0,y,W,1);
-  // integrity and magazine
-  for(let i=0;i<run.max;i++){const x=6+i*8,on=i<run.hp,low=run.hp===1&&F(GS.t*5)%2;box(x,y+5,7,8,on?(low?'#C53030':P.W):P.D1,on?null:P.D4);if(on){g.fillStyle=P.K;g.fillRect(x+2,y+7,1,2);g.fillRect(x+4,y+7,1,2);}}
-  const ms=magSize();if(p.rel>0){if(F(GS.t*8)%2)txt(T('reload'),6,y+18,P.G);}else for(let i=0;i<ms;i++){g.fillStyle=i<p.ammo?p.syncCritTimer>0?'#D99B26':(has('stamp')&&(p.shots+i)%4===3?'#C53030':P.S):P.D2;g.fillRect(6+i*4,y+18,2,6);}
-  // resonance, suspicion
-  const X=92;const lr=T('reson'),ls=T('susp'),rk=resK(),hot=rk>2;txt(lr,X,y+5,hot&&F(GS.t*8)%2?'#C53030':P.G);bar(X+60,y+5,70,p.res/RM(),p.resFl>0?P.W:[P.S,'#D99B26','#DD6B20','#C53030','#C53030'][rk],[.4,.6,.8,.985]);txt(ls,X,y+18,P.G);bar(X+60,y+18,70,run.sus/100,'#C53030',[.4,.6,.75]);
-  // breath trace: the pulse everyone shares
-  const bx=232,bw=88;box(bx,y+4,bw,22,P.D1,P.D3);g.fillStyle=P.D3;g.fillRect(bx+bw/2,y+5,1,20);for(let i=0;i<bw-2;i++){const t=i/(bw-2),v=t<.5?t*2:2-t*2,h=R(Math.pow(v,1.4)*15);g.fillStyle=t<BR.t?(BR.t>=.5?B.hi:P.S):P.D4;g.fillRect(bx+1+i,y+22-h,1,t<BR.t?2:1);}
-  const q=toPeak();g.fillStyle=Math.abs(q)<.2?P.W:P.G;g.fillRect(bx+1+R(BR.t*(bw-3)),y+5,1,20);if(Math.abs(q)<.2){g.fillStyle=P.W;g.fillRect(bx+bw/2-3,y+5,7,2);}
-  // meditation clock: moves in steps
-  const base=[31,64,92,0][run.level],cx=328;if(run.level<3){const st=F(GS.clock/5);txt(T('day')+' '+(base+F(st/4)),cx,y+5,GS.clockHold>0&&F(GS.t*6)%2?P.D4:P.W);const pr=GS.phase===1?GS.clock/PH2:GS.phase===2?(GS.clock-PH2)/(PH3-PH2):1;for(let i=0;i<10;i++){g.fillStyle=i<F(pr*10)?B.hi:P.D2;g.fillRect(cx+i*5,y+20,4,3);}}else txt('1871',cx,y+5,P.W);
-  const pn='I'.repeat(rm.type==='core'?Math.max(GS.phase,GS.bp||1):GS.phase);txt(pn,cx+56,y+18,B.hi);
-  if(run.power){g.drawImage(RI[run.power],390,y+7);}
-  drawMap(410,y+4,66,22);
-  if(rm.type==='core'&&bosses.length===1&&!GS.over&&!GS.banner){const b=bosses[0],w=200;box(140,8,w,7,P.K,P.G);const op=bOpen(b);g.fillStyle=op?B.hi:P.G;g.fillRect(142,10,R((w-4)*b.hp/b.max),3);g.fillStyle=P.K;g.fillRect(142+R((w-4)*.36),10,1,3);g.fillRect(142+R((w-4)*.7),10,1,3);}
-}
-function drawMap(x,y,w,h){box(x,y,w,h,P.D1,P.D3);const c=L.rooms[L.cur];if(!c)return;const ox=x+w/2-4,oy=y+h/2-2;
-  for(const k in L.rooms){const r=L.rooms[k];if(!r.seen&&!r.near)continue;const X=R(ox+(r.x-c.x)*11),Y=R(oy+(r.y-c.y)*7);if(X<x+2||X>x+w-10||Y<y+2||Y>y+h-7)continue;
-    const cur=r===c,col=cur?P.W:r.type==='core'?BM().hi:r.cleared?P.G:r.seen?P.G:P.D4;if(r.cleared||cur||r.type==='core')box(X,Y,8,5,col);else box(X,Y,8,5,P.D1,col);
-    if(!cur&&(r.near||r.seen)){const t={relic:'#D99B26',archive:'#C53030',rest:P.W,shop:COIN}[r.type];if(t&&(r.type==='shop'||!(r.cleared&&!(r.items||[]).some(i=>i.k!=='orb'&&i.k!=='coin')&&!(r.rest>0)))){g.fillStyle=t;g.fillRect(X+3,Y+1,2,3);}}
-    if(r.seen)for(const d in r.doors){const V=DIRS[d];g.fillStyle=P.G;if(V[0])g.fillRect(V[0]>0?X+8:X-3,Y+2,3,1);else g.fillRect(X+4,V[1]>0?Y+5:Y-2,1,2);}}}

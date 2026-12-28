@@ -8,7 +8,7 @@ function update(dt){UT+=dt;
   if(inp.hit('mute')){const z=OPT.music+OPT.sfx>0;if(z){OPT._m=OPT.music;OPT._s=OPT.sfx;OPT.music=OPT.sfx=0;}else{OPT.music=OPT._m||6;OPT.sfx=OPT._s||8;}saveOpt();AU.vol();}
   if(panels.length){panels[panels.length-1].update();if(screen!=='play')stepBreath(dt);}
   else if(screen==='title'){titleM.update();stepBreath(dt);}
-  else if(screen==='play'){if(CS.pv&&inp.hit('pause')){inp.clear();endPreview();}else if(inp.hit('pause')&&!GS.deadT){push(pausePanel());AU.muffle(true);AU.play('ui');}else updatePlay(dt);}
+  else if(screen==='play'){if(CS.pv&&inp.hit('pause')){inp.clear();endPreview();}else if(inp.hit('pause')&&!GS.deadT){push(pausePanel());AU.muffle(true);AU.play('ui');}else if(inp.hit('map')&&!GS.deadT&&!GS.cs&&!GS.trans&&!GS.over&&!CS.pv){push(mapPanel());AU.muffle(true);AU.play('ui');}else updatePlay(dt);}
   AU.res(screen==='play'&&pl&&rm&&!GS.cs&&!GS.deadT?resK():0);
 }
 const NATIVE=!!(window.chrome&&window.chrome.webview);
