@@ -212,7 +212,7 @@ function setupBoss(){GS.fight=true;AU.play('door');const id=BM().boss;const hp=[
   if(id==='founders'){const q=(1-.17*run.spared)*(1+.1*(run.al||0));bosses=[0,1,2].map(i=>({id,i,x:[240,150,330][i],y:[92,166,166][i],hp:85*q,max:85*Math.max(1,q),off:[0,1/3,2/3][i],r:14,ch:16,fl:0,n:0}));if(run.spared)banner(T('spared'),BM().hi);}
   else bosses=[{id,i:0,x:240,y:140,hp,max:hp,off:0,r:14,ch:16,fl:0,n:0}];
   for(const b of bosses){for(const[c,r]of[[F((b.x-8)/16),F((b.y-4)/16)],[F((b.x+7)/16),F((b.y-4)/16)]])rm.sg[r*COLS+c]=3;}
-  GS.trunks=[];GS.belt=null;GS.bp=1;if(!run.spared)banner(id==='founders'?T('tn').founders:T('tn')[id],BM().hi);if(id==='hermit')startPre();}
+  GS.trunks=[];GS.belt=null;GS.bp=1;if(!run.spared)banner(id==='founders'?T('tn').founders:T('tn')[id],BM().hi);if(csOn(id))startPre();}
 const bT=b=>(BR.t+b.off)%1, bOpen=b=>bT(b)>=.5;
 function hitBoss(b,d,src){if(b.dead)return;if(has('mica')&&pl.res>=50)d*=1.6;b.hp-=d;b.fl=.08;AU.play('hit');spark(b.x,b.y-14,5,[P.W,BM().hi],90,.35);
   if(b.hp<=0){b.dead=true;b.hp=0;shake(4);GS.stop=.18;AU.play('break');spark(b.x,b.y-14,50,[P.W,BM().hi,BM().lo],170,1);for(const q of bul)if(q.h===b)q.dead=true;

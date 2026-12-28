@@ -56,6 +56,16 @@ const AU={ctx:null,init(){
    case'dull':N(.4,{f:170,to:50,v:.6,ft:'lowpass'});T(60,.32,{to:32,v:.4,w:'sine'});break;
    case'cement':N(.22,{f:420,to:110,v:.45,ft:'lowpass'});T(74,.16,{to:38,v:.35});break;
    case'leaf':T(988,.7,{v:.08,w:'sine',a:.02});T(1481,.9,{v:.03,w:'sine',d:.05});break;
+   case'lights':T(58,.3,{to:36,v:.5,w:'square'});N(.09,{f:900,v:.4});N(.25,{f:300,to:80,v:.35,ft:'lowpass'});break;
+   case'visor':T(1500,.5,{to:3800,v:.04,w:'sine',a:.1});N(.05,{f:4800,v:.15});break;
+   case'radar':T(1180,.22,{v:.06,w:'sine'});break;
+   case'ping':T(1180,1.3,{v:.13,w:'sine'});T(1770,.9,{v:.04,w:'sine'});break;
+   case'click':N(.022,{f:5200,v:.8});T(1650,.035,{to:900,v:.25});T(240,.05,{to:90,v:.25});break;
+   case'rise':N(.7,{f:300,to:3000,v:.25,a:.45});break;
+   case'crash':N(1.1,{f:3600,to:420,v:.55});N(.5,{f:240,to:50,v:.7,ft:'lowpass'});T(52,.6,{to:28,v:.45,w:'sine'});[640,870,1130,1490].forEach((f,i)=>T(f,.5+i*.08,{v:.05,w:'square',d:i*.012}));break;
+   case'casing':T(2500,.22,{v:.08,w:'triangle'});T(3150,.18,{v:.06,w:'triangle',d:.09});T(2800,.14,{v:.04,w:'triangle',d:.16});break;
+   case'alarm':T(415,.34,{to:392,v:.13,w:'square'});break;
+   case'gas':N(2,{f:5200,to:2600,v:.2,a:.35});break;
    case'march':T(120,.05,{to:60,v:.1});break;
   }},
  scale:[[0,3,5,7,10],[0,1,5,7,8],[0,2,3,7,9],[0,1,4,7,11]],root:[55,49,58.27,51.91],

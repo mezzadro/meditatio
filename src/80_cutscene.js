@@ -1,44 +1,48 @@
 // Cutscenes. One clock `s` counts sixteenths of a breath: every picture and every cue hangs on it.
 // The live room is suspended while GS.cs exists; a finished scene stays on screen (done) until the next one opens.
 const CS={rx:240,ry:146,gc:null};
-const csHas=k=>(META.cs||[]).includes(k);
-function csSeen(k){if(!csHas(k)){META.cs=(META.cs||[]).concat(k);saveMeta();}}
+const SCN=()=>run.level===1?BASE:null, csOn=id=>id==='hermit'||id==='soldier'; // the forest lives in this file
+const csHas=k=>!CS.pv&&(META.cs||[]).includes(k);
+function csSeen(k){if(!CS.pv&&!csHas(k)){META.cs=(META.cs||[]).concat(k);saveMeta();}}
 function startPre(){
-  const from=Object.keys(rm.doors)[0],D=DOOR[from],full=!csHas('pre0'),r=RNG(rm.seed+'cs');csSeen('pre0');
+  const from=Object.keys(rm.doors)[0],D=DOOR[from],X=SCN(),key='pre'+run.level,full=!csHas(key),r=RNG(rm.seed+'cs');csSeen(key);
   const bugs=[];for(let i=0;i<200&&bugs.length<34;i++){const a=r()*TAU,q=40+r()*50,x=240+Math.cos(a)*q,y=130+Math.sin(a)*q;if(Math.abs(x-240)<24&&y<150&&y>104||bugs.some(b=>dist(b.x,b.y,x,y)<10)||dist(x,y,pl.x,pl.y)<16)continue;bugs.push({x:R(x),y:R(y),a:r.int(0,7)/8*TAU,fly:r.chance(.3)});}
-  const s=full?0:22;GS.cs={id:'pre',dark:full?2:1,fade:full?1.2:.4,lit:0,s,end:full?48:38,rate:1,P:[4,3.6,3.2][GS.phase-1]||4,t:0,hold:0,armed:false,gl:0,from,D,bugs,bg:full?bakeCorridor(from):null,
-    drops:[...Array(210)].map(()=>({x:r.int(0,W-1),y:r()*RH,v:.8+r()*.4,l:r.int(6,11)})),deer:from==='e'?-1:1,banner:GS.banner};
+  const s=full?0:22;GS.cs={id:'pre',dark:full?2:1,fade:full?1.2:.4,lit:0,s,end:full?48:38,rate:1,P:[4,3.6,3.2][GS.phase-1]||4,t:0,hold:0,armed:false,gl:0,from,D,bugs,bg:full&&!X?bakeCorridor(from):null,
+    drops:[...Array(210)].map(()=>({x:r.int(0,W-1),y:r()*RH,v:.8+r()*.4,l:r.int(6,11)})),deer:from==='e'?-1:1,banner:GS.banner};if(X)X.pre(GS.cs,full,from,r);
   GS.banner=null;pl.dir=D.dx?1:D.dy>0?2:0;pl.fl=D.dx>0;pl.moving=false;AU.rain(0);AU.droneTo(0,90);
 }
-function startPost(kind,then){const k='post0'+kind,full=!csHas(k),r=RNG(rm.seed+kind);csSeen(k);csGrey();
+function startPost(kind,then){const X=SCN(),k='post'+run.level+kind,full=!csHas(k),r=RNG(rm.seed+kind);csSeen(k);csGrey();
   const a=Math.atan2(140-pl.y,240-pl.x);pl.dir=Math.abs(Math.cos(a))>.6?1:Math.sin(a)>0?0:2;pl.fl=pl.dir===1&&Math.cos(a)<0;pl.moving=false;
   const from=Object.keys(rm.doors)[0];GS.cs={id:'post',kind,then,s:0,end:32,rate:full?1:2,P:4,t:0,hold:0,armed:false,gl:0,from,D:DOOR[from],deer:pl.x>240?-1:1,bugs:[],
     sp:[...Array(150)].map((_,i)=>({x:r.int(-14,14),y:-r.int(2,32),a:r()*TAU,q:r()*.9+.1,o:4.5+r()*5,w:r()<.5?1:-1,b:r()<.3?2:1})),
     gr:[...Array(110)].map(()=>({a:r()*TAU,o:9+r()*11,l:3+r()*2})),
-    drops:[...Array(210)].map(()=>({x:r.int(0,W-1),y:r()*RH,v:.8+r()*.4,l:r.int(6,11)}))};
+    drops:[...Array(210)].map(()=>({x:r.int(0,W-1),y:r()*RH,v:.8+r()*.4,l:r.int(6,11)}))};if(X)X.post(GS.cs,kind,r);
   AU.droneTo(0,90);
 }
-function csEnd(){const c=GS.cs;AU.hush(false);AU.rain(0);BR.t=0;BR.i=0;BR.peak=BR.start=false;
-  if(c.id==='pre'){const q=GS.bg.getContext('2d');q.fillStyle=P.D2;for(const p of csRoots)p.forEach((v,i)=>{if(i>7&&i%4)q.fillRect(v[0],v[1],i<p.length*.5?3:2,2);});GS.cs=null;GS.banner=c.banner;pl.inv=Math.max(pl.inv,.8);AU.play('splash'); // the held rain falls: this is the starting signal
+function csEnd(){const c=GS.cs;AU.hush(false);AU.rain(0);BR.t=0;BR.i=0;BR.peak=BR.start=false;const X=SCN();if(CS.pv){endPreview();return;}
+  if(c.id==='pre'&&X){GS.cs=null;GS.banner=c.banner;pl.inv=Math.max(pl.inv,.8);X.endPre(c);}
+  else if(c.id==='pre'){const q=GS.bg.getContext('2d');q.fillStyle=P.D2;for(const p of csRoots)p.forEach((v,i)=>{if(i>7&&i%4)q.fillRect(v[0],v[1],i<p.length*.5?3:2,2);});GS.cs=null;GS.banner=c.banner;pl.inv=Math.max(pl.inv,.8);AU.play('splash'); // the held rain falls: this is the starting signal
     for(const d of c.drops)parts.push({x:d.x,y:d.y,vx:0,vy:60,t:0,l:rnd(.15,.5),c:P.S,s:1,grav:900});}
-  else{c.done=true;c.s=c.end;if(c.kind==='steal')run.leaf=true;c.then();}
+  else{c.done=true;c.s=c.end;if(c.kind==='steal')run[X?'shell':'leaf']=true;c.then();}
 }
-function updateCS(dt){const c=GS.cs;if(c.done)return;c.t+=dt;c.gl-=dt;const o=c.s;c.s=Math.min(c.end,c.s+dt/c.P*16*c.rate);const s=c.s,at=n=>o<n&&s>=n,P0=c.P/c.rate;
+function updateCS(dt){const c=GS.cs;if(c.done)return;c.t+=dt;c.gl-=dt;const o=c.s;c.s=Math.min(c.end,c.s+dt/c.P*16*c.rate);const s=c.s,at=n=>o<n&&s>=n,P0=c.P/c.rate,X=SCN();
   updateFx(dt);
   // holding USE skips; a key already down when the scene opens does not count
   if(!inp.down('use'))c.armed=true;c.hold=c.armed&&inp.down('use')?c.hold+dt:0;if(c.hold>.45){csEnd();return;}
   if(c.id==='pre'){
     // the door shuts on black: nothing but his breath, then the picture seeps back in through the dither
-    if(c.dark>0){const d=c.dark;c.s=o;c.dark-=dt;if(d>.9&&c.dark<=.9)AU.breath(0,.9);if(c.dark<=0){AU.rain(.2);AU.droneTo(.05,110);}return;}
+    if(c.dark>0){const d=c.dark;c.s=o;c.dark-=dt;if(d>.9&&c.dark<=.9)AU.breath(0,.9);if(c.dark<=0){if(X)X.light();else{AU.rain(.2);AU.droneTo(.05,110);}}return;}
     c.lit+=dt;
+    if(X)X.preUp(c,o,s,at,dt,P0);else{
     if((o===0||at(0))&&!c.b0){c.b0=1;AU.breath(1,P0/2);}if(at(8))AU.breath(0,P0/2);if(at(16))AU.breath(1,P0/2);
     if(s<15&&c.end===48&&F(o/2)!==F(s/2))AU.play('step');
     const v=s<20?1:s<24?[1,.7,.4,.15][F(s-20)]:0;for(const d of c.drops){d.y+=v*d.v*330*dt;if(d.y>RH){d.y-=RH+8;d.x=F(rnd(W));}}
     if(s>=20&&s<24)AU.rain(.2*v);
     if(at(24)){AU.rain(0);AU.droneTo(0,90);AU.hush(true);}
     if(at(26)){AU.hush(false);AU.play('snap');c.gl=.05;}
-    if(at(32)){AU.droneTo(.05,130);AU.breath(1,P0/2);}if(at(40)){AU.breath(0,P0/2);c.gl=.05;}
-  }else if(c.kind==='spare'){
+    if(at(32)){AU.droneTo(.05,130);AU.breath(1,P0/2);}if(at(40)){AU.breath(0,P0/2);c.gl=.05;}}
+  }else if(X)X.postUp(c,o,s,at,dt,P0);
+  else if(c.kind==='spare'){
     if(at(8)){AU.breath(1,P0/2);AU.droneTo(.04,150);}if(at(16))AU.breath(0,P0/2);if(at(24))AU.breath(1,P0/2);
     if(s>8){AU.rain(Math.min(.09,(s-8)*.02));for(const d of c.drops){d.y+=d.v*(s<12?120:330)*dt;if(d.y>RH){d.y-=RH+8;d.x=F(rnd(W));}}}
   }else{
@@ -59,8 +63,8 @@ function bakeCorridor(from){const hor=from==='w'||from==='e',to=OPP[from],doors=
   T0.sort((a,b)=>a[1]-b[1]);for(const[X,Y,a]of T0){const q=rot(SP.trunk,a);x.globalAlpha=1;x.drawImage(tint(q,P.K),R(X-q.width/2)+2,R(Y-q.height/2)+5);put(q,X,Y);}
   return c;}
 function csGrey(){ // colour and bare versions of the clearing, joined by a dithered front
-  const a=GS.bg.getContext('2d').getImageData(0,0,W,RH),b=new ImageData(W,RH),d=a.data,e=b.data,pal=[P.D2,P.D3,P.D4,P.G].map(hexRGB),thr=new Float32Array(W*RH);
-  for(let y=0;y<RH;y++)for(let x=0;x<W;x++){const i=y*W+x,p=i*4,l=(d[p]*.3+d[p+1]*.59+d[p+2]*.11)/255,fl=x>15&&x<464&&y>31&&y<224;const k=l<.06&&!fl?hexRGB(P.K):fl?(l<.17||l>.3&&l<.4&&d[p]>d[p+1]?pal[2]:pal[3]):pal[l<.12?0:l<.3?1:2];
+  const a=GS.bg.getContext('2d').getImageData(0,0,W,RH),b=new ImageData(W,RH),d=a.data,e=b.data,pal=[P.D2,P.D3,P.D4,run.level===1?P.S:P.G].map(hexRGB),seam=hexRGB(P.G),thr=new Float32Array(W*RH);
+  for(let y=0;y<RH;y++)for(let x=0;x<W;x++){const i=y*W+x,p=i*4,l=(d[p]*.3+d[p+1]*.59+d[p+2]*.11)/255,fl=x>15&&x<464&&y>31&&y<224;const k=l<.06&&!fl?hexRGB(P.K):fl&&run.level===1?(l<.06?pal[2]:(x%64===16||y%48===32)?seam:pal[3]):fl?(l<.17||l>.3&&l<.4&&d[p]>d[p+1]?pal[2]:pal[3]):pal[l<.12?0:l<.3?1:2];
     e[p]=k[0];e[p+1]=k[1];e[p+2]=k[2];e[p+3]=255;thr[i]=Math.hypot(x-240,(y-140)*1.2)+BAYER[(y&3)*4+(x&3)]*2.2;}
   const c=newC(W,RH),x=c.getContext('2d');CS.gc={c,x,a:new Uint32Array(d.buffer),b:new Uint32Array(e.buffer),out:x.createImageData(W,RH),thr,r:-1};}
 function csFloor(r){const G=CS.gc;r=F(r/3)*3;if(G.r!==r){G.r=r;const o=new Uint32Array(G.out.data.buffer);for(let i=0;i<o.length;i++)o[i]=G.thr[i]<r?G.b[i]:G.a[i];G.x.putImageData(G.out,0,0);}g.drawImage(G.c,0,0);}
@@ -76,7 +80,7 @@ function drawLeaf(x,y,fl,big){x=R(x);y=R(y);const k=fl?-1:1,q=(X,Y,w,h,c)=>{g.fi
 const collar=p=>[p.x+(p.dir===1?(p.fl?0:-3):2),p.y-14];
 
 // ---- Picture -----------------------------------------------------------------------------------
-function csAgent(x,y,walk){const f=walk?F(GS.cs.t*8)%4:0;shadow(x,y,7);dS(humC.agent[pl.dir][f],x,y+1,pl.fl);if(run.leaf){const q=collar({x,y,dir:pl.dir,fl:pl.fl});drawLeaf(q[0],q[1],pl.fl);}}
+function csAgent(x,y,walk){const f=walk?F(GS.cs.t*8)%4:0;shadow(x,y,7);dS(humC.agent[pl.dir][f],x,y+1,pl.fl);if(run.leaf){const q=collar({x,y,dir:pl.dir,fl:pl.fl});drawLeaf(q[0],q[1],pl.fl);}if(run.shell){const q=shoulder({x,y,dir:pl.dir,fl:pl.fl});drawCasing(q[0],q[1]+R(Math.sin(GS.cs.t*3)),false);}}
 function csBug(b,a){const x=b.x,y=b.y-(b.fly?9:0),ca=R(Math.cos(a)),sa=R(Math.sin(a));if(b.fly){g.fillStyle=P.K;g.fillRect(x-1,b.y,3,1);}
   g.fillStyle=P.K;g.fillRect(x-2,y-2,5,4);g.fillRect(x+ca*3-1,y+sa*2-1,3,3);g.fillStyle='#D99B26';g.fillRect(x-1,y-1,3,2);if(b.fly){g.fillRect(x-3,y-2,1,2);g.fillRect(x+3,y-2,1,2);}g.fillStyle=P.W;g.fillRect(x+ca*3,y+sa*2,1,1);}
 function csDeer(c,alert){const x=240+c.deer*62,v=!alert?0:c.D.dx?(c.D.dx===-c.deer?2:1):c.D.dy<0?3:1;shadow(x,122,13);dS(SP.deer[v],x,123,c.deer<0);}
@@ -84,7 +88,8 @@ function drawRain(c,held,n){for(let i=0;i<(n===undefined?c.drops.length:n);i++){
 function halo(b,B,k){const t=b<.5?b*2:2-b*2;dDisc(240,140,50+t*50,B.lo,4*k,(50+t*50)*.75);dDisc(240,140,30+t*24,B.hi,2.5*k,(30+t*24)*.75);}
 function drawCS(){const c=GS.cs,B=BM(),s=c.s,b=(s%16)/16,x0=CS.rx,y0=CS.ry;
   g.setTransform(1,0,0,1,0,0);g.fillStyle=P.K;g.fillRect(0,0,W,H);const sh=GS.shake>0?R(rnd(-1,1)*Math.min(2,GS.shake)):0;
-  if(c.id==='pre'){
+  const X=SCN();if(X){if(c.id==='pre')X.preDraw(c,s,B);else{g.translate(sh,sh);X.postDraw(c,s,B);}g.setTransform(1,0,0,1,0,0);}
+  else if(c.id==='pre'){
     const q=c.bg?clamp((s-1)/14,0,1):1,V=[c.D.dx*W,c.D.dy*RH],ox=-F(V[0]*(1-q)),oy=-F(V[1]*(1-q)),alert=s>=26;g.translate(ox,oy);
     g.drawImage(GS.bg,0,0);if(c.bg&&q<1)g.drawImage(c.bg,V[0],V[1]);
     drawRoots(1);halo(b,B,s>=24&&s<32?.5:1);
@@ -122,7 +127,7 @@ function drawCS(){const c=GS.cs,B=BM(),s=c.s,b=(s%16)/16,x0=CS.rx,y0=CS.ry;
   // rigid 1px framing and one line of file
   if(c.dark>0&&!c.hold)return;
   g.fillStyle=P.K;g.fillRect(0,0,W,7);g.fillRect(0,RH-7,W,H);g.fillRect(0,0,7,RH);g.fillRect(W-7,0,7,RH);box(7,7,W-14,RH-14,null,s>=26&&c.id==='pre'?B.hi:P.G);
-  if(c.id==='pre'&&s>=29)txt(T('subj0').slice(0,F((s-29)*(c.end===48?5:9))),12,RH+11,P.S);
+  if(c.id==='pre'&&s>=29)txt(T('subj')[run.level].slice(0,F((s-29)*(c.end===48?5:9))),12,RH+11,P.S);
   if(!c.done){const h='['+KEYN().use+'] '+T('skip'),w=tw(h);txt(h,W-12,RH+11,c.hold>0?P.W:P.D4,2);if(c.hold>0){g.fillStyle=P.W;g.fillRect(W-12-w,RH+21,R(w*Math.min(1,c.hold/.45)),1);}}
   if(GS.trans){const t=GS.trans,q=t.half?1-t.t/t.d:t.t/t.d;dRect(0,0,W,H,P.K,q*18);}
 }

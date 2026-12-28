@@ -69,6 +69,8 @@ SP.pod=[0,1,2].map(f=>mk(18,20,p=>{p(7,14,4,5,L);p(3,17,4,2,L);p(11,17,4,2,L);co
 }
 {const L=BIOMES[1].lo,Hh=BIOMES[1].hi;
 SP.rifle=mk(23,8,p=>{p(0,2,6,3,L);p(0,5,3,2,L);p(6,1,9,3,P.G);p(6,1,9,1,P.S);p(15,2,8,1,P.S);p(8,4,2,3,P.D3);p(11,4,3,4,P.D4);p(9,0,4,1,P.D4);p(20,1,1,1,Hh);},false);
+SP.nade=mk(6,8,p=>{p(1,2,4,6,L);p(0,3,6,4,L);p(1,3,1,3,'#5FB487');p(2,0,2,2,P.S);p(4,0,1,3,P.G);p(0,5,6,1,'#1B3D2E');});
+SP.shell=[mk(3,7,p=>{p(0,0,3,7,Hh);p(0,0,1,7,'#F0A060');p(0,6,3,1,'#8A4314');p(0,0,3,1,P.K);}),mk(7,3,p=>{p(0,0,7,3,Hh);p(0,0,7,1,'#F0A060');p(0,0,1,3,'#8A4314');p(6,0,1,3,P.K);})];
 SP.turretB=mk(16,12,p=>{p(2,3,12,7,L);p(2,3,12,1,'#5FB487');p(0,9,16,3,P.D3);p(0,9,16,1,P.G);p(5,5,6,2,P.K);p(5,0,6,3,P.D4);});
 SP.barrel=mk(16,5,p=>{p(7,1,9,3,P.S);p(7,3,9,1,P.G);p(4,0,6,5,L);p(14,0,2,5,Hh);},false);
 SP.tank=[0,1].map(f=>mk(26,18,p=>{p(0,9,26,8,P.D2);for(let i=0;i<7;i++)p(1+i*4-(f?2:0)<0?0:1+i*4-(f?2:0),9,2,8,P.D4);p(2,4,22,8,L);p(2,4,22,1,'#5FB487');p(3,11,20,1,P.D1);p(8,1,10,5,'#3E9A6B');p(8,1,10,1,P.S);p(12,3,2,1,Hh);}));
@@ -182,7 +184,8 @@ function bakeRoom(rm,bi,phase){
   for(let y=32;y<224;y++)for(let X=16;X<464;X++){let t;
     if(z===3){t=1-Math.hypot(X-240,(y-128)*1.25)/230;t=Math.max(0,t);t=t*t*1.3;}else if(V){const u=((X-240)/224*V[0]+(y-128)/96*V[1]+1)/2,s=1-Math.min(1,Math.abs(V[0]?(y-128)/96:(X-240)/224));t=Math.pow(clamp(u,0,1),2.2)*(.55+.45*s)*1.5;}else t=.2;
     const lv=clamp(t,0,1)*maxA*16,b=BAYER[(y&3)*4+(X&3)];if(b<lv){const p=(y*W+X)*4,k=b<lv*.62?cl:dk;d[p]=k[0];d[p+1]=k[1];d[p+2]=k[2];}
-    if(z===3&&bi===0){const e=Math.hypot(X-240,y-128),k=e>94&&e<95.5?ring:e>95.5&&b<8?dk:null;if(k){const p=(y*W+X)*4;d[p]=k[0];d[p+1]=k[1];d[p+2]=k[2];}}} // the clearing is a perfect circle
+    if(z===3&&bi===0){const e=Math.hypot(X-240,y-128),k=e>94&&e<95.5?ring:e>95.5&&b<8?dk:null;if(k){const p=(y*W+X)*4;d[p]=k[0];d[p+1]=k[1];d[p+2]=k[2];}}
+    if(z===3&&bi===1){const e=Math.hypot(X-240,y-132);if([36,60,84].some(r=>Math.abs(e-r)<.6)&&(X+y)%2||e<88&&(X===240&&y%4===0||y===132&&X%4===0)){const p=(y*W+X)*4;d[p]=cl[0];d[p+1]=cl[1];d[p+2]=cl[2];}}} // the clearing is a perfect circle
   x.putImageData(im,0,0);
   // walls
   const cap=bi===3?P.K:P.D1,face=[ '#2B2A2C','#4A4C50','#5A5C66','#17161A'][bi],face2=['#3A3533','#3C3E42','#4C4E58',B.lo2][bi];
