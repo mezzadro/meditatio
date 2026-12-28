@@ -7,7 +7,7 @@ window.CHECKS=()=>{const out=[],ok=(n,c,x)=>out.push((c?'ok   ':'FAIL ')+n+(x!==
  ok('2000 floors: reachable, linked, complete',bad===0,bad);ok('same seed, same floor',hashA===hashB);
  for(const k of['it','en'])for(const q in TX.it)if(JSON.stringify(Object.keys(TX.it[q]))!==JSON.stringify(Object.keys(TX.en[q]||'')))if(typeof TX.it[q]==='object')ok('text '+q,false);
  ok('translations complete',Object.keys(TX.it).sort().join()===Object.keys(TX.en).sort().join(),Object.keys(TX.it).filter(k=>TX.en[k]===undefined)+'|'+Object.keys(TX.en).filter(k=>TX.it[k]===undefined));
- let miss=new Set();const scan=o=>{if(typeof o==='string'){for(const c of o)if(!GL[c]&&c!=='\n')miss.add(c);}else if(o)Object.values(o).forEach(scan);};[TX,RELICS,POWERS,SHOP,FILES,KIT,SHT,SAY,WORDS].forEach(scan);ok('every glyph exists',!miss.size,[...miss].join(' '));
+ let miss=new Set();const scan=o=>{if(typeof o==='string'){for(const c of o)if(!GL[c]&&c!=='\n')miss.add(c);}else if(o)Object.values(o).forEach(scan);};[TX,RELICS,POWERS,SHOP,FILES,KIT,SHT,SAY,WORDS,IN].forEach(scan);ok('every glyph exists',!miss.size,[...miss].join(' '));
  ok('icons for all relics',[...Object.keys(RELICS),...Object.keys(POWERS),...Object.keys(KIT)].every(k=>RI[k]));
  // Gaze, squad, powers, save and both endings, driven from fixtures
  const step=(n,f)=>{for(let i=0;i<n;i++){f&&f(i);update(STEP);inp.h={};if(i%10===0)draw();}};
@@ -39,5 +39,15 @@ window.CHECKS=()=>{const out=[],ok=(n,c,x)=>out.push((c?'ok   ':'FAIL ')+n+(x!==
   fresh(0);buy('bell');pl.res=60;pl.bell=true;inp.h.KeyR=true;step(1);const b1=pl.res<21;pl.res=60;inp.h.KeyR=true;step(1);ok('shop: hand bell once per room',b1&&pl.res>55);
   fresh(0);rm.type='fight';let dn=0,kn=400;for(let i=0;i<kn;i++){picks.length=0;dropCoins({type:'rifle',x:0,y:0});if(picks.length)dn++;}rm.type='entry';ok('coins: likely, never certain',dn/kn>.15&&dn/kn<.4,(dn/kn).toFixed(2));
   fresh(1);run.wallet.coins=7;snapshot();const sv=Store.get('run');ok('coins: saved with the run',sv.wallet.coins===7);delete run.wallet;delete run.kit;delete run.shopState;startLevel();step(5);draw();ok('older saves still load',coins()===0&&run.kit.length===0);newRun('X2');startLevel();ok('coins: a new agent starts with none',coins()===0&&!('coins' in META));}
+ // briefing: once by itself, skippable, never in the way of a retry; variants follow what past runs did
+ {const keep=JSON.stringify(META),key=k=>{inp.h={[k]:true};update(STEP);inp.h={};},top=()=>panels[panels.length-1],lang=OPT.lang;
+  let long=0;for(const l of['it','en']){OPT.lang=l;for(let i=0;i<3;i++)for(let v=0;v<3;v++)if(wrap(introText(i,v),390).length>2)long++;}OPT.lang=lang;ok('briefing: captions fit two lines',!long,long);
+  Object.assign(META,{files:[],ends:[],trace:null,seenIntroBriefing:false,introKnown:0});panels=[];toTitle();beginRun();ok('briefing: opens before the first run',!!top().intro&&run.introVariant===0);
+  draw();key('KeyE');draw();key('KeyE');ok('briefing: one key completes, the next turns the plate',top().intro()===1);key('ArrowLeft');ok('briefing: LEFT goes back',top().intro()===0);
+  key('Escape');ok('briefing: BACK skips to the assignment',panels.length===1&&!top().intro&&screen==='brief'&&Store.get('meta').seenIntroBriefing===true);
+  panels=[];toTitle();beginRun();ok('briefing: not shown twice',panels.length===1&&!top().intro);
+  run.sus=45;screen='play';onDeath();ok('briefing: past suspicion raises variant 1',introLevel()===1&&introNew());key('KeyE');for(let i=0;i<9;i++)update(STEP);key('KeyE');ok('briefing: retry goes straight in',screen==='brief'&&!top().intro&&run.introVariant===1);
+  run.leaf=run.shell=true;screen='play';onDeath();ok('briefing: kept connections raise variant 2',introLevel()===2);panels=[];toTitle();openIntro(introLevel());for(let i=0;i<6;i++){draw();key('KeyE');}ok('briefing: DOSSIER replays and returns to the menu',!panels.length&&screen==='title'&&!introNew());
+  for(const k in META)delete META[k];Object.assign(META,JSON.parse(keep));saveMeta();}
  fresh(0);run.hp=1;pl.inv=0;hurt('bullet');step(150);ok('death clears the run save',screen==='end'&&!Store.get('run'));
  panels=[];run=null;toTitle();return out.join('\n');};

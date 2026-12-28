@@ -36,6 +36,16 @@
 - **Coerenza visiva/audio (JS/Canvas + Web Audio):** banco e NPC in pixel art coerente con la palette base (`#0A0A0C`, `#80767B`, `#C4C9CD`, `#F2F2F0`) più un solo accento d'inventario; *ducking* leggero del bus di tensione durante il dialogo e *one-shot* secchi per transazioni.
 - **Nel gioco:** un solo banco per piano nei primi tre piani; il quarto non ne ha. Le monete valgono solo per la run e si perdono alla sua fine. Ogni piano offre 3 trinket e 2 potenziamenti; catalogo, prezzi e probabilità di drop stanno in `src/55_shop.js`.
 
+### Briefing Pre-Run (Contesto Visivo)
+- **Scopo:** dare subito contesto ai nuovi giocatori prima della prima infiltrazione tramite una sequenza a **tavole illustrate con testo sottostante** (coerente con l'impaginazione editoriale brutalista e la pixel art `480×270` / `gl.NEAREST` del gioco).
+- **Struttura (3 tavole, 1–2 righe sotto, skip istantaneo):**
+  1. *La Regola:* meditare immobili a lungo apre la soglia dell'immortalità.
+  2. *Il Rischio:* più la stasi dura, più la risonanza sale e piega l'ambiente rendendo il bersaglio visibile agli Immortali.
+  3. *Il Tuo Ruolo:* sei un agente della squadra di eliminazione incaricato di interrompere il ciclo prima del collasso (nessuno spoiler iniziale sui vertici).
+- **Varianti tra run (meta-narrazione):** al crescere di `dossierCount`, `suspicion` o `contagionLayers`, le tavole mantengono il layout ma sostituiscono una frase o un dettaglio grafico (es. timbro/nota a margine) per anticipare il monopolio degli Immortali.
+- **UX & Web (JS/HTML):** avanzamento a clic/tasto, *skip* sempre attivo, *ducking* leggero dell'audio ambientale e salvataggio in `runState` / `localStorage` (`seenIntroBriefing`) per poterla rivedere da un pulsante "Dossier" senza bloccare il retry.
+- **Nel gioco:** parte da solo una volta, con *Nuovo incarico*; *Riprendi* e *Nuovo agente* non lo mostrano mai. Si rivede dalla voce *Dossier* nel menu e nella schermata di morte, che segnala quando c'è una variante non letta. `seenIntroBriefing` sta nel salvataggio permanente. Poiché sospetto e contagio si azzerano a ogni run, le varianti usano il massimo raggiunto nelle run concluse, oltre ai dossier. Prima variante: nota a margine; seconda: timbro, frase e dettaglio cambiati. Testi e soglie stanno in `src/75_intro.js`.
+
 ## 4. Progressione dei Livelli / Boss (Natura → Controllo → Automazione)
 1. **Livello 1 — La Foresta (L'Eremita):** controllo biologico e istintivo.
    - *Periferia/Fase 1:* rami mobili, fauna ostile ma leggibile.

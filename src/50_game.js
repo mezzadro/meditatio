@@ -13,7 +13,7 @@ const PHT=[[75,165],[85,185],[100,215],[1e9,1e9]];let PH2=75,PH3=165;
 function newRun(seed){
   META.runs++;saveMeta();
   const hp=5+shop('hp')+(OPT.assist?3:0);
-  run={v:1,seed:seed||('R'+(Date.now()%1e9).toString(36).toUpperCase()),level:0,agent:META.agent,hp,max:hp,relics:[],power:null,sus:0,spared:0,carry:0,st:{time:0,kills:0,ret:0,rooms:0,res:0},assist:OPT.assist,al:Math.min(META.alert||0,META.alertMax||0)};
+  run={v:1,seed:seed||('R'+(Date.now()%1e9).toString(36).toUpperCase()),level:0,agent:META.agent,hp,max:hp,relics:[],power:null,sus:0,spared:0,carry:0,st:{time:0,kills:0,ret:0,rooms:0,res:0},assist:OPT.assist,introVariant:introLevel(),al:Math.min(META.alert||0,META.alertMax||0)};
   if(shop('start')){const r=RNG(run.seed+'start');run.relics.push(r.pick(Object.keys(RELICS).filter(k=>k!=='fake')));if(has('wax')){run.max++;run.hp=run.max;}}
 }
 function snapshot(){Store.set('run',run);}
