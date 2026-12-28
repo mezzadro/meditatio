@@ -52,7 +52,7 @@ const AG={leg:P.D1,coat:P.D2,hi:P.D4,seam:P.K,shirt:P.S,hand:P.S,hood:P.D1,hoodH
 // The agent has a rig of his own: same 14x22 cell and feet anchor as human(), but a 9px body on axis x=6.
 // Shoulders 9, waist 5, hem 7, split tails, 1px neck. Bob and lean move whole parts; nothing is ever squashed sideways.
 const RIG={head:0,neck:7,sh:8,waist:11,skirt:13,hem:17,foot:22};
-function agentRig(o,dir,f){const st=f===4,ds=f===5,b=f===1||f===3?1:0,side=dir===1,lean=ds&&side?1:0,y=ds?1:b,sw=f===1?-1:f===3?1:0;
+function agentRig(o,dir,f,sk){const st=f===4,ds=f===5,b=f===1||f===3?1:0,side=dir===1,lean=ds&&side?1:0,y=ds?1:b,sw=sk&&sk.tails&&sk.tails.id==='frame'?0:f===1?-1:f===3?1:0;
   const c=mk(14,22,p=>{const A=RIG,T=A.sh+y,X=lean;
     // legs: 2px each with a gap; a lifted foot shortens from below
     if(st){p(5,A.hem,3,5,o.leg);p(5,A.hem,1,4,o.legHi);}
@@ -75,6 +75,7 @@ function agentRig(o,dir,f){const st=f===4,ds=f===5,b=f===1||f===3?1:0,side=dir==
     if(dir===0){p(4,H+2,5,4,o.mask);p(5,H+6,3,1,o.mask);p(8,H+2,1,4,o.maskS);p(5,H+3,1,st?1:2,o.eye);p(7,H+3,1,st?1:2,o.eye);}
     else if(side){p(7+N,H+2,3,4,o.mask);p(7+N,H+6,2,1,o.mask);p(8+N,H+3,1,st?1:2,o.eye);}
     else p(4,H+2,5,1,o.hoodHi);
+    if(sk)paintSkin(p,sk,dir,f,{T,X,H,N,y,h,sw,side,st});
   },false);
   const out=outline(c,P.K,RIG.hem);out.bare=c;return out;} // below the hem the ground shadow does the outline's job
 humC.agent=[0,1,2].map(d=>[0,1,2,3,4,5].map(f=>agentRig({...AG,legHi:P.D3,belt:P.D1},d,f)));
@@ -162,27 +163,10 @@ SP.orb=[0,1].map(f=>mk(5,5,p=>{p(1,0,3,5,P.W);p(0,1,5,3,P.W);p(2,2,1,1,f?P.G:P.K
 SP.file=mk(14,12,p=>{p(0,1,5,2,P.S);p(0,2,14,9,P.S);p(1,4,12,6,P.W);p(3,6,8,1,P.G);p(3,8,5,1,P.G);p(9,1,3,4,'#C53030');});
 SP.medkit=mk(9,8,p=>{p(0,1,9,7,P.W);p(4,2,1,5,'#C53030');p(2,4,5,1,'#C53030');});
 SP.mat=mk(34,14,p=>{p(0,0,34,14,P.D4);p(1,1,32,12,P.G);p(3,3,28,8,P.D4);p(5,5,24,1,P.S);p(5,8,24,1,P.S);});
-SP.ped=mk(20,16,p=>{p(0,0,20,16,P.D4);p(0,0,20,5,P.G);p(0,0,20,1,P.S);p(16,5,4,11,P.D3);});
 SP.gaze=[0,1,2].map(f=>mk(64,26,p=>{const h=[2,8,12][f];for(let y=-h;y<=h;y++){const w=F(31*Math.sqrt(1-(y*y)/((h+.5)*(h+.5))));p(32-w,13+y,w*2,1,P.W);}if(f){p(25,13-Math.min(h,8),14,Math.min(h,8)*2,P.K);p(29,9,6,7,P.W);p(31,11,2,3,P.K);}}));
-// relic icons 14x14, one per relic id
+// icons 14x14: powers here, modules in 61_icons.js
 const RI={};
 const ic=(k,fn)=>RI[k]=mk(14,14,fn);
-ic('metronome',p=>{p(4,1,6,2,P.G);p(3,3,8,5,P.G);p(2,8,10,5,P.G);p(7,2,1,8,P.W);p(8,4,3,2,P.W);p(2,12,10,1,P.D4);});
-ic('casing',p=>{p(5,1,4,3,P.S);p(4,4,6,9,'#D99B26');p(4,4,2,9,P.W);p(3,12,8,1,P.S);});
-ic('sole',p=>{p(3,1,6,6,P.G);p(3,7,9,4,P.G);p(2,11,11,2,P.S);});
-ic('smoke',p=>{p(1,9,9,2,P.W);p(10,9,3,2,P.D4);p(11,5,1,3,P.G);p(12,2,1,3,P.G);});
-ic('mag',p=>{p(4,1,6,12,P.G);p(5,2,4,2,'#D99B26');p(5,5,4,1,P.K);p(5,7,4,1,P.K);p(5,9,4,1,P.K);p(3,12,8,1,P.S);});
-ic('stamp',p=>{p(5,1,4,4,P.D4);p(6,5,2,3,P.G);p(2,8,10,3,P.G);p(2,11,10,2,'#C53030');});
-ic('wire',p=>{p(1,6,12,1,P.S);p(3,4,1,5,P.S);p(6,4,1,5,P.S);p(9,4,1,5,P.S);p(12,4,1,5,P.S);p(1,9,12,1,P.G);});
-ic('wax',p=>{p(4,6,6,7,P.D2);p(4,6,2,7,P.G);p(6,2,2,4,'#D99B26');p(3,12,8,1,P.S);});
-ic('watch',p=>{p(3,3,8,8,P.S);p(4,2,6,10,P.S);p(5,4,4,6,P.K);p(7,4,1,3,P.W);p(7,7,2,1,P.W);p(6,0,2,2,P.G);p(6,12,2,2,P.G);});
-ic('tape',p=>{p(1,3,12,8,P.G);p(3,5,3,3,P.K);p(8,5,3,3,P.K);p(4,6,1,1,P.W);p(9,6,1,1,P.W);p(4,9,6,2,P.D4);});
-ic('fake',p=>{p(2,2,10,11,P.S);p(3,4,8,8,P.W);p(4,6,6,1,P.K);p(4,8,6,1,P.K);p(8,9,3,3,'#C53030');});
-ic('echo',p=>{p(6,6,2,2,P.W);p(4,4,6,1,P.S);p(4,9,6,1,P.S);p(4,4,1,6,P.S);p(9,4,1,6,P.S);p(1,1,12,1,P.G);p(1,12,12,1,P.G);p(1,1,1,12,P.G);p(12,1,1,12,P.G);});
-ic('hand',p=>{p(4,1,2,7,P.S);p(6,0,2,8,P.W);p(8,1,2,7,P.S);p(4,7,7,5,P.S);p(2,5,2,4,P.S);p(5,12,5,2,P.D4);});
-ic('mica',p=>{p(5,1,4,12,'#6FA4DC');p(3,3,8,8,P.S);p(5,2,2,9,P.W);p(8,5,2,5,'#2B6CB0');});
-ic('breath',p=>{p(1,4,9,1,P.W);p(9,2,3,1,P.W);p(11,3,1,2,P.W);p(1,7,11,1,P.S);p(1,10,7,1,P.G);p(7,11,2,1,P.G);});
-ic('plate',p=>{p(2,1,10,8,P.G);p(3,9,8,2,P.G);p(5,11,4,2,P.G);p(2,1,3,8,P.S);p(6,4,2,3,P.W);});
 ic('roots',p=>{p(6,0,2,6,'#5E8069');p(3,5,8,2,'#5E8069');p(2,7,2,6,'#3D5A45');p(6,7,2,7,'#5E8069');p(10,7,2,5,'#3D5A45');});
 ic('kinetic',p=>{p(6,6,2,2,P.W);p(1,6,3,2,'#DD6B20');p(10,6,3,2,'#DD6B20');p(6,1,2,3,'#DD6B20');p(6,10,2,3,'#DD6B20');});
 ic('protocol',p=>{p(2,2,10,10,'#2B6CB0');p(4,4,6,1,P.W);p(4,6,6,1,P.W);p(4,8,3,1,P.W);p(8,8,3,3,'#C53030');});

@@ -15,14 +15,14 @@ const pitch=()=>onDeep()&&!!GS.dk&&GS.dk[1]>11.5; // dark enough to hide in
 function currentAt(x,y){if(!onDeep()||roofed()||GS.over||GS.thr)return null;
   if(rm.type==='core'){const b=bosses[0];if(!b||b.dead)return null;const dx=x-b.x,dy=y-b.y,m=Math.hypot(dx,dy)||1,v=-Math.sin(BR.t*TAU)*(GS.bp>=3?CURR.low:CURR.core);return[dx/m*v,dy/m*v];}
   const D=DIRS[rm.flow||(rm.flow=RNG(rm.seed+'flow').pick(['n','s','e','w']))];return[D[0]*CURR.room,D[1]*CURR.room];}
-function drift(p,dt){const c=currentAt(p.x,p.y);if(c&&p.dash<=0)moveE(p,c[0]*dt,c[1]*dt);} // never through a door: the way out is a choice
+function drift(p,dt){const c=currentAt(p.x,p.y),k=ballast()*dt;if(c&&p.dash<=0)moveE(p,c[0]*k,c[1]*k);} // never through a door: the way out is a choice
 function stepDeep(dt){const p=pl;if(!onDeep()){GS.seen=GS.dk=null;return;}
   const can=canTorch();if(inp.hit('torch')){if(can){p.torchActive=!p.torchActive;AU.play(p.torchActive?'torch':'torchoff');}else AU.play('empty');}
   if(can&&!GS.torchSaid&&!GS.banner&&!GS.trans){GS.torchSaid=true;const q=T('torch');banner(q[0],BM().hi,q[1].replace('KEY',KEYN().torch));}
   const w=darkGoal()||[300,0],k=Math.min(1,dt*3);GS.dk=GS.dk?[lerp(GS.dk[0],w[0],k),lerp(GS.dk[1],w[1],k)]:w.slice();
   // what the creatures of the deep know: the light, or the last flash of the gun
   const s=GS.seen||(GS.seen={x:p.x,y:p.y,t:0});if(!pitch()||torchOn())s.t=0;else s.t+=dt;s.f=(s.f||0)-dt;const flash=p.gun>0&&s.f<=0;if(flash)s.f=TORCH.flash;if(s.t<TORCH.lose||flash){s.x=p.x;s.y=p.y;}}
-const spot=()=>GS.mir||GS.seen||pl;
+const spot=()=>GS.mir||GS.lost||GS.seen||pl;
 const inCone=(x,y)=>{if(!torchOn())return false;const dx=x-pl.x,dy=y-(pl.y-9),a=Math.atan2(pl.ay-(pl.y-9),pl.ax-pl.x);return Math.hypot(dx,dy)<TORCH.len&&Math.cos(Math.atan2(dy,dx)-a)>Math.cos(TORCH.half);};
 const quadOf=(x,y)=>(x<240?0:1)+(y<128?0:2);
 const lit=(x,y)=>!onDeep()||!GS.dk||dist(x,y,pl.x,pl.y)<GS.dk[0]&&GS.dq!==quadOf(x,y)||dist(x,y,pl.x,pl.y)<DARK.abyss[0]||inCone(x,y)||GS.dk[1]<10&&GS.dq!==quadOf(x,y);

@@ -6,7 +6,7 @@ const STORM={calm:14,warn:2,blow:6,see:90};
 const SLAB={r:34,life:4,k:.4,at:46};      // the power: whatever crosses the slab goes at 40%
 const onSummit=()=>!!run&&run.level===4;
 const iceAt=(x,y)=>!!rm&&!!rm.ice&&rm.ice[clamp(F((y-1)/16),0,ROWS-1)*COLS+clamp(F(x/16),0,COLS-1)]>0;
-const surfaceFriction=()=>iceAt(pl.x,pl.y)?ICE.grip:1;
+const surfaceFriction=()=>iceAt(pl.x,pl.y)?has('ballast')?1-(1-ICE.grip)*.6:ICE.grip:1;
 function visibilityMask(){if(!stormy()||!GS.storm)return 0;const t=GS.storm.t-STORM.calm-STORM.warn;return t<0?0:clamp(Math.min(t*2,(STORM.blow-t)*2),0,1);}
 const stormNear=()=>stormy()&&GS.storm&&GS.storm.t>STORM.calm?clamp((GS.storm.t-STORM.calm)/STORM.warn,0,1):0;
 function chill(){pl.slowT=COLD.time;}

@@ -15,8 +15,8 @@ function stepHeat(dt){const p=pl;if(GS.mir&&(GS.mir.t+=dt)>MIRAGE.life)GS.mir=nu
   if(!onDesert()){p.thermalExposure=0;p.sun=false;return;}
   p.sun=!inShade(p.x,p.y)&&!GS.over;p.thermalExposure=clamp(p.thermalExposure+dt*(p.sun?1/HEAT.up:-1/HEAT.down),0,1);
   if(!GS.heatSaid&&p.thermalExposure>.35&&!GS.banner){GS.heatSaid=true;banner(T('heat')[0],BM().hi,T('heat')[1]);}}
-const sunK=()=>pl.sun?1-pl.thermalExposure:1; // how much of the fading survives the sun
-function heatRes(p,dt){const cap=HEAT.cap*RM();if(p.sun&&!GS.gaze&&p.res<cap)p.res=Math.min(cap,p.res+HEAT.res*p.thermalExposure*dt);}
+const sunK=()=>pl.sun?1-pl.thermalExposure*ballast():1; // how much of the fading survives the sun
+function heatRes(p,dt){const cap=HEAT.cap*RM()*ballast();if(p.sun&&!GS.gaze&&p.res<cap)p.res=Math.min(cap,p.res+HEAT.res*p.thermalExposure*ballast()*dt);}
 
 // ---- Floor -----------------------------------------------------------------------------------
 function carveDesert(rm,r,put,sym){ // wide rooms, few covers: each one is a place to cool down
@@ -103,7 +103,7 @@ function drawCamel(x,y,fl,f){shadow(x,y,17);dS(SP.camel[f],x,y+2,fl);}
 function drawRider(p){const m=p.moving?F(GS.t*7)%2:0,c=GS.camel;drawCamel(p.x,p.y,c.fl,m);dS(humC.agent[1][0],p.x+(c.fl?4:-4),p.y-15-m,c.fl);}
 
 // ---- The power: a mirage ----------------------------------------------------------------------
-const tgt=()=>GS.mir||pl; // whoever aims, aims at this
+const tgt=()=>GS.mir||GS.lost||pl; // whoever aims, aims at this
 function castMirage(){const p=pl;GS.mir={x:p.x,y:p.y,vx:0,vy:0,still:false,stillT:0,moving:false,dash:0,held:0,t:0,dir:p.dir,fl:p.fl};AU.play('mirage');spark(p.x,p.y-9,12,[P.W,'#F0A04B'],60,.4);}
 function drawMirage(m){if(MIRAGE.life-m.t<.7&&F(GS.t*14)%2)return;const s=humC.agent[m.dir][F(m.t*3)%4];dS(sieve(s),m.x+Math.sin(GS.t*9),m.y+1,m.fl,'#F0A04B');pxRing(m.x,m.y,10+Math.sin(GS.t*6)*2,'#F0A04B',2,5);}
 

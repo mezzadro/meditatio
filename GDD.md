@@ -18,8 +18,8 @@
   - *Soglia / antecamera:* perdita della funzione pratica, geometria distorta, jitter a 1 px sulle silhouette, hazards combinati e pressione sulla Risonanza.
   - *Nucleo (stanza del boss):* dominio totale; il Meditante è immobile al centro e l'arena è un sistema reattivo a fasi legato al suo respiro.
 - **Rischio/Ritmo (Tempo vs. Preparazione):**
-  - *Corsa veloce:* ambienti meno mutati e meno ostili, ma meno risorse/potenziamenti.
-  - *Soste / esplorazione:* reliquie e sinergie più forti, ma escalation ambientale e rischio di allerta.
+  - *Corsa veloce:* ambienti meno mutati e meno ostili, ma meno risorse e moduli.
+  - *Soste / esplorazione:* più moduli e sinergie, ma escalation ambientale e rischio di allerta.
 - **Paradosso dell'esecutore:** brevi momenti di immobilità possono resettare la firma, sincronizzare o neutralizzare un'aura, ma fanno salire la *propria* risonanza esponendo a sguardi/predatori. È una scelta tattica e rischiosa, non l'unica causa della risonanza.
 - **Risonanza del giocatore (Resonance):** sale soprattutto agendo, non solo restando fermi. In un action-roguelike ci si ferma di rado: se contasse solo l'immobilità, la barra non sarebbe mai un rischio reale.
   - *Fonti attive (`resonanceGainSources`):*
@@ -63,17 +63,184 @@
 - **Sospetto & Tradimento:** possibilità di non interrompere un bersaglio o rubarne una frazione di connessione come potere attivo; se il Sospetto sale, la squadra di eliminazione può voltarsi contro il giocatore.
 - **Endgame / Progressione:** svelata la cupola, le run si ribaltano verso le camere blindate dei fondatori immortali.
 
+### Potenziamenti Trovabili — Moduli, Sinergie, Skin e Piedistallo
+*Stato: nel gioco. Ha sostituito per intero reperti, trinket e potenziamenti del banco. Regole e tabelle in `src/56_upgrades.js`, skin e piedistallo in `src/61_skin.js`.*
+
+- **Principio:** un modulo da solo cambia poco. Più moduli insieme cambiano il modo di giocare e l'aspetto dell'agente. Ogni piano ne offre alcuni più spesso di altri, quindi il percorso orienta la build.
+- **Dove si trovano:** stanza reperto (sorvegliata, 1 a scelta su 2), stanza garantita sulla via principale (1 su 2), ricompensa di *Sopprimi* (1 su 3), banco dell'Ex Agente (a pagamento). Ogni modulo si prende una volta sola per run.
+- **Tenuta:** il primo modulo preso in ogni piano dà +1 integrità massima e ne recupera 2. Compensa gli oggetti difensivi del vecchio catalogo, che non esistono più.
+
+#### Tag
+Ogni modulo ha un solo tag, riconoscibile da colore e forma, così si legge anche senza distinguere i colori.
+
+| Tag | Riguarda | Accento | Forma | Piano d'origine | Potere rubato che vale 1 punto |
+|---|---|---|---|---|---|
+| *Stasi* | immobilità, Sincronizzazione | `#9CC7A8` | cerchio | Foresta | Radici |
+| *Attrito* | scatto, caricatore, contatto | `#DD6B20` | tacche oblique | Base | Spinta |
+| *Vetro/Scarto* | proiettili restituiti e residui | `#BFE3F0` | triangolo | Vetta | Gelo |
+| *Protocollo* | Sospetto, poteri | `#2B6CB0` | quadrato | Ufficio | Protocollo |
+| *Soglia* | tacche di Risonanza | `#C53030` | due barre | Deserto | Miraggio |
+| *Profondità* | vicinanza al Nucleo, ambiente | `#4FD1C5` | rombo | Fondale | Gorgo |
+
+- **Punti:** un modulo vale 1 punto del suo tag. Valgono 1 punto anche il potere rubato corrispondente e la *Cucitura* del banco, al massimo una per tag. Il Contagio avvicina quindi alle sinergie, ma resta il suo costo in Risonanza.
+
+#### Catalogo (24 moduli)
+
+| Tag | `id` | Modulo | Effetto |
+|---|---|---|---|
+| Stasi | `pendulum` | Pendolo fermo | finestra critica +0,5 s |
+| Stasi | `tar` | Catrame nelle suole | aura di immobilità +30% |
+| Stasi | `kneeler` | Inginocchiatoio | i primi 0,8 s di immobilità non alzano la Risonanza |
+| Stasi | `sap` | Linfa ferma *(solo Foresta)* | la Sincronizzazione ferma la stanza per 1,2 s invece di 0,8 |
+| Attrito | `grit` | Polvere di mola | lo scatto infligge 3 danni a chi attraversa |
+| Attrito | `brake` | Ganascia | entro 0,6 s da uno scatto, il primo sparo fa +50% di danno |
+| Attrito | `drum` | Tamburo maggiorato | +4 colpi nel caricatore |
+| Attrito | `recoil` | Rinculo guidato *(solo Base)* | uccidere durante la finestra critica rimette 2 colpi nel caricatore |
+| Vetro | `shard` | Scheggia | i colpi restituiti attraversano un nemico |
+| Vetro | `cullet` | Cascame | i proiettili già in volo quando ti sincronizzi fanno +1 danno se li restituisci |
+| Vetro | `lens` | Lente incrinata | sopra 60 di Risonanza i tuoi spari fanno +40% di danno |
+| Vetro | `frostglass` | Vetro brinato *(solo Vetta)* | i colpi restituiti rallentano chi colpiscono per 2 s |
+| Protocollo | `seal` | Ceralacca | il Sospetto cresce del 35% in meno |
+| Protocollo | `carbon` | Carta carbone | il primo potere usato in ogni stanza costa metà Risonanza |
+| Protocollo | `badge` | Cartellino altrui | all'ingresso i nemici attendono 0,6 s in più prima del primo attacco |
+| Protocollo | `ledger` | Registro a ricalco *(solo Ufficio)* | stanza ripulita senza subire danni: Sospetto -6 |
+| Soglia | `valve` | Valvola | in scontro la Risonanza cala il 50% più in fretta |
+| Soglia | `notch` | Tacca limata | sopra 60 di Risonanza: velocità +12% |
+| Soglia | `fuse` | Fusibile | una volta per piano, a 100 la Risonanza scende a 70 e lo Sguardo non si apre |
+| Soglia | `hotplate` | Piastra rovente *(solo Deserto)* | sopra 60 di Risonanza il primo colpo del caricatore fa danno triplo |
+| Profondità | `plumb` | Filo a piombo | danno +10% in zona intermedia, +20% in soglia e nel Nucleo |
+| Profondità | `ballast` | Zavorra *(solo Vetta, Deserto, Fondale)* | scivolamento, calore e corrente ridotti del 40% |
+| Profondità | `lantern` | Lume di scavo | la Risonanza da `P_eff` cresce alla metà |
+| Profondità | `brasslung` | Polmone d'ottone *(solo Fondale)* | una volta per piano, entrando in soglia: +1 integrità |
+
+- **«Solo» riguarda dove si trova:** una volta preso, il modulo funziona in tutti i piani. *Zavorra* fa eccezione: agisce solo dove c'è un modificatore ambientale.
+
+#### Pool per piano (`upgradePoolByFloor`)
+
+| Piano | Stasi | Attrito | Vetro | Protocollo | Soglia | Profondità |
+|---|---|---|---|---|---|---|
+| Foresta | **4** | 2 | 1 | 0 | 2 | 1 |
+| Vetta Innevata | 2 | 1 | **4** | 0 | 2 | 1 |
+| Deserto | 1 | 2 | 1 | 0 | **4** | 2 |
+| Fondale Marino | 1 | 1 | 2 | 1 | 1 | **4** |
+| Base Militare | 1 | **4** | 2 | 2 | 1 | 0 |
+| Ufficio | 1 | 1 | 1 | **4** | 2 | 1 |
+| Tre Saggi | 1 | 1 | 1 | 1 | 1 | 1 |
+
+- **Estrazione:** si estrae prima il tag in base al peso, poi un modulo di quel tag tra quelli disponibili e non ancora presi. Peso 0 vuol dire che il tag non esce. Se un tag è esaurito, il suo peso va agli altri.
+- **Scelte vere:** le opzioni proposte insieme hanno sempre tag diversi, finché ce ne sono.
+- **Spinta alla build:** dal secondo piano, se due offerte di fila non fanno avanzare nessuna sinergia iniziata, la successiva ne contiene una che lo fa.
+- **Tre Saggi:** nessun modulo esclusivo e nessun banco. L'unica stanza reperto propone, se esiste, un modulo che completa una sinergia.
+- **Ripetibilità:** l'estrazione usa il seme della run. Uscire e riprendere non cambia l'offerta.
+
+#### Sinergie
+Si attivano appena il requisito è soddisfatto e durano fino a fine run.
+
+| # | Sinergia | Requisito | Effetto |
+|---|---|---|---|
+| 1 | **Uomo assente** *(trio)* | `tar` + `badge` + `fuse` | quando scatta il Fusibile o si chiude lo Sguardo, i nemici ti perdono per 3 s |
+| 2 | **Officina chiusa** *(trio)* | `drum` + `lens` + `plumb` | l'ultimo colpo del caricatore, se critico, libera 4 schegge |
+| 3 | **Eco ritardata** *(coppia)* | `pendulum` + `cullet` | alla fine della finestra critica, fino a 4 proiettili residui entro 90 px si fermano 0,5 s e ripartono verso i nemici |
+| 4 | **Freno motore** *(coppia)* | `grit` + `valve` | ogni nemico attraversato con lo scatto toglie 8 di Risonanza |
+| 5 | **Nulla osta** *(coppia)* | `seal` + `notch` | sopra 60 di Risonanza lo Sguardo alza il Sospetto alla metà |
+| 6 | **Massima pendenza** *(coppia)* | `shard` + `plumb` | i colpi restituiti guadagnano +1 danno per ogni nemico attraversato, fino a +3, e non si fermano al primo |
+| 7 | **Fermo immagine** | 3 punti Stasi | finestra critica +1 s |
+| 8 | **Attrito statico** | 3 punti Attrito | nella finestra critica, attraversare un nemico ricarica subito lo scatto |
+| 9 | **Secondo strato** | 3 punti Vetro | nella finestra critica, i primi 3 proiettili residui che ti sfiorano (14 px) diventano tuoi |
+| 10 | **Copertura d'ufficio** | 3 punti Protocollo | una volta per stanza, un colpo subìto alza il Sospetto di 12 invece di togliere integrità |
+| 11 | **Scarico a terra** | 3 punti Soglia | uscendo dall'immobilità sopra 60, spendi 20 di Risonanza e respingi nemici e proiettili entro 48 px |
+| 12 | **Pressione** | 3 punti Profondità | in soglia e nel Nucleo la prima Sincronizzazione di ogni stanza non costa Risonanza |
+
+- **Precisazioni:** il danno triplo di *Piastra rovente* è il danno base di quel colpo, il limite di +100% vale solo per i bonus. *Polmone d'ottone* si consuma solo se manca integrità. *Eco ritardata* prende i colpi nemici ancora in volo.
+- **Misure (bot, non giocatori; 120 partite per caso):** il profilo umano che sopprime arriva in media al piano 3,9, come con il vecchio catalogo. Se ruba il potere arriva al 3,0 contro il 3,6 di prima. Chi completa la run ha quasi tutti i 24 moduli e quasi tutte le sinergie: ogni piano ne dà circa 4.
+- **Regola dei proiettili:** la Sincronizzazione continua a non toccare i proiettili in volo. *Eco ritardata* e *Secondo strato* sono le uniche deroghe, e valgono solo con la sinergia attiva.
+- **Limiti:** finestra critica mai oltre 4,5 s. Bonus al danno sommati tra loro, non moltiplicati, fino a +100% prima del critico. Nessuna sinergia abbassa la Risonanza sotto il minimo dato dal Contagio.
+- **Copertura d'ufficio** non agisce se il Sospetto arriverebbe a 100: non può chiamare la squadra da sola.
+
+#### Skin dinamica
+- **Cinque zone sul rig:** maschera, spalline, cuciture, falde, traccia a terra. Ogni sinergia ne occupa una; i trio ne occupano due.
+- **Colori:** *palette swap* a tabella sui quattro toni base (`#0A0A0C`, `#80767B`, `#C4C9CD`, `#F2F2F0`) più l'accento della sinergia. Al massimo due accenti insieme sul corpo; i punti sulla cintura non contano.
+
+| # | Sinergia | Zona | Modifica | Accento |
+|---|---|---|---|---|
+| 1 | Uomo assente | maschera + falde | la maschera si spegne in nero, resta un contorno gesso di 1 px; falde a retino | `#C53030` |
+| 2 | Officina chiusa | spalline + cuciture | spalline quadre d'acciaio, rivetti sul petto | `#DD6B20` |
+| 3 | Eco ritardata | traccia | una sagoma a retino segue l'agente con 0,2 s di ritardo | `#BFE3F0` |
+| 4 | Freno motore | falde | orlo bruciato e irregolare | `#DD6B20` |
+| 5 | Nulla osta | maschera | barra orizzontale di censura sugli occhi | `#C53030` |
+| 6 | Massima pendenza | spalline | una sola spallina, dal lato dell'arma | `#4FD1C5` |
+| 7 | Fermo immagine | falde | orlo dritto, che non oscilla camminando | `#9CC7A8` |
+| 8 | Attrito statico | spalline | due tacche oblique; scintille di 1 px allo scatto | `#DD6B20` |
+| 9 | Secondo strato | maschera | incrinatura diagonale di 1 px | `#BFE3F0` |
+| 10 | Copertura d'ufficio | cuciture | cucitura verticale ed etichetta 2×2 sul petto | `#2B6CB0` |
+| 11 | Scarico a terra | cuciture | le cuciture si accendono dal basso, una per ogni tacca di Risonanza | `#C53030` |
+| 12 | Pressione | traccia | tre impronte che svaniscono e ombra più larga | `#4FD1C5` |
+
+- **Priorità:** vince il numero più basso della tabella. Chi perde la zona lascia comunque un punto del suo accento sulla cintura, così nessuna sinergia diventa invisibile. A parità di sinergie il risultato è sempre lo stesso, in qualunque ordine siano state prese.
+- **Convivenza:** foglia, bossolo e gli altri ricordi dei Meditanti restano sopra la skin. Nel Fondale il casco copre la maschera: l'accento passa sul bordo dell'oblò.
+- **Leggibilità:** la sagoma resta di 9–11 × 20–24 px e l'area di impatto non cambia. Danno, scatto e aggancio dello Sguardo hanno la precedenza sui colori della skin. Durante gli *Zero-DB Cut* l'immagine si ferma e l'accento resta acceso.
+- **Attivazione:** 0,3 s di lampo a retino nel colore della sinergia, con il suo nome in basso. Il gioco non si ferma.
+
+#### Piedistallo di ritrovamento
+Da non confondere con l'Altare di contagio, che è il Nucleo dopo la sconfitta del bersaglio.
+
+- **Struttura:** monolite brutalista di circa 32×40 px. Blocco tagliato con uno spigolo mancante, morsa aperta in alto che regge il modulo, una fessura verticale e un cavo che entra nel pavimento. Bordi di 1 px, ombre e materiali a retino *Bayer*.
+- **Ingombro:** è solido, occupa due caselle vicino al centro e ripara da spari e Sguardo come una copertura. Chi ci passa dietro resta visibile a retino.
+- **Luce:** una sola, nella fessura. Prende l'accento dell'opzione che fa avanzare di più una sinergia; se nessuna lo fa, quello della prima opzione.
+- **Stati:**
+
+  | Stato | Quando | Aspetto |
+  |---|---|---|
+  | chiuso | stanza non ancora ripulita | morsa serrata sul modulo, luce spenta |
+  | in offerta | modulo disponibile | morsa aperta, luce fissa |
+  | compatibile | un'opzione completa una sinergia | la fessura si sdoppia e pulsa con il respiro |
+  | svuotato | dopo il prelievo | morsa abbassata, luce spenta, cavo staccato; resta così per tutto il piano |
+
+- **Materiali per piano:**
+
+  | Piano | Materiale |
+  |---|---|
+  | Foresta | pietra tagliata, muschio nelle fessure, una radice al posto del cavo |
+  | Vetta Innevata | roccia ghiacciata, morsa bloccata nel ghiaccio |
+  | Deserto | blocco di sabbia compressa che si sgretola alla base |
+  | Fondale Marino | paratia di relitto con rivetti e incrostazioni |
+  | Base Militare | cassa tattica in acciaio, cinghie e stampigliatura |
+  | Ufficio | plinto d'archivio con cassetti, uno socchiuso |
+  | Tre Saggi | stele cerimoniale avorio e nero, spenta: la luce si accende solo se c'è un modulo compatibile |
+
+#### Leggibilità e stato
+- **HUD:** in basso a destra, fuori dall'arena. Una riga con le forme dei tag delle sinergie attive e un solo prossimo passo, quello più vicino (es. rombo `2/3`). Se non c'è nulla di iniziato, la riga è vuota.
+- **Inventario (pausa):** moduli raggruppati per tag, sinergie attive con effetto, sinergie a un passo dal completarsi con il pezzo mancante. Le altre restano nascoste finché non si possiede almeno un loro modulo.
+- **Scelta:** ogni opzione mostra tag, effetto e la sinergia che farebbe avanzare.
+- **Campi in `runState`:**
+
+  | Campo | Forma | Note |
+  |---|---|---|
+  | `acquiredUpgrades[]` | `{ id, floor }`, oppure `{ id: 'stitch', tag, floor }` per una Cucitura | unica fonte di verità |
+  | `activeSynergies[]` | `id` in ordine di priorità | salvato, ma ricalcolato al caricamento |
+  | `skinModifiers[]` | `{ zone, synergy }` | salvato, ma ricalcolato al caricamento |
+
+- **Compatibilità:** `SAVE_VERSION` 8, con un passo di `migrateSave` per le run in corso.
+  - Diventano moduli equivalenti: `metronome` e `plugs` → `kneeler`, `sole` → `tar`, `mag` → `drum`, `wire` → `grit`, `casing` → `shard`, `mica` → `lens`, `tape` → `valve`, `fake` → `seal`. I doppioni contano una volta.
+  - Ogni altro oggetto vecchio diventa 6 monete. L'integrità massima già guadagnata resta.
+  - Le offerte non ancora raccolte si estraggono di nuovo dal nuovo pool.
+  - Il Deposito tra una run e l'altra non cambia: *Magazziniere amico* e *Prova sottratta* si applicano ai moduli.
+- **Campi nel loop JS:**
+  - `upgradePoolByFloor`: `{ [level]: { weights: { tag: peso }, only: [id] } }`. Tabella fissa, letta quando si crea un'offerta o il banco; non si salva.
+  - `synergyResolverState`: `{ points: { tag: n }, active: [id], next: { id, have, need } | null }`. Ricalcolato solo quando cambiano moduli o poteri, poi letto da regole, HUD, skin e piedistallo; non si salva.
+
 ### Shop & Economia di Piano (Ex Agente)
 - **Generazione:** stanze shop opzionali agganciate come rami laterali agli anelli del grafo (con `P_eff` basso o schermato, così offrono una pausa tattica senza azzerare la contaminazione).
 - **Economia (drop non garantito):** i nemici sconfitti hanno una probabilità non deterministica di droppare **monete** (es. recuperi/crediti dell'Organizzazione); nessuna garanzia di drop a ogni kill, così il budget resta un *push-your-luck*.
 - **Catalogo:**
-  - **Trinket:** oggetti tattici o di risonanza con effetti passivi/attivi mirati.
-  - **Potenziamenti (costosi):** upgrade strutturali ad alto costo (es. soglie di *Resonance*, copertura o efficacia contro il dominio), pensati per scelte di fine piano o risparmio tra run/stanze.
+  - **Moduli (3 per piano):** estratti dal pool del piano, 6–9 monete. I moduli esclusivi del piano costano 9.
+  - **Cucitura (1 per piano, costosa):** 18 monete, aggiunge 1 punto a un tag di cui si possiede già un modulo. Serve a chiudere una sinergia quando il pezzo non esce.
+  - **Servizio (1 per piano):** *Fiaschetta* (+2 integrità, 4 monete) o *Lasciapassare scaduto* (Sospetto -25, 5 monete). Consumo immediato: non sono potenziamenti e non hanno tag.
 - **NPC — L'Ex Agente:** un ex membro anziano della tua stessa squadra di eliminazione gestisce il banco. È possibile scambiare due parole (battute brevi, secche e in tono dossier/brutalista):
   - Accenni ambigui sul tempo passato in servizio, sulle vecchie bonifiche e sul prezzo reale dell'immortalità (coerenti con il twist dei vertici immortali, senza spoilerarlo subito).
   - Reazioni contestuali in base a `suspicion`, `playerResonance` e `contagionLayers` (es. notando se hai trattenuto una connessione).
 - **Coerenza visiva/audio (JS/Canvas + Web Audio):** banco e NPC in pixel art coerente con la palette base (`#0A0A0C`, `#80767B`, `#C4C9CD`, `#F2F2F0`) più un solo accento d'inventario; *ducking* leggero del bus di tensione durante il dialogo e *one-shot* secchi per transazioni.
-- **Nel gioco:** un solo banco per piano; il livello dei Tre Saggi non ne ha. Le monete valgono solo per la run e si perdono alla sua fine. Ogni piano offre 3 trinket e 2 potenziamenti; catalogo, prezzi e probabilità di drop stanno in `src/55_shop.js`.
+- **Nel gioco:** un solo banco per piano; il livello dei Tre Saggi non ne ha. Le monete valgono solo per la run e si perdono alla sua fine. Prezzi e probabilità di drop stanno in `src/55_shop.js`. Il prezzo del servizio sale di 1 moneta per ogni piano già passato.
 
 ### Briefing Pre-Run (Contesto Visivo)
 - **Scopo:** dare subito contesto ai nuovi giocatori prima della prima infiltrazione tramite una sequenza a **tavole illustrate con testo sottostante** (coerente con l'impaginazione editoriale brutalista e la pixel art `480×270` / `gl.NEAREST` del gioco).

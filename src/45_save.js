@@ -3,16 +3,16 @@
 //   meditatio.run   the run in progress (sheet, wallet, and `floor`: where on the floor it stopped)
 // Adding a field? Give it a default below: older saves receive it on load, no migration needed.
 // Renaming, moving or changing a field's meaning? Raise SAVE_VERSION and add one step to MIGRATIONS. Never delete old steps.
-const SAVE_VERSION=7;
+const SAVE_VERSION=8;
 // Rewrote the briefing or the cutscenes? Raise the number: everyone sees the new version in full, once.
 const CONTENT_REV={intro:1,cs:1};
 const DEFAULT_SAVE_STATE={
  meta:{saveVersion:SAVE_VERSION,agent:431,residue:0,files:[],shop:{},tut:false,best:0,runs:0,ends:[],alertMax:0,alert:0,
   cs:[],seenIntroBriefing:false,introKnown:0,trace:{sus:0,mark:0},rev:CONTENT_REV},
  run:{saveVersion:SAVE_VERSION,seed:'',level:0,agent:431,hp:5,max:5,assist:false,al:0,introVariant:0,
-  relics:[],kit:[],acquiredPowers:[],activePowerIndex:0,sagesEncounterState:{phase:'sealed',hp:[]},preBossAttritionSnapshot:null,sus:0,spared:0,org:0,conn:0,leaf:false,shell:false,sheet:false,rime:false,dune:false,tide:false,carry:0,resCarry:0,
+  acquiredUpgrades:[],activeSynergies:[],skinModifiers:[],upgradeMiss:0,acquiredPowers:[],activePowerIndex:0,sagesEncounterState:{phase:'sealed',hp:[]},preBossAttritionSnapshot:null,sus:0,spared:0,org:0,conn:0,leaf:false,shell:false,sheet:false,rime:false,dune:false,tide:false,carry:0,resCarry:0,
   st:{time:0,kills:0,ret:0,rooms:0,res:0},wallet:{coins:0,n:0},shopState:{level:-1,stock:[],talk:[]},
-  floor:null} // acquiredPowers: [{id,ch:charges left,cd:seconds to the next one}]; floor: {level,print,currentRoom,from,clock,player:{x,y,res,ammo,reserve},thermalExposure,mounted,torchActive,enemyStates:{room:'cleared'},rooms:{room:{seen,near,rest,cov,items}}}
+  floor:null} // acquiredPowers: [{id,ch:charges left,cd:seconds to the next one}]; floor: {level,print,currentRoom,from,clock,player:{x,y,res,ammo,fuse,lung},thermalExposure,mounted,torchActive,enemyStates:{room:'cleared'},rooms:{room:{seen,near,rest,cov,items}}}
 };
 const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),clone=o=>o===undefined?o:JSON.parse(JSON.stringify(o));
 // Defaults first, saved values on top. A value of the wrong type falls back to its default; unknown keys are kept.
@@ -36,7 +36,13 @@ const MIGRATIONS={
  // v5 -> v6: the Desert comes after the Summit; one more from the Base on, again
  5:{meta:d=>{if(d.best>=2)d.best++;return d;},run:d=>d},
  // v6 -> v7: the Seabed comes after the Desert
- 6:{meta:d=>{if(d.best>=3)d.best++;return d;},run:d=>d}
+ 6:{meta:d=>{if(d.best>=3)d.best++;return d;},run:d=>d},
+ // v7 -> v8: exhibits, trinkets and upgrades give way to modules. What has an heir becomes it, the rest is paid back; counters and pedestals draw again
+ 7:{meta:d=>d,run:d=>{const heir={metronome:'kneeler',plugs:'kneeler',sole:'tar',mag:'drum',wire:'grit',casing:'shard',mica:'lens',tape:'valve',fake:'seal'},old=[d.relics,d.kit].flatMap(l=>Array.isArray(l)?l:[]);
+  d.acquiredUpgrades=[...new Set(old.map(k=>heir[k]).filter(Boolean))].map(id=>({id,floor:d.level}));
+  const back=old.filter(k=>!heir[k]).length*6;if(back){d.wallet=isObj(d.wallet)?d.wallet:{};d.wallet.coins=(+d.wallet.coins||0)+back;}
+  delete d.relics;delete d.kit;if(isObj(d.shopState)){d.shopState.level=-1;d.shopState.stock=[];}
+  if(isObj(d.floor)&&isObj(d.floor.rooms))for(const s of Object.values(d.floor.rooms))for(const q of(s&&s.items)||[])if(isObj(q))delete q.opts;return d;}}
 };
 function migrateSave(data,part='meta'){
   if(!isObj(data))throw new Error('not a save');
@@ -49,10 +55,10 @@ const CHECK={
   for(const o of SHOP)if(m.shop[o.id]!==undefined)m.shop[o.id]=clamp(F(+m.shop[o.id]||0),0,o.max);
   if(m.rev.intro<CONTENT_REV.intro)m.seenIntroBriefing=false;if(m.rev.cs<CONTENT_REV.cs)m.cs=[];for(const k in CONTENT_REV)m.rev[k]=Math.max(m.rev[k],CONTENT_REV[k]);return m;},
  run(r){if(!r.seed||!Number.isInteger(r.level)||!BIOMES[r.level]||!(r.hp>0)||!(r.max>0))throw new Error('run cannot be resumed');
-  r.relics=r.relics.filter(k=>RELICS[k]);r.kit=r.kit.filter(k=>KIT[k]); // content removed by an update
+  {const got=new Set();r.acquiredUpgrades=r.acquiredUpgrades.filter(q=>{if(!isObj(q))return false;const k=q.id==='stitch'?'stitch:'+q.tag:q.id;return(q.id==='stitch'?!!TAGS[q.tag]:!!MODS[q.id])&&!got.has(k)&&got.add(k);});} // content removed by an update
   const powers=l=>{const got=new Set();return l.filter(q=>isObj(q)&&POWERS[q.id]&&PWR[q.id]&&!got.has(q.id)&&got.add(q.id)).map(q=>{const w=PWR[q.id],ch=Number.isInteger(q.ch)?clamp(q.ch,0,w.max):w.max;return{id:q.id,ch,cd:ch<w.max?clamp(+q.cd||w.cd,0,w.cd):0};});};r.acquiredPowers=powers(r.acquiredPowers);checkSages(r,powers);
   r.activePowerIndex=clamp(F(r.activePowerIndex),0,Math.max(0,r.acquiredPowers.length-1));
-  r.shopState.stock=r.shopState.stock.filter(q=>q&&KIT[q.id]);r.wallet.coins=Math.max(0,F(r.wallet.coins));r.hp=Math.min(r.hp,r.max);return r;}};
+  r.shopState.stock=r.shopState.stock.filter(q=>q&&(MODS[q.id]||KIT[q.id]||q.id==='stitch'));r.upgradeMiss=Math.max(0,F(r.upgradeMiss));r.wallet.coins=Math.max(0,F(r.wallet.coins));r.hp=Math.min(r.hp,r.max);{const s=resolveSynergies(r);r.activeSynergies=s.active;r.skinModifiers=skinOf(s.active);}return r;}};
 let saveNote=''; // key of the line shown on the title when something could not be used
 function loadPart(part){
   const raw=Store.raw(part);if(raw===null)return part==='meta'?clone(DEFAULT_SAVE_STATE.meta):null;
@@ -70,7 +76,7 @@ function loadPart(part){
 // The seed rebuilds the floor; the save only says what changed. If an update changes how floors are built, the print
 // no longer matches and only the floor restarts: agent, relics, coins and dossiers stay.
 const floorPrint=l=>hash(JSON.stringify([l.path,Object.values(l.rooms).map(r=>[r.k,r.type,r.doors,r.gift?1:0])]));
-function captureFloor(){const f={level:run.level,print:L.print||floorPrint(L),currentRoom:L.cur,from:rm.from||null,clock:GS.clock,player:{x:pl.x,y:pl.y,res:pl.res,ammo:pl.ammo,reserve:pl.reserve},thermalExposure:pl.thermalExposure,mounted:!!GS.mounted,torchActive:!!pl.torchActive,enemyStates:{},rooms:{}};
+function captureFloor(){const f={level:run.level,print:L.print||floorPrint(L),currentRoom:L.cur,from:rm.from||null,clock:GS.clock,player:{x:pl.x,y:pl.y,res:pl.res,ammo:pl.ammo,fuse:pl.fuse,lung:pl.lung},thermalExposure:pl.thermalExposure,mounted:!!GS.mounted,torchActive:!!pl.torchActive,enemyStates:{},rooms:{}};
   for(const k in L.rooms){const r=L.rooms[k];if(!r.seen&&!r.near)continue;const o=f.rooms[k]={seen:r.seen,near:r.near};if(!r.cleared)continue;
     f.enemyStates[k]='cleared';o.rest=r.rest;o.cov=r.cov.map(c=>({c:c.c,r:c.r,v:c.v}));o.items=(r.items||[]).filter(q=>q.k!=='orb'&&!q.dead).map(q=>Object.assign({},q,{vx:0,vy:0}));}
   return f;}
@@ -78,8 +84,8 @@ function restoreFloor(f){ // true when the floor could be put back; otherwise th
   try{if(!isObj(f)||f.level!==run.level)return false;
     if(f.print!==floorPrint(L)||!L.rooms[f.currentRoom]||!Number.isFinite(f.clock)||!Object.keys(f.rooms).every(k=>L.rooms[k]))throw new Error('floor changed');
     const bad=o=>!Number.isInteger(o.c)||!Number.isInteger(o.r)||o.c<1||o.c>28||o.r<2||o.r>13||!SP.cover[run.level][o.v];
-    const todo=Object.keys(f.rooms).map(k=>{const s=f.rooms[k],done=f.enemyStates[k]==='cleared',cov=done&&Array.isArray(s.cov)&&!s.cov.some(bad)&&connected({type:L.rooms[k].type,cov:s.cov})?s.cov:null;
-      return[L.rooms[k],{seen:!!s.seen,near:!!s.near,cleared:done},cov,done?(s.items||[]).filter(q=>['relic','file','med','coin'].includes(q.k)&&Number.isFinite(q.x)&&Number.isFinite(q.y)&&(!q.opts||q.opts.every(i=>RELICS[i]))):null,s.rest];});
+    const todo=Object.keys(f.rooms).map(k=>{const s=f.rooms[k],done=f.enemyStates[k]==='cleared',cov=done&&Array.isArray(s.cov)&&!s.cov.some(bad)&&connected({type:L.rooms[k].type,cov:s.cov,ped:L.rooms[k].ped})&&!s.cov.some(o=>L.rooms[k].ped&&o.r===L.rooms[k].ped.r&&(o.c===L.rooms[k].ped.c||o.c===L.rooms[k].ped.c+1))?s.cov:null;
+      return[L.rooms[k],{seen:!!s.seen,near:!!s.near,cleared:done},cov,done?(s.items||[]).filter(q=>['relic','file','med','coin'].includes(q.k)&&Number.isFinite(q.x)&&Number.isFinite(q.y)&&(!q.opts||q.opts.every(i=>MODS[i]))).map(q=>q.k==='relic'&&L.rooms[k].ped?Object.assign(q,{x:(L.rooms[k].ped.c+1)*16,y:L.rooms[k].ped.r*16+16}):q).filter(q=>q.k!=='relic'||L.rooms[k].ped):null,s.rest];});
     for(const[r,o,cov,items,rest]of todo){Object.assign(r,o);if(cov)r.cov=cov;if(items)r.items=items;if(Number.isFinite(rest))r.rest=rest;}
     return true;
   }catch(e){console.warn('Meditatio: '+e.message+', the floor restarts');banner(T('floorNew'),P.W);return false;}}

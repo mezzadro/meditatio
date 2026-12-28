@@ -26,8 +26,8 @@ function drawHUD(B){if(!GS.banner)drawCoins();const y=RH,p=pl,K=KEYN();g.fillSty
   const ms=magSize(),hs=Math.min(9,96/run.max),low=run.hp===1,bl=F(GS.t*5)%2;hudBox(4,4,R(Math.max(run.max*hs,ms*5))+7,24,low&&bl?'#C53030':P.D4);
   for(let i=0;i<run.max;i++){const x=R(8+i*hs),on=i<run.hp;box(x,7,8,8,on?(low&&bl?'#C53030':P.W):P.K,on?null:P.D4);if(on){g.fillStyle=P.K;g.fillRect(x+2,9,1,3);g.fillRect(x+5,9,1,3);}}
   const crit=p.syncCritTimer>0,rl=p.rel>0,rn=rl?F((1-p.rel/.85)*ms):0;
-  for(let i=0;i<ms;i++){const x=8+i*5;if(rl?i<rn:i<p.ammo){g.fillStyle=rl?P.G:crit?'#D99B26':has('stamp')&&(p.shots+i)%4===3?'#C53030':P.W;g.fillRect(x,18,4,6);}else box(x,18,4,6,P.K,rl&&F(GS.t*8)%2?P.G:P.D4);}
-  if(crit){g.fillStyle='#D99B26';g.fillRect(8,25,R((ms*5-1)*p.syncCritTimer/SYNC.crit),1);}
+  for(let i=0;i<ms;i++){const x=8+i*5;if(rl?i<rn:i<p.ammo){g.fillStyle=rl?P.G:crit?'#D99B26':i===ms-1&&has('hotplate')&&p.res>=HOT?TAGS.threshold.c:P.W;g.fillRect(x,18,4,6);}else box(x,18,4,6,P.K,rl&&F(GS.t*8)%2?P.G:P.D4);}
+  if(crit){g.fillStyle='#D99B26';g.fillRect(8,25,R((ms*5-1)*p.syncCritTimer/p.critMax),1);}
   // top right: floor, pull of the nucleus (P_eff in steps of 6%), key, nearby rooms
   hudBox(368,4,43,24,P.D4);txt(run.level!==LAST?posOf(run.level)+1+'/'+MAINS:String(MAINS+1),372,7,P.S);const pn=Math.min(6,rm.zone*2+GS.phase-1),on=peff()>0;
   for(let i=0;i<6;i++){const h=2+i;g.fillStyle=i<pn?on&&i===pn-1&&bl?P.W:B.hi:P.D3;g.fillRect(390+i*3,14-h,2,h);}
@@ -41,15 +41,22 @@ function drawHUD(B){if(!GS.banner)drawCoins();const y=RH,p=pl,K=KEYN();g.fillSty
   const base=[31,64,92,0,47,55,60][run.level],m4=pw.length>2,cx=m4?8+pw.length*19:mp?64:42;if(run.level!==LAST){const st=F(GS.clock/5);txt((m4?'':T('day')+' ')+(base+F(st/4)),cx,y+6,GS.clockHold>0&&F(GS.t*6)%2?P.D4:P.W);const pr=GS.phase===1?GS.clock/PH2:GS.phase===2?(GS.clock-PH2)/(PH3-PH2):1;for(let i=0;i<10;i++){g.fillStyle=i<F(pr*10)?B.hi:P.D2;g.fillRect(cx+i*(m4?3:mp?4:5),y+20,m4?2:mp?3:4,3);}}else txt('1871',cx,y+6,P.W);
   txt('I'.repeat(rm.type==='core'?Math.max(GS.phase,GS.bp||1):GS.phase),cx+(m4?17:mp?43:54),y+(m4?6:18),B.hi);
   const X=122+Math.max(0,pw.length-4)*19,rk=resK(),RC=['#D99B26','#DD6B20','#C53030','#C53030','#C53030'];
-  const mw=pw.length>5?108:130;
+  const mw=pw.length>5?90:pw.length>4?108:130;
   txt(T('reson'),X,y+6,rk>2&&F(GS.t*8)%2?'#C53030':P.S);meter(X+60,y+5,mw,p.res/RM(),p.resFl>0?P.W:rk?RC[rk-1]:P.S,RT,RC[rk],GS.gaze?RT[0]:0);
   if(onDesert()&&p.thermalExposure>.01){g.fillStyle=p.sun?B.hi:P.G;g.fillRect(X+60,y+14,R(mw*p.thermalExposure),2);}
   txt(T('susp'),X,y+18,P.S);meter(X+60,y+17,mw,run.sus/100,'#C53030',[.4,.6,.75,1],'#C53030');
   const bx=386,bw=88;box(bx,y+4,bw,22,P.D1,P.D3);g.fillStyle=P.D3;g.fillRect(bx+bw/2,y+5,1,20);for(let i=0;i<bw-2;i++){const t=i/(bw-2),v=t<.5?t*2:2-t*2,h=R(Math.pow(v,1.4)*15);g.fillStyle=t<BR.t?(BR.t>=.5?B.hi:P.S):P.D4;g.fillRect(bx+1+i,y+22-h,1,t<BR.t?2:1);}
   const q=toPeak();g.fillStyle=Math.abs(q)<.2?P.W:P.G;g.fillRect(bx+1+R(BR.t*(bw-3)),y+5,1,20);if(Math.abs(q)<.2){g.fillStyle=P.W;g.fillRect(bx+bw/2-3,y+5,7,2);}
+  drawSynHud(X+60+mw+37,y);
   // boss: on the wall opposite the only door
   if(rm.type==='core'&&bosses.length===1&&!GS.over&&!GS.banner){const b=bosses[0],w=180,x=150,Y=rm.doors.n||GS.gaze?229:8;box(x,Y,w,7,P.K,P.G);const op=bOpen(b);g.fillStyle=op?B.hi:P.G;g.fillRect(x+2,Y+2,R((w-4)*b.hp/b.max),3);g.fillStyle=P.K;g.fillRect(x+2+R((w-4)*.36),Y+2,1,3);g.fillRect(x+2+R((w-4)*.7),Y+2,1,3);}
 }
+// active synergies as marks of their tag, and one next step: what is missing and how far it is
+function drawSynHud(x,y){const S=synergyResolverState,a=S.active,n=S.next,m=F((384-x)/7);a.slice(0,a.length>m?m-1:m).forEach((k,i)=>tagMark(SYNX[k].tag,x+i*7,y+6,accOf(k)));if(a.length>m)txt('+',x+(m-1)*7,y+5,P.S);
+  if(GS.syn&&F(GS.t*8)%2&&a.length<=m)box(x+a.indexOf(GS.syn.id)*7-1,y+5,7,7,null,P.W);
+  if(n){const t=nextTag(n);tagMark(t,x,y+19,TAGS[t].c);txt(n.have+'/'+n.need,x+8,y+18,n.need-n.have===1?P.W:P.G);}
+  // the name of a new one, low on the arena, never in the middle
+  if(GS.syn&&!GS.banner){const s=SYNX[GS.syn.id],c=accOf(s.id),t=UP('on')+' — '+L2(s)[0],w=tw(t)+22;box(240-w/2,RH-19,w,14,P.K,c);tagMark(s.tag,240-w/2+6,RH-15,c);txt(t,240-w/2+16,RH-16,P.W);}}
 function drawMap(x,y,w,h){box(x,y,w,h,P.D1,P.D4);const c=L.rooms[L.cur];if(!c)return;const ox=x+w/2-4,oy=y+h/2-2;
   for(const k in L.rooms){const r=L.rooms[k];if(!r.seen&&!r.near)continue;const X=R(ox+(r.x-c.x)*11),Y=R(oy+(r.y-c.y)*7);if(X<x+2||X>x+w-10||Y<y+2||Y>y+h-7)continue;
     const cur=r===c,col=cur?P.W:r.type==='core'?BM().hi:r.seen?P.G:P.D4;if(r.cleared||cur||r.type==='core')box(X,Y,8,5,col);else box(X,Y,8,5,P.D1,col);

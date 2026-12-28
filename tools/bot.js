@@ -5,7 +5,7 @@ window.BOT={
  set(a,v){const c=BIND[a][0];if(v&&!inp.k[c])inp.h[c]=true;inp.k[c]=v;},
  move(x,y){const m=Math.hypot(x,y)||1;x/=m;y/=m;this.set('left',x<-.38);this.set('right',x>.38);this.set('up',y<-.38);this.set('down',y>.38);},
  think(pol,choice){const t=GS.t;inp.usePad=false;
-  if(panels.length){this.move(0,0);inp.k={};const p=panels[panels.length-1];if(((this.pt=(this.pt||0)+1)%20)===0){inp.h={};if(p.shop){const it=p.shop.items,k=it.findIndex(q=>q.q&&!q.q.sold&&coins()>=q.q.price&&!(q.q.id==='flask'&&run.hp>run.max-2)&&!(q.q.id==='pass'&&run.sus<20)&&(!pol.save||KIT[q.q.id].up));p.shop.i=k<0?it.length-1:k;if(k>=0)(this.bought=this.bought||[]).push(it[k].q.id);else rm.botDone=1;inp.h.KeyE=true;return;}if(this.want===undefined&&screen==='play'&&GS.over==='wait'&&choice){const n={obey:0,steal:1,spare:2}[choice];this.nav_=(this.nav_||0);if(this.nav_<n&&!this.did){this.nav_++;inp.h.ArrowRight=true;return;}this.did=1;}inp.h.KeyE=true;}return;}
+  if(panels.length){this.move(0,0);inp.k={};const p=panels[panels.length-1];if(((this.pt=(this.pt||0)+1)%20)===0){inp.h={};if(p.shop){const it=p.shop.items,k=it.findIndex(q=>q.q&&!q.q.sold&&coins()>=q.q.price&&!(q.q.id==='flask'&&run.hp>run.max-2)&&!(q.q.id==='pass'&&run.sus<20)&&!has(q.q.id)&&(q.q.id!=='stitch'||stitchTag()));p.shop.i=k<0?it.length-1:k;if(k>=0)(this.bought=this.bought||[]).push(it[k].q.id);else rm.botDone=1;inp.h.KeyE=true;return;}if(p.mods){const v=k=>{const h=helps(k);return h?(h.done?9:h.begun?4:1)-(h.need-h.have)*.1:0;};p.mods.i=p.mods.items.reduce((b,q,i)=>v(q.k)>v(p.mods.items[b].k)?i:b,0);inp.h.KeyE=true;return;}if(this.want===undefined&&screen==='play'&&GS.over==='wait'&&choice){const n={obey:0,steal:1,spare:2}[choice];this.nav_=(this.nav_||0);if(this.nav_<n&&!this.did){this.nav_++;inp.h.ArrowRight=true;return;}this.did=1;}inp.h.KeyE=true;}return;}
   this.did=0;this.nav_=0;
   // the Gaze: look for a cover to stand behind, step off the frame when it freezes
   const GZe=GS.gaze,p=pl;let gv=null;if(GZe&&!pol.dumbGaze){if(GZe.st==='aim'){if(GZe.n>(pol.gazeReact||.2))gv=[p.x<GZe.x?-1:1,p.y<GZe.y?-.5:.5];}else if(GZe.los){let b=null,bd=pol.cover||110;for(const o of rm.cov){const x=o.c*16+8,y=o.r*16+8,a=Math.atan2(y-30,x-240),X=x+Math.cos(a)*22,Y=y+Math.sin(a)*22;if(X<22||X>458||Y<44||Y>218||solid(X,Y-3))continue;const d=dist(X,Y,p.x,p.y);if(d<bd){bd=d;b=[X,Y];}}if(b)gv=this.nav(...b);}else gv=[0,0];}
@@ -34,7 +34,7 @@ window.BOT={
     return;}
   this.set('fire',false);this.set('still',false);this.set('dash',false);
   if(GS.gaze){gv?this.move(...gv):this.move(Math.cos(t*2),Math.sin(t*2));return;}
-  const it=picks.find(q=>q.k==='relic'||q.k==='file'||(q.k==='med'&&run.hp<run.max));if(it){if(dist(it.x,it.y,p.x,p.y)<20){this.move(0,0);if(F(t*10)%3===0)this.set('use',true);else this.set('use',false);if(it.k==='med')this.move(it.x-p.x,it.y-p.y);}else this.move(...this.nav(it.x,it.y));return;}
+  const it=picks.find(q=>q.k==='relic'||q.k==='file'||(q.k==='med'&&run.hp<run.max));if(it){if(dist(it.x,it.y,p.x,p.y)<(it.k==='relic'?26:20)){this.move(0,0);if(F(t*10)%3===0)this.set('use',true);else this.set('use',false);if(it.k==='med')this.move(it.x-p.x,it.y-p.y);}else this.move(...this.nav(it.x,it.y));return;}
   if(rm.type==='shop'&&!rm.botDone){if(shopNear()){this.move(0,0);this.set('use',F(t*10)%3===0);}else this.move(...this.nav(240,140));return;}
   if(rm.type==='rest'&&rm.rest>0&&run.hp<run.max){if(dist(p.x,p.y,240,132)<14){this.move(0,0);this.set('still',p.res<95&&!GS.gazeLock);}else this.move(...this.nav(240,132));return;}
   // explore: unseen side rooms first when the policy likes them, else follow the core
@@ -47,5 +47,5 @@ window.BOT={
     if(L&&run&&screen==='play'){const k=run.level+':'+L.cur;if(k!==last){if(last)log.push([last,this.rt,+(run.st.time-t0).toFixed(1),hp0-run.hp]);last=k;this.rt=rm.type+rm.zone;t0=run.st.time;hp0=run.hp;}}
     if(o.god)run.hp=Math.max(run.hp,3);}
   if(last)log.push([last,this.rt,+(run.st.time-t0).toFixed(1),hp0-run.hp]);
-  inp.k={};inp.h={};return{seed,lvl:run.level,scr:screen,cause:GS.cause,hp:run.hp,room:rm&&rm.type+rm.zone,t:F(run.st.time),phase:GS.phase,ret:run.st.ret,kills:run.st.kills,rooms:run.st.rooms,res:run.st.res,sus:F(run.sus),relics:run.relics.length,coins:coins(),got:(run.kit||[]).join(),log};}
+  inp.k={};inp.h={};return{seed,lvl:run.level,scr:screen,cause:GS.cause,hp:run.hp,room:rm&&rm.type+rm.zone,t:F(run.st.time),phase:GS.phase,ret:run.st.ret,kills:run.st.kills,rooms:run.st.rooms,res:run.st.res,sus:F(run.sus),relics:run.acquiredUpgrades.length,coins:coins(),got:run.activeSynergies.join(),log};}
 };
