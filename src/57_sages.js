@@ -9,7 +9,7 @@ humanSet('adept',{leg:P.D2,coat:P.S,hi:P.W,seam:P.G,shirt:P.W,hand:P.W,hood:P.S,
 humanSet('bender',{leg:P.K,coat:P.D3,hi:'#8C7A58',seam:P.K,shirt:'#E2C799',hand:'#E2C799',hood:P.D2,hoodHi:P.D4,mask:'#E2C799',maskS:'#8C7A58',eye:P.K,long:1});
 humanSet('reader',{leg:P.K,coat:P.D1,hi:P.D4,seam:P.K,shirt:P.D2,hand:P.S,hood:P.D1,hoodHi:P.D4,mask:P.W,maskS:P.S,eye:'#C53030',long:1});
 function encounterVault(rm,al){const r=RNG(rm.seed+'encV'),n=r.chance(.35)?3:2,out=[];
-  for(let w=0;w<n;w++){const e=r.shuffle(ELITE.types.slice()).slice(0,w?ELITE.max:1),list=e.slice();let k=(12-e.length*3+w)*(1+.14*(al||0)),eye=0;
+  for(let w=0;w<n;w++){const e=r.shuffle(ELITE.types.slice()).slice(0,w?ELITE.max:1),list=e.slice();let k=(12+(MAINS-3)*6-e.length*3+w)*(1+.14*(al||0)),eye=0;
     while(k>=2){if(k>=3&&eye<2&&r.chance(.4)){list.push('eye');eye++;k-=3;}else{list.push('guard');k-=2;}}out.push(list);}
   return out;}
 function meetElite(list){const t=list.find(q=>ELITE[q]&&ED[q]&&!GS.met[q]);if(!t)return;GS.met[t]=1;const q=T('elite')[t];banner(q[0],P.W,q[1]);}
@@ -45,7 +45,7 @@ function drawElite(e,B,hot){const x=R(e.x),y=R(e.y),a=Math.atan2(pl.y-e.y,pl.x-e
 // ---- The Three Sages ----------------------------------------------------------------------
 // Their own resonance is spent. They sit, one presides, and orders do the work. Nothing here gets faster as they fall,
 // no strike takes more than one point: the fight is as hard as the state you arrive in.
-const SAGES={hp:72,seal:3,turn:2,open:.55,cut:.4,escort:1};
+const SAGES={hp:72+18*(MAINS-3),seal:3,turn:2,open:.55,cut:.4,escort:1};
 const SAGE_PHASES=['sealed','protocol','open','done'];
 const SG={t:0,k:0};
 const sagesOn=()=>!!run&&run.level===3&&!!rm&&rm.type==='core'&&bosses.length===3&&run.sagesEncounterState.phase!=='done'&&!GS.over;
@@ -55,7 +55,7 @@ function readAttrition(){return{hp:run.hp,ammo:pl.ammo,resonance:pl.res,suspicio
 function applyAttrition(q){run.hp=clamp(q.hp,1,run.max);pl.ammo=clamp(q.ammo,0,magSize());pl.res=clamp(q.resonance,0,RM()*.95);run.sus=clamp(q.suspicion,0,100);run.acquiredPowers=clone(q.powers);}
 function checkSages(r,powers){const s=r.sagesEncounterState,q=r.preBossAttritionSnapshot;if(!SAGE_PHASES.includes(s.phase))s.phase='sealed';s.hp=s.hp.filter(Number.isFinite).slice(0,3);
   const ok=isObj(q)&&['hp','ammo','resonance','suspicion'].every(k=>Number.isFinite(q[k]))&&q.hp>0&&Array.isArray(q.powers);r.preBossAttritionSnapshot=ok?q:null;if(ok)q.powers=powers(q.powers);}
-function setupSages(){const S=run.sagesEncounterState,q=(1-.17*run.spared)*(1+.1*(run.al||0)),h=SAGES.hp*q,done=S.phase==='done';
+function setupSages(){const S=run.sagesEncounterState,q=(1-.51*Math.min(1,run.spared/MAINS))*(1+.1*(run.al||0)),h=SAGES.hp*q,done=S.phase==='done';
   bosses=[0,1,2].map(i=>({id:'founders',i,x:[240,150,330][i],y:[92,166,166][i],hp:h,max:h,off:[0,1/3,2/3][i],r:14,ch:16,fl:0,n:0,dead:done}));
   if(done)return;
   if(run.preBossAttritionSnapshot)applyAttrition(run.preBossAttritionSnapshot);else run.preBossAttritionSnapshot=readAttrition();
@@ -76,7 +76,7 @@ function updateSages(dt,alive){const p=pl,S=run.sagesEncounterState;SG.t+=dt;S.h
 function sageAura(b,peak){const p=pl;if(!bOpen(b)){let n=bul.filter(q=>q.h===b).length;for(const q of bul)if(q.o==='p'&&!q.h&&dist(q.x,q.y,b.x,b.y-14)<38){if(n++<12){q.h=b;q.o='x';AU.play('freeze');}else q.dead=true;}}
   if(peak)for(const q of bul)if(q.h===b){const a=Math.atan2(p.y-9-q.y,p.x-q.x);q.h=null;q.o='e';q.vx=Math.cos(a)*165;q.vy=Math.sin(a)*165;q.d=1;q.k='slug';q.r=3;q.t=0;}}
 // Direction: the institution is symmetrical and still; the powers you carry bring in pieces of other places, briefly and off the axis.
-const fragments=()=>run.acquiredPowers.map(q=>['roots','kinetic','protocol'].indexOf(q.id)).filter(i=>i>=0);
+const fragments=()=>run.acquiredPowers.map(q=>['roots','kinetic','protocol','','frost'].indexOf(q.id)).filter(i=>i>=0);
 function drawSages(B){const on=sagesOn();if(!on)return;const S=run.sagesEncounterState,seal=S.phase==='sealed';
   for(const k of fragments()){const r=RNG(run.seed+'frag'+k+':'+GS.bar),t=(BR.t-r()*.7);if(t<0||t>.26)continue;const x=r()<.5?r.int(24,150):r.int(300,420),y=r.int(48,176),C=BIOMES[k];
     for(let i=0;i<4;i++){const w=r.int(8,34),h=r.int(3,13),X=x+r.int(-14,20),Y=y+i*9;dRect(X,Y,w,h,i%2?C.hi:C.lo,i%2?4:10);}} // under everything that moves

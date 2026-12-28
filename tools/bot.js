@@ -15,7 +15,8 @@ window.BOT={
   if(GS.fight){
     let mx=0,my=0;if(e){const dx=p.x-e.x,dy=p.y-e.y,d=bd||1,w=bosses.length?95:105;const s=this.sp||(this.sp=1);if(rnd()<.006)this.sp*=-1;mx=(d<w?dx/d:-dx/d*.5)-dy/d*.8*s;my=(d<w?dy/d:-dy/d*.5)+dx/d*.8*s;}
     if(e&&ents.includes(e)&&!e.fly&&bd>30&&!los(p.x,p.y-3,e.x,e.y-3)){const v=this.nav(e.x,e.y),m=Math.hypot(...v)||1;mx=v[0]/m*1.3;my=v[1]/m*1.3;}let near=0;for(const b of bul)if(b.o==='e'&&!b.h){const d=dist(b.x,b.y,p.x,p.y-9);if(d<(pol.see||50)){const tt=((p.x-b.x)*b.vx+(p.y-9-b.y)*b.vy)>0;if(tt){near++;if(pol.blind&&((b.vx*977|0)%10+10)%10<pol.blind)continue;const k=(50-d)/50*2.2,s=Math.sign((p.x-b.x)*b.vy-(p.y-9-b.y)*b.vx)||1;const v=Math.hypot(b.vx,b.vy)||1;mx+=b.vy/v*k*s;my+=-b.vx/v*k*s;}}}
-    let inH=false;for(const h of hz)if((h.sh==='c'||h.sh==='r')&&!h.done){const cx=h.sh==='c'?h.x:h.x+h.w/2,cy=h.sh==='c'?h.y:h.y+h.h/2;if(inHz(h,p.x,p.y)||Math.hypot(p.x-cx,p.y-cy)<(h.r||30)+5){inH=true;mx+=(p.x-cx||1)/8;my+=(p.y-cy||1)/8;}}
+    let inH=false;for(const h of hz)if((h.sh==='c'||h.sh==='r')&&!h.done&&h.k!=='snow'){const cx=h.sh==='c'?h.x:h.x+h.w/2,cy=h.sh==='c'?h.y:h.y+h.h/2;if(inHz(h,p.x,p.y)||Math.hypot(p.x-cx,p.y-cy)<(h.r||30)+5){inH=true;mx+=(p.x-cx||1)/8;my+=(p.y-cy||1)/8;}}
+    {const sn=hz.filter(h=>h.k==='snow'&&!h.done&&h.t>.45);if(sn.length){const l=[0,1,2,3].find(i=>!sn.some(h=>(h.y-32)/48===i)),y=56+l*48;if(Math.abs(p.y-y)>12){const v=this.nav(p.x,y),m=Math.hypot(...v)||1;mx=mx*.4+v[0]/m*2;my=v[1]/m*2.5;}else my*=.3;}} // walks to the lane left clear
     if(p.x<50)mx+=1.2;if(p.x>430)mx-=1.2;if(p.y<62)my+=1.2;if(p.y>206)my-=1.2;
     if(GS.tut)near=bul.some(b=>b.o==='e'&&dist(b.x,b.y,p.x,p.y-9)<44)?3:0;
     if(pol.wobble&&rnd()<pol.wobble){mx=-mx;}

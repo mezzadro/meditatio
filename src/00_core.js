@@ -9,7 +9,10 @@ const BIOMES=[
   {id:'forest',lo:'#3D5A45',hi:'#D99B26',lo2:'#24332A',fl:'#333337',fl2:'#3B3B3E',boss:'hermit'},
   {id:'base',  lo:'#2F855A',hi:'#DD6B20',lo2:'#1B3D2E',fl:'#36383C',fl2:'#3F4145',boss:'soldier'},
   {id:'office',lo:'#2B6CB0',hi:'#C53030',lo2:'#1B3654',fl:'#3C3D44',fl2:'#46474F',boss:'manager'},
-  {id:'vault', lo:'#8C7A58',hi:'#E2C799',lo2:'#3B342A',fl:'#1E1D21',fl2:'#26242A',boss:'founders'}];
+  {id:'vault', lo:'#8C7A58',hi:'#E2C799',lo2:'#3B342A',fl:'#1E1D21',fl2:'#26242A',boss:'founders'},
+  {id:'summit',lo:'#5B7C99',hi:'#BFE3F0',lo2:'#33475A',fl:'#3A3F46',fl2:'#454B53',boss:'climber'}];
+// `run.level` is a floor's identity and never changes meaning; ORDER is the road through them. A new floor gets the next id and a place here.
+const ORDER=[0,4,1,2,3],LAST=3,MAINS=ORDER.length-1,posOf=l=>ORDER.indexOf(l);
 
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, dist=(ax,ay,bx,by)=>Math.hypot(ax-bx,ay-by);
 const R=Math.round, F=Math.floor, TAU=Math.PI*2;
@@ -77,9 +80,9 @@ const Store={get(k,d){try{const v=localStorage.getItem('meditatio.'+k);return v?
   set(k,v){try{localStorage.setItem('meditatio.'+k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem('meditatio.'+k);}catch(e){}},
   raw(k){try{return localStorage.getItem('meditatio.'+k);}catch(e){return null;}},backup(k,raw){try{localStorage.setItem('meditatio.backup.'+k,raw);return true;}catch(e){return false;}}};
 // ---- Settings: their own key, outside progress and runs. Old `opt` preferences are carried over once and left in place.
-const ACTS=['up','down','left','right','dash','fire','still','use','reload','power','cycle','slot1','slot2','slot3','map','pause','mute'];
+const ACTS=['up','down','left','right','dash','fire','still','use','reload','power','cycle','slot1','slot2','slot3','slot4','map','pause','mute'];
 const DEFAULT_KEYS={up:['KeyW','ArrowUp'],down:['KeyS','ArrowDown'],left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],dash:['ShiftLeft','KeyK'],fire:['Mouse0','KeyJ'],still:['Space','Mouse2'],use:['KeyE','Enter'],
-  reload:['KeyR',''],power:['KeyQ','KeyF'],cycle:['KeyC',''],slot1:['Digit1',''],slot2:['Digit2',''],slot3:['Digit3',''],map:['Tab','KeyM'],pause:['KeyP',''],mute:['KeyN','']};
+  reload:['KeyR',''],power:['KeyQ','KeyF'],cycle:['KeyC',''],slot1:['Digit1',''],slot2:['Digit2',''],slot3:['Digit3',''],slot4:['Digit4',''],map:['Tab','KeyM'],pause:['KeyP',''],mute:['KeyN','']};
 const DEFAULT_SETTINGS={settingsVersion:1,scale:'auto',scan:false,corrupt:true,flash:true,shake:100,master:10,sfx:8,amb:6,breath:8,mute:false,assist:false,lang:(navigator.language||'en').toLowerCase().startsWith('it')?'it':'en'};
 function loadSettings(){const o=Object.assign({},DEFAULT_SETTINGS),K={};let s=Store.get('settingsState',null);
   if(!s||typeof s!=='object'){const q=Store.get('opt',null);s={};if(q&&typeof q==='object'){for(const k of['corrupt','flash','assist','lang','sfx'])s[k]=q[k];s.amb=q.music;s.shake=q.shake===false?0:100;s.scale=q.fill?'fit':'auto';if(q.music===0&&q.sfx===0){s.mute=true;s.amb=q._m;s.sfx=q._s;}}}

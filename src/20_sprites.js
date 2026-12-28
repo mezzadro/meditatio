@@ -202,7 +202,8 @@ function bakeRoom(rm,bi,phase){
   }else if(bi===2){
     for(let j=2;j<14;j++)for(let i=1;i<29;i++){if((i+j)&1)q(i*16,j*16,16,16,B.fl2);if(!flat&&r()<.05)q(i*16+2,j*16+2,12,12,B.fl2);}
     if(!flat){q(16,112,448,1,B.lo);q(16,143,448,1,B.lo);for(let i=0;i<8;i++){const X=r.int(20,440),Y=r.int(40,210);q(X,Y,6,8,P.S);q(X+1,Y+2,4,1,P.G);q(X+1,Y+4,3,1,P.G);}}
-  }else{
+  }else if(bi===4)summitFloor(rm,q,r,flat);
+  else{
     for(let k=0;k<6;k++){const X=16+k*36,Y=32+k*16;q(X,Y,448-k*72,1,B.lo2);q(X,223-k*16,448-k*72,1,B.lo2);q(X,Y,1,192-k*32,B.lo2);q(463-k*36,Y,1,192-k*32,B.lo2);}
     for(let j=2;j<14;j++)for(let i=1;i<29;i++)if((i*j)%7===0)q(i*16+7,j*16+7,2,2,B.lo2);
   }
@@ -214,15 +215,16 @@ function bakeRoom(rm,bi,phase){
     const lv=clamp(t,0,1)*maxA*16,b=BAYER[(y&3)*4+(X&3)];if(b<lv){const p=(y*W+X)*4,k=b<lv*.62?cl:dk;d[p]=k[0];d[p+1]=k[1];d[p+2]=k[2];}
     if(z===3&&bi===0){const e=Math.hypot(X-240,y-128),k=e>94&&e<95.5?ring:e>95.5&&b<8?dk:null;if(k){const p=(y*W+X)*4;d[p]=k[0];d[p+1]=k[1];d[p+2]=k[2];}}
     if(z===3&&bi===1){const e=Math.hypot(X-240,y-132);if([36,60,84].some(r=>Math.abs(e-r)<.6)&&(X+y)%2||e<88&&(X===240&&y%4===0||y===132&&X%4===0)){const p=(y*W+X)*4;d[p]=cl[0];d[p+1]=cl[1];d[p+2]=cl[2];}}} // the clearing is a perfect circle
-  x.putImageData(im,0,0);
+  x.putImageData(im,0,0);if(bi===4)paintIce(rm,q);
   // walls
-  const cap=bi===3?P.K:P.D1,face=[ '#2B2A2C','#4A4C50','#5A5C66','#17161A'][bi],face2=['#3A3533','#3C3E42','#4C4E58',B.lo2][bi];
+  const cap=bi===3?P.K:P.D1,face=[ '#2B2A2C','#4A4C50','#5A5C66','#17161A','#2A2E35'][bi],face2=['#3A3533','#3C3E42','#4C4E58',B.lo2,'#3A414B'][bi];
   q(0,0,W,32,face);
   if(bi===0){for(let i=0;i<W;i+=r.int(7,13)){const w=r.int(5,9);q(i,4,w,28,'#4A4244');q(i,4,2,28,'#6A5F5A');q(i+w-1,4,1,28,P.K);}
     for(let i=0;i<W;i+=5){const h=r.int(7,15);q(i,0,7,h,B.lo2);if(r()<.5)q(i,h-4,4,3,B.lo);}
     for(let i=0;i<6;i++){const X=r.int(1,28)*16;q(X,6,20,26,P.D4);q(X,6,20,2,P.G);q(X+4,14,12,1,P.D2);}}
   else if(bi===1){for(let i=0;i<W;i+=48){q(i,6,1,26,P.D2);q(i+1,6,1,26,P.G);q(i+8,12,2,2,P.D2);q(i+38,12,2,2,P.D2);}q(0,20,W,2,B.lo);for(let i=0;i<3;i++){const X=r.int(2,26)*16;q(X,9,24,8,P.K);for(let k=0;k<4;k++)q(X+2+k*6,10,2,6,P.G);}}
   else if(bi===2){for(let i=0;i<W;i+=32){q(i,8,30,16,P.D2);q(i+1,9,28,14,B.lo2);if(r()<.35)q(i+3,11,10,3,B.lo);if(r()<.2)q(i+18,16,6,4,P.S);}q(0,26,W,1,P.G);}
+  else if(bi===4)summitWall(q,r);
   else{for(let i=0;i<W;i+=24){q(i,4,3,28,B.lo);q(i,4,1,28,B.hi);}q(0,4,W,1,B.hi);}
   if(flat&&bi!==3){for(let y=4;y<32;y++)for(let X=0;X<W;X++)if(BAYER[(y&3)*4+(X&3)]<6){x.fillStyle=P.K;x.fillRect(X,y,1,1);}}
   q(0,0,W,4,cap);q(0,4,W,1,P.D4);q(0,31,W,1,P.K);

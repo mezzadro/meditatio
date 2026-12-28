@@ -35,7 +35,8 @@ const SAY=[
  ['spared',()=>run.spared>0,'Qualcuno respira ancora, là sotto. Non è una critica.','Someone is still breathing back there. That is not a criticism.'],
  ['l0',()=>run.level===0,'Stessa squadra, altro secolo. Guarda pure. Non toccare.','Same squad, another age. Look all you like. Do not touch.'],
  ['l1',()=>run.level===1,'Questa base l’ho bonificata io. Due volte. La seconda non c’era nessuno.','I cleared this base myself. Twice. The second time it was empty.'],
- ['l2',()=>run.level===2,'Al quarantesimo piano firmano gli ordini. Mai visto nessuno salire a vedere chi.','The orders are signed on the fortieth floor. Never saw anyone go up to check by whom.']];
+ ['l2',()=>run.level===2,'Al quarantesimo piano firmano gli ordini. Mai visto nessuno salire a vedere chi.','The orders are signed on the fortieth floor. Never saw anyone go up to check by whom.'],
+ ['l4',()=>run.level===4,'Lassù l’aria è poca e la usa quasi tutta lui. Muoviti prima che geli.','Thin air up there, and most of it is already being used. Move before it freezes.']];
 const WORDS=[
  ['w1','Trentuno anni di servizio. Sul tesserino ne risultano nove.','Thirty-one years of service. My badge says nine.'],
  ['w2','Il cappotto era mio. Anche i rammendi.','That coat was mine. So was the mending.'],
@@ -50,11 +51,11 @@ const RM=()=>hk('thresh')?130:100;
 const coins=()=>run&&run.wallet?run.wallet.coins:0;
 function shopInit(){run.wallet=run.wallet||{coins:0,n:0};run.kit=run.kit||[];run.shopState=run.shopState||{level:-1,stock:[],talk:[]};pl.reserve=true;} // also mends saves made before the shop
 const coinChance=type=>Math.min(.6,.13+.13*ED[type].res)*(hk('hole')?1.5:1);
-function dropCoins(e){if(run.level>2||rm.type==='core'||e.tut||!run.wallet)return;const r=RNG(run.seed+'coin'+run.level+'|'+run.wallet.n++);if(r()>=coinChance(e.type))return;
+function dropCoins(e){if(run.level===LAST||rm.type==='core'||e.tut||!run.wallet)return;const r=RNG(run.seed+'coin'+run.level+'|'+run.wallet.n++);if(r()>=coinChance(e.type))return;
   for(let n=1+(r()<.25?1:0)+(e.type==='exec'?1:0);n--;)picks.push({k:'coin',x:e.x+rnd(-6,6),y:e.y+rnd(-3,3),vx:rnd(-50,50),vy:rnd(-40,40),t:0});}
 function shopStock(){const s=run.shopState;if(s.level===run.level)return s.stock;const r=RNG(run.seed+'shop'+run.level),free=k=>!run.kit.includes(k),ks=Object.keys(KIT);
   const tr=r.shuffle(ks.filter(k=>!KIT[k].up&&free(k))).slice(0,3),up=r.shuffle(ks.filter(k=>KIT[k].up&&free(k))).slice(0,2);
-  s.level=run.level;return s.stock=tr.concat(up).map(id=>({id,price:KIT[id].price+(KIT[id].use?run.level:0),sold:false}));}
+  s.level=run.level;return s.stock=tr.concat(up).map(id=>({id,price:KIT[id].price+(KIT[id].use?posOf(run.level):0),sold:false}));}
 function shopBuy(q){const o=KIT[q.id];if(q.sold)return null;if(coins()<q.price){AU.play('empty');return ST('poor');}
   if(q.id==='flask'&&run.hp>=run.max){AU.play('empty');return ST('full');}if(q.id==='pass'&&run.sus<=0){AU.play('empty');return ST('clean');}
   run.wallet.coins-=q.price;q.sold=true;AU.play('sold');
@@ -88,7 +89,7 @@ const SHX=[-56,-38,-20,22,42]; // trinkets to the left of him, upgrades to the r
 function shopFloor(){dDisc(240,124,96,P.S,1.6,58);dDisc(240,122,64,COIN,1.4,38);dS(SP.rack,150,112);dS(SP.rack,330,112);}
 function shopList(list){const f=F(GS.t*1.1)%5===0&&GS.t*1.1%1<.12?1:0;list.push([110,()=>{shadow(240,111,10);dS(SP.exag[f],240,113);}]);
   list.push([128,()=>{dS(SP.counter,240,130);shopStock().forEach((q,i)=>{const x=240+SHX[i];if(q.sold){g.fillStyle=P.D4;g.fillRect(x-5,108,10,1);}else{dS(RI[q.id],x,113);if(coins()>=q.price){g.fillStyle=COIN;g.fillRect(x-1,115,2,1);}}});}]);}
-function drawCoins(){if(run.level>2||!run.wallet||(!coins()&&rm.type!=='shop'))return;const s=String(coins()),w=tw(s)+16;box(365-w,4,w,13,P.K,P.D4);dC(SP.coin[0],373-w,10.5);txt(s,361,7,COIN,2);}
+function drawCoins(){if(run.level===LAST||!run.wallet||(!coins()&&rm.type!=='shop'))return;const s=String(coins()),w=tw(s)+16;box(365-w,4,w,13,P.K,P.D4);dC(SP.coin[0],373-w,10.5);txt(s,361,7,COIN,2);}
 const shopNear=()=>rm.type==='shop'&&Math.abs(pl.x-240)<74&&pl.y>126&&pl.y<158;
 function openShop(){const stock=shopStock();let line=shopLine(true),key='sh'+UT;const say=s=>{if(s){line=s;key='sh'+UT;}};AU.hold(true);
   const close=()=>{AU.hold(false);pop();};

@@ -10,7 +10,7 @@ const MI={ // 11x11 room icons, one silhouette each
  thr:['..#######..','.#.......#.','#..#####..#','#.#.....#.#','#.#..#..#.#','#.#.###.#.#','#.#..#..#.#','#.#..#..#.#','#.#..#..#.#','#.#.....#.#','###.....###'],
  core:['....###....','....###....','....###....','.....#.....','..#######..','.##.###.##.','.#..###..#.','.##.###.##.','..#######..','###########','####...####']};
 function icon(k,x,y,c){g.fillStyle=c;MI[k].forEach((s,j)=>{for(let i=0;i<11;i++)if(s[i]==='#')g.fillRect(x+i,y+j,1,1);});}
-const roomKind=r=>r.type==='core'?(run.level<3&&r.k===L.cur&&GS.over?'altar':'core'):r.type==='fight'&&r.k===L.path[L.path.length-2]?'thr':r.type;
+const roomKind=r=>r.type==='core'?(run.level!==LAST&&r.k===L.cur&&GS.over?'altar':'core'):r.type==='fight'&&r.k===L.path[L.path.length-2]?'thr':r.type;
 const roomLoot=r=>r.type==='shop'||r.rest>0||!r.cleared&&['relic','archive','rest'].includes(r.type)||(r.items||[]).some(i=>i.k!=='orb'&&i.k!=='coin');
 const kindCol=k=>({relic:'#D99B26',archive:'#C53030',shop:COIN,altar:BM().hi,core:BM().hi,thr:BM().hi}[k]||P.S);
 
@@ -29,7 +29,7 @@ function drawHUD(B){if(!GS.banner)drawCoins();const y=RH,p=pl,K=KEYN();g.fillSty
   for(let i=0;i<ms;i++){const x=8+i*5;if(rl?i<rn:i<p.ammo){g.fillStyle=rl?P.G:crit?'#D99B26':has('stamp')&&(p.shots+i)%4===3?'#C53030':P.W;g.fillRect(x,18,4,6);}else box(x,18,4,6,P.K,rl&&F(GS.t*8)%2?P.G:P.D4);}
   if(crit){g.fillStyle='#D99B26';g.fillRect(8,25,R((ms*5-1)*p.syncCritTimer/SYNC.crit),1);}
   // top right: floor, pull of the nucleus (P_eff in steps of 6%), key, nearby rooms
-  hudBox(368,4,43,24,P.D4);txt(run.level<3?run.level+1+'/3':'4',372,7,P.S);const pn=Math.min(6,rm.zone*2+GS.phase-1),on=peff()>0;
+  hudBox(368,4,43,24,P.D4);txt(run.level!==LAST?posOf(run.level)+1+'/'+MAINS:String(MAINS+1),372,7,P.S);const pn=Math.min(6,rm.zone*2+GS.phase-1),on=peff()>0;
   for(let i=0;i<6;i++){const h=2+i;g.fillStyle=i<pn?on&&i===pn-1&&bl?P.W:B.hi:P.D3;g.fillRect(390+i*3,14-h,2,h);}
   const km=K.map.slice(0,5),kw=tw(km)+6;box(371,16,kw,10,P.D1,P.G);txt(km,374,17,P.W);
   drawMap(410,4,66,24);
@@ -38,8 +38,8 @@ function drawHUD(B){if(!GS.banner)drawCoins();const y=RH,p=pl,K=KEYN();g.fillSty
   const pw=run.acquiredPowers;pw.forEach((s,i)=>{const x=5+i*19,on=i===run.activePowerIndex,w=PWR[s.id];if(on&&pw.length>1)box(x-1,y+2,19,19,null,P.W);g.drawImage(RI[s.id],x,y+3);if(s.ch<1)dRect(x,y+3,17,Math.ceil(17*s.cd/w.cd),P.K,12);
     for(let k=0;k<w.max;k++){g.fillStyle=k<s.ch?P.W:P.D4;g.fillRect(x+(w.max>1?2:5)+k*7,y+23,w.max>1?6:7,2);}if(pw.length>1){box(x+10,y+13,8,9,P.K);txt(i+1,x+12,y+14,on?P.W:P.G);}});
   if(pw.length===1)txt(K.power.slice(0,3),24,y+12,P.W);const mp=pw.length>1;
-  const base=[31,64,92,0][run.level],cx=mp?64:42;if(run.level<3){const st=F(GS.clock/5);txt(T('day')+' '+(base+F(st/4)),cx,y+6,GS.clockHold>0&&F(GS.t*6)%2?P.D4:P.W);const pr=GS.phase===1?GS.clock/PH2:GS.phase===2?(GS.clock-PH2)/(PH3-PH2):1;for(let i=0;i<10;i++){g.fillStyle=i<F(pr*10)?B.hi:P.D2;g.fillRect(cx+i*(mp?4:5),y+20,mp?3:4,3);}}else txt('1871',cx,y+6,P.W);
-  txt('I'.repeat(rm.type==='core'?Math.max(GS.phase,GS.bp||1):GS.phase),cx+(mp?43:54),y+18,B.hi);
+  const base=[31,64,92,0,47][run.level],m4=pw.length>2,cx=m4?8+pw.length*19:mp?64:42;if(run.level!==LAST){const st=F(GS.clock/5);txt((m4?'':T('day')+' ')+(base+F(st/4)),cx,y+6,GS.clockHold>0&&F(GS.t*6)%2?P.D4:P.W);const pr=GS.phase===1?GS.clock/PH2:GS.phase===2?(GS.clock-PH2)/(PH3-PH2):1;for(let i=0;i<10;i++){g.fillStyle=i<F(pr*10)?B.hi:P.D2;g.fillRect(cx+i*(m4?3:mp?4:5),y+20,m4?2:mp?3:4,3);}}else txt('1871',cx,y+6,P.W);
+  txt('I'.repeat(rm.type==='core'?Math.max(GS.phase,GS.bp||1):GS.phase),cx+(m4?17:mp?43:54),y+(m4?6:18),B.hi);
   const X=122,rk=resK(),RC=['#D99B26','#DD6B20','#C53030','#C53030','#C53030'];
   txt(T('reson'),X,y+6,rk>2&&F(GS.t*8)%2?'#C53030':P.S);meter(X+60,y+5,130,p.res/RM(),p.resFl>0?P.W:rk?RC[rk-1]:P.S,RT,RC[rk],GS.gaze?RT[0]:0);
   txt(T('susp'),X,y+18,P.S);meter(X+60,y+17,130,run.sus/100,'#C53030',[.4,.6,.75,1],'#C53030');
@@ -70,7 +70,7 @@ function arrow(d,x,y,c){g.fillStyle=c;const V=DIRS[d];for(let i=0;i<4;i++)for(le
 function mapPanel(){const pos=mapLayout(L),close=()=>{pop();AU.muffle(false);AU.play('ui');};let t=0;
   return{map:true,update(){t+=STEP;if(inp.hit('map')||inp.hit('pause')||inp.hit('back'))close();},draw(){
     const B=BM(),N=T('mk'),c=L.rooms[L.cur],known=r=>r.seen||r.near,bl=F(t*3)%2===0;
-    dRect(0,0,W,H,P.K,10);dRect(16,8,280,254,P.K,12);box(294,8,170,254,P.K);box(16,8,448,254,null,P.S);g.fillStyle=P.S;g.fillRect(16,8,448,14);txt(T('t_map')+(run.level<3?' '+(run.level+1)+'/3':''),22,12,P.K);txt('['+KEYN().map+'] '+T('mapX'),458,12,P.K,2);
+    dRect(0,0,W,H,P.K,10);dRect(16,8,280,254,P.K,12);box(294,8,170,254,P.K);box(16,8,448,254,null,P.S);g.fillStyle=P.S;g.fillRect(16,8,448,14);txt(T('t_map')+(run.level!==LAST?' '+(posOf(run.level)+1)+'/'+MAINS:''),22,12,P.K);txt('['+KEYN().map+'] '+T('mapX'),458,12,P.K,2);
     for(const z of run.level===3?[2]:[0,1,2]){const q=ringR(z);dDisc(MCX,MCY,q[0],B.lo2,[2,4,7][z],q[1]);pxRing(MCX,MCY,q[0],P.D4,z===2?2:4,q[1]);}
     // links: the way to the nucleus in the accent colour, still unknown stretches dotted
     for(const k in L.rooms){const r=L.rooms[k];for(const d in r.doors){const o=L.rooms[r.doors[d]],main=L.path.includes(k);if(r.toCore!==d)continue;

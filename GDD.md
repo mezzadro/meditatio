@@ -42,10 +42,10 @@
   - *Bilanciamento:* un uso isolato di Sincronizzazione o Contagio si riassorbe; usarli insieme o di seguito porta allo Sguardo.
   - *Nel gioco:* valori in `resonanceGainSources` e `resonanceDecayRate`, `src/50_game.js`.
     - *Fonti:* Sincronizzazione +15/30/45, potere +25 o +30, serie di uccisioni entro 2,5 s da +1,5 a +6 l'una, immobilità 15 al secondo, nubi di spore 22 al secondo.
-    - *Contagio:* assorbire una connessione porta +30 nel piano successivo e, per il resto della partita, la barra non scende più sotto 8 per ogni connessione assorbita.
+    - *Contagio:* assorbire una connessione porta +30 nel piano successivo e, per il resto della partita, la barra non scende più sotto 8 per ogni connessione assorbita, fino a 32: oltre, lo Sguardo non potrebbe più chiudersi.
     - *`P_eff`:* negli scontri fuori dalla periferia la barra sale di 3 al secondo fino a un livello che dipende da vicinanza al nucleo e fase, al massimo il 35%. Da sola questa fonte non chiama mai lo Sguardo.
     - *Decadimento:* 1,5 s di pausa, poi 4 al secondo in scontro e 14 a stanza ripulita. Durante lo Sguardo il calo passivo si ferma: valgono solo le azioni elencate sotto *Lo Sguardo*.
-    - *Poteri:* i poteri presi dai Meditanti convivono in `acquiredPowers[]`; `activePowerIndex` indica quello in mano. Ognuno ha cariche e ricarica proprie: Radici 2 cariche, 5 s l'una; Spinta 1, 6 s; Protocollo 1, 9 s. Il costo in risonanza non cambia. `Q` usa quello in mano, rotella o `C` lo cambiano, `1` `2` `3` usano direttamente il primo, il secondo o il terzo. Valori in `PWR`, `src/50_game.js`.
+    - *Poteri:* i poteri presi dai Meditanti convivono in `acquiredPowers[]`; `activePowerIndex` indica quello in mano. Ognuno ha cariche e ricarica proprie: Radici 2 cariche, 5 s l'una; Spinta 1, 6 s; Protocollo 1, 9 s; Gelo 1, 7 s. Il costo in risonanza non cambia. `Q` usa quello in mano, rotella o `C` lo cambiano, `1` `2` `3` `4` usano direttamente quello in quella posizione. Valori in `PWR`, `src/50_game.js`.
     - *Lo Sguardo:* si apre a 100 e resta almeno 6 s. Si chiude solo sotto 40, e aspettare allo scoperto non abbassa la barra.
       - *Aggancio:* finché la linea tra occhio e agente è libera, l'aggancio si completa in 1,15 s. La cornice precede chi corre dritto di 0,42 s.
       - *Colpo:* ad aggancio completo la cornice si ferma per 0,42 s, poi colpisce: 1 danno a chi è dentro, nemici compresi.
@@ -73,7 +73,7 @@
   - Accenni ambigui sul tempo passato in servizio, sulle vecchie bonifiche e sul prezzo reale dell'immortalità (coerenti con il twist dei vertici immortali, senza spoilerarlo subito).
   - Reazioni contestuali in base a `suspicion`, `playerResonance` e `contagionLayers` (es. notando se hai trattenuto una connessione).
 - **Coerenza visiva/audio (JS/Canvas + Web Audio):** banco e NPC in pixel art coerente con la palette base (`#0A0A0C`, `#80767B`, `#C4C9CD`, `#F2F2F0`) più un solo accento d'inventario; *ducking* leggero del bus di tensione durante il dialogo e *one-shot* secchi per transazioni.
-- **Nel gioco:** un solo banco per piano nei primi tre piani; il quarto non ne ha. Le monete valgono solo per la run e si perdono alla sua fine. Ogni piano offre 3 trinket e 2 potenziamenti; catalogo, prezzi e probabilità di drop stanno in `src/55_shop.js`.
+- **Nel gioco:** un solo banco per piano; il livello dei Tre Saggi non ne ha. Le monete valgono solo per la run e si perdono alla sua fine. Ogni piano offre 3 trinket e 2 potenziamenti; catalogo, prezzi e probabilità di drop stanno in `src/55_shop.js`.
 
 ### Briefing Pre-Run (Contesto Visivo)
 - **Scopo:** dare subito contesto ai nuovi giocatori prima della prima infiltrazione tramite una sequenza a **tavole illustrate con testo sottostante** (coerente con l'impaginazione editoriale brutalista e la pixel art `480×270` / `gl.NEAREST` del gioco).
@@ -98,6 +98,99 @@
    - *Periferia/Fase 1:* dipendenti in trance con pattern rigidi, blocchi d'accesso.
    - *Intermedia/Fase 2:* stampanti, droni e bracci robotici come torrette mobili; formazioni coordinate.
    - *Soglia-Nucleo/Fase 3:* architettura riconfigurata come catena di montaggio/espulsione.
+
+### Boss Fight Aggiuntive — Meditanti Fuori Rotta (Vetta, Deserto, Fondale)
+*Stato: Vetta realizzata; Deserto e Fondale progettati, non ancora nel codice. I loro numeri e colori sono valori di partenza, da provare.*
+
+Tre meditanti isolati, lontani da ogni struttura. Ognuno ha un piano proprio, con le stesse regole degli altri: tre fasi, gradiente di prossimità, bersaglio immobile nel Nucleo. Cambia una cosa sola per piano: come ci si muove, dove si può sostare, quanto si vede.
+
+- **Posto nella run (deciso):** sono tappe obbligatorie, presenti in ogni run. *Fuori rotta* descrive i meditanti, lontani da ogni struttura, non il percorso.
+  - *Ordine (deciso):* Foresta → Vetta → Deserto → Fondale → Base → Ufficio → Tre Saggi. Prima i paesaggi naturali, poi i luoghi costruiti dall'uomo. L'Ufficio resta l'ultimo prima dell'ascensore, quindi il primo finale e la discesa dai Saggi funzionano come oggi.
+  - *Oggi nel gioco:* Foresta → Vetta → Base → Ufficio → Tre Saggi. Deserto e Fondale entrano quando sono pronti.
+  - *Durata:* la run passa da tre a sei piani prima dell'ascensore. Difficoltà, monete, cure e potenziamenti vanno ritarati sull'intero percorso; se risulta troppo lunga, si accorciano le stanze di ogni piano, non i boss.
+
+#### 1. Vetta Innevata — Il Meditante della Cima (`#5B7C99` + `#BFE3F0`)
+- **Contesto:** ha finito la scalata e non è più sceso. Si sale verso di lui tra neve compatta e lastre di ghiaccio, sempre più estese vicino al Nucleo.
+- **Ghiaccio (`surfaceFriction`):** meno presa, quindi l'agente parte e si ferma in ritardo. Sulla neve il controllo resta quello normale.
+  - *Movimento:* circa 0,35 s per raggiungere la velocità piena o fermarsi (oggi circa 0,05 s).
+  - *Scatto:* stessa distanza e stessa protezione, seguito da una breve scivolata.
+  - *Lettura:* le lastre hanno un bordo netto e non portano mai dentro un pericolo non segnalato.
+- **Bufera (`visibilityMask`):** 2 s di preavviso, 6 s di bufera, almeno 14 s di calma. Vicino all'agente si vede sempre, entro circa 90 px.
+- **Nemici:** a tema gelo, con colpi o aree che rallentano: −35% di velocità per 1,5 s. Il rallentamento non si somma e non tocca lo scatto.
+- **Legame con il loop:** andando immobili sul ghiaccio si scivola ancora per un massimo di 24 px. La Sincronizzazione riesce comunque, ma va preparata: chi la chiama all'ultimo può finire nella linea di tiro, con la `resonance` già salita.
+- **Boss:**
+  - *Fase 1:* il respiro spinge raffiche di neve in una direzione annunciata.
+  - *Fase 2:* al culmine una parte del pavimento gela.
+  - *Fase 3:* bufera e valanghe a corsie, con almeno una corsia sempre libera.
+- **Potere, il Gelo:** una lastra davanti all'agente, che porta al 40% la velocità dei nemici e dei loro proiettili. I colpi dell'agente non rallentano.
+- **Nel gioco:** regole e valori in `src/58_summit.js`.
+  - *Ghiaccio:* circa 0,65 s per arrivare a velocità quasi piena e fino a 23 px di scivolata andando immobili. Dopo uno scatto si scivola per altri 21 px.
+  - *Bufera:* solo negli scontri fuori dalla periferia. Con il boss, solo in fase 3.
+  - *Nemici:* Lupo (salta in linea retta), Brina (vola e spara 3 schegge), Guglia (ferma, alterna schegge e gelo a terra), Scalatore congelato (lento e resistente). Il gelo a terra rallenta ma non toglie integrità.
+  - *Boss:* vita 140. Le raffiche ci sono in fase 1 e 2; in fase 3 la prima valanga seppellisce il ghiaccio, così restano due pressioni. La corsia libera è al massimo a una di distanza dall'agente.
+  - *Gelo:* 1 carica, 7 s di ricarica, 25 di risonanza, lastra di 4 s.
+  - *Cutscene:* nessuna per ora.
+
+#### 2. Deserto — Il Meditante delle Dune (`#9C4A2F` + `#F0A04B`)
+- **Contesto:** siede in mezzo al nulla, senza riparo. Stanze ampie, poche coperture, ombre corte.
+- **Tempesta di sabbia (`visibilityMask`):** stessi tempi e stesse garanzie della bufera.
+- **Nemici imboscati:** la sabbia si muove 0,8 s prima che escano; mai sotto i piedi dell'agente.
+
+  | Nemico | Cosa fa | Come si risponde |
+  |---|---|---|
+  | Ragno | esce e salta sul punto in cui si trovava l'agente | spostarsi appena salta |
+  | Scorpione | tiene la posizione e colpisce in linea con la coda | uscire dalla linea, aggirarlo |
+  | Serpente | si sposta sotto la sabbia lasciando una scia | seguire la scia, colpirlo quando emerge |
+
+- **Cammello:** cavalcatura facoltativa, circa ×1,6 di velocità nelle stanze ripulite e nelle aree aperte. In sella non si spara e non ci si sincronizza. All'inizio di uno scontro si scende da soli; il cammello si mette al riparo e non può morire.
+- **Calore e risonanza (`thermalExposure`):**
+  - *Al sole:* la temperatura va da 0 a 1 in circa 8 s. Più è alta, più la `resonance` sale, fino a 4 al secondo, e il decadimento si ferma.
+  - *Limite:* il calore da solo porta la barra al massimo al 60%. Lo Sguardo arriva solo se il giocatore ci aggiunge le proprie azioni.
+  - *All'ombra:* la temperatura scende in circa 4 s e il decadimento riprende. Sincronizzazione, poteri, serie di uccisioni e immobilità costano come sempre.
+  - *Lettura:* il confine dell'ombra è netto. Le ombre si spostano con il respiro, quindi nessun punto è sicuro per sempre.
+- **Boss:**
+  - *Fase 1:* le ombre ruotano a ogni respiro.
+  - *Fase 2:* emergono i nemici imboscati, al massimo due insieme.
+  - *Fase 3:* tempesta e ombre ridotte, mai meno di una raggiungibile.
+
+#### 3. Fondale Marino — Il Meditante dell'Abisso (`#12405C` + `#4FD1C5`)
+- **Contesto:** discesa con attrezzatura da palombaro, sopra il rig attuale. Non c'è un timer dell'ossigeno: la pressione viene dal buio, non dall'orologio.
+- **Corrente:** deriva costante di circa 18 px al secondo, sempre superabile camminando. Particelle in sospensione ne mostrano la direzione, che cambia solo tra una stanza e l'altra o con il respiro del boss.
+- **Profondità (`depthFactor`, da 0 a 1):** cresce dall'ingresso al Nucleo e decide buio e fauna.
+
+  | Fascia | Luce | Fauna |
+  |---|---|---|
+  | Superficie, 0–0,35 | piena | banchi di pesci, schemi semplici |
+  | Intermedia, 0,35–0,7 | bordi in ombra | predatori che caricano in linea |
+  | Abisso, 0,7–1 | solo vicino all'agente | creature abissali, riconoscibili dai propri lumi |
+
+- **Torcia (`torchActive`):** si accende e si spegne dalla fascia intermedia in giù, con un tasto rimappabile.
+  - *Accesa:* un cono nella direzione di mira mostra stanza, coperture e nemici.
+  - *Prezzo:* è una firma. Le creature abissali puntano la luce; spegnendola perdono il bersaglio dopo circa 1,5 s. Nessuna batteria: un solo compromesso, facile da capire.
+- **Boss:**
+  - *Fase 1:* il respiro inverte la corrente.
+  - *Fase 2:* le luci della stanza si spengono a turno.
+  - *Fase 3:* buio quasi totale. Gli attacchi si leggono dai lumi anche a torcia spenta.
+
+#### Regole comuni e integrazione tecnica (JS/Canvas + Web Audio)
+- **Leggibilità:** neve, sabbia e buio stanno sotto proiettili, telegraph e HUD, che restano sempre visibili. Le scene più fitte non superano due pressioni ambientali insieme.
+- **Rendering:** `480×270`, *integer scaling* e *Bayer dithering* a livelli; nessun *blur*. Il gioco oggi disegna solo in Canvas 2D: la maschera si può fare con i retini già in uso e WebGL non è necessario.
+- **Audio:** vento, sabbia e acqua sul bus ambientale. L'effetto ovattato del fondale non usa il *lowpass* della musica, che segnala già le soglie di `resonance`. I suoni di avviso restano puliti.
+- **Parametri del piano:** letti dal loop a ogni passo. Negli altri piani valgono i valori neutri, quindi nulla cambia.
+
+  | Parametro | Neutro | Da dove viene | Si salva? |
+  |---|---|---|---|
+  | `surfaceFriction` | 1 | tipo di suolo sotto l'agente | no |
+  | `visibilityMask` | 0 | orologio del piano, profondità, torcia | no |
+  | `thermalExposure` | 0 | tempo al sole, meno tempo all'ombra | sì |
+  | `depthFactor` | 0 | distanza della stanza dal Nucleo | no |
+  | `torchActive` | `false` | scelta del giocatore | sì |
+
+- **Salvataggio:** in `run.floor` bastano `thermalExposure`, `torchActive` e `mounted` (in sella o no), campi nuovi con un valore predefinito.
+  - *Piani:* `run.level` resta l'identificativo del piano. Foresta, Base, Ufficio e Saggi tengono 0, 1, 2 e 3; Vetta, Deserto e Fondale prendono 4, 5 e 6. L'ordine sta in una tabella a parte, così le run già salvate restano valide.
+  - *Record:* `meta.best` conta i piani superati e con la Vetta ha cambiato scala: `SAVE_VERSION` 5 e un passo di `migrateSave`. Servirà un passo anche per Deserto e Fondale.
+  - *Nel gioco:* l'ordine è `ORDER` in `src/00_core.js`, la difficoltà delle stanze `HARD` in `src/40_level.js`.
+- **Da decidere:** quale potere si ottiene dal Deserto e dal Fondale, e le cutscene dei tre piani.
 
 ### Endgame — Il Livello dei Tre Saggi (`#E2C799` su `#0A0A0C`)
 *Stato: realizzato. I valori in uso sono in «Nel gioco», in fondo alla sezione.*
@@ -138,7 +231,7 @@
   - *Lettore (lettura di linea):* linea tratteggiata per 1,15 s, poi ferma per 0,4 s, poi un colpo rapido lungo la linea. Mira dove l'agente sta andando.
   - *Annuncio:* al primo incontro di ogni piano una scritta dà nome e risposta; una targhetta sopra la testa distingue i tre élite.
   - *Recupero:* un solo uso del rifugio; niente medicazione garantita dopo gli scontri (32% di probabilità).
-  - *Arena:* 3 s sigillata, poi *Protocollo I* con un Saggio che presiede a turno, ogni due respiri: *Convocazione* (un custode alla volta e un anello lento), *Verifica* (3 colpi che inseguono), *Sanzione* (5 segni a terra, a croce). *Protocollo II*, con due Saggi che presiedono, parte alla prima caduta o sotto il 55% della vita totale. Vita 72 ciascuno; ogni colpo toglie al massimo 1 punto.
+  - *Arena:* 3 s sigillata, poi *Protocollo I* con un Saggio che presiede a turno, ogni due respiri: *Convocazione* (un custode alla volta e un anello lento), *Verifica* (3 colpi che inseguono), *Sanzione* (5 segni a terra, a croce). *Protocollo II*, con due Saggi che presiedono, parte alla prima caduta o sotto il 55% della vita totale. Vita 90 ciascuno, circa la metà se tutti i bersagli della run sono stati risparmiati; ogni colpo toglie al massimo 1 punto.
   - *Regia:* il *hum* suona solo nell'arena e tace in pausa; lo *Zero-DB Cut* dura 0,4 s a ogni cambio di fase e ferma anche l'azione.
   - *Ripresa:* se i Saggi sono già caduti, la run riprende dal trono.
   - *Misure (bot, non giocatori):* partendo da 6/7 di integrità il profilo prudente arriva all'arena 41 volte su 70, con 3,9 punti in media, e vince 22 volte. Il profilo esperto, in run complete, arriva 18 volte su 22 con circa 7 punti su 9 e vince sempre.
