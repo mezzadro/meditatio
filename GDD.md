@@ -45,7 +45,7 @@
     - *Contagio:* assorbire una connessione porta +30 nel piano successivo e, per il resto della partita, la barra non scende più sotto 8 per ogni connessione assorbita, fino a 32: oltre, lo Sguardo non potrebbe più chiudersi.
     - *`P_eff`:* negli scontri fuori dalla periferia la barra sale di 3 al secondo fino a un livello che dipende da vicinanza al nucleo e fase, al massimo il 35%. Da sola questa fonte non chiama mai lo Sguardo.
     - *Decadimento:* 1,5 s di pausa, poi 4 al secondo in scontro e 14 a stanza ripulita. Durante lo Sguardo il calo passivo si ferma: valgono solo le azioni elencate sotto *Lo Sguardo*.
-    - *Poteri:* i poteri presi dai Meditanti convivono in `acquiredPowers[]`; `activePowerIndex` indica quello in mano. Ognuno ha cariche e ricarica proprie: Radici 2 cariche, 5 s l'una; Spinta 1, 6 s; Protocollo 1, 9 s; Gelo 1, 7 s. Il costo in risonanza non cambia. `Q` usa quello in mano, rotella o `C` lo cambiano, `1` `2` `3` `4` usano direttamente quello in quella posizione. Valori in `PWR`, `src/50_game.js`.
+    - *Poteri:* i poteri presi dai Meditanti convivono in `acquiredPowers[]`; `activePowerIndex` indica quello in mano. Ognuno ha cariche e ricarica proprie: Radici 2 cariche, 5 s l'una; Spinta 1, 6 s; Protocollo 1, 9 s; Gelo 1, 7 s; Miraggio 1, 8 s. Il costo in risonanza non cambia. `Q` usa quello in mano, rotella o `C` lo cambiano, i tasti da `1` a `5` usano direttamente quello in quella posizione. Valori in `PWR`, `src/50_game.js`.
     - *Lo Sguardo:* si apre a 100 e resta almeno 6 s. Si chiude solo sotto 40, e aspettare allo scoperto non abbassa la barra.
       - *Aggancio:* finché la linea tra occhio e agente è libera, l'aggancio si completa in 1,15 s. La cornice precede chi corre dritto di 0,42 s.
       - *Colpo:* ad aggancio completo la cornice si ferma per 0,42 s, poi colpisce: 1 danno a chi è dentro, nemici compresi.
@@ -100,13 +100,13 @@
    - *Soglia-Nucleo/Fase 3:* architettura riconfigurata come catena di montaggio/espulsione.
 
 ### Boss Fight Aggiuntive — Meditanti Fuori Rotta (Vetta, Deserto, Fondale)
-*Stato: Vetta realizzata; Deserto e Fondale progettati, non ancora nel codice. I loro numeri e colori sono valori di partenza, da provare.*
+*Stato: Vetta e Deserto realizzati; Fondale progettato, non ancora nel codice. I suoi numeri e colori sono valori di partenza, da provare.*
 
 Tre meditanti isolati, lontani da ogni struttura. Ognuno ha un piano proprio, con le stesse regole degli altri: tre fasi, gradiente di prossimità, bersaglio immobile nel Nucleo. Cambia una cosa sola per piano: come ci si muove, dove si può sostare, quanto si vede.
 
 - **Posto nella run (deciso):** sono tappe obbligatorie, presenti in ogni run. *Fuori rotta* descrive i meditanti, lontani da ogni struttura, non il percorso.
   - *Ordine (deciso):* Foresta → Vetta → Deserto → Fondale → Base → Ufficio → Tre Saggi. Prima i paesaggi naturali, poi i luoghi costruiti dall'uomo. L'Ufficio resta l'ultimo prima dell'ascensore, quindi il primo finale e la discesa dai Saggi funzionano come oggi.
-  - *Oggi nel gioco:* Foresta → Vetta → Base → Ufficio → Tre Saggi. Deserto e Fondale entrano quando sono pronti.
+  - *Oggi nel gioco:* Foresta → Vetta → Deserto → Base → Ufficio → Tre Saggi. Il Fondale entra quando è pronto.
   - *Durata:* la run passa da tre a sei piani prima dell'ascensore. Difficoltà, monete, cure e potenziamenti vanno ritarati sull'intero percorso; se risulta troppo lunga, si accorciano le stanze di ogni piano, non i boss.
 
 #### 1. Vetta Innevata — Il Meditante della Cima (`#5B7C99` + `#BFE3F0`)
@@ -152,6 +152,16 @@ Tre meditanti isolati, lontani da ogni struttura. Ognuno ha un piano proprio, co
   - *Fase 1:* le ombre ruotano a ogni respiro.
   - *Fase 2:* emergono i nemici imboscati, al massimo due insieme.
   - *Fase 3:* tempesta e ombre ridotte, mai meno di una raggiungibile.
+- **Potere, il Miraggio:** l'agente lascia sul posto la propria immagine. Nemici, Meditanti e Saggi mirano a quella; il contatto, i colpi già in volo e lo Sguardo restano per l'agente vero.
+- **Nel gioco:** regole e valori in `src/59_desert.js`.
+  - *Ombra:* la proietta ogni copertura, larga 30 px e lunga 54. Gira di un sedicesimo di giro a ogni espirazione, e un tratteggio mostra prima dove andrà. Rifugio e banco dell'Ex Agente sono tutti in ombra.
+  - *Calore:* una linea tra le due barre dell'HUD ne mostra il livello. Al sole il decadimento rallenta con la temperatura e si ferma al massimo. Sotto lo Sguardo il calore non aggiunge nulla.
+  - *Tempesta:* solo negli scontri fuori dalla periferia. Con il boss, solo in fase 3.
+  - *Ragno:* segna il punto prima di saltare. *Scorpione:* ruota lentamente e le chele dimezzano i danni che arrivano di fronte. *Serpente:* sotto la sabbia non si può colpire; la Sincronizzazione lo fa uscire.
+  - *Cammello:* aspetta nella prima stanza e segue l'agente di stanza in stanza. `E` per salire e scendere; si scende anche restando immobili. Non entra nel rifugio, al banco e nel Nucleo.
+  - *Boss:* vita 155. I bracci di proiettili seguono la direzione delle ombre. In fase 3 la sabbia seppellisce due rocce su quattro e le ombre si accorciano del 28%.
+  - *Miraggio:* 1 carica, 8 s di ricarica, 25 di risonanza, dura 4 s.
+  - *Cutscene:* nessuna per ora.
 
 #### 3. Fondale Marino — Il Meditante dell'Abisso (`#12405C` + `#4FD1C5`)
 - **Contesto:** discesa con attrezzatura da palombaro, sopra il rig attuale. Non c'è un timer dell'ossigeno: la pressione viene dal buio, non dall'orologio.
@@ -186,11 +196,11 @@ Tre meditanti isolati, lontani da ogni struttura. Ognuno ha un piano proprio, co
   | `depthFactor` | 0 | distanza della stanza dal Nucleo | no |
   | `torchActive` | `false` | scelta del giocatore | sì |
 
-- **Salvataggio:** in `run.floor` bastano `thermalExposure`, `torchActive` e `mounted` (in sella o no), campi nuovi con un valore predefinito.
+- **Salvataggio:** in `run.floor` bastano `thermalExposure`, `torchActive` e `mounted` (in sella o no), campi nuovi con un valore predefinito. `thermalExposure` e `mounted` ci sono già.
   - *Piani:* `run.level` resta l'identificativo del piano. Foresta, Base, Ufficio e Saggi tengono 0, 1, 2 e 3; Vetta, Deserto e Fondale prendono 4, 5 e 6. L'ordine sta in una tabella a parte, così le run già salvate restano valide.
-  - *Record:* `meta.best` conta i piani superati e con la Vetta ha cambiato scala: `SAVE_VERSION` 5 e un passo di `migrateSave`. Servirà un passo anche per Deserto e Fondale.
+  - *Record:* `meta.best` conta i piani superati e cambia scala a ogni piano aggiunto: `SAVE_VERSION` 5 per la Vetta e 6 per il Deserto, ognuno con il suo passo di `migrateSave`. Ne servirà uno anche per il Fondale.
   - *Nel gioco:* l'ordine è `ORDER` in `src/00_core.js`, la difficoltà delle stanze `HARD` in `src/40_level.js`.
-- **Da decidere:** quale potere si ottiene dal Deserto e dal Fondale, e le cutscene dei tre piani.
+- **Da decidere:** quale potere si ottiene dal Fondale, e le cutscene dei tre piani.
 
 ### Endgame — Il Livello dei Tre Saggi (`#E2C799` su `#0A0A0C`)
 *Stato: realizzato. I valori in uso sono in «Nel gioco», in fondo alla sezione.*
@@ -231,7 +241,7 @@ Tre meditanti isolati, lontani da ogni struttura. Ognuno ha un piano proprio, co
   - *Lettore (lettura di linea):* linea tratteggiata per 1,15 s, poi ferma per 0,4 s, poi un colpo rapido lungo la linea. Mira dove l'agente sta andando.
   - *Annuncio:* al primo incontro di ogni piano una scritta dà nome e risposta; una targhetta sopra la testa distingue i tre élite.
   - *Recupero:* un solo uso del rifugio; niente medicazione garantita dopo gli scontri (32% di probabilità).
-  - *Arena:* 3 s sigillata, poi *Protocollo I* con un Saggio che presiede a turno, ogni due respiri: *Convocazione* (un custode alla volta e un anello lento), *Verifica* (3 colpi che inseguono), *Sanzione* (5 segni a terra, a croce). *Protocollo II*, con due Saggi che presiedono, parte alla prima caduta o sotto il 55% della vita totale. Vita 90 ciascuno, circa la metà se tutti i bersagli della run sono stati risparmiati; ogni colpo toglie al massimo 1 punto.
+  - *Arena:* 3 s sigillata, poi *Protocollo I* con un Saggio che presiede a turno, ogni due respiri: *Convocazione* (un custode alla volta e un anello lento), *Verifica* (3 colpi che inseguono), *Sanzione* (5 segni a terra, a croce). *Protocollo II*, con due Saggi che presiedono, parte alla prima caduta o sotto il 55% della vita totale. Vita 108 ciascuno, circa la metà se tutti i bersagli della run sono stati risparmiati; ogni colpo toglie al massimo 1 punto.
   - *Regia:* il *hum* suona solo nell'arena e tace in pausa; lo *Zero-DB Cut* dura 0,4 s a ogni cambio di fase e ferma anche l'azione.
   - *Ripresa:* se i Saggi sono già caduti, la run riprende dal trono.
   - *Misure (bot, non giocatori):* partendo da 6/7 di integrità il profilo prudente arriva all'arena 41 volte su 70, con 3,9 punti in media, e vince 22 volte. Il profilo esperto, in run complete, arriva 18 volte su 22 con circa 7 punti su 9 e vince sempre.

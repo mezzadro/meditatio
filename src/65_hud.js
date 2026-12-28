@@ -38,10 +38,11 @@ function drawHUD(B){if(!GS.banner)drawCoins();const y=RH,p=pl,K=KEYN();g.fillSty
   const pw=run.acquiredPowers;pw.forEach((s,i)=>{const x=5+i*19,on=i===run.activePowerIndex,w=PWR[s.id];if(on&&pw.length>1)box(x-1,y+2,19,19,null,P.W);g.drawImage(RI[s.id],x,y+3);if(s.ch<1)dRect(x,y+3,17,Math.ceil(17*s.cd/w.cd),P.K,12);
     for(let k=0;k<w.max;k++){g.fillStyle=k<s.ch?P.W:P.D4;g.fillRect(x+(w.max>1?2:5)+k*7,y+23,w.max>1?6:7,2);}if(pw.length>1){box(x+10,y+13,8,9,P.K);txt(i+1,x+12,y+14,on?P.W:P.G);}});
   if(pw.length===1)txt(K.power.slice(0,3),24,y+12,P.W);const mp=pw.length>1;
-  const base=[31,64,92,0,47][run.level],m4=pw.length>2,cx=m4?8+pw.length*19:mp?64:42;if(run.level!==LAST){const st=F(GS.clock/5);txt((m4?'':T('day')+' ')+(base+F(st/4)),cx,y+6,GS.clockHold>0&&F(GS.t*6)%2?P.D4:P.W);const pr=GS.phase===1?GS.clock/PH2:GS.phase===2?(GS.clock-PH2)/(PH3-PH2):1;for(let i=0;i<10;i++){g.fillStyle=i<F(pr*10)?B.hi:P.D2;g.fillRect(cx+i*(m4?3:mp?4:5),y+20,m4?2:mp?3:4,3);}}else txt('1871',cx,y+6,P.W);
+  const base=[31,64,92,0,47,55][run.level],m4=pw.length>2,cx=m4?8+pw.length*19:mp?64:42;if(run.level!==LAST){const st=F(GS.clock/5);txt((m4?'':T('day')+' ')+(base+F(st/4)),cx,y+6,GS.clockHold>0&&F(GS.t*6)%2?P.D4:P.W);const pr=GS.phase===1?GS.clock/PH2:GS.phase===2?(GS.clock-PH2)/(PH3-PH2):1;for(let i=0;i<10;i++){g.fillStyle=i<F(pr*10)?B.hi:P.D2;g.fillRect(cx+i*(m4?3:mp?4:5),y+20,m4?2:mp?3:4,3);}}else txt('1871',cx,y+6,P.W);
   txt('I'.repeat(rm.type==='core'?Math.max(GS.phase,GS.bp||1):GS.phase),cx+(m4?17:mp?43:54),y+(m4?6:18),B.hi);
-  const X=122,rk=resK(),RC=['#D99B26','#DD6B20','#C53030','#C53030','#C53030'];
+  const X=122+Math.max(0,pw.length-4)*19,rk=resK(),RC=['#D99B26','#DD6B20','#C53030','#C53030','#C53030'];
   txt(T('reson'),X,y+6,rk>2&&F(GS.t*8)%2?'#C53030':P.S);meter(X+60,y+5,130,p.res/RM(),p.resFl>0?P.W:rk?RC[rk-1]:P.S,RT,RC[rk],GS.gaze?RT[0]:0);
+  if(onDesert()&&p.thermalExposure>.01){g.fillStyle=p.sun?B.hi:P.G;g.fillRect(X+60,y+14,R(130*p.thermalExposure),2);}
   txt(T('susp'),X,y+18,P.S);meter(X+60,y+17,130,run.sus/100,'#C53030',[.4,.6,.75,1],'#C53030');
   const bx=386,bw=88;box(bx,y+4,bw,22,P.D1,P.D3);g.fillStyle=P.D3;g.fillRect(bx+bw/2,y+5,1,20);for(let i=0;i<bw-2;i++){const t=i/(bw-2),v=t<.5?t*2:2-t*2,h=R(Math.pow(v,1.4)*15);g.fillStyle=t<BR.t?(BR.t>=.5?B.hi:P.S):P.D4;g.fillRect(bx+1+i,y+22-h,1,t<BR.t?2:1);}
   const q=toPeak();g.fillStyle=Math.abs(q)<.2?P.W:P.G;g.fillRect(bx+1+R(BR.t*(bw-3)),y+5,1,20);if(Math.abs(q)<.2){g.fillStyle=P.W;g.fillRect(bx+bw/2-3,y+5,7,2);}

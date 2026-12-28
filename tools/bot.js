@@ -9,7 +9,7 @@ window.BOT={
   this.did=0;this.nav_=0;
   // the Gaze: look for a cover to stand behind, step off the frame when it freezes
   const GZe=GS.gaze,p=pl;let gv=null;if(GZe&&!pol.dumbGaze){if(GZe.st==='aim'){if(GZe.n>(pol.gazeReact||.2))gv=[p.x<GZe.x?-1:1,p.y<GZe.y?-.5:.5];}else if(GZe.los){let b=null,bd=pol.cover||110;for(const o of rm.cov){const x=o.c*16+8,y=o.r*16+8,a=Math.atan2(y-30,x-240),X=x+Math.cos(a)*22,Y=y+Math.sin(a)*22;if(X<22||X>458||Y<44||Y>218||solid(X,Y-3))continue;const d=dist(X,Y,p.x,p.y);if(d<bd){bd=d;b=[X,Y];}}if(b)gv=this.nav(...b);}else gv=[0,0];}
-  const foes=ents.concat(bosses.filter(b=>!b.dead));let e=null,bd=1e9;for(const q of foes){let d=dist(q.x,q.y,p.x,p.y);if(q.hp===undefined)continue;if(d<bd){bd=d;e=q;}}
+  const foes=ents.concat(bosses.filter(b=>!b.dead));let e=null,bd=1e9;for(const q of foes){if(q.under)continue;let d=dist(q.x,q.y,p.x,p.y);if(q.hp===undefined)continue;if(d<bd){bd=d;e=q;}}
   if(GS.thr){if(choice==='sit')this.set('still',true);else{const v=this.nav(240,220);p.y>205?this.move(0,1):this.move(...v);}return;}
   if(e){inp.mx=e.x+(e.vx||0)*.1;inp.my=e.y-(e.ch||16)+(pol.aimErr?rnd(-pol.aimErr,pol.aimErr):0);}
   if(GS.fight){
@@ -17,6 +17,7 @@ window.BOT={
     if(e&&ents.includes(e)&&!e.fly&&bd>30&&!los(p.x,p.y-3,e.x,e.y-3)){const v=this.nav(e.x,e.y),m=Math.hypot(...v)||1;mx=v[0]/m*1.3;my=v[1]/m*1.3;}let near=0;for(const b of bul)if(b.o==='e'&&!b.h){const d=dist(b.x,b.y,p.x,p.y-9);if(d<(pol.see||50)){const tt=((p.x-b.x)*b.vx+(p.y-9-b.y)*b.vy)>0;if(tt){near++;if(pol.blind&&((b.vx*977|0)%10+10)%10<pol.blind)continue;const k=(50-d)/50*2.2,s=Math.sign((p.x-b.x)*b.vy-(p.y-9-b.y)*b.vx)||1;const v=Math.hypot(b.vx,b.vy)||1;mx+=b.vy/v*k*s;my+=-b.vx/v*k*s;}}}
     let inH=false;for(const h of hz)if((h.sh==='c'||h.sh==='r')&&!h.done&&h.k!=='snow'){const cx=h.sh==='c'?h.x:h.x+h.w/2,cy=h.sh==='c'?h.y:h.y+h.h/2;if(inHz(h,p.x,p.y)||Math.hypot(p.x-cx,p.y-cy)<(h.r||30)+5){inH=true;mx+=(p.x-cx||1)/8;my+=(p.y-cy||1)/8;}}
     {const sn=hz.filter(h=>h.k==='snow'&&!h.done&&h.t>.45);if(sn.length){const l=[0,1,2,3].find(i=>!sn.some(h=>(h.y-32)/48===i)),y=56+l*48;if(Math.abs(p.y-y)>12){const v=this.nav(p.x,y),m=Math.hypot(...v)||1;mx=mx*.4+v[0]/m*2;my=v[1]/m*2.5;}else my*=.3;}} // walks to the lane left clear
+    if(onDesert()&&pol.shade!==0&&(this.hot=p.thermalExposure>(this.hot?.12:.5))){let b=null,m=1e9;for(const o of covers){const[bx,by]=shadeAt(o),a=sunA();for(const l of[18,34]){const x=bx+Math.cos(a)*l,y=by+Math.sin(a)*l*SHADE.sq,d=dist(x,y,p.x,p.y);if(d<m&&x>26&&x<454&&y>46&&y<216&&!solid(x,y-3)){m=d;b=[x,y];}}}if(b&&m>5){const v=this.nav(...b),k=Math.hypot(...v)||1;mx=mx*.45+v[0]/k*1.3;my=my*.45+v[1]/k*1.3;}} // cools down in the shade
     if(p.x<50)mx+=1.2;if(p.x>430)mx-=1.2;if(p.y<62)my+=1.2;if(p.y>206)my-=1.2;
     if(GS.tut)near=bul.some(b=>b.o==='e'&&dist(b.x,b.y,p.x,p.y-9)<44)?3:0;
     if(pol.wobble&&rnd()<pol.wobble){mx=-mx;}

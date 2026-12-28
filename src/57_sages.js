@@ -68,7 +68,7 @@ function updateSages(dt,alive){const p=pl,S=run.sagesEncounterState;SG.t+=dt;S.h
   const act=presiding();
   for(const b of alive){b.fl-=dt;const t=bT(b),o=b.pt===undefined?t:b.pt;b.pt=t;const peak=o<.5&&t>=.5,start=t<o;if(start)b.n++;
     sageAura(b,peak);if(dist(b.x,b.y-8,p.x,p.y-6)<16)hurt('contact');
-    if(!act.includes(b))continue;const A=Math.atan2(p.y-9-(b.y-16),p.x-b.x),s={x:b.x,y:b.y,ch:16,type:b.id};
+    if(!act.includes(b))continue;const A=Math.atan2(tgt().y-9-(b.y-16),tgt().x-b.x),s={x:b.x,y:b.y,ch:16,type:b.id};
     if(b.i===0){if(peak){for(let i=0;i<10;i++)shoot(s,A+(i+.5)/10*TAU,60,{k:'gold',m:20});AU.play('espit');}if(start&&ents.length+marks.length<SAGES.escort)add('guard',p.x<240?430:50,60);} // summons
     else if(!peak)continue;
     else if(b.i===1){for(let i=-1;i<=1;i++)shoot(s,A+i*.55,84,{k:'gold',hom:1.5,r:4,m:20});AU.play('espit');} // review
@@ -76,7 +76,7 @@ function updateSages(dt,alive){const p=pl,S=run.sagesEncounterState;SG.t+=dt;S.h
 function sageAura(b,peak){const p=pl;if(!bOpen(b)){let n=bul.filter(q=>q.h===b).length;for(const q of bul)if(q.o==='p'&&!q.h&&dist(q.x,q.y,b.x,b.y-14)<38){if(n++<12){q.h=b;q.o='x';AU.play('freeze');}else q.dead=true;}}
   if(peak)for(const q of bul)if(q.h===b){const a=Math.atan2(p.y-9-q.y,p.x-q.x);q.h=null;q.o='e';q.vx=Math.cos(a)*165;q.vy=Math.sin(a)*165;q.d=1;q.k='slug';q.r=3;q.t=0;}}
 // Direction: the institution is symmetrical and still; the powers you carry bring in pieces of other places, briefly and off the axis.
-const fragments=()=>run.acquiredPowers.map(q=>['roots','kinetic','protocol','','frost'].indexOf(q.id)).filter(i=>i>=0);
+const fragments=()=>run.acquiredPowers.map(q=>['roots','kinetic','protocol','','frost','mirage'].indexOf(q.id)).filter(i=>i>=0);
 function drawSages(B){const on=sagesOn();if(!on)return;const S=run.sagesEncounterState,seal=S.phase==='sealed';
   for(const k of fragments()){const r=RNG(run.seed+'frag'+k+':'+GS.bar),t=(BR.t-r()*.7);if(t<0||t>.26)continue;const x=r()<.5?r.int(24,150):r.int(300,420),y=r.int(48,176),C=BIOMES[k];
     for(let i=0;i<4;i++){const w=r.int(8,34),h=r.int(3,13),X=x+r.int(-14,20),Y=y+i*9;dRect(X,Y,w,h,i%2?C.hi:C.lo,i%2?4:10);}} // under everything that moves

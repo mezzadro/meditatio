@@ -7,8 +7,8 @@ const SLAB={r:34,life:4,k:.4,at:46};      // the power: whatever crosses the sla
 const onSummit=()=>!!run&&run.level===4;
 const iceAt=(x,y)=>!!rm&&!!rm.ice&&rm.ice[clamp(F((y-1)/16),0,ROWS-1)*COLS+clamp(F(x/16),0,COLS-1)]>0;
 const surfaceFriction=()=>iceAt(pl.x,pl.y)?ICE.grip:1;
-function visibilityMask(){if(!onSummit()||!GS.storm)return 0;const t=GS.storm.t-STORM.calm-STORM.warn;return t<0?0:clamp(Math.min(t*2,(STORM.blow-t)*2),0,1);}
-const stormNear=()=>onSummit()&&GS.storm&&GS.storm.t>STORM.calm?clamp((GS.storm.t-STORM.calm)/STORM.warn,0,1):0;
+function visibilityMask(){if(!stormy()||!GS.storm)return 0;const t=GS.storm.t-STORM.calm-STORM.warn;return t<0?0:clamp(Math.min(t*2,(STORM.blow-t)*2),0,1);}
+const stormNear=()=>stormy()&&GS.storm&&GS.storm.t>STORM.calm?clamp((GS.storm.t-STORM.calm)/STORM.warn,0,1):0;
 function chill(){pl.slowT=COLD.time;}
 
 // ---- Floor -----------------------------------------------------------------------------------
@@ -72,18 +72,19 @@ function drawCold(h){const q=h.l-h.t<.6&&F(GS.t*14)%2;if(q)return;const s=h.sh==
   if(s)for(let i=0;i<6;i++){const a=i/6*TAU;pxLine(h.x,h.y,h.x+Math.cos(a)*h.r*.7*k,h.y+Math.sin(a)*h.r*.5*k,P.W,2,2);}}
 
 // ---- Weather ---------------------------------------------------------------------------------
-function stepWeather(dt){if(!onSummit())return;const s=GS.storm||(GS.storm={t:0,said:false}),core=rm.type==='core',on=GS.fight&&!GS.over&&(core?(GS.bp|0)>=3:rm.zone>=1);
+function stepWeather(dt){if(!stormy())return;const s=GS.storm||(GS.storm={t:0,said:false}),core=rm.type==='core',on=GS.fight&&!GS.over&&(core?(GS.bp|0)>=3:rm.zone>=1);
   if(!on&&s.t<STORM.calm+STORM.warn)s.t=Math.min(s.t,STORM.calm);else if(!on)s.t=0;
-  if(!on)return;const o=s.t;s.t+=dt;if(o<=STORM.calm&&s.t>STORM.calm){AU.play('gust');if(!s.said&&!GS.banner){s.said=true;banner(T('storm')[0],P.W,T('storm')[1]);}}if(s.t>STORM.calm+STORM.warn+STORM.blow)s.t=0;}
-function drawSnow(){if(!onSummit())return;const n=visibilityMask(),w=stormNear(),k=Math.max(w*.5,n),N=26+R(k*70);g.fillStyle=P.W; // hard pixels, no blur
+  if(!on)return;const o=s.t;s.t+=dt;if(o<=STORM.calm&&s.t>STORM.calm){AU.play('gust');if(!s.said&&!GS.banner){s.said=true;const q=T(onDesert()?'sandstorm':'storm');banner(q[0],P.W,q[1]);}}if(s.t>STORM.calm+STORM.warn+STORM.blow)s.t=0;}
+function drawSnow(){if(!stormy())return;const dry=onDesert();const n=visibilityMask(),w=stormNear(),k=Math.max(w*.5,n),N=(dry?8:26)+R(k*70);g.fillStyle=dry?'#E2B884':P.W; // hard pixels, no blur
   for(let i=0;i<N;i++){const v=.5+(i*37%50)/50,X=((i*97.3+GS.t*(14+k*330)*v)%(W+20))-10,Y=(i*53.7+GS.t*(16+k*50)*v)%RH;g.fillRect(R(X),R(Y),k>.2?3+R(k*6*v):1,1);}}
 function drawStorm(B){const m=visibilityMask();if(m<=0)return;const cx=R(pl.x),cy=R(pl.y-8);
-  for(const[r,l]of[[STORM.see,R(m*7)],[STORM.see+26,R(m*12)]]){if(l<1)continue;g.fillStyle=dith('#9AA8B4',l);for(let y=0;y<RH;y+=2){const d=y-cy;if(Math.abs(d)>=r)g.fillRect(0,y,W,2);else{const w=F(Math.sqrt(r*r-d*d));if(cx-w>0)g.fillRect(0,y,cx-w,2);if(cx+w<W)g.fillRect(cx+w,y,W-cx-w,2);}}}
+  for(const[r,l]of[[STORM.see,R(m*7)],[STORM.see+26,R(m*12)]]){if(l<1)continue;g.fillStyle=dith(onDesert()?'#B08A62':'#9AA8B4',l);for(let y=0;y<RH;y+=2){const d=y-cy;if(Math.abs(d)>=r)g.fillRect(0,y,W,2);else{const w=F(Math.sqrt(r*r-d*d));if(cx-w>0)g.fillRect(0,y,cx-w,2);if(cx+w<W)g.fillRect(cx+w,y,W-cx-w,2);}}}
   // whatever announces an attack is drawn again on top
   for(const h of hz)if(!h.done&&(h.sh==='c'||h.sh==='r')){drawHz(h,{hi:P.K,lo:P.K});if(h.sh==='r')dRect(h.x,h.y,h.w,h.h,P.K,4);} // black on white: the clear lane is the one left pale
+  if(onDesert())for(const o of covers)quadLine(shadeQuad(o,sunA()),P.K);
   for(const q of marks){const k=q.t/q.d;pxRing(q.x,q.y,14*(1-k)+3,P.K,2,(14*(1-k)+3)*.6);}
   for(const b of bosses)if(!b.dead){pxRing(b.x,b.y-13,bOpen(b)?28:38,P.K,bOpen(b)?4:2);pxRing(b.x,b.y-13,bOpen(b)?27:37,P.W,bOpen(b)?4:2);} // closed or open: when to shoot
-  for(const e of ents){g.fillStyle=P.K;g.fillRect(R(e.x)-4,R(e.y-e.ch)-1,8,4);g.fillStyle=P.W;g.fillRect(R(e.x)-3,R(e.y-e.ch),2,2);g.fillRect(R(e.x)+1,R(e.y-e.ch),2,2);}}
+  for(const e of ents){if(e.under)continue;g.fillStyle=P.K;g.fillRect(R(e.x)-4,R(e.y-e.ch)-1,8,4);g.fillStyle=P.W;g.fillRect(R(e.x)-3,R(e.y-e.ch),2,2);g.fillRect(R(e.x)+1,R(e.y-e.ch),2,2);}}
 function drawFrostCues(){if(!onSummit())return;for(const e of ents)if(e.type==='wolf'&&e.st===1){const l=Math.min(1,e.n/.3)*100;pxLine(e.x,e.y-4,e.x+Math.cos(e.a)*l,e.y-4+Math.sin(e.a)*l,P.K,3,3,-GS.t*30);pxLine(e.x,e.y-5,e.x+Math.cos(e.a)*l,e.y-5+Math.sin(e.a)*l,P.W,3,3,-GS.t*30);}
   if(pl.slowT>0&&!GS.deadT){g.fillStyle='#BFE3F0';for(let i=0;i<6;i++){const a=i/6*TAU+GS.t;g.fillRect(R(pl.x+Math.cos(a)*9)-1,R(pl.y-1+Math.sin(a)*4),2,2);}}}
 

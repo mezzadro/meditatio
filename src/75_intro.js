@@ -12,7 +12,7 @@ const IN={it:{btn:'DOSSIER · BRIEFING',upd:'DOSSIER · AGGIORNATO',btnS:'DOSSIE
 const INT=k=>IN[OPT.lang][k];
 const introText=(i,v)=>{const q=INT('p')[i];return q.a+' '+(v>1?q.c:q.b);};
 function introLevel(){const f=META.files.length,t=META.trace||{sus:0,mark:0};return f>=8||t.sus>=75||t.mark>=2||META.ends.length?2:f>=3||t.sus>=40||t.mark>=1?1:0;}
-function introTrace(){const t=META.trace||{sus:0,mark:0};META.trace={sus:Math.max(t.sus,F(run.sus)),mark:Math.max(t.mark,(run.leaf?1:0)+(run.shell?1:0)+(run.sheet?1:0)+(run.rime?1:0))};}
+function introTrace(){const t=META.trace||{sus:0,mark:0};META.trace={sus:Math.max(t.sus,F(run.sus)),mark:Math.max(t.mark,(run.leaf?1:0)+(run.shell?1:0)+(run.sheet?1:0)+(run.rime?1:0)+(run.dune?1:0))};}
 const introNew=()=>!!META.seenIntroBriefing&&introLevel()>(META.introKnown||0);
 const introLabel=short=>INT(introNew()?(short?'updS':'upd'):(short?'btnS':'btn'));
 function beginRun(){resuming=false;newRun();if(META.seenIntroBriefing)openBrief();else{screen='brief';openIntro(run.introVariant,openBrief);}}

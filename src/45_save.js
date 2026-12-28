@@ -3,16 +3,16 @@
 //   meditatio.run   the run in progress (sheet, wallet, and `floor`: where on the floor it stopped)
 // Adding a field? Give it a default below: older saves receive it on load, no migration needed.
 // Renaming, moving or changing a field's meaning? Raise SAVE_VERSION and add one step to MIGRATIONS. Never delete old steps.
-const SAVE_VERSION=5;
+const SAVE_VERSION=6;
 // Rewrote the briefing or the cutscenes? Raise the number: everyone sees the new version in full, once.
 const CONTENT_REV={intro:1,cs:1};
 const DEFAULT_SAVE_STATE={
  meta:{saveVersion:SAVE_VERSION,agent:431,residue:0,files:[],shop:{},tut:false,best:0,runs:0,ends:[],alertMax:0,alert:0,
   cs:[],seenIntroBriefing:false,introKnown:0,trace:{sus:0,mark:0},rev:CONTENT_REV},
  run:{saveVersion:SAVE_VERSION,seed:'',level:0,agent:431,hp:5,max:5,assist:false,al:0,introVariant:0,
-  relics:[],kit:[],acquiredPowers:[],activePowerIndex:0,sagesEncounterState:{phase:'sealed',hp:[]},preBossAttritionSnapshot:null,sus:0,spared:0,org:0,conn:0,leaf:false,shell:false,sheet:false,rime:false,carry:0,resCarry:0,
+  relics:[],kit:[],acquiredPowers:[],activePowerIndex:0,sagesEncounterState:{phase:'sealed',hp:[]},preBossAttritionSnapshot:null,sus:0,spared:0,org:0,conn:0,leaf:false,shell:false,sheet:false,rime:false,dune:false,carry:0,resCarry:0,
   st:{time:0,kills:0,ret:0,rooms:0,res:0},wallet:{coins:0,n:0},shopState:{level:-1,stock:[],talk:[]},
-  floor:null} // acquiredPowers: [{id,ch:charges left,cd:seconds to the next one}]; floor: {level,print,currentRoom,from,clock,player:{x,y,res,ammo,reserve},enemyStates:{room:'cleared'},rooms:{room:{seen,near,rest,cov,items}}}
+  floor:null} // acquiredPowers: [{id,ch:charges left,cd:seconds to the next one}]; floor: {level,print,currentRoom,from,clock,player:{x,y,res,ammo,reserve},thermalExposure,mounted,enemyStates:{room:'cleared'},rooms:{room:{seen,near,rest,cov,items}}}
 };
 const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),clone=o=>o===undefined?o:JSON.parse(JSON.stringify(o));
 // Defaults first, saved values on top. A value of the wrong type falls back to its default; unknown keys are kept.
@@ -32,7 +32,9 @@ const MIGRATIONS={
  3:{meta:d=>d,run:d=>{const had=[['roots','leaf'],['kinetic','shell'],['protocol','sheet']].filter(([p,k])=>d.power===p||d[k]).map(q=>q[0]);
   d.acquiredPowers=had.map(id=>({id}));d.activePowerIndex=Math.max(0,had.indexOf(d.power));delete d.power;return d;}},
  // v4 -> v5: the Summit sits between Forest and Base. Floors keep their ids, so runs stay valid; `best` counts floors passed, one more from the Base on
- 4:{meta:d=>{if(d.best>=1)d.best++;return d;},run:d=>d}
+ 4:{meta:d=>{if(d.best>=1)d.best++;return d;},run:d=>d},
+ // v5 -> v6: the Desert comes after the Summit; one more from the Base on, again
+ 5:{meta:d=>{if(d.best>=2)d.best++;return d;},run:d=>d}
 };
 function migrateSave(data,part='meta'){
   if(!isObj(data))throw new Error('not a save');
@@ -66,7 +68,7 @@ function loadPart(part){
 // The seed rebuilds the floor; the save only says what changed. If an update changes how floors are built, the print
 // no longer matches and only the floor restarts: agent, relics, coins and dossiers stay.
 const floorPrint=l=>hash(JSON.stringify([l.path,Object.values(l.rooms).map(r=>[r.k,r.type,r.doors,r.gift?1:0])]));
-function captureFloor(){const f={level:run.level,print:L.print||floorPrint(L),currentRoom:L.cur,from:rm.from||null,clock:GS.clock,player:{x:pl.x,y:pl.y,res:pl.res,ammo:pl.ammo,reserve:pl.reserve},enemyStates:{},rooms:{}};
+function captureFloor(){const f={level:run.level,print:L.print||floorPrint(L),currentRoom:L.cur,from:rm.from||null,clock:GS.clock,player:{x:pl.x,y:pl.y,res:pl.res,ammo:pl.ammo,reserve:pl.reserve},thermalExposure:pl.thermalExposure,mounted:!!GS.mounted,enemyStates:{},rooms:{}};
   for(const k in L.rooms){const r=L.rooms[k];if(!r.seen&&!r.near)continue;const o=f.rooms[k]={seen:r.seen,near:r.near};if(!r.cleared)continue;
     f.enemyStates[k]='cleared';o.rest=r.rest;o.cov=r.cov.map(c=>({c:c.c,r:c.r,v:c.v}));o.items=(r.items||[]).filter(q=>q.k!=='orb'&&!q.dead).map(q=>Object.assign({},q,{vx:0,vy:0}));}
   return f;}

@@ -11,8 +11,8 @@ function optionsPanel(tab){let er=0,cur=0,note='',nt=0,m;const K0=()=>OPT.keys,s
   const X0=24,YT=30,TW=144,tr=i=>[X0+i*TW,YT,TW,15];
   const items=()=>tab===2?[]:[{s:()=>'',tabs:1,adj:d=>setTab(tab+d),go(){}},...(tab?aud():vid()),{s:()=>T('back'),go:pop}];
   const setTab=(i,keep)=>{tab=(i+3)%3;er=0;note='';m=new Menu(items());m.i=keep?0:1;cur=keep?-1:0;AU.play('ui');};
-  // keys: a grid of cells, two per action, in two columns of nine
-  const N=ACTS.length,row=c=>c>>1,cell=c=>{const r=row(c),h=r<9?0:1;return[X0+h*220+92+(c&1)*58,52+(r-h*9)*17,56,14];},RST=N*2,BACK=RST+1,rr=[X0+220,205,150,14],rb=[X0+372,205,56,14],inR=r=>inp.mx>=r[0]&&inp.mx<r[0]+r[2]&&inp.my>=r[1]&&inp.my<r[1]+r[3];
+  // keys: a grid of cells, two per action, in two columns
+  const N=ACTS.length,RW=Math.ceil(N/2),PT=F(153/RW),row=c=>c>>1,cell=c=>{const r=row(c),h=r<RW?0:1;return[X0+h*220+92+(c&1)*58,52+(r-h*RW)*PT,56,Math.min(14,PT-1)];},RST=N*2,BACK=RST+1,rr=[X0+220,205,150,14],rb=[X0+372,205,56,14],inR=r=>inp.mx>=r[0]&&inp.mx<r[0]+r[2]&&inp.my>=r[1]&&inp.my<r[1]+r[3];
   const say=s=>{note=s;nt=UT;},grab=c=>{const a=ACTS[row(c)],i=c&1;note='';inp.grab=k=>{inp.grab=null;inp.clear();
       if(k==='Escape'){AU.play('ui');return;}
       if((k==='Delete'||k==='Backspace')&&OPT.keys[a][i]){if(!OPT.keys[a][1-i]){AU.play('empty');say(T('k_last'));return;}OPT.keys[a][i]='';rebind();save();AU.play('ok');say(T('k_clear'));return;}
@@ -21,8 +21,8 @@ function optionsPanel(tab){let er=0,cur=0,note='',nt=0,m;const K0=()=>OPT.keys,s
   const act=c=>{if(c===RST){OPT.keys=JSON.parse(JSON.stringify(DEFAULT_KEYS));rebind();save();AU.play('ok');say(T('k_reset'));}else if(c===BACK){AU.play('ok');pop();}else if(c>=0){AU.play('ok');inp.clear();grab(c);}};
   const nav=(dx,dy)=>{if(cur===-1){if(dx)return setTab(tab+dx,1);cur=dy>0?0:RST;}
     else if(cur>=RST){if(dy<0)cur=(N-1)*2;else if(dy>0)cur=-1;else if(dx)cur=cur===RST?BACK:RST;}
-    else{let r=row(cur),i=cur&1;if(dy){if(dy<0&&r%9===0)cur=-1;else if(dy>0&&(r===N-1||r===8))cur=RST;else cur+=dy*2;}
-      else{const h=r<9?0:1,p=h*2+i+dx;if(p>=0&&p<4){const q=(p>>1)*9+r%9;cur=Math.min(q,N-1)*2+(p&1);}}}AU.play('ui');};
+    else{let r=row(cur),i=cur&1;if(dy){if(dy<0&&r%RW===0)cur=-1;else if(dy>0&&(r===N-1||r===RW-1))cur=RST;else cur+=dy*2;}
+      else{const h=r<RW?0:1,p=h*2+i+dx;if(p>=0&&p<4){const q=(p>>1)*RW+r%RW;cur=Math.min(q,N-1)*2+(p&1);}}}AU.play('ui');};
   m=new Menu(items());m.i=1;let t=0;
   return{options:true,tab:()=>tab,cur:()=>cur,update(){t++;if(inp.grab){if(inp.h.Pad1){inp.grab=null;inp.clear();}return;}
     if(inp.hit('back')){pop();return;}
