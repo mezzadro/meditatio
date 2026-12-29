@@ -3172,6 +3172,66 @@ function playPreview(lv,kind,at){ // a throwaway run: nothing here reaches the s
   enterRoom(L.core,Object.keys(L.rooms[L.core].doors)[0]);if(kind!=='pre'){GS.cs=null;GS.banner=null;GS.fight=false;GS.over='wait';pl.x=196;pl.y=186;startPost(kind,endPreview);}}
 function endPreview(){const at=CS.pv.at;CS.pv=null;GS.cs=null;GS.over=null;AU.hush(false);AU.rain(0);parts=[];toTitle();push(previewPanel(at));}
 
+// TEMPORARY: jumps to any floor and room, to test the game. F8 opens it, F9 restarts the room after a jump.
+// Delete this file and rebuild to remove it (or set DEBUG_JUMP to false to switch it off): both hooks in 99_main.js check for it.
+const DEBUG_JUMP=true;
+// A session starts at the first jump and ends on the title. Meanwhile progress (`meta`) is never written, and the run only when dryRun is off.
+const DBG={on:false,dryRun:true,seed:'',meta:null,arr:null,lv:0,peek:{}};
+const DBN={it:{t:'DEBUG — SALTI (PROVVISORIO)',floor:'PIANO',room:'STANZA',state:'STATO',hall:'Saggi: arena',sages:'Saggi: accesso',reset:'RIAVVIA STANZA [F9]',seed:'NUOVO SEME',dry:'SALVA LA RUN',no:'NO',yes:'SÌ',close:'CHIUDI [F8]',tag:'DEBUG F8',here:'qui',
+  k:{entry:'Ingresso',fight:'Combattimento',relic:'Altare moduli',archive:'Archivio',rest:'Rifugio',shop:'Ex Agente',core:'Nucleo / Boss'},f:['Foresta','Base Militare','Ufficio','','Vetta Innevata','Deserto','Fondale']},
+ en:{t:'DEBUG — JUMPS (TEMPORARY)',floor:'FLOOR',room:'ROOM',state:'STATE',hall:'Sages: hall',sages:'Sages: access',reset:'RESTART ROOM [F9]',seed:'NEW SEED',dry:'SAVE THE RUN',no:'NO',yes:'YES',close:'CLOSE [F8]',tag:'DEBUG F8',here:'here',
+  k:{entry:'Entrance',fight:'Fight',relic:'Module altar',archive:'Archive',rest:'Shelter',shop:'Ex Agent',core:'Core / Boss'},f:['Forest','Military Base','Office','','Snowy Summit','Desert','Seabed']}};
+const DT=k=>DBN[OPT.lang][k];
+{const set=Store.set,del=Store.del,shut=k=>DBG.on&&(k==='meta'||k==='run'&&DBG.dryRun); // settings always go through
+ Store.set=(k,v)=>{if(!shut(k))set(k,v);};Store.del=k=>{if(!shut(k))del(k);};
+ const title=toTitle;toTitle=()=>{debugEnd();title();};}
+function debugStart(){if(DBG.on)return;DBG.on=true;DBG.dryRun=true;DBG.meta=clone(META);META.tut=true;}
+function debugEnd(){if(!DBG.on)return;for(const k in META)delete META[k];Object.assign(META,DBG.meta);Object.assign(DBG,{on:false,dryRun:true,seed:'',meta:null,arr:null,peek:{}});}
+// the floor being played, or the same one the jump would build. Building resets the size of the room in play: put it back
+const debugLive=lv=>!!run&&!!L&&screen==='play'&&L.bi===lv&&run.level===lv&&L.seed.startsWith(DBG.seed+':L'+lv+':');
+function debugFloor(lv){if(debugLive(lv))return L;const k=DBG.seed+lv;if(!DBG.peek[k]){DBG.peek[k]=genLevel(DBG.seed,lv);setArena(rm);}return DBG.peek[k];}
+const debugRooms=l=>l.path.concat(Object.keys(l.rooms).filter(k=>!l.path.includes(k)));
+// the door one would have come through: from the previous room of the main road, or from the road for a side room
+function debugDoor(l,k){const i=l.path.indexOf(k);return i===0?null:i>0?OPP[l.rooms[l.path[i-1]].toCore]:l.rooms[k].toCore;}
+// everything that could outlive the room it belonged to
+function debugClean(){const c=GS.clock;panels=[];pl=mkPlayer();pl.res=resFloor();Object.assign(GS,{cs:null,over:null,thr:null,gaze:null,gazeLock:false,deadT:0,stop:0,shake:0,flash:0,black:0,banner:null,trans:null,near:null,syn:null,synQ:[],lost:null,mir:null,trail:null,steps:null,clockHold:0,choiceT:0,cause:'',tut:0,mounted:false,storm:null,trunks:[],clock:c});
+  CS.pv=null;Object.assign(BR,{t:0,i:0,peak:false,start:false});inp.release();AU.muffle(false);AU.hush(false);AU.rain(0);run.sagesEncounterState=clone(DEFAULT_SAVE_STATE.run.sagesEncounterState);run.preBossAttritionSnapshot=null;}
+function debugEnter(k){const f=genLevel(run.seed,run.level);L.rooms[k]=f.rooms[k];debugClean();screen='play';refreshSynergies(false);GS.phase=phaseOf();enterRoom(k,debugDoor(L,k));unstickP();stepCam(0);autosave();GS.trans={t:0,k:null,d:.25,half:true};}
+function debugJump(lv,k){const live=debugLive(lv);debugStart();
+  run=run?clone(run):mergeDefaults(DEFAULT_SAVE_STATE.run,{seed:DBG.seed,level:lv,agent:META.agent,hp:5+shop('hp'),max:5+shop('hp')});if(!(run.hp>0))run.hp=run.max;
+  if(!live){Object.assign(run,{seed:DBG.seed,level:lv,floor:null,carry:0,resCarry:0});run.shopState.level=-1;resuming=false;panels=[];screen='play';startLevel();} // the game's own way in: palette, clock, weather, heat, depth and pool of the floor
+  DBG.arr={run:clone(run),k,clock:GS.clock};debugEnter(k);AU.play('door');}
+function debugReset(){const a=DBG.arr;if(!DBG.on||!a)return;run=clone(a.run);
+  if(!L||L.bi!==run.level||!L.rooms[a.k]||!L.seed.startsWith(run.seed+':L'))L=genLevel(run.seed,run.level);
+  GS.clock=a.clock;debugEnter(a.k);AU.play('door');}
+// true when a key was taken: the loop skips that step
+function debugKeys(){if(!DEBUG_JUMP||!booted||CS.pv||inp.grab)return false;
+  if(inp.h.F8){inp.clear();const p=panels[panels.length-1];if(p&&p.debug)p.close();else{push(debugPanel());AU.muffle(true);AU.play('ui');}return true;}
+  if(inp.h.F9&&DBG.on&&DBG.arr){inp.clear();debugReset();return true;}return false;}
+function debugPanel(){
+  if(run&&!DBG.seed)DBG.seed=run.seed;if(!DBG.seed)DBG.seed='DBG'+(Date.now()%1e6).toString(36).toUpperCase();
+  const close=()=>{pop();if(!panels.length)AU.muffle(false);AU.play('ui');},live=run&&L&&screen==='play',FL=[...ORDER,'hall'];
+  let col=0,rows=[0,0,0];const lvAt=()=>FL[rows[0]]==='hall'?LAST:FL[rows[0]];
+  const acts=[{s:()=>DT('reset'),off:()=>!DBG.arr,go:debugReset},{s:()=>DT('seed'),go(){DBG.seed='DBG'+F(rnd(1e8)).toString(36).toUpperCase();rows[1]=0;}},{s:()=>DT('dry'),v:()=>DBG.dryRun?DT('no'):DT('yes'),off:()=>!DBG.on,go(){DBG.dryRun=!DBG.dryRun;if(!DBG.dryRun)snapshot();}},{s:()=>DT('close'),go:close}];
+  if(live&&debugLive(run.level)){rows[0]=rm.big?FL.length-1:posOf(run.level);rows[1]=Math.max(0,debugRooms(L).indexOf(L.cur));}
+  const items=c=>c===0?FL.map(f=>({s:()=>f==='hall'?DT('hall'):f===LAST?DT('sages'):DT('f')[f],c:BIOMES[f==='hall'?LAST:f].hi})):c===1?debugRooms(debugFloor(lvAt())).map((k,i)=>{const l=debugFloor(lvAt()),r=l.rooms[k];return{k,s:()=>(i<l.path.length?i+1:'+')+' '+DT('k')[r.type]+(r.gift?' *':''),v:()=>l===L&&k===L.cur?DT('here'):'z'+r.zone};}):acts;
+  const pick=()=>{rows[1]=FL[rows[0]]==='hall'?debugFloor(LAST).path.length-1:0;},
+   go=()=>{const q=items(col)[rows[col]];if(q.off&&q.off()){AU.play('empty');return;}inp.clear();AU.play('ok');if(col===0)col=1;else if(col===1)debugJump(lvAt(),q.k);else q.go();};
+  const X=[24,150,296],WD=[120,140,160],RY=[44,44,176];let t=0;const rect=(c,i)=>[X[c],RY[c]+i*13-3,WD[c],13];
+  return{debug:true,close,update(){t++;if(inp.hit('back')){close();return;}
+    const mv=(c,i)=>{if(c===col&&i===rows[c])return;col=c;if(rows[c]!==i){rows[c]=i;if(c===0)pick();}AU.play('ui');};
+    if(inp.hit('ndown')||inp.hit('nup')){const n=items(col).length;mv(col,(rows[col]+(inp.hit('ndown')?1:n-1))%n);}
+    if(inp.hit('nright'))mv(Math.min(2,col+1),rows[Math.min(2,col+1)]);if(inp.hit('nleft'))mv(Math.max(0,col-1),rows[Math.max(0,col-1)]);
+    let over=null;for(let c=0;c<3;c++)items(c).forEach((q,i)=>{const r=rect(c,i);if(inp.mx>=r[0]&&inp.mx<r[0]+r[2]&&inp.my>=r[1]&&inp.my<r[1]+r[3])over=[c,i];});
+    if(over&&(over[0]!==0&&inp.mmoved||inp.h.Mouse0))mv(...over); // a floor changes on click only, or crossing the list would change the rooms
+    if(t>8&&(inp.h.Mouse0?over:inp.hit('ok')))go();},
+   draw(){const red='#C53030';frame(16,10,448,250,DT('t'),red);['floor','room','state'].forEach((k,i)=>txt(DT(k),X[i]+6,30,P.G));
+    for(let c=0;c<3;c++)items(c).forEach((q,i)=>{const r=rect(c,i),sel=c===col&&i===rows[c],y=r[1]+3,off=q.off&&q.off();if(sel){g.fillStyle=off?P.D3:P.W;g.fillRect(...r);}else if(i===rows[c]&&c<col)box(...r,null,P.D4);if(q.c){g.fillStyle=q.c;g.fillRect(X[0]+3,y+1,4,5);}txt(q.s(),X[c]+(c?6:11),y,off?P.D4:sel?P.K:P.S);if(q.v)txt(q.v(),X[c]+WD[c]-5,y,off?P.D4:sel?P.K:P.G,2);});
+    const l=live?L:null,rs=l?Object.values(l.rooms):[],lv=lvAt(),pool=upgradePoolByFloor[lv].weights,n=x=>(+x).toFixed(2);
+    [['currentFloor',l?run.level+' '+BIOMES[run.level].id:'-'],['currentRoomId',l?l.cur:'-'],['visitedRooms',l?rs.filter(r=>r.seen).length+'/'+rs.length:'-'],['surfaceFriction',l?n(surfaceFriction()):'-'],['visibilityMask',l?n(visibilityMask()):'-'],['thermalExposure',l?n(pl.thermalExposure):'-'],['depthFactor',l?n(depthFactor()):'-'],['seed',DBG.seed]].forEach(([a,b],i)=>{txt(a,X[2]+6,44+i*11,P.D4);txt(b,X[2]+WD[2]-5,44+i*11,P.W,2);});
+    txt('upgradePoolByFloor',X[2]+6,134,P.D4);TAGK.forEach((k,i)=>{tagMark(k,X[2]+7+i*25,146,TAGS[k].c);txt(pool[k],X[2]+16+i*25,145,P.W);});g.fillStyle=P.D4;g.fillRect(X[2],165,WD[2],1);}};}
+function drawDebugTag(){if(!DBG.on||screen!=='play'||panels.length)return;const s=DT('tag')+(DBG.dryRun?'':' · '+DT('dry')),w=tw(s)+6;box(4,RH-14,w,11,P.K,'#C53030');txt(s,7,RH-11,'#C53030');}
+
 let booted=false,lastT=0,acc=0;const STEP=1/60;
 onFirstInput=()=>{AU.init();};
 addEventListener('pagehide',()=>saveNow());
@@ -3179,6 +3239,7 @@ function onBlur(){saveNow();if(!CS.pv&&screen==='play'&&!panels.length&&!GS.dead
 document.addEventListener('visibilitychange',()=>{if(document.hidden){onBlur();if(AU.ctx)AU.ctx.suspend();}else if(AU.ctx)AU.ctx.resume();});
 function update(dt){UT+=dt;
   if(!booted){if(inp.h.Mouse0||inp.hit('ok')){booted=true;inp.clear();toTitle();}return;}
+  if(typeof debugKeys==='function'&&debugKeys())return; // temporary, src/91_debug.js
   if(inp.hit('mute')&&!inp.grab){OPT.mute=!OPT.mute;saveOpt();AU.vol();}
   if(panels.length){panels[panels.length-1].update();if(screen!=='play')stepBreath(dt);}
   else if(screen==='title'){titleM.update();stepBreath(dt);}
@@ -3193,6 +3254,7 @@ if(NATIVE){addEventListener('keydown',e=>{if(e.code==='F11'&&!e.repeat){e.preven
 function draw(){g.setTransform(1,0,0,1,0,0);
   if(!booted){g.fillStyle=P.K;g.fillRect(0,0,W,H);txt('MEDITATIO',W/2,104,P.W,1,3);const r=10+Math.abs(Math.sin(UT*1.2))*14;pxRing(W/2,160,r,P.G,2);if(F(UT*1.6)%2===0)txt(T('boxClick'),W/2,196,P.S,1);return;}
   if(screen==='title')drawTitle();else if(screen==='play')drawPlay();else{g.fillStyle=P.K;g.fillRect(0,0,W,H);}
+  if(typeof drawDebugTag==='function')drawDebugTag(); // temporary, src/91_debug.js
   for(const p of panels)p.draw();
   if(OPT.scan)scanlines();
   if((panels.length||screen!=='play')&&!inp.usePad){const x=R(inp.mx),y=R(inp.my);g.fillStyle=P.K;for(let i=0;i<8;i++)g.fillRect(x-1,y-1+i,i<7?i+3:4,1);g.fillStyle=P.W;for(let i=0;i<6;i++)g.fillRect(x,y+i,i+1,1);}
