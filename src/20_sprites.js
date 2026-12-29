@@ -172,7 +172,7 @@ ic('kinetic',p=>{p(6,6,2,2,P.W);p(1,6,3,2,'#DD6B20');p(10,6,3,2,'#DD6B20');p(6,1
 ic('protocol',p=>{p(2,2,10,10,'#2B6CB0');p(4,4,6,1,P.W);p(4,6,6,1,P.W);p(4,8,3,1,P.W);p(8,8,3,3,'#C53030');});
 
 // ---- Room baking: floor, walls, directional dithering toward the nucleus ------------------------
-function bakeRoom(rm,bi,phase){
+function bakeRoom(rm,bi,phase){if(rm.big)return bakeHall(rm);
   const B=BIOMES[bi],c=newC(W,RH),x=c.getContext('2d'),r=RNG(rm.seed+'art'),q=(X,Y,w,h,col)=>{x.fillStyle=col;x.fillRect(X,Y,w,h);};
   const z=rm.zone,flat=z>=2;
   q(0,0,W,RH,B.fl);

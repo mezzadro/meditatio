@@ -91,6 +91,12 @@ const AU={ctx:null,init(){
    case'crit':T(1240,.07,{to:620,v:.1});N(.05,{f:4200,v:.16});break;
    case'coin':T(2093,.05,{v:.07,w:'square'});T(3136,.12,{v:.06,w:'sine',d:.03});break;
    case'sold':N(.04,{f:1500,v:.5});T(190,.09,{to:80,v:.3});T(2637,.16,{v:.06,w:'sine',d:.07});break;
+   case'absorb':[98,147,196,294].forEach((f,i)=>T(f,1.1-i*.15,{to:f*1.5,v:.16,w:'sawtooth',a:.12,d:i*.09}));N(1,{f:300,to:2400,v:.22,a:.7});break;
+   case'ally':[523,784,1047,1568].forEach((f,i)=>T(f,1.2,{v:.09,w:'sine',a:.02,d:i*.07}));break;
+   case'allyhit':T(1047,.5,{to:523,v:.14,w:'sine'});T(1568,.4,{v:.07,w:'sine',d:.03});N(.18,{f:2400,to:600,v:.3});break;
+   case'pulse':T(73,1.3,{to:55,v:.32,w:'sine',a:.15});T(110,1,{to:82,v:.12,w:'triangle',a:.2});break;
+   case'throb':T(92,.4,{to:61,v:.3,w:'sine'});T(185,.25,{to:123,v:.1,w:'triangle'});break;
+   case'ram':N(.05,{f:2600,to:900,v:.28});T(320,.07,{to:90,v:.16});break;
    case'bell':T(1568,.9,{v:.12,w:'sine'});T(2349,.6,{v:.05,w:'sine'});break;
    case'hum':N(2.2,{f:140,to:110,v:.3,a:.3,ft:'lowpass'});break;
    case'ding':T(1319,1.1,{v:.13,w:'sine'});T(1047,1.3,{v:.1,w:'sine',d:.22});break;

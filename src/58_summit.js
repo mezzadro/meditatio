@@ -67,7 +67,7 @@ const inDisc=(h,x,y)=>Math.hypot(x-h.x,(y-h.y)/.75)<h.r;
 function stepCold(h){ // lingering shapes: frozen ground (theirs) and the slab (yours)
   if(h.t>h.l)h.dead=true;else if(h.sh==='rime'&&!GS.over&&inDisc(h,pl.x,pl.y)&&pl.dash<=0)chill();}
 function slabK(x,y){for(const h of hz)if(h.sh==='slab'&&!h.dead&&inDisc(h,x,y))return SLAB.k;return 1;}
-function castSlab(){const p=pl,a=Math.atan2(p.ay-p.y,p.ax-p.x);hz.push({sh:'slab',x:clamp(p.x+Math.cos(a)*SLAB.at,36,444),y:clamp(p.y+Math.sin(a)*SLAB.at*.85,50,210),r:SLAB.r,t:0,l:SLAB.life});AU.play('crack');}
+function castSlab(){const p=pl,a=Math.atan2(p.ay-p.y,p.ax-p.x);hz.push({sh:'slab',x:clamp(p.x+Math.cos(a)*SLAB.at,36,AW-36),y:clamp(p.y+Math.sin(a)*SLAB.at*.85,50,AH-30),r:SLAB.r,t:0,l:SLAB.life});AU.play('crack');}
 function drawCold(h){const q=h.l-h.t<.6&&F(GS.t*14)%2;if(q)return;const s=h.sh==='slab',k=Math.min(1,h.t*6);dDisc(h.x,h.y,h.r*k,s?'#BFE3F0':'#5B7C99',s?6:9,h.r*.75*k);pxRing(h.x,h.y,h.r*k,s?P.W:'#BFE3F0',s?1:2,h.r*.75*k);
   if(s)for(let i=0;i<6;i++){const a=i/6*TAU;pxLine(h.x,h.y,h.x+Math.cos(a)*h.r*.7*k,h.y+Math.sin(a)*h.r*.5*k,P.W,2,2);}}
 

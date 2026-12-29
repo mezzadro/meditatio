@@ -4,9 +4,11 @@
 <style>html,body{margin:0;height:100%;background:#0A0A0C;overflow:hidden;cursor:none}body{display:flex;align-items:center;justify-content:center}canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;touch-action:none;outline:none}</style></head>
 <body><canvas id="c" width="480" height="270" tabindex="0"></canvas>
 <script>
-(()=>{'use strict';const VERSION='0.1.5';
+(()=>{'use strict';const VERSION='0.1.6';
 // MEDITATIO — core: canvas, palette, dithering, bitmap font, input, rng
-const W=480,H=270,RH=240,TS=16,COLS=30,ROWS=15;
+const W=480,H=270,RH=240,TS=16;
+let COLS=30,ROWS=15,AW=480,AH=240; // the room in play: one screen, except the Sages' hall (setArena)
+const CAM={x:0,y:0,fx:0,fy:0}; // top left corner of the view, whole pixels, always inside the room
 const cv=document.getElementById('c');
 const g=cv.getContext('2d',{alpha:false});
 g.imageSmoothingEnabled=false;
@@ -244,6 +246,12 @@ const AU={ctx:null,init(){
    case'crit':T(1240,.07,{to:620,v:.1});N(.05,{f:4200,v:.16});break;
    case'coin':T(2093,.05,{v:.07,w:'square'});T(3136,.12,{v:.06,w:'sine',d:.03});break;
    case'sold':N(.04,{f:1500,v:.5});T(190,.09,{to:80,v:.3});T(2637,.16,{v:.06,w:'sine',d:.07});break;
+   case'absorb':[98,147,196,294].forEach((f,i)=>T(f,1.1-i*.15,{to:f*1.5,v:.16,w:'sawtooth',a:.12,d:i*.09}));N(1,{f:300,to:2400,v:.22,a:.7});break;
+   case'ally':[523,784,1047,1568].forEach((f,i)=>T(f,1.2,{v:.09,w:'sine',a:.02,d:i*.07}));break;
+   case'allyhit':T(1047,.5,{to:523,v:.14,w:'sine'});T(1568,.4,{v:.07,w:'sine',d:.03});N(.18,{f:2400,to:600,v:.3});break;
+   case'pulse':T(73,1.3,{to:55,v:.32,w:'sine',a:.15});T(110,1,{to:82,v:.12,w:'triangle',a:.2});break;
+   case'throb':T(92,.4,{to:61,v:.3,w:'sine'});T(185,.25,{to:123,v:.1,w:'triangle'});break;
+   case'ram':N(.05,{f:2600,to:900,v:.28});T(320,.07,{to:90,v:.16});break;
    case'bell':T(1568,.9,{v:.12,w:'sine'});T(2349,.6,{v:.05,w:'sine'});break;
    case'hum':N(2.2,{f:140,to:110,v:.3,a:.3,ft:'lowpass'});break;
    case'ding':T(1319,1.1,{v:.13,w:'sine'});T(1047,1.3,{v:.1,w:'sine',d:.22});break;
@@ -458,7 +466,7 @@ ic('kinetic',p=>{p(6,6,2,2,P.W);p(1,6,3,2,'#DD6B20');p(10,6,3,2,'#DD6B20');p(6,1
 ic('protocol',p=>{p(2,2,10,10,'#2B6CB0');p(4,4,6,1,P.W);p(4,6,6,1,P.W);p(4,8,3,1,P.W);p(8,8,3,3,'#C53030');});
 
 // ---- Room baking: floor, walls, directional dithering toward the nucleus ------------------------
-function bakeRoom(rm,bi,phase){
+function bakeRoom(rm,bi,phase){if(rm.big)return bakeHall(rm);
   const B=BIOMES[bi],c=newC(W,RH),x=c.getContext('2d'),r=RNG(rm.seed+'art'),q=(X,Y,w,h,col)=>{x.fillStyle=col;x.fillRect(X,Y,w,h);};
   const z=rm.zone,flat=z>=2;
   q(0,0,W,RH,B.fl);
@@ -524,7 +532,7 @@ const TX={it:{
  paused:'SOSPESO',resume:'RIPRENDI',abandon:'ABBANDONA INCARICO',abandon2:'CONFERMA ABBANDONO',relics:'MODULI',none:'nessuno',controls:'COMANDI',
  day:'GIORNO',phase:'FASE',integrity:'INTEGRITÀ',reson:'RISONANZA',susp:'SOSPETTO',breath:'RESPIRO',inhale:'inspira',exhale:'espira',
  saveBad:'Progressi danneggiati: copia conservata, si riparte da zero.',saveRun:'Incarico in corso non recuperabile: progressi intatti.',saveNew:'Salvataggio di una versione più recente: copia conservata.',floorNew:'PIANO AGGIORNATO: SI RIPARTE DALL’INGRESSO',
- sync:'SINCRONIA',streak:'SERIE',gaze:'LO SGUARDO',gazeHint:'riparati o schiva: scendi sotto 40',reload:'RICARICA',locked:'BLOCCATO',elite:{adept:['ADEPTO','colpiscilo prima del culmine'],bender:['DEVIATORE','i colpi si fermano, poi ripartono'],reader:['LETTORE','spezza la linea o cambia direzione']},broken:'INTERROTTO',sages:{sealed:'la seduta è sigillata',protocol:['PROTOCOLLO I','uno presiede, gli altri attendono'],open:['PROTOCOLLO II','presiedono in due'],seal:'SIGILLATO',acts:['CONVOCAZIONE','VERIFICA','SANZIONE']},recharge:'RICARICA',charges:'cariche',evaded:'ELUSO',gazeOff:'LO SGUARDO SI CHIUDE',keys4:'4 TASTI',t_cycle:'CAMBIA POTERE',t_torch:'TORCIA',tab_video:'VIDEO',tab_audio:'AUDIO',tab_keys:'COMANDI',nextTab:'SCHEDA SUCCESSIVA',o_scale:'SCALA',s_auto:'INTERA, AUTOMATICA',s_int:'INTERA',s_fit:'RIEMPI SCHERMO',o_scan:'LINEE DI SCANSIONE',o_corrupt:'TREMOLIO E SEPARAZIONE COLORE',o_shake:'VIBRAZIONE SCHERMO',o_flash:'LAMPI',o_assist:'ASSISTENZA (+3 INTEGRITÀ, NUOVI INCARICHI)',o_master:'GENERALE',o_sfx:'EFFETTI',o_amb:'AMBIENTE',o_breath:'RESPIRO E TENSIONE',o_mute:'MUTO',h_master:'Generale: tutto il suono del gioco.',h_sfx:'Effetti: colpi, passi, avvisi, interfaccia.',h_amb:'Ambiente: musica e pioggia.',h_breath:'Respiro e tensione: il respiro e il fischio dello Sguardo.',k_press:'Premi il nuovo tasto per',k_esc:'ESC annulla · CANC toglie il tasto',k_help:'Scegli una casella, poi premi il nuovo tasto.',k_fix:'Fissi: ESC pausa, rotella cambia potere, frecce e INVIO nei menu.',k_last:'È l’unico tasto di questa azione: assegnane prima un altro.',k_clear:'Tasto tolto.',k_no:'Questo tasto non si può usare.',k_only:'è l’unico tasto di',k_was:'era di',k_swap:'tasti scambiati',k_reset:'Tasti predefiniti ripristinati.',k_def:'RIPRISTINA PREDEFINITI',a_up:'SU',a_down:'GIÙ',a_left:'SINISTRA',a_right:'DESTRA',a_dash:'SCATTO',a_fire:'FUOCO',a_still:'SINCRONIA',a_use:'INTERAGISCI',a_reload:'RICARICA',a_power:'USA POTERE',a_cycle:'CAMBIA POT.',a_slot1:'POTERE 1',a_slot2:'POTERE 2',a_slot3:'POTERE 3',a_slot4:'POTERE 4',a_slot5:'POTERE 5',a_slot6:'POTERE 6',a_torch:'TORCIA',a_map:'MAPPA',a_pause:'PAUSA',a_mute:'MUTO',
+ sync:'SINCRONIA',streak:'SERIE',gaze:'LO SGUARDO',gazeHint:'riparati o schiva: scendi sotto 40',reload:'RICARICA',locked:'BLOCCATO',elite:{adept:['ADEPTO','colpiscilo prima del culmine'],bender:['DEVIATORE','i colpi si fermano, poi ripartono'],reader:['LETTORE','spezza la linea o cambia direzione']},broken:'INTERROTTO',sages:{sealed:'la seduta è sigillata',protocol:['PROTOCOLLO I','tre risonanze, una disturba l’altra'],open:['PROTOCOLLO II','chi resta assorbe chi cade'],last:['PROTOCOLLO III','una sola voce, tutti i poteri'],seal:'SIGILLATO',names:['ARCHIVIO','PROTOCOLLO','SOGLIA'],with:'con te',against:'con loro',ally:'È CON TE',inh:'POTERE CEDUTO'},recharge:'RICARICA',charges:'cariche',evaded:'ELUSO',gazeOff:'LO SGUARDO SI CHIUDE',keys4:'4 TASTI',t_cycle:'CAMBIA POTERE',t_torch:'TORCIA',tab_video:'VIDEO',tab_audio:'AUDIO',tab_keys:'COMANDI',nextTab:'SCHEDA SUCCESSIVA',o_scale:'SCALA',s_auto:'INTERA, AUTOMATICA',s_int:'INTERA',s_fit:'RIEMPI SCHERMO',o_scan:'LINEE DI SCANSIONE',o_corrupt:'TREMOLIO E SEPARAZIONE COLORE',o_shake:'VIBRAZIONE SCHERMO',o_flash:'LAMPI',o_assist:'ASSISTENZA (+3 INTEGRITÀ, NUOVI INCARICHI)',o_master:'GENERALE',o_sfx:'EFFETTI',o_amb:'AMBIENTE',o_breath:'RESPIRO E TENSIONE',o_mute:'MUTO',h_master:'Generale: tutto il suono del gioco.',h_sfx:'Effetti: colpi, passi, avvisi, interfaccia.',h_amb:'Ambiente: musica e pioggia.',h_breath:'Respiro e tensione: il respiro e il fischio dello Sguardo.',k_press:'Premi il nuovo tasto per',k_esc:'ESC annulla · CANC toglie il tasto',k_help:'Scegli una casella, poi premi il nuovo tasto.',k_fix:'Fissi: ESC pausa, rotella cambia potere, frecce e INVIO nei menu.',k_last:'È l’unico tasto di questa azione: assegnane prima un altro.',k_clear:'Tasto tolto.',k_no:'Questo tasto non si può usare.',k_only:'è l’unico tasto di',k_was:'era di',k_swap:'tasti scambiati',k_reset:'Tasti predefiniti ripristinati.',k_def:'RIPRISTINA PREDEFINITI',a_up:'SU',a_down:'GIÙ',a_left:'SINISTRA',a_right:'DESTRA',a_dash:'SCATTO',a_fire:'FUOCO',a_still:'SINCRONIA',a_use:'INTERAGISCI',a_reload:'RICARICA',a_power:'USA POTERE',a_cycle:'CAMBIA POT.',a_slot1:'POTERE 1',a_slot2:'POTERE 2',a_slot3:'POTERE 3',a_slot4:'POTERE 4',a_slot5:'POTERE 5',a_slot6:'POTERE 6',a_torch:'TORCIA',a_map:'MAPPA',a_pause:'PAUSA',a_mute:'MUTO',
  t_move:'MUOVITI',t_still:'IMMOBILE',t_dash:'SCATTO',t_fire:'FUOCO',t_reload:'RICARICA',t_power:'POTERE',t_use:'USA',t_map:'MAPPA',mapX:'CHIUDI',here:'SEI QUI',mSeen:'VISITATA',mNew:'DA VEDERE',mLoot:'QUALCOSA DA PRENDERE',mk:{entry:'INGRESSO',fight:'COMBATTIMENTO',archive:'DOSSIER',relic:'MODULO',shop:'EX AGENTE',rest:'RIFUGIO',thr:'SOGLIA',core:'NUCLEO',altar:'ALTARE DI CONTAGIO'},
  tut1:'Raggiungi la porta. La trama a terra punta sempre verso il nucleo.',tut2:'Quando il respiro culmina, il baccello spara.',tut3:'Tieni premuto [STILL] e resta immobile: i colpi si fermano.',tut4:'Rilascia: ciò che hai fermato è tuo. Colpisci il baccello.',tut5:'Fermo sul culmine: tutti si bloccano, 3 s di colpi critici. La risonanza sale.',
  pick:'SCEGLI UN MODULO',pickOrg:'DOTAZIONE STRAORDINARIA',pickSub:'il tempo di meditazione è sospeso',take:'PRENDI',
@@ -551,7 +559,7 @@ const TX={it:{
  paused:'SUSPENDED',resume:'RESUME',abandon:'ABANDON ASSIGNMENT',abandon2:'CONFIRM ABANDON',relics:'MODULES',none:'none',controls:'CONTROLS',
  day:'DAY',phase:'PHASE',integrity:'INTEGRITY',reson:'RESONANCE',susp:'SUSPICION',breath:'BREATH',inhale:'inhale',exhale:'exhale',
  saveBad:'Progress was damaged: a copy is kept, starting over.',saveRun:'The run in progress could not be used: progress is safe.',saveNew:'Save from a newer version: a copy is kept.',floorNew:'FLOOR UPDATED: STARTING AT THE ENTRANCE',
- sync:'SYNCHRONY',streak:'STREAK',gaze:'THE GAZE',gazeHint:'hide or dodge: get below 40',reload:'RELOAD',locked:'LOCKED',elite:{adept:['ADEPT','hit them before the peak'],bender:['BENDER','the shots stop, then come back'],reader:['READER','break the line or change direction']},broken:'BROKEN',sages:{sealed:'the session is sealed',protocol:['PROTOCOL I','one presides, the others wait'],open:['PROTOCOL II','two preside'],seal:'SEALED',acts:['SUMMONS','REVIEW','SANCTION']},recharge:'RECHARGE',charges:'charges',evaded:'EVADED',gazeOff:'THE GAZE SHUTS',keys4:'4 KEYS',t_cycle:'NEXT POWER',t_torch:'TORCH',tab_video:'VIDEO',tab_audio:'AUDIO',tab_keys:'CONTROLS',nextTab:'NEXT TAB',o_scale:'SCALING',s_auto:'INTEGER, AUTOMATIC',s_int:'INTEGER',s_fit:'FILL SCREEN',o_scan:'SCANLINES',o_corrupt:'JITTER AND COLOUR SPLIT',o_shake:'SCREEN SHAKE',o_flash:'FLASHES',o_assist:'ASSIST (+3 INTEGRITY, NEW ASSIGNMENTS)',o_master:'MASTER',o_sfx:'EFFECTS',o_amb:'AMBIENCE',o_breath:'BREATH AND TENSION',o_mute:'MUTE',h_master:'Master: every sound in the game.',h_sfx:'Effects: shots, steps, warnings, interface.',h_amb:'Ambience: music and rain.',h_breath:'Breath and tension: the breath and the whine of the Gaze.',k_press:'Press the new key for',k_esc:'ESC cancels · DEL removes the key',k_help:'Pick a cell, then press the new key.',k_fix:'Fixed: ESC pauses, wheel changes power, arrows and ENTER in menus.',k_last:'It is the only key for this action: set another one first.',k_clear:'Key removed.',k_no:'This key cannot be used.',k_only:'is the only key for',k_was:'was used by',k_swap:'keys swapped',k_reset:'Default keys restored.',k_def:'RESET DEFAULTS',a_up:'UP',a_down:'DOWN',a_left:'LEFT',a_right:'RIGHT',a_dash:'DASH',a_fire:'FIRE',a_still:'SYNC, STILL',a_use:'INTERACT',a_reload:'RELOAD',a_power:'USE POWER',a_cycle:'NEXT POWER',a_slot1:'POWER 1',a_slot2:'POWER 2',a_slot3:'POWER 3',a_slot4:'POWER 4',a_slot5:'POWER 5',a_slot6:'POWER 6',a_torch:'TORCH',a_map:'MAP',a_pause:'PAUSE',a_mute:'MUTE',
+ sync:'SYNCHRONY',streak:'STREAK',gaze:'THE GAZE',gazeHint:'hide or dodge: get below 40',reload:'RELOAD',locked:'LOCKED',elite:{adept:['ADEPT','hit them before the peak'],bender:['BENDER','the shots stop, then come back'],reader:['READER','break the line or change direction']},broken:'BROKEN',sages:{sealed:'the session is sealed',protocol:['PROTOCOL I','three resonances, each in the way'],open:['PROTOCOL II','who remains absorbs who falls'],last:['PROTOCOL III','one voice, every power'],seal:'SEALED',names:['ARCHIVE','PROTOCOL','THRESHOLD'],with:'with you',against:'with them',ally:'IS WITH YOU',inh:'SURRENDERED POWER'},recharge:'RECHARGE',charges:'charges',evaded:'EVADED',gazeOff:'THE GAZE SHUTS',keys4:'4 KEYS',t_cycle:'NEXT POWER',t_torch:'TORCH',tab_video:'VIDEO',tab_audio:'AUDIO',tab_keys:'CONTROLS',nextTab:'NEXT TAB',o_scale:'SCALING',s_auto:'INTEGER, AUTOMATIC',s_int:'INTEGER',s_fit:'FILL SCREEN',o_scan:'SCANLINES',o_corrupt:'JITTER AND COLOUR SPLIT',o_shake:'SCREEN SHAKE',o_flash:'FLASHES',o_assist:'ASSIST (+3 INTEGRITY, NEW ASSIGNMENTS)',o_master:'MASTER',o_sfx:'EFFECTS',o_amb:'AMBIENCE',o_breath:'BREATH AND TENSION',o_mute:'MUTE',h_master:'Master: every sound in the game.',h_sfx:'Effects: shots, steps, warnings, interface.',h_amb:'Ambience: music and rain.',h_breath:'Breath and tension: the breath and the whine of the Gaze.',k_press:'Press the new key for',k_esc:'ESC cancels · DEL removes the key',k_help:'Pick a cell, then press the new key.',k_fix:'Fixed: ESC pauses, wheel changes power, arrows and ENTER in menus.',k_last:'It is the only key for this action: set another one first.',k_clear:'Key removed.',k_no:'This key cannot be used.',k_only:'is the only key for',k_was:'was used by',k_swap:'keys swapped',k_reset:'Default keys restored.',k_def:'RESET DEFAULTS',a_up:'UP',a_down:'DOWN',a_left:'LEFT',a_right:'RIGHT',a_dash:'DASH',a_fire:'FIRE',a_still:'SYNC, STILL',a_use:'INTERACT',a_reload:'RELOAD',a_power:'USE POWER',a_cycle:'NEXT POWER',a_slot1:'POWER 1',a_slot2:'POWER 2',a_slot3:'POWER 3',a_slot4:'POWER 4',a_slot5:'POWER 5',a_slot6:'POWER 6',a_torch:'TORCH',a_map:'MAP',a_pause:'PAUSE',a_mute:'MUTE',
  t_move:'MOVE',t_still:'BE STILL',t_dash:'DASH',t_fire:'FIRE',t_reload:'RELOAD',t_power:'POWER',t_use:'USE',t_map:'MAP',mapX:'CLOSE',here:'YOU ARE HERE',mSeen:'VISITED',mNew:'UNSEEN',mLoot:'SOMETHING TO TAKE',mk:{entry:'ENTRANCE',fight:'COMBAT',archive:'DOSSIER',relic:'MODULE',shop:'EX AGENT',rest:'REFUGE',thr:'THRESHOLD',core:'NUCLEUS',altar:'ALTAR OF CONTAGION'},
  tut1:'Reach the door. The pattern on the floor always leans toward the nucleus.',tut2:'When the breath peaks, the pod fires.',tut3:'Hold [STILL] and stay motionless: the shots stop.',tut4:'Let go: what you stopped is yours. Hit the pod.',tut5:'Still on the peak: everyone halts, 3 s of critical shots. Your resonance rises.',
  pick:'CHOOSE A MODULE',pickOrg:'SPECIAL REQUISITION',pickSub:'meditation time is suspended',take:'TAKE',
@@ -610,7 +618,7 @@ const FILES=[
 const DIRS={n:[0,-1],s:[0,1],e:[1,0],w:[-1,0]},OPP={n:'s',s:'n',e:'w',w:'e'};
 const PATHLEN=[5,6,6,5,5,5,5];
 const HARD=[0,2.4,3.6,0,1.4,1.2,1.4]; // difficulty of a floor's rooms, apart from its id: later stops meet an agent with one more exhibit and one more heart
-function genLevel(seed,bi){
+function genLevel(seed,bi){setArena(null);
   for(let att=0;att<60;att++){const L=tryLevel(seed+':L'+bi+':'+att,bi);if(L)return L;}
   throw new Error('level generation failed '+seed);
 }
@@ -629,9 +637,19 @@ function tryLevel(seed,bi){
   path[Math.max(1,n-2)].gift=true; // one relic is always on the main route
   if(bi===0)path[1].gift=true;
   if(bi===6){path.forEach((p,i)=>p.depth=i/n);for(const k in rooms){const s=rooms[k];if(s.depth===undefined)s.depth=rooms[s.doors[s.toCore]].depth;}} // how far down: decides light and fauna
-  for(const k in rooms){carve(rooms[k],bi);if(bi===4)carveIce(rooms[k]);if(rooms[k].type==='relic'||rooms[k].gift)placePed(rooms[k]);}
+  if(bi===3)path[n].big=true;
+  for(const k in rooms){if(rooms[k].big){inArena(rooms[k],()=>carveHall(rooms[k]));continue;}carve(rooms[k],bi);if(bi===4)carveIce(rooms[k]);if(rooms[k].type==='relic'||rooms[k].gift)placePed(rooms[k]);}
   return{seed,bi,rooms,path:path.map(p=>p.k),cur:path[0].k,core:path[n].k};
 }
+// The Sages' hall is the only room larger than the screen. Grid, bounds and doors read these values; every other room keeps its own.
+const HALL={c:56,r:29};
+function setArena(rm){const b=!!(rm&&rm.big);COLS=b?HALL.c:30;ROWS=b?HALL.r:15;AW=COLS*16;AH=ROWS*16;const q=F(ROWS/2),m=COLS/2;DOOR.n.x=DOOR.s.x=AW/2;DOOR.s.y=AH-16;DOOR.e.x=AW-16;DOOR.w.y=DOOR.e.y=(q+1)*16;
+  doorCells.n=[[m-1,2],[m,2]];doorCells.s=[[m-1,ROWS-2],[m,ROWS-2]];doorCells.w=[[1,q],[1,q+1]];doorCells.e=[[COLS-2,q],[COLS-2,q+1]];}
+function inArena(rm,f){const big=COLS!==30;if(big===!!rm.big)return f();setArena(rm);const v=f();setArena({big});return v;}
+function carveHall(rm){rm.cov=[];let v=0;const at=(c,r)=>{for(const[x,y]of[[c,r],[COLS-1-c,r],[c,ROWS-r],[COLS-1-c,ROWS-r]])if(!rm.cov.some(o=>o.c===x&&o.r===y))rm.cov.push({c:x,r:y,v:v++%SP.cover[3].length});};
+  for(const[c,r]of[[5,5],[6,5],[11,4],[19,4],[5,11],[23,11],[24,11],[19,14],[11,9]])at(c,r);}
+function stepCam(dt){let tx=0,ty=0;if(AW>W){const mx=inp.usePad?W/2+Math.cos(pl.aim)*90:inp.mx,my=inp.usePad?RH/2+Math.sin(pl.aim)*60:inp.my;tx=clamp(pl.x-W/2+(mx-W/2)*.2,0,AW-W);ty=clamp(pl.y-8-RH/2+(Math.min(my,RH)-RH/2)*.25,0,AH-RH);}
+  const k=dt?1-Math.exp(-7*dt):1;CAM.fx=lerp(CAM.fx,tx,k);CAM.fy=lerp(CAM.fy,ty,k);CAM.x=R(CAM.fx);CAM.y=R(CAM.fy);if(AW>W&&!inp.usePad){pl.ax=inp.mx+CAM.x;pl.ay=Math.min(inp.my,RH)+CAM.y;}} // the crosshair stays under the pointer while the view slides
 const doorCells={n:[[14,2],[15,2]],s:[[14,13],[15,13]],w:[[1,7],[1,8]],e:[[28,7],[28,8]]};
 function carve(rm,bi){
   const r=RNG(rm.seed+'grid');
@@ -656,8 +674,9 @@ function carve(rm,bi){
 function placePed(rm){const s=solidGrid(rm),at=[];for(let r=5;r<=10;r++)for(let c=4;c<=24;c++)at.push([Math.abs(c-14)+Math.abs(r-7)*1.3,c,r]);at.sort((a,b)=>a[0]-b[0]);
   for(const strict of[1,0])for(const[,c,r]of at){let ok=true;for(let j=strict?-1:0;j<2;j++)for(let i=strict?-1:0;i<(strict?3:2);i++)if(s[(r+j)*COLS+c+i])ok=false;if(!ok)continue;rm.ped={c,r};if(connected(rm))return;}
   rm.cov=[];rm.ped={c:14,r:7};}
-function solidGrid(rm){const s=new Uint8Array(COLS*ROWS);for(let c=0;c<COLS;c++)for(let q=0;q<ROWS;q++)if(c<1||c>28||q<2||q>13)s[q*COLS+c]=1;for(const o of rm.cov)s[o.r*COLS+o.c]=2;if(rm.ped)s[rm.ped.r*COLS+rm.ped.c]=s[rm.ped.r*COLS+rm.ped.c+1]=2;if(rm.type==='shop'){for(let c=11;c<=18;c++)s[7*COLS+c]=1;for(let c=8;c<=21;c++)s[6*COLS+c]=1;}return s;}
-function connected(rm,grid){const s=grid||solidGrid(rm);let free=0,st=-1;for(let i=0;i<s.length;i++)if(!s[i]){free++;st=i;}
+function solidGrid(rm){const s=new Uint8Array(COLS*ROWS);for(let c=0;c<COLS;c++)for(let q=0;q<ROWS;q++)if(c<1||c>COLS-2||q<2||q>ROWS-2)s[q*COLS+c]=1;for(const o of rm.cov)s[o.r*COLS+o.c]=2;if(rm.ped)s[rm.ped.r*COLS+rm.ped.c]=s[rm.ped.r*COLS+rm.ped.c+1]=2;if(rm.type==='shop'){for(let c=11;c<=18;c++)s[7*COLS+c]=1;for(let c=8;c<=21;c++)s[6*COLS+c]=1;}return s;}
+const connected=(rm,grid)=>inArena(rm,()=>linked(rm,grid));
+function linked(rm,grid){const s=grid||solidGrid(rm);let free=0,st=-1;for(let i=0;i<s.length;i++)if(!s[i]){free++;st=i;}
   const seen=new Uint8Array(s.length),q=[st];seen[st]=1;let n=0;while(q.length){const i=q.pop();n++;for(const d of[1,-1,COLS,-COLS]){const j=i+d;if(!s[j]&&!seen[j]){seen[j]=1;q.push(j);}}}
   if(n!==free)return false;for(const d of['n','s','e','w'])for(const[c,r]of doorCells[d]){if(s[r*COLS+c])return false;}
   return true;}
@@ -682,17 +701,18 @@ function encounter(rm,bi,phase,al){if(bi===3)return encounterVault(rm,al);const 
 //   meditatio.run   the run in progress (sheet, wallet, and `floor`: where on the floor it stopped)
 // Adding a field? Give it a default below: older saves receive it on load, no migration needed.
 // Renaming, moving or changing a field's meaning? Raise SAVE_VERSION and add one step to MIGRATIONS. Never delete old steps.
-const SAVE_VERSION=8;
+const SAVE_VERSION=9;
 // Rewrote the briefing or the cutscenes? Raise the number: everyone sees the new version in full, once.
 const CONTENT_REV={intro:1,cs:1};
 const DEFAULT_SAVE_STATE={
  meta:{saveVersion:SAVE_VERSION,agent:431,residue:0,files:[],shop:{},tut:false,best:0,runs:0,ends:[],alertMax:0,alert:0,
   cs:[],seenIntroBriefing:false,introKnown:0,trace:{sus:0,mark:0},rev:CONTENT_REV},
  run:{saveVersion:SAVE_VERSION,seed:'',level:0,agent:431,hp:5,max:5,assist:false,al:0,introVariant:0,
-  acquiredUpgrades:[],activeSynergies:[],skinModifiers:[],upgradeMiss:0,acquiredPowers:[],activePowerIndex:0,sagesEncounterState:{phase:'sealed',hp:[]},preBossAttritionSnapshot:null,sus:0,spared:0,org:0,conn:0,leaf:false,shell:false,sheet:false,rime:false,dune:false,tide:false,carry:0,resCarry:0,
+  acquiredUpgrades:[],activeSynergies:[],skinModifiers:[],upgradeMiss:0,acquiredPowers:[],activePowerIndex:0,sagesEncounterState:{phase:'sealed',hp:[]},preBossAttritionSnapshot:null,sus:0,sparedBossIds:[],killedBossIds:[],org:0,conn:0,leaf:false,shell:false,sheet:false,rime:false,dune:false,tide:false,carry:0,resCarry:0,
   st:{time:0,kills:0,ret:0,rooms:0,res:0},wallet:{coins:0,n:0},shopState:{level:-1,stock:[],talk:[]},
   floor:null} // acquiredPowers: [{id,ch:charges left,cd:seconds to the next one}]; floor: {level,print,currentRoom,from,clock,player:{x,y,res,ammo,fuse,lung},thermalExposure,mounted,torchActive,enemyStates:{room:'cleared'},rooms:{room:{seen,near,rest,cov,items}}}
 };
+const BOSS_IDS=ORDER.slice(0,-1).map(l=>BIOMES[l].boss);
 const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),clone=o=>o===undefined?o:JSON.parse(JSON.stringify(o));
 // Defaults first, saved values on top. A value of the wrong type falls back to its default; unknown keys are kept.
 function mergeDefaults(def,src){
@@ -721,7 +741,11 @@ const MIGRATIONS={
   d.acquiredUpgrades=[...new Set(old.map(k=>heir[k]).filter(Boolean))].map(id=>({id,floor:d.level}));
   const back=old.filter(k=>!heir[k]).length*6;if(back){d.wallet=isObj(d.wallet)?d.wallet:{};d.wallet.coins=(+d.wallet.coins||0)+back;}
   delete d.relics;delete d.kit;if(isObj(d.shopState)){d.shopState.level=-1;d.shopState.stock=[];}
-  if(isObj(d.floor)&&isObj(d.floor.rooms))for(const s of Object.values(d.floor.rooms))for(const q of(s&&s.items)||[])if(isObj(q))delete q.opts;return d;}}
+  if(isObj(d.floor)&&isObj(d.floor.rooms))for(const s of Object.values(d.floor.rooms))for(const q of(s&&s.items)||[])if(isObj(q))delete q.opts;return d;}},
+ // v8 -> v9: the run remembers whom it spared and whom it killed. Keepsakes and powers name the siphoned; of the others only the counts were kept, so they are dealt out along the road
+ 8:{meta:d=>d,run:d=>{const road=[['hermit','leaf','roots',0],['climber','rime','frost',4],['nomad','dune','mirage',5],['diver','tide','whirl',6],['soldier','shell','kinetic',1],['manager','sheet','protocol',2]],at=d.level===3?6:road.findIndex(q=>q[3]===d.level),
+  met=road.slice(0,Math.max(0,at)),took=met.filter(q=>d[q[1]]||(d.acquiredPowers||[]).some(p=>p&&p.id===q[2])),rest=met.filter(q=>!took.includes(q)),n=clamp(F(+d.spared||0),0,rest.length),cut=rest.length-n;
+  d.sparedBossIds=rest.slice(cut).map(q=>q[0]);d.killedBossIds=met.filter(q=>took.includes(q)||rest.indexOf(q)>=0&&rest.indexOf(q)<cut).map(q=>q[0]);delete d.spared;return d;}}
 };
 function migrateSave(data,part='meta'){
   if(!isObj(data))throw new Error('not a save');
@@ -736,6 +760,7 @@ const CHECK={
  run(r){if(!r.seed||!Number.isInteger(r.level)||!BIOMES[r.level]||!(r.hp>0)||!(r.max>0))throw new Error('run cannot be resumed');
   {const got=new Set();r.acquiredUpgrades=r.acquiredUpgrades.filter(q=>{if(!isObj(q))return false;const k=q.id==='stitch'?'stitch:'+q.tag:q.id;return(q.id==='stitch'?!!TAGS[q.tag]:!!MODS[q.id])&&!got.has(k)&&got.add(k);});} // content removed by an update
   const powers=l=>{const got=new Set();return l.filter(q=>isObj(q)&&POWERS[q.id]&&PWR[q.id]&&!got.has(q.id)&&got.add(q.id)).map(q=>{const w=PWR[q.id],ch=Number.isInteger(q.ch)?clamp(q.ch,0,w.max):w.max;return{id:q.id,ch,cd:ch<w.max?clamp(+q.cd||w.cd,0,w.cd):0};});};r.acquiredPowers=powers(r.acquiredPowers);checkSages(r,powers);
+  {const got=new Set(),ids=l=>l.filter(k=>BOSS_IDS.includes(k)&&!got.has(k)&&got.add(k));r.killedBossIds=ids(r.killedBossIds);r.sparedBossIds=ids(r.sparedBossIds);}
   r.activePowerIndex=clamp(F(r.activePowerIndex),0,Math.max(0,r.acquiredPowers.length-1));
   r.shopState.stock=r.shopState.stock.filter(q=>q&&(MODS[q.id]||KIT[q.id]||q.id==='stitch'));r.upgradeMiss=Math.max(0,F(r.upgradeMiss));r.wallet.coins=Math.max(0,F(r.wallet.coins));r.hp=Math.min(r.hp,r.max);{const s=resolveSynergies(r);r.activeSynergies=s.active;r.skinModifiers=skinOf(s.active);}return r;}};
 let saveNote=''; // key of the line shown on the title when something could not be used
@@ -799,7 +824,7 @@ function startLevel(){const back=resuming?run.floor:null;resuming=false;GS.cs=nu
   if(ok&&onDesert()){if(Number.isFinite(back.thermalExposure))pl.thermalExposure=clamp(back.thermalExposure,0,1);GS.mounted=back.mounted===true&&!!GS.camel&&!!rm.cleared;}
   if(ok&&onDeep())pl.torchActive=back.torchActive===true;
   autosave();GS.trans={t:0,k:null,d:.35,half:true};}
-function mkPlayer(){return{x:240,y:150,vx:0,vy:0,still:false,stillT:0,cd:0,res:0,ammo:magSize(),rel:0,fireT:0,dash:0,dashCd:0,dx:1,dy:0,inv:0,dir:0,fl:false,walk:0,aim:0,held:0,moving:false,gun:0,ax:240,ay:100,free:0,hitF:0,slowT:0,syncCritTimer:0,critMax:SYNC.crit,brakeT:0,fuse:true,lung:true,carbon:true,press:true,office:true,clean:true,grazed:0,syncBar:-9,syncRun:0,thermalExposure:0,torchActive:false,sun:false,resPause:0,resFl:0,streak:0,lastKill:-9};}
+function mkPlayer(){return{x:240,y:150,vx:0,vy:0,kx:0,ky:0,still:false,stillT:0,cd:0,res:0,ammo:magSize(),rel:0,fireT:0,dash:0,dashCd:0,dx:1,dy:0,inv:0,dir:0,fl:false,walk:0,aim:0,held:0,moving:false,gun:0,ax:240,ay:100,free:0,hitF:0,slowT:0,syncCritTimer:0,critMax:SYNC.crit,brakeT:0,fuse:true,lung:true,carbon:true,press:true,office:true,clean:true,grazed:0,syncBar:-9,syncRun:0,thermalExposure:0,torchActive:false,sun:false,resPause:0,resFl:0,streak:0,lastKill:-9};}
 const magSize=()=>8+shop('ammo')*2+(has('drum')?4:0);
 const auraR=()=>36*(1+.12*shop('aura'))*(has('tar')?1.3:1);
 const phaseOf=()=>GS.clock>PH3?3:GS.clock>PH2?2:1;
@@ -812,11 +837,11 @@ function shk(){return GS.shake>0&&Math.random()*100<OPT.shake?R(rnd(-1,1)*Math.m
 
 // ---- Rooms -------------------------------------------------------------------------
 function enterRoom(k,from){
-  L.cur=k;rm=L.rooms[k];rm.seen=true;rm.from=from;for(const d in rm.doors)L.rooms[rm.doors[d]].near=true;
+  L.cur=k;rm=L.rooms[k];setArena(rm);rm.seen=true;rm.from=from;for(const d in rm.doors)L.rooms[rm.doors[d]].near=true;
   ents=[];bul=[];hz=[];parts=[];texts=[];picks=rm.items||(rm.items=[]);bosses=[];marks=[];covers=rm.cov;rm.sg=solidGrid(rm);GS.belt=null;GS.gust=null;GS.black=0;GS.waves=[];GS.waveT=0;GS.fight=false;GS.flowT=0;GS.mir=GS.seen=GS.dq=GS.dqN=null;for(const q of picks)if(q.k==='relic')pedOffer(q);
   GS.bg=bakeRoom(rm,run.level,GS.phase);
-  if(from){const D=DOOR[from];pl.x=D.x-D.dx*13;pl.y=D.y-D.dy*(from==='n'?14:8)+(from==='w'||from==='e'?4:0);}else{pl.x=240;pl.y=140;}
-  pl.vx=pl.vy=0;if(pl.still)leaveStill(true);pl.inv=Math.max(pl.inv,.5);roomReset();placeCamel(from);
+  if(from){const D=DOOR[from];pl.x=D.x-D.dx*13;pl.y=D.y-D.dy*(from==='n'?14:8)+(from==='w'||from==='e'?4:0);}else{pl.x=AW/2;pl.y=AH/2+20;}
+  pl.vx=pl.vy=0;if(pl.still)leaveStill(true);pl.inv=Math.max(pl.inv,.5);roomReset();placeCamel(from);stepCam(0);
   if(rm.cleared)return;
   if(rm.type==='fight'||rm.type==='relic'||rm.type==='archive'){
     const w=encounter(rm,run.level,GS.phase,run.al);if(rm.type==='archive')w.length=1;
@@ -838,23 +863,23 @@ function clearRoom(){
   if(run.hp<run.max&&(run.level!==LAST&&rm.zone===2&&rm.type==='fight'||r.chance(run.level===LAST?.18:.32)))drop('med',240+r.int(-60,60),120+r.int(-20,40));
 }
 function drop(k,x,y){let bx=x,by=y;for(let i=0;i<120&&bodyHit(bx,by-3,8,6);i++){const a=i*2.4,q=4+i*1.1;bx=clamp(x+Math.cos(a)*q,40,440);by=clamp(y+Math.sin(a)*q,56,210);}picks.push({k,x:bx,y:by});}
-const cellFree=(c,r)=>c>=1&&c<=28&&r>=2&&r<=13&&!rm.sg[r*COLS+c];
+const cellFree=(c,r)=>c>=1&&c<=COLS-2&&r>=2&&r<=ROWS-2&&!rm.sg[r*COLS+c];
 function spawnPos(r,min,open){for(let i=0;i<200;i++){const c=r.int(2,27),q=r.int(3,12);if(!cellFree(c,q))continue;if(open&&i<150&&[[1,0],[-1,0],[0,1],[0,-1]].some(d=>rm.sg[(q+d[1])*COLS+c+d[0]]===2))continue;const x=c*16+8,y=q*16+12;if(dist(x,y,pl.x,pl.y)<(min||110)-i*.3)continue;if(marks.some(m=>dist(m.x,m.y,x,y)<26)||ents.some(e=>dist(e.x,e.y,x,y)<24))continue;return[x,y];}return[240,120];}
 function spawnWave(list){const r=RNG(rm.seed+'pos'+GS.waves.length+'|'+list.length);for(const t of list){const[x,y]=spawnPos(r,110,ED[t].stat);marks.push({t:0,d:onDesert()?RISE:.75,x,y,type:t});}meetElite(list);AU.play('warn');}
 
 // ---- Collision ------------------------------------------------------------------------
 function solid(x,y){const c=F(x/16),r=F(y/16);if(c<0||r<0||c>=COLS||r>=ROWS)return true;return rm.sg[r*COLS+c]>0;}
-function inDoor(x,y){for(const d in rm.doors){if(d==='n'&&y<34&&x>225&&x<255)return d;if(d==='s'&&y>222&&x>225&&x<255)return d;if(d==='w'&&x<18&&y>112&&y<144)return d;if(d==='e'&&x>462&&y>112&&y<144)return d;}return null;}
+function inDoor(x,y){for(const d in rm.doors){const D=DOOR[d];if(D.dy?Math.abs(x-D.x)<15&&(D.dy<0?y<34:y>AH-18):Math.abs(y-D.y)<16&&(D.dx<0?x<18:x>AW-18))return d;}return null;}
 function bodyHit(x,y,hw,hh,player){for(const[a,b]of[[-hw,-hh],[hw,-hh],[-hw,hh],[hw,hh]])if(solid(x+a,y+b)&&!(player&&doorsOpen()&&inDoor(x+a,y+b)))return true;return false;}
-function moveE(e,dx,dy,player){const hw=e.hw||5,hh=e.hh||3;let hit=false;if(!player){const k=slabK(e.x,e.y)*(e.cold>0?.55:1);dx*=k;dy*=k;}if(e.fly){e.x=clamp(e.x+dx,24,456);e.y=clamp(e.y+dy,46,220);return false;}
+function moveE(e,dx,dy,player){const hw=e.hw||5,hh=e.hh||3;let hit=false;if(!player){const k=slabK(e.x,e.y)*(e.cold>0?.55:1);dx*=k;dy*=k;}if(e.fly){e.x=clamp(e.x+dx,24,AW-24);e.y=clamp(e.y+dy,46,AH-20);return false;}
   if(dx){if(!bodyHit(e.x+dx,e.y-3,hw,hh,player))e.x+=dx;else hit=Math.abs(dy)>Math.abs(dx)*.5||!corner(e,dx,0,hw,hh,player);}if(dy){if(!bodyHit(e.x,e.y+dy-3,hw,hh,player))e.y+=dy;else hit=Math.abs(dx)>Math.abs(dy)*.5||!corner(e,0,dy,hw,hh,player)||hit;}
   return hit;}
 // slide round a corner clipped by a few pixels instead of snagging on it
 function corner(e,dx,dy,hw,hh,player){const v=Math.min(1.2,Math.abs(dx+dy)*.8);for(let o=1;o<=6;o++)for(const s of[1,-1]){const ox=dy?o*s:0,oy=dx?o*s:0;if(!bodyHit(e.x+dx+ox,e.y+dy+oy-3,hw,hh,player)&&!bodyHit(e.x+Math.sign(ox)*v,e.y+Math.sign(oy)*v-3,hw,hh,player)){e.x+=Math.sign(ox)*v;e.y+=Math.sign(oy)*v;return true;}}return false;}
 function unstick(e){if(!bodyHit(e.x,e.y-3,e.hw||4,e.hh||3))return;for(let r=4;r<60;r+=4)for(let a=0;a<8;a++){const x=e.x+Math.cos(a/8*TAU)*r,y=e.y+Math.sin(a/8*TAU)*r;if(!bodyHit(x,y-3,e.hw||4,e.hh||3)){e.x=x;e.y=y;return;}}}
 function los(x0,y0,x1,y1){const n=Math.ceil(dist(x0,y0,x1,y1)/6);for(let i=1;i<n;i++)if(solid(lerp(x0,x1,i/n),lerp(y0,y1,i/n)))return false;return true;}
-function buildFlow(){const f=GS.flow=new Int16Array(COLS*ROWS).fill(-1),z=tgt(),s=clamp(F((z.y-3)/16),2,13)*COLS+clamp(F(z.x/16),1,28),q=[s];f[s]=0;for(let h=0;h<q.length;h++){const i=q[h];for(const d of[1,-1,COLS,-COLS]){const j=i+d;if(!rm.sg[j]&&f[j]<0){f[j]=f[i]+1;q.push(j);}}}}
-function flowDir(e){const c=clamp(F(e.x/16),1,28),r=clamp(F((e.y-3)/16),2,13),i=r*COLS+c;let b=GS.flow?GS.flow[i]:-1,o=null;if(b<=1&&b>=0){const z=tgt(),d=dist(e.x,e.y,z.x,z.y)||1;return[(z.x-e.x)/d,(z.y-e.y)/d];}
+function buildFlow(){const f=GS.flow=new Int16Array(COLS*ROWS).fill(-1),z=tgt(),s=clamp(F((z.y-3)/16),2,ROWS-2)*COLS+clamp(F(z.x/16),1,COLS-2),q=[s];f[s]=0;for(let h=0;h<q.length;h++){const i=q[h];for(const d of[1,-1,COLS,-COLS]){const j=i+d;if(!rm.sg[j]&&f[j]<0){f[j]=f[i]+1;q.push(j);}}}}
+function flowDir(e){const c=clamp(F(e.x/16),1,COLS-2),r=clamp(F((e.y-3)/16),2,ROWS-2),i=r*COLS+c;let b=GS.flow?GS.flow[i]:-1,o=null;if(b<=1&&b>=0){const z=tgt(),d=dist(e.x,e.y,z.x,z.y)||1;return[(z.x-e.x)/d,(z.y-e.y)/d];}
   for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const v=GS.flow[(r+dy)*COLS+c+dx];if(v>=0&&(b<0||v<b)){b=v;o=[dx,dy];}}
   if(!o)return[0,0];const tx=(c+o[0])*16+8-e.x,ty=(r+o[1])*16+11-e.y,m=Math.hypot(tx,ty)||1;return[tx/m,ty/m];}
 
@@ -872,7 +897,7 @@ const resonanceGainSources={sync:15,power:{roots:25,kinetic:30,protocol:30,frost
 const resonanceDecayRate={fight:4,calm:14,pause:1.5,gaze:{hidden:14,dodge:12,kill:6}}; // under the Gaze nothing fades by waiting: hide from it, make it miss, or kill
 const RT=[.4,.6,.8,1];
 const resK=()=>{const q=pl.res/RM();let k=0;while(k<4&&q>=RT[k]-1e-6)k++;return k;};
-const peff=()=>{const S=resonanceGainSources.peff;return GS.fight&&!GS.tut&&!GS.over&&rm.zone&&!(run.level===3&&rm.type==='core')?Math.min(S.max,rm.zone*S.zone+(GS.phase-1)*S.phase)/100*RM():0;};
+const peff=()=>{if(sagesOn())return sagePull();const S=resonanceGainSources.peff;return GS.fight&&!GS.tut&&!GS.over&&rm.zone&&!(run.level===3&&rm.type==='core')?Math.min(S.max,rm.zone*S.zone+(GS.phase-1)*S.phase)/100*RM():0;};
 const resFloor=()=>Math.min(4,run.conn|0)*resonanceGainSources.layer;
 function addRes(n){const p=pl;p.res=Math.min(RM(),p.res+n);p.resPause=resonanceDecayRate.pause;if(n>=1)p.resFl=.35;}
 function stepRes(p,dt){const S=resonanceGainSources,D=resonanceDecayRate,low=Math.max(resFloor(),peff());p.resFl-=dt;
@@ -893,7 +918,7 @@ function updatePlayer(dt){
   if(inp.usePad){if(inp.rx||inp.ry){p.aim=Math.atan2(inp.ry,inp.rx);}else if(m>.2&&!inp.down('fire')&&!p.still)p.aim=Math.atan2(my,mx);
     let best=null,bd=.35;for(const e of ents.concat(bosses)){const a=Math.atan2(e.y-9-(p.y-9),e.x-p.x);let d=Math.abs(((a-p.aim+Math.PI*3)%TAU)-Math.PI);if(d<bd){bd=d;best=e;}}
     if(best){p.ax=best.x;p.ay=best.y-9;}else{p.ax=p.x+Math.cos(p.aim)*120;p.ay=p.y-9+Math.sin(p.aim)*120;}}
-  else{p.ax=inp.mx;p.ay=Math.min(inp.my,RH);p.aim=Math.atan2(p.ay-(p.y-9),p.ax-p.x);}
+  else{p.ax=inp.mx+CAM.x;p.ay=Math.min(inp.my,RH)+CAM.y;p.aim=Math.atan2(p.ay-(p.y-9),p.ax-p.x);}
   const aimA=Math.atan2(p.ay-(p.y-9),p.ax-p.x);
   p.cd-=dt;p.fireT-=dt;p.dashCd-=dt;p.inv-=dt;p.brakeT-=dt;p.gun-=dt;p.hitF-=dt;p.slowT-=dt;if(p.syncCritTimer>0&&(p.syncCritTimer-=dt)<=0){p.syncCritTimer=0;delayEcho();}
   // stillness
@@ -909,6 +934,7 @@ function updatePlayer(dt){
   }else if(fr<1){const q=Math.max(1,Math.hypot(p.vx,p.vy)/ICE.slide),k=Math.pow(.0001,dt*2.2*fr);p.vx*=k/q;p.vy*=k/q;moveE(p,p.vx*dt,p.vy*dt,true); // no brakes on ice
   }else{p.vx=p.vy=0;}
   if(GS.belt&&p.dash<=0)moveE(p,GS.belt[0]*dt,GS.belt[1]*dt,true);
+  if(p.kx||p.ky){moveE(p,p.kx*dt,p.ky*dt,true);const k=Math.pow(.02,dt);p.kx*=k;p.ky*=k;if(Math.abs(p.kx)+Math.abs(p.ky)<6)p.kx=p.ky=0;}
   drift(p,dt);
   unstickP();
   // resonance
@@ -928,7 +954,7 @@ function updatePlayer(dt){
   // facing
   const ca=Math.cos(aimA),sa=Math.sin(aimA);if(Math.abs(ca)>Math.abs(sa)*.8){p.dir=1;p.fl=ca<0;}else{p.dir=sa>0?0:2;p.fl=false;}
   // doors
-  if(doorsOpen()&&!GS.trans){const d=p.y<22?'n':p.y>231?'s':p.x<8?'w':p.x>472?'e':null;if(d&&rm.doors[d]){if(GS.thr)return finish('C');if(p.still)leaveStill(true);GS.trans={t:0,d:.16,k:rm.doors[d],from:OPP[d]};AU.play('step');}}
+  if(doorsOpen()&&!GS.trans){const d=p.y<22?'n':p.y>AH-9?'s':p.x<8?'w':p.x>AW-8?'e':null;if(d&&rm.doors[d]){if(GS.thr)return finish('C');if(p.still)leaveStill(true);GS.trans={t:0,d:.16,k:rm.doors[d],from:OPP[d]};AU.play('step');}}
 }
 function unstickP(){const p=pl;if(bodyHit(p.x,p.y-3,3,2,true))unstick(p);}
 // Synchrony: going still on the peak halts the room, wipes what every enemy was about to do and opens a critical window.
@@ -960,19 +986,19 @@ function usePower(i){const p=pl,q=run.acquiredPowers[i];if(!q)return;run.activeP
 // Seen in a straight line, the agent is locked in `lock` seconds; meanwhile suspicion climbs, faster the longer it lasts. Cover breaks the line.
 // The frame runs `lead` seconds ahead of the agent: running straight on ends inside it, turning, stopping or dashing does not.
 // A finished lock freezes the frame for `aim` seconds, then strikes it. Opening ends the critical window and forbids stillness. Left open too long it calls the squad.
-const GAZE={min:6,open:.45,lock:1.15,aim:.42,rest:.55,lead:.42,w:52,h:40,sus:2,susUp:.35,susMax:5,wave:[14,8,2],ex:240,ey:30};
+const GAZE={min:6,open:.45,lock:1.15,aim:.42,rest:.55,lead:.42,w:52,h:40,sus:2,susUp:.35,susMax:5,wave:[14,8,2],get ex(){return CAM.x+240;},get ey(){return CAM.y+30;}}; // the eye hangs above the view, wherever the view is
 function openGaze(){const p=pl;GS.gaze={t:0,st:'open',n:0,x:p.x,y:p.y,lock:0,los:true,px:0,py:0,pt:0,k:L.cur,waves:0};GS.gazeLock=true;p.syncCritTimer=0;if(p.still)leaveStill();AU.play('gaze');banner(T('gaze'),'#C53030',T('gazeHint'));GS.banner.low=true;shake(2);}
 function closeGaze(){GS.gaze=null;GS.gazeLock=false;AU.play('shutter');float(T('gazeOff'),pl.x,pl.y-30,P.W);loseSight();}
 const inFrame=(z,p)=>Math.abs(p.x-z.x)<GAZE.w/2-2&&Math.abs(p.y-1-z.y)<GAZE.h/2-2;
 // where the eye's line stops: the first cover on the way, or the agent
-function gazeLine(z){const x1=pl.x,y1=pl.y-8,n=Math.ceil(dist(GAZE.ex,GAZE.ey,x1,y1)/4);for(let i=1;i<n;i++){const x=lerp(GAZE.ex,x1,i/n),y=lerp(GAZE.ey,y1,i/n);if(y>34&&solid(x,y))return[x,y,false];}return[x1,y1,true];}
+function gazeLine(z){const x1=pl.x,y1=pl.y-8,n=Math.ceil(dist(GAZE.ex,GAZE.ey,x1,y1)/4);for(let i=1;i<n;i++){const x=lerp(GAZE.ex,x1,i/n),y=lerp(GAZE.ey,y1,i/n);if(y>GAZE.ey+4&&solid(x,y))return[x,y,false];}return[x1,y1,true];}
 function updateGaze(dt){const z=GS.gaze,p=pl,D=resonanceDecayRate.gaze;if(!z)return;z.t+=dt;z.n+=dt;
   if(z.k!==L.cur){z.k=L.cur;z.st='rest';z.n=0;z.lock=0;z.x=p.x;z.y=p.y;}
   const q=gazeLine(z);z.lx=q[0];z.ly=q[1];z.los=q[2];
-  z.pt+=dt;if(z.pt>.045){z.pt=0;const tx=R(clamp((p.x-GAZE.ex)/210,-1,1)*18),ty=R(clamp((p.y-120)/90,-1,1)*3);z.px+=Math.sign(tx-z.px);z.py+=Math.sign(ty-z.py);}
+  z.pt+=dt;if(z.pt>.045){z.pt=0;const tx=R(clamp((p.x-GAZE.ex)/210,-1,1)*18),ty=R(clamp((p.y-CAM.y-120)/90,-1,1)*3);z.px+=Math.sign(tx-z.px);z.py+=Math.sign(ty-z.py);}
   const go=s=>{z.st=s;z.n=0;};
   if(z.st==='open'){if(z.n>GAZE.open)go('seek');}
-  else if(z.st==='seek'){const k=Math.min(1,dt*9),m=p.moving&&p.dash<=0?GAZE.lead:0;z.x=lerp(z.x,clamp(p.x+p.vx*m,30,450),k);z.y=lerp(z.y,clamp(p.y-1+p.vy*m,46,214),k);
+  else if(z.st==='seek'){const k=Math.min(1,dt*9),m=p.moving&&p.dash<=0?GAZE.lead:0;z.x=lerp(z.x,clamp(p.x+p.vx*m,30,AW-30),k);z.y=lerp(z.y,clamp(p.y-1+p.vy*m,46,AH-26),k);
     if(z.los){z.lock+=dt/GAZE.lock;addSus(Math.min(GAZE.susMax,GAZE.sus+z.t*GAZE.susUp)*(syn('permit')&&p.res>=HOT?.5:1)*dt);if(z.lock>=1){z.lock=1;go('aim');AU.cut0(.12);}}else z.lock=Math.max(0,z.lock-dt*3);}
   else if(z.st==='aim'){if(z.n>GAZE.aim){const hit=inFrame(z,p)&&p.dash<=0;hz.push({sh:'r',x:z.x-GAZE.w/2,y:z.y-GAZE.h/2,w:GAZE.w,h:GAZE.h,t:0,warn:.001,k:'gaze'});z.lock=0;go('rest');AU.play('shutter');if(!hit){loseRes(D.dodge);AU.play('evade');float(T('evaded'),p.x,p.y-30,P.W);}}}
   else if(z.n>GAZE.rest)go('seek');
@@ -1053,11 +1079,11 @@ function relHeld(e){e.held=false;for(const b of bul)if(b.h===e){const a=Math.ata
 function setupBoss(){GS.fight=true;AU.play('door');const id=BM().boss;const hp=[110,170,215,0,140,155,165][run.level]*(1+.1*(run.al||0));
   if(id==='founders')setupSages();
   else bosses=[{id,i:0,x:240,y:140,hp,max:hp,off:0,r:14,ch:16,fl:0,n:0}];
-  for(const b of bosses){for(const[c,r]of[[F((b.x-8)/16),F((b.y-4)/16)],[F((b.x+7)/16),F((b.y-4)/16)]])rm.sg[r*COLS+c]=3;}
-  GS.trunks=[];GS.belt=null;GS.bp=1;if(id==='founders'){if(run.sagesEncounterState.phase==='done')startThrone(true);return;}if(!run.spared)banner(T('tn')[id],BM().hi);if(csOn(id))startPre();}
-const bT=b=>(BR.t+b.off)%1, bOpen=b=>bT(b)>=.5;
+  if(id!=='founders')for(const b of bosses){for(const[c,r]of[[F((b.x-8)/16),F((b.y-4)/16)],[F((b.x+7)/16),F((b.y-4)/16)]])rm.sg[r*COLS+c]=3;}
+  GS.trunks=[];GS.belt=null;GS.bp=1;if(id==='founders'){if(run.sagesEncounterState.phase==='done')startThrone(true);return;}if(!run.sparedBossIds.length)banner(T('tn')[id],BM().hi);if(csOn(id))startPre();}
+const bT=b=>(BR.t+b.off)%1, bOpen=b=>b.frz>0||bT(b)>=.5;
 function hitBoss(b,d,src){if(b.dead)return;if(sealed()){AU.play('empty');return;}b.hp-=d;b.fl=.08;AU.play('hit');spark(b.x,b.y-14,5,[P.W,BM().hi],90,.35);
-  if(b.hp<=0){b.dead=true;b.hp=0;shake(4);GS.stop=.18;AU.play('break');spark(b.x,b.y-14,50,[P.W,BM().hi,BM().lo],170,1);for(const q of bul)if(q.h===b)q.dead=true;
+  if(b.hp<=0){b.dead=true;b.hp=0;shake(4);GS.stop=.18;AU.play('break');spark(b.x,b.y-14,50,[P.W,BM().hi,BM().lo],170,1);for(const q of bul)if(q.h===b)q.dead=true;if(b.id==='founders')sageFalls(b);
     if(bosses.every(q=>q.dead)){ents.forEach(e=>{spark(e.x,e.y-8,8,[BM().hi,P.K],80);});ents=[];marks=[];bul=[];hz=[];GS.trunks=[];GS.belt=null;GS.black=0;GS.gaze=null;GS.over='boss';if(b.id==='founders')sagesPhase('done');GS.choiceT=1.9;pl.res=Math.min(pl.res,40);run.st.rooms++;if(pl.still)leaveStill(true);}}}
 function add(type,x,y,o){marks.push({t:0,d:.7,x,y,type,o});}
 function updateBosses(dt){
@@ -1105,8 +1131,8 @@ function updateBullets(dt){const p=pl,ar=auraR(),slab=hz.some(h=>h.sh==='slab');
     if(b.hs){b.hs.t+=dt;if(b.hs.t>.55){const a=Math.atan2(tgt().y-9-b.y,tgt().x-b.x);if(!(p.still)){b.vx=Math.cos(a)*165;b.vy=Math.sin(a)*165;}b.hs=null;b.k='tk';}else continue;}
     if(b.hom>0&&!p.still){b.hom-=dt;const sp=Math.hypot(b.vx,b.vy),a=Math.atan2(b.vy,b.vx),w=Math.atan2(tgt().y-9-b.y,tgt().x-b.x),q=clamp(((w-a+Math.PI*3)%TAU)-Math.PI,-2.1*dt,2.1*dt);b.vx=Math.cos(a+q)*sp;b.vy=Math.sin(a+q)*sp;}
     {const k=slab&&b.o==='e'?slabK(b.x,b.y+9):1;b.x+=b.vx*dt*k;b.y+=b.vy*dt*k;}
-    if(b.t>9||b.x<14||b.x>466||b.y<18||b.y>222||(solid(b.x,b.y+7)&&rm.sg[F((b.y+7)/16)*COLS+F(b.x/16)]!==3)){b.dead=true;spark(b.x,b.y,3,b.o==='e'?[BM().hi]:[P.S,P.W],45,.2);continue;}
-    if(b.o==='e'){if(dist(b.x,b.y,p.x,p.y-9)<b.r+3.5&&p.dash<=0){if(hurt(b.src==='exec'?'exec':'bullet')){b.dead=true;if(b.slow)chill();}}}
+    if(b.t>9||b.x<14||b.x>AW-14||b.y<18||b.y>AH-18||(solid(b.x,b.y+7)&&rm.sg[F((b.y+7)/16)*COLS+F(b.x/16)]!==3)){b.dead=true;if(b.ram)ramHit(b);spark(b.x,b.y,3,b.o==='e'?[BM().hi]:[P.S,P.W],45,.2);continue;}
+    if(b.o==='e'){if(dist(b.x,b.y,p.x,p.y-9)<b.r+3.5&&p.dash<=0){if(hurt(b.src==='exec'?'exec':'bullet')){b.dead=true;if(b.slow)chill();if(b.ram)shove(b.vx,b.vy);}}}
     else if(b.o==='p'||b.o==='r'){
       for(const e of ents)if(!e.dead&&!e.under&&b.skip!==e&&dist(b.x,b.y,e.x,e.y-e.ch-e.al*.3)<e.r+b.r){if(b.crit)critFx(b);{const c=clawed(e,b);if(c)AU.play('empty');hitEnemy(e,c?b.d*.5:b.d,b.o);}e.kx+=b.vx*.12*(e.stat?0:1);e.ky+=b.vy*.12*(e.stat?0:1);if(b.o==='r'&&has('frostglass'))e.cold=2;if(b.frag){b.frag=false;splinters(b,e);}if(b.pierce>0){b.pierce--;b.skip=e;if(b.up>0){b.up--;b.d++;}}else{b.dead=true;}break;}
       if(!b.dead)for(const q of bosses)if(!q.dead&&b.skip!==q&&dist(b.x,b.y,q.x,q.y-14)<q.r+b.r){if(b.crit)critFx(b);hitBoss(q,b.d,b.o);if(b.frag&&!q.dead)splinters(b,q);b.dead=true;break;}}
@@ -1120,11 +1146,12 @@ function updateHazards(dt){const p=pl;
   for(const h of hz){h.t+=dt;if(h.sh==='ring'){if(h.t>h.l)h.dead=true;continue;}
     if(h.sh==='cloud'){if(h.t>h.l)h.dead=true;else if(!GS.over&&Math.hypot(p.x-h.x,(p.y-h.y)/.75)<h.r)addRes(resonanceGainSources.cloud*dt);continue;}
     if(h.sh==='rime'||h.sh==='slab'){stepCold(h);continue;}
+    if(h.sh==='pulse'){stepPulse(h,dt);continue;}if(h.sh==='bar'){stepBar(h);continue;}
     if(h.sh==='whirl'){stepWhirl(h,dt);continue;}
     if(h.k==='frost'){if(h.t>=h.warn){h.dead=true;frostBurst(h);}continue;}
     if(!h.done&&h.t>=h.warn){h.done=true;AU.play({root:'root',shell:'boom',stamp:'stamp',light:'sync',gaze:'boom',snow:'boom',sand:'sand',bubble:'bubble',lume:'sync'}[h.k]);if(h.k!=='root')shake(h.soft?1:2);
       if(!h.ally&&inHz(h,p.x,p.y-1))hurt(h.k==='gaze'?'gaze':'hazard');for(const e of ents)if(!e.fly&&!e.orb&&!e.under&&inHz(h,e.x,e.y-1))hitEnemy(e,h.d||3,'h');
-      if(h.ally)for(const b of bosses)if(!b.dead&&inHz(h,b.x,b.y))hitBoss(b,3,'r');
+      if(h.ally&&!h.mute)for(const b of bosses)if(!b.dead&&inHz(h,b.x,b.y))hitBoss(b,3,'r');
       if(h.sh==='c')spark(h.x,h.y-3,h.k==='root'?4:10,h.k==='root'?['#6A5F5A','#3D5A45']:[P.W,BM().hi,P.G],h.k==='root'?50:110,.4);}
     if(h.done&&h.t>h.warn+.28)h.dead=true;}
   hz=hz.filter(h=>!h.dead);
@@ -1150,7 +1177,7 @@ function updatePicks(dt){const p=pl;GS.near=null;
 // Covers drift with the breath once the domain owns the room -------------------------------------------------
 function updateCovers(dt){for(const o of covers){if(o.an>0)o.an=Math.max(0,o.an-dt/.32);}
   const act=GS.fight&&covers.length&&((rm.zone>=1&&GS.phase>=2)||rm.zone===2);if(!act)return;
-  if(BR.peak){const n=GS.phase+(rm.zone>1?1:0),c=covers.slice().sort(()=>rnd()-.5);let k=0;for(const o of c){if(k>=n)break;const d=[[1,0],[-1,0],[0,1],[0,-1]][F(rnd(4))],c2=o.c+d[0],r2=o.r+d[1];if(c2<2||c2>27||r2<3||r2>12||rm.sg[r2*COLS+c2])continue;o.mv=d;k++;}}
+  if(BR.peak){const n=GS.phase+(rm.zone>1?1:0),c=covers.slice().sort(()=>rnd()-.5);let k=0;for(const o of c){if(k>=n)break;const d=[[1,0],[-1,0],[0,1],[0,-1]][F(rnd(4))],c2=o.c+d[0],r2=o.r+d[1];if(c2<2||c2>COLS-3||r2<3||r2>ROWS-3||rm.sg[r2*COLS+c2])continue;o.mv=d;k++;}}
   if(BR.start)for(const o of covers)if(o.mv){const[dx,dy]=o.mv;o.mv=null;const c2=o.c+dx,r2=o.r+dy,X=c2*16+8,Y=r2*16+10;if(rm.sg[r2*COLS+c2]||dist(X,Y,pl.x,pl.y)<17||ents.some(e=>!e.fly&&dist(X,Y,e.x,e.y)<20))continue;
     rm.sg[o.r*COLS+o.c]=0;rm.sg[r2*COLS+c2]=2;if(!connected(rm,rm.sg)){rm.sg[o.r*COLS+o.c]=2;rm.sg[r2*COLS+c2]=0;continue;}o.c=c2;o.r=r2;o.dx=dx;o.dy=dy;o.an=1;AU.play('root');}
 }
@@ -1172,7 +1199,7 @@ function updatePlay(dt){
     for(const m of marks){m.t+=dt;if(m.t>=m.d){m.dead=true;ents.push(mkEnemy(m.type,m.x,m.y,m.o));if(has('badge')&&rm.type!=='core')ents[ents.length-1].stun=.6;spark(m.x,m.y-6,8,[BM().hi,P.K],60);}}
     marks=marks.filter(m=>!m.dead);
   }
-  updateEnemies(dt);updateBosses(dt);updateBullets(dt);updateHazards(dt);updateCovers(dt);updatePicks(dt);updateFx(dt);
+  updateEnemies(dt);updateBosses(dt);updateBullets(dt);updateHazards(dt);updateCovers(dt);updatePicks(dt);updateFx(dt);stepCam(dt);
   if(GS.fight&&rm.type!=='core'&&!GS.waves.length&&!marks.length&&!ents.length&&!GS.deadT)clearRoom();
   if(GS.tut&&GS.tut<5){if(GS.tut===1)GS.tut=2;if(GS.tut===2&&bul.length)GS.tut=3;if(GS.tut===3&&pl.held)GS.tut=4;if(GS.tut===4&&!pl.held&&!bul.some(b=>b.o==='r'))GS.tut=3;}
   if(GS.tut===5&&rm.type!=='entry')GS.tut=0;
@@ -1209,7 +1236,7 @@ const SAY=[
  ['sus',()=>run.sus>=60,'Fanno domande su di te. Usano già il passato.','They are asking about you. Already in the past tense.'],
  ['res',()=>pl.res>=55,'Respira meno forte. Ti si sente da qui, e io ci sento poco.','Breathe quieter. I can hear you from here, and I am half deaf.'],
  ['hurt',()=>run.hp<=2,'Sanguini sul mio banco. La fiaschetta non è in omaggio.','You are bleeding on my counter. The flask is not free.'],
- ['spared',()=>run.spared>0,'Qualcuno respira ancora, là sotto. Non è una critica.','Someone is still breathing back there. That is not a criticism.'],
+ ['spared',()=>run.sparedBossIds.length>0,'Qualcuno respira ancora, là sotto. Non è una critica.','Someone is still breathing back there. That is not a criticism.'],
  ['l0',()=>run.level===0,'Stessa squadra, altro secolo. Guarda pure. Non toccare.','Same squad, another age. Look all you like. Do not touch.'],
  ['l1',()=>run.level===1,'Questa base l’ho bonificata io. Due volte. La seconda non c’era nessuno.','I cleared this base myself. Twice. The second time it was empty.'],
  ['l2',()=>run.level===2,'Al quarantesimo piano firmano gli ordini. Mai visto nessuno salire a vedere chi.','The orders are signed on the fortieth floor. Never saw anyone go up to check by whom.'],
@@ -1425,7 +1452,7 @@ function updateElite(e,dt,p,d,a,dx,dy){const E=ELITE[e.type],see=los(e.x,e.y-3,p
   else{ // reads where you are going, not where you are
     if(e.fz>0){e.fz-=dt;if(e.fz<=0){shoot(e,e.a,E.sp,{k:'slug',m:12});AU.play('shot');e.lk=0;e.cool=E.rest;}return;}
     walk(150,38);e.cool-=dt;if(e.cool>0)return;
-    const l=E.aim+d/E.sp,m=p.moving&&p.dash<=0?l:0;e.tx=clamp(p.x+p.vx*m,22,458);e.ty=clamp(p.y-9+p.vy*m,38,212);e.a=Math.atan2(e.ty-(e.y-e.ch),e.tx-e.x);
+    const l=E.aim+d/E.sp,m=p.moving&&p.dash<=0?l:0;e.tx=clamp(p.x+p.vx*m,22,AW-22);e.ty=clamp(p.y-9+p.vy*m,38,AH-28);e.a=Math.atan2(e.ty-(e.y-e.ch),e.tx-e.x);
     if(see){if(!e.lk)AU.play('warn');e.lk=(e.lk||0)+dt/E.lock;if(e.lk>=1){e.lk=1;e.fz=E.aim;AU.play('click');}}else e.lk=Math.max(0,(e.lk||0)-dt*3);}}
 // cues go over covers and bodies, under bullets
 function drawEliteCues(){for(const e of ents){if(e.dead||e.stun>0)continue;const x=R(e.x),y=R(e.y);
@@ -1441,49 +1468,142 @@ function drawElite(e,B,hot){const x=R(e.x),y=R(e.y),a=Math.atan2(pl.y-e.y,pl.x-e
   else{px(-4,2,9,1,'#C53030');px(0,0,1,5,P.W);}}
 
 // ---- The Three Sages ----------------------------------------------------------------------
-// Their own resonance is spent. They sit, one presides, and orders do the work. Nothing here gets faster as they fall,
-// no strike takes more than one point: the fight is as hard as the state you arrive in.
-const SAGES={hp:72+18*(MAINS-3),seal:3,turn:2,open:.55,cut:.4,escort:1};
-const SAGE_PHASES=['sealed','protocol','open','done'];
-const SG={t:0,k:0};
+// ---- The Three Sages ------------------------------------------------------------------------------
+// One power each, weak alone. Their resonances get in each other's way: the fewer remain, the smaller interferenceFactor,
+// the harder and more often the others act and the more they weigh on the agent's resonance. Who falls is absorbed by one who stays.
+const SAGES={hp:108,heal:.3,seal:3,cut:.4,orbit:{x:448,y:240,rx:235,ry:105,w:.09},
+ pull:[0,38,26,12],   // share of the bar their presence holds the agent at, by Sages alive: always under the first notch
+ round:[0,4,5,6],     // surrendered powers take turns in a round of this many breaths, by Sages alive: each Sitter killed fills one of them
+ ally:{every:[0,6,5,4,3,3,2],d:9,warn:1.1,life:2.2}}; // by number of spared Sitters
+const SAGE_PHASES=['sealed','protocol','open','last','done'],SAGE_POW=['archive','protocol','threshold'];
+const SITTER={hermit:0,soldier:1,manager:2,climber:4,nomad:5,diver:6}; // whose power it is, and the colour it keeps
+// what the loop keeps for the fight; all of it is worked out again from the run at the door, none of it is saved
+const SG={t:0,k:0,sagesAliveCount:3,interferenceFactor:1,inheritedPowersBySide:{sages:[],player:[]},ev:[],broken:[],ally:null,abs:null,rk:0,ak:0};
 const sagesOn=()=>!!run&&run.level===3&&!!rm&&rm.type==='core'&&bosses.length===3&&run.sagesEncounterState.phase!=='done'&&!GS.over;
 const sealed=()=>sagesOn()&&run.sagesEncounterState.phase==='sealed';
+const sagePull=()=>sealed()?0:SAGES.pull[SG.sagesAliveCount]/100*RM();
+const sageMight=()=>1+.25*(1-SG.interferenceFactor);
+function countSages(){const n=bosses.filter(b=>!b.dead).length;SG.sagesAliveCount=n;SG.interferenceFactor=Math.max(0,n-1)/2;}
+// the choice made after each Sitter: a siphoned one is gone as well, so it counts among the killed
+function settleBoss(side,id){for(const k of['sparedBossIds','killedBossIds'])run[k]=run[k].filter(q=>q!==id);run[side+'BossIds'].push(id);}
 // what the floor has cost: written once, crossing the last door, and read back only when a run is resumed there
 function readAttrition(){return{hp:run.hp,ammo:pl.ammo,resonance:pl.res,suspicion:run.sus,powers:clone(run.acquiredPowers)};}
 function applyAttrition(q){run.hp=clamp(q.hp,1,run.max);pl.ammo=clamp(q.ammo,0,magSize());pl.res=clamp(q.resonance,0,RM()*.95);run.sus=clamp(q.suspicion,0,100);run.acquiredPowers=clone(q.powers);}
 function checkSages(r,powers){const s=r.sagesEncounterState,q=r.preBossAttritionSnapshot;if(!SAGE_PHASES.includes(s.phase))s.phase='sealed';s.hp=s.hp.filter(Number.isFinite).slice(0,3);
   const ok=isObj(q)&&['hp','ammo','resonance','suspicion'].every(k=>Number.isFinite(q[k]))&&q.hp>0&&Array.isArray(q.powers);r.preBossAttritionSnapshot=ok?q:null;if(ok)q.powers=powers(q.powers);}
-function setupSages(){const S=run.sagesEncounterState,q=(1-.51*Math.min(1,run.spared/MAINS))*(1+.1*(run.al||0)),h=SAGES.hp*q,done=S.phase==='done';
-  bosses=[0,1,2].map(i=>({id:'founders',i,x:[240,150,330][i],y:[92,166,166][i],hp:h,max:h,off:[0,1/3,2/3][i],r:14,ch:16,fl:0,n:0,dead:done}));
+const orbitAt=a=>{const O=SAGES.orbit;return[O.x+Math.cos(a)*O.rx,O.y+Math.sin(a)*O.ry];};
+function setupSages(){const S=run.sagesEncounterState,h=SAGES.hp*(1+.1*(run.al||0)),done=S.phase==='done';
+  bosses=[0,1,2].map(i=>{const th=i*TAU/3-Math.PI/2,[x,y]=orbitAt(th);return{id:'founders',i,x,y,th,hp:h,max:h,off:[0,1/3,2/3][i],r:14,ch:16,fl:0,n:0,dead:done,powers:[SAGE_POW[i]],left:[],q:[],act:0,frz:0,mute:0};});
+  Object.assign(SG,{t:0,k:0,ev:[],broken:[],ally:null,abs:null,rk:0,ak:0,inheritedPowersBySide:{sages:run.killedBossIds.slice(),player:run.sparedBossIds.slice()}});countSages();
   if(done)return;
+  SG.inheritedPowersBySide.sages.forEach((id,i)=>bosses[i%3].left.push(id));
   if(run.preBossAttritionSnapshot)applyAttrition(run.preBossAttritionSnapshot);else run.preBossAttritionSnapshot=readAttrition();
-  S.phase='sealed';S.hp=bosses.map(b=>b.hp);SG.t=0;SG.k=0;AU.cut0(SAGES.cut);AU.play('gavel');banner(T('tn').founders,BM().hi,run.spared?T('spared'):T('sages').sealed);}
+  S.phase='sealed';S.hp=bosses.map(b=>b.hp);AU.cut0(SAGES.cut);AU.play('gavel');banner(T('tn').founders,BM().hi,run.sparedBossIds.length?T('spared'):T('sages').sealed);}
 function sagesPhase(k){const S=run.sagesEncounterState;S.phase=k;SG.t=0;AU.cut0(SAGES.cut);GS.stop=Math.max(GS.stop,SAGES.cut);AU.play('gavel');if(k!=='done'){const q=T('sages')[k];banner(q[0],BM().hi,q[1]);}}
-const presiding=()=>{const l=bosses.filter(b=>!b.dead),n=l.length;if(!n||sealed())return[];const i=F(SG.k/SAGES.turn)%n;return run.sagesEncounterState.phase==='open'&&n>1?[l[i],l[(i+1)%n]]:[l[i]];};
-function updateSages(dt,alive){const p=pl,S=run.sagesEncounterState;SG.t+=dt;S.hp=bosses.map(b=>Math.max(0,b.hp));
-  if(S.phase==='sealed'){if(SG.t>SAGES.seal)sagesPhase('protocol');}
-  else{if(BR.start)SG.k++;if(S.phase==='protocol'&&(alive.length<3||S.hp.reduce((a,b)=>a+b,0)<SAGES.open*bosses.reduce((a,b)=>a+b.max,0)))sagesPhase('open');}
-  const act=presiding();
-  for(const b of alive){b.fl-=dt;const t=bT(b),o=b.pt===undefined?t:b.pt;b.pt=t;const peak=o<.5&&t>=.5,start=t<o;if(start)b.n++;
+// a Sage falls: the most wounded of those left takes the powers and some of the life back
+function sageFalls(b){countSages();SG.ev=SG.ev.filter(e=>e.b!==b);b.lk=null;const l=bosses.filter(q=>!q.dead);if(!l.length)return;
+  const h=l.reduce((m,q)=>q.hp/q.max<m.hp/m.max?q:m);for(const p of b.powers)h.powers.push(p);h.left.push(...b.left);h.hp=Math.min(h.max,h.hp+h.max*SAGES.heal);
+  SG.abs={x:b.x,y:b.y-14,b:h,t:0};AU.play('absorb');b.powers.forEach((p,i)=>float('+ '+T('sages').names[SAGE_POW.indexOf(p)],h.x,h.y-44-i*11,BM().hi));spark(h.x,h.y-14,30,[P.W,BM().hi],110,.8);}
+const later=(b,t,f)=>SG.ev.push({b,t,f});
+// `who`: the agent, or the mirage that stands in for it
+function castSage(b,p){const w=tgt(),m=sageMight(),n=SG.sagesAliveCount;b.act=1.6;b.cur=p;
+  if(p==='archive'){ // a pen drawn around the agent, one side always open, then a lattice of shots
+    const X=R(w.x/16)*16,Y=R(w.y/16)*16,l=2.4+.5*(3-n),bar=(x,y,w,h)=>hz.push({sh:'bar',x,y,w,h,t:0,warn:1.15,l});
+    bar(X-62,Y-72,12,144);bar(X+50,Y-72,12,144);if(n<3)bar(X-50,w.y<AH/2?Y-66:Y+54,100,12);AU.play('warn');
+    later(b,BR.P*.5,()=>{const t=tgt(),a=Math.atan2(t.y-9-(b.y-16),t.x-b.x),c=n<3?6:5;for(let i=0;i<c;i++)for(let j=0;j<3;j++)bul.push({x:b.x+(i-(c-1)/2)*30,y:b.y-16+(j-1)*30,vx:Math.cos(a)*80*m,vy:Math.sin(a)*80*m,o:'e',d:1,r:3,t:0,k:'gold',src:'founders'});AU.play('espit');});}
+  else if(p==='protocol'){b.lk={t:0,a:0,n:0,bt:0,of:4+(3-n)};AU.play('warn');} // a line that follows, stops, and is struck
+  else later(b,BR.P*.5,()=>{for(let i=0;i<(n>1?2:3);i++)hz.push({sh:'pulse',x:b.x,y:b.y-4,t:-i*.55,sp:74*m,R:360,n:8-n});AU.play('pulse');});}
+function stepLock(b,dt){const L=b.lk;if(!L)return;const w=tgt();L.t+=dt;const aim=.85,hold=.4;
+  if(L.t<aim){L.a=Math.atan2(w.y-9-(b.y-16),w.x-b.x);return;}if(L.t<aim+hold)return;
+  L.bt-=dt;if(L.bt<=0){L.bt=.075;L.n++;shoot({x:b.x,y:b.y,ch:16,type:'founders'},L.a+((L.n%3)-1)*.025,300*sageMight(),{k:'slug',m:20,ram:1});AU.play('ram');if(L.n>=L.of)b.lk=null;}}
+// a burst shakes the cover it meets: whoever is pressed against it is thrown off, and the fourth blow opens it until later
+function ramHit(b){const c=F(b.x/16),r=F((b.y+7)/16),o=covers.find(q=>q.c===c&&q.r===r),p=pl;if(!o)return;o.cr=(o.cr||0)+1;hz.push({sh:'ring',x:b.x,y:b.y,t:0,l:.18,R:22});AU.play('stamp');
+  if(dist(p.x,p.y-6,c*16+8,r*16+8)<34)shove(b.vx,b.vy);
+  if(o.cr>3){covers.splice(covers.indexOf(o),1);rm.sg[r*COLS+c]=0;SG.broken.push({c,r,v:o.v,t:14});AU.play('crash');spark(c*16+8,r*16+6,22,[P.S,P.D4,BM().lo],100,.7);shake(2);}}
+function shove(vx,vy){const p=pl,m=Math.hypot(vx,vy)||1;if(p.dash>0||p.still)return;p.kx=vx/m*210;p.ky=vy/m*210;} // standing still holds
+function mendCovers(dt){for(const q of SG.broken){q.t-=dt;if(q.t>0)continue;const X=q.c*16+8,Y=q.r*16+10;if(rm.sg[q.r*COLS+q.c]||dist(X,Y,pl.x,pl.y)<26){q.t=1;continue;}rm.sg[q.r*COLS+q.c]=2;if(!connected(rm,rm.sg)){rm.sg[q.r*COLS+q.c]=0;q.t=2;continue;}covers.push({c:q.c,r:q.r,v:q.v});q.ok=1;AU.play('root');}SG.broken=SG.broken.filter(q=>!q.ok);}
+// a slow ring: caught in the open it slows the step and lifts the resonance. Cover stops it, a dash goes through it
+function stepPulse(h,dt){const p=pl,q=h.sp*h.t;if(h.t<0||GS.over)return;if(q>h.R){h.dead=true;return;}if(h.hit)return;const d=Math.hypot(p.x-h.x,(p.y-h.y)/.75);if(d>q+5)return;h.hit=1;
+  if(d<q-12||p.dash>0||!los(h.x,h.y,p.x,p.y-3))return;addRes(h.n);chill();AU.play('throb');float('+'+h.n,p.x,p.y-30,'#D99B26');}
+function stepBar(h){const p=pl;if(h.t>h.warn+h.l){h.dead=true;return;}if(h.t<h.warn||GS.over)return;if(!h.on){h.on=1;AU.play('stamp');}
+  if(p.x>h.x-2&&p.x<h.x+h.w+2&&p.y>h.y&&p.y<h.y+h.h+3)hurt('hazard');for(const b of bul)if(b.o==='p'&&!b.h&&b.x>h.x&&b.x<h.x+h.w&&b.y+7>h.y&&b.y+7<h.y+h.h){b.dead=true;spark(b.x,b.y,2,[BM().hi],40,.2);}}
+// What a killed Sitter surrendered: a third of what it could do, in its own colour
+function castLeft(b,id){const p=tgt(),c=BIOMES[SITTER[id]].hi,A=Math.atan2(p.y-9-(b.y-16),p.x-b.x),X=clamp(p.x,60,AW-60),Y=clamp(p.y,70,AH-50),disc=(x,y,r,warn,k)=>hz.push({sh:'c',x:clamp(x,24,AW-24),y:clamp(y,46,AH-24),r,t:0,warn,k,c});b.act=1.6;float(L2(POWERS[SITTER_POW[id]])[0],b.x,b.y-46,c);AU.play('warn');
+  if(id==='hermit')for(let i=-2;i<=2;i++)disc(X+Math.cos(A)*i*24,Y+Math.sin(A)*i*20,13,.95+(i+2)*.07,'root');
+  else if(id==='soldier')later(b,BR.P*.25,()=>{for(let i=-2;i<=2;i++)shoot({x:b.x,y:b.y,ch:16,type:'founders'},Math.atan2(tgt().y-9-(b.y-16),tgt().x-b.x)+i*.24,120,{k:'slug',m:20,tk:.5,c});AU.play('espit');});
+  else if(id==='manager')hz.push({sh:'r',x:X-24,y:Y-20,w:48,h:40,t:0,warn:1,k:'stamp',c},{sh:'r',x:clamp(X+(p.vx<0?-80:32),16,AW-64),y:Y-20,w:48,h:40,t:0,warn:1.3,k:'stamp',c});
+  else if(id==='climber')disc(X,Y,30,1,'frost');
+  else if(id==='nomad')for(let i=-1;i<=1;i++)disc(X-Math.sin(A)*i*44,Y+Math.cos(A)*i*36,19,1.05+Math.abs(i)*.15,'sand');
+  else for(let i=0;i<4;i++)disc(X+Math.cos(i*TAU/4+.8)*48,Y+Math.sin(i*TAU/4+.8)*38,18,1.1+i*.12,'bubble');}
+const SITTER_POW={hermit:'roots',soldier:'kinetic',manager:'protocol',climber:'frost',nomad:'mirage',diver:'whirl'};
+// Whoever was spared: white, with a bell. It appears beside a Sage, strikes with its own power and is gone
+function callAlly(){const l=bosses.filter(b=>!b.dead),I=SG.inheritedPowersBySide.player;if(!l.length||!I.length)return;const b=l.reduce((m,q)=>dist(q.x,q.y,pl.x,pl.y)<dist(m.x,m.y,pl.x,pl.y)?q:m),id=I[SG.ak++%I.length],s=b.x<AW/2?1:-1;
+  SG.ally={id,b,t:0,x:clamp(b.x+s*62,40,AW-40),y:clamp(b.y+26,60,AH-30)};AU.play('ally');float(T('tn')[id]+' '+T('sages').ally,SG.ally.x,SG.ally.y-42,P.W);}
+function stepAlly(dt){const a=SG.ally;if(!a)return;const o=a.t,b=a.b,D=SAGES.ally;a.t+=dt;if(a.t>D.life){SG.ally=null;return;}if(!(o<D.warn&&a.t>=D.warn)||b.dead)return;
+  AU.play('allyhit');shake(1);hz.push({sh:'ring',x:b.x,y:b.y-10,t:0,l:.4,R:54});spark(b.x,b.y-14,18,[P.W,BIOMES[SITTER[a.id]].hi],120,.6);const stop=()=>{b.lk=null;b.q=[];SG.ev=SG.ev.filter(e=>e.b!==b);};
+  if(a.id==='hermit'){b.frz=2.2;stop();for(let i=0;i<6;i++)hz.push({sh:'c',x:b.x+Math.cos(i*TAU/6)*26,y:b.y+4+Math.sin(i*TAU/6)*16,r:12,t:0,warn:.05,k:'root',ally:true,d:0,c:P.W,mute:1});} // roots hold it, open
+  else if(a.id==='soldier')for(let i=0;i<5;i++)bul.push({x:a.x,y:a.y-14,vx:Math.cos(Math.atan2(b.y-14-a.y+14,b.x-a.x)+(i-2)*.12)*230,vy:Math.sin(Math.atan2(b.y-14-a.y+14,b.x-a.x)+(i-2)*.12)*230,o:'r',d:1,r:3,t:0,k:'slug'});
+  else if(a.id==='manager'){b.mute=2;stop();} // struck off the agenda for two breaths
+  else if(a.id==='climber'){b.frz=3;stop();}
+  else if(a.id==='nomad'){const q=pl;GS.mir={x:a.x,y:a.y,vx:0,vy:0,still:false,stillT:0,moving:false,dash:0,held:0,t:0,dir:q.dir,fl:q.fl};AU.play('mirage');} // for a while they aim at someone else
+  else for(const q of bul)if(q.o==='e'&&!q.h&&(dist(q.x,q.y,b.x,b.y-14)<130||dist(q.x,q.y,pl.x,pl.y-9)<90)){q.dead=true;spark(q.x,q.y,2,['#4FD1C5',P.W],50,.3);} // the water takes the shots back
+  hitBoss(b,D.d,'r');}
+function updateSages(dt,alive){const p=pl,S=run.sagesEncounterState,n=alive.length,O=SAGES.orbit;SG.t+=dt;countSages();S.hp=bosses.map(b=>Math.max(0,b.hp));if(SG.abs&&(SG.abs.t+=dt)>1.2)SG.abs=null;
+  for(const b of alive){b.fl-=dt;b.act-=dt;if(b.frz>0)b.frz-=dt;else{b.th+=O.w*(1+.6*(1-SG.interferenceFactor))*dt;[b.x,b.y]=orbitAt(b.th);}}
+  if(S.phase==='sealed'){if(SG.t>SAGES.seal)sagesPhase('protocol');return;}
+  const want=['','last','open','protocol'][n];if(S.phase!==want){sagesPhase(want);return;}
+  stepAlly(dt);mendCovers(dt);
+  if(BR.start){const k=++SG.k; // whose turn it is: one act a breath with three Sages, two with two, two or three with one
+    alive.forEach((b,i)=>{b.q=[];if(b.mute>0){b.mute--;return;}const P=b.powers,j=b.cn=b.cn||0;if(n===3?k%3===i:true){b.q.push(P[j%P.length]);b.cn++;if(n===1){b.cn++;b.q.push(P[(j+1)%3]);if(k%2)b.q.push(P[(j+2)%3]);}}});
+    const L=alive.filter(b=>b.left.length&&!(b.mute>0)&&!(b.frz>0));if(L.length&&k>1&&k%SAGES.round[n]<SG.inheritedPowersBySide.sages.length){const b=L[SG.rk%L.length];castLeft(b,b.left[F(SG.rk/L.length)%b.left.length]);SG.rk++;}
+    const A=SG.inheritedPowersBySide.player.length;if(A&&k>1&&k%SAGES.ally.every[A]===0)callAlly();}
+  for(const e of SG.ev.slice()){e.t-=dt;if(e.t<=0){SG.ev.splice(SG.ev.indexOf(e),1);if(!e.b.dead)e.f();}}
+  for(const b of alive){if(b.dead)continue;const t=bT(b),o=b.pt===undefined?t:b.pt;b.pt=t;const peak=o<.5&&t>=.5;if(t<o)b.n++;
     sageAura(b,peak);if(dist(b.x,b.y-8,p.x,p.y-6)<16)hurt('contact');
-    if(!act.includes(b))continue;const A=Math.atan2(tgt().y-9-(b.y-16),tgt().x-b.x),s={x:b.x,y:b.y,ch:16,type:b.id};
-    if(b.i===0){if(peak){for(let i=0;i<10;i++)shoot(s,A+(i+.5)/10*TAU,60,{k:'gold',m:20});AU.play('espit');}if(start&&ents.length+marks.length<SAGES.escort)add('guard',p.x<240?430:50,60);} // summons
-    else if(!peak)continue;
-    else if(b.i===1){for(let i=-1;i<=1;i++)shoot(s,A+i*.55,84,{k:'gold',hom:1.5,r:4,m:20});AU.play('espit');} // review
-    else{for(let i=0;i<5;i++)hz.push({sh:'c',x:clamp(p.x+(i?[-58,58,0,0][i-1]:0),30,450),y:clamp(p.y+(i?[0,0,-44,44][i-1]:0),46,216),r:20,t:0,warn:1.05+(i?.25:0),k:'light'});AU.play('warn');}}} // sanction: a cross, always the same
+    if(t<o&&!(b.frz>0)){const q=b.q;b.q=[];for(const w of q)castSage(b,w);}stepLock(b,dt);}}
 function sageAura(b,peak){const p=pl;if(!bOpen(b)){let n=bul.filter(q=>q.h===b).length;for(const q of bul)if(q.o==='p'&&!q.h&&dist(q.x,q.y,b.x,b.y-14)<38){if(n++<12){q.h=b;q.o='x';AU.play('freeze');}else q.dead=true;}}
   if(peak)for(const q of bul)if(q.h===b){const a=Math.atan2(p.y-9-q.y,p.x-q.x);q.h=null;q.o='e';q.vx=Math.cos(a)*165;q.vy=Math.sin(a)*165;q.d=1;q.k='slug';q.r=3;q.t=0;}}
-// Direction: the institution is symmetrical and still; the powers you carry bring in pieces of other places, briefly and off the axis.
+// Direction: the institution is symmetrical; the powers you carry bring in pieces of other places, briefly and off the axis.
 const fragments=()=>run.acquiredPowers.map(q=>['roots','kinetic','protocol','','frost','mirage','whirl'].indexOf(q.id)).filter(i=>i>=0);
-function drawSages(B){const on=sagesOn();if(!on)return;const S=run.sagesEncounterState,seal=S.phase==='sealed';
-  for(const k of fragments()){const r=RNG(run.seed+'frag'+k+':'+GS.bar),t=(BR.t-r()*.7);if(t<0||t>.26)continue;const x=r()<.5?r.int(24,150):r.int(300,420),y=r.int(48,176),C=BIOMES[k];
+const POWM={archive:['#####','#.#.#','#####','#.#.#','#####'],protocol:['#....','###..','#####','###..','#....'],threshold:['.###.','#...#','#.#.#','#...#','.###.']};
+function powMark(p,x,y,c){g.fillStyle=c;POWM[p].forEach((s,j)=>{for(let i=0;i<5;i++)if(s[i]==='#')g.fillRect(R(x)+i,R(y)+j,1,1);});}
+function drawSages(B){const on=sagesOn();if(!on)return;const O=SAGES.orbit;
+  for(const k of fragments()){const r=RNG(run.seed+'frag'+k+':'+GS.bar),t=(BR.t-r()*.7);if(t<0||t>.26)continue;const x=CAM.x+(r()<.5?r.int(24,150):r.int(300,420)),y=CAM.y+r.int(48,176),C=BIOMES[k];
     for(let i=0;i<4;i++){const w=r.int(8,34),h=r.int(3,13),X=x+r.int(-14,20),Y=y+i*9;dRect(X,Y,w,h,i%2?C.hi:C.lo,i%2?4:10);}} // under everything that moves
-  const c=[[240,98],[150,172],[330,172]];for(let i=0;i<3;i++){const a=c[i],b=c[(i+1)%3];pxLine(a[0],a[1],b[0],b[1],B.lo,seal?1:2,seal?1:4);}
-  for(const[x,w]of[[36,2],[442,2]]){g.fillStyle=B.lo;g.fillRect(x,50,w,154);}for(const y of[50,202])for(const x of[36,424]){g.fillStyle=B.lo;g.fillRect(x,y,20,2);}
-  for(const b of presiding()){const x=R(b.x),y=R(b.y)+12;g.fillStyle=B.hi;for(const s of[-1,1]){g.fillRect(x+s*28-(s>0?6:0),y-1,7,1);g.fillRect(x+s*28,y-6,1,6);}}}
-function drawSageLabels(B){if(!sagesOn())return;const lab=(b,s,c)=>{const w=tw(s)+8,x=R(b.x-w/2),y=R(b.y)+20;box(x,y,w,12,P.K,c);txt(s,R(b.x),y+3,c,1);};
-  if(sealed()){const q=clamp(SG.t/SAGES.seal,0,1);for(const b of bosses)lab(b,T('sages').seal,P.G);g.fillStyle=P.D4;g.fillRect(180,128,120,1);g.fillStyle=B.hi;const w=R(60*(1-q));g.fillRect(240-w,128,w*2,1);return;}
-  for(const b of presiding())lab(b,T('sages').acts[b.i],B.hi);}
+  const l=bosses.filter(b=>!b.dead);if(l.length>1)l.forEach((b,i)=>{if(l.length===2&&i)return;const c=l[(i+1)%l.length];pxLine(b.x,b.y,c.x,c.y,B.lo,2,l.length===3?2:5,-GS.t*16);}); // the interference between them
+  for(const b of l){dDisc(b.x,b.y+14,24,P.K,8,6);if(b.act>0)pxRing(b.x,b.y+10,34+Math.sin(GS.t*10)*2,B.hi,3,13);}
+  if(SG.sagesAliveCount<3){const r=60+BR.t*(SG.sagesAliveCount===1?190:120);for(const b of l)pxRing(b.x,b.y,r,B.lo,3,r*.75);}}
+function drawBar(h,B){const q=clamp(h.t/h.warn,0,1);if(h.t<h.warn){const v=h.h>h.w,m=v?h.h/2*(1-q):h.w/2*(1-q);dRect(v?h.x:h.x+m,v?h.y+m:h.y,v?h.w:h.w-m*2,v?h.h-m*2:h.h,B.hi,3+q*3);for(const[a,b,c,d]of[[h.x,h.y,h.x+h.w,h.y],[h.x,h.y+h.h,h.x+h.w,h.y+h.h],[h.x,h.y,h.x,h.y+h.h],[h.x+h.w,h.y,h.x+h.w,h.y+h.h]])pxLine(a,b,c,d,q>.8&&F(GS.t*20)%2?P.W:B.hi,3,2);return;}
+  if(h.warn+h.l-h.t<.4&&F(GS.t*16)%2)return;box(h.x,h.y,h.w,h.h,P.K,P.W);g.fillStyle=B.hi;for(let y=h.y+3;y<h.y+h.h-4;y+=8)for(let x=h.x+3;x<h.x+h.w-4;x+=8)g.fillRect(x,y,5,5);}
+function drawPulse(h,B){const q=h.sp*h.t;if(h.t<0)return;const c=h.R-q<70?3:1;pxRing(h.x,h.y,q,h.hit?B.lo:B.hi,h.hit?3:c,q*.75);if(q>5&&!h.hit)pxRing(h.x,h.y,q-4,B.lo,2,(q-4)*.75);}
+function sageList(list,B){const a=SG.ally;if(!a||!sagesOn())return;list.push([a.y,()=>{const D=SAGES.ally,s=a.id==='hermit'?SP.hermitM:SP[a.id],c=BIOMES[SITTER[a.id]].hi,on=a.t>.25&&a.t<D.life-.25;if(!on&&F(GS.t*20)%2)return;
+  dDisc(a.x,a.y,26,P.W,4,11);pxRing(a.x,a.y,26,P.W,1,11);dS(sieve(s[a.t<D.warn?0:1]),a.x,a.y+4,false,P.W);const q=Math.min(1,a.t/D.warn);if(q<1&&!a.b.dead){pxRing(a.b.x,a.b.y-12,60-q*34,P.W,2);pxLine(a.x,a.y-14,lerp(a.x,a.b.x,q),lerp(a.y-14,a.b.y-14,q),c,3,1);}}]);}
+function drawSageLabels(B){if(!sagesOn())return;const N=T('sages').names,lab=(b,s,c)=>{const w=tw(s)+8,x=R(b.x-w/2),y=R(b.y)+21;box(x,y,w,12,P.K,c);txt(s,R(b.x),y+3,c,1);};
+  for(const o of covers)if(o.cr){g.fillStyle=P.K;for(let i=0;i<Math.min(3,o.cr);i++){g.fillRect(o.c*16+3+i*4,o.r*16+2+i*3,2,3);g.fillRect(o.c*16+5+i*4,o.r*16+5+i*3,1,3);}}
+  if(sealed()){for(const b of bosses)lab(b,N[b.i],P.G);return;}
+  for(const b of bosses){if(b.dead)continue;const L=b.lk;if(b.act>0&&!L)lab(b,N[SAGE_POW.indexOf(b.cur)]||N[b.i],B.hi);if(b.frz>0)pxRing(b.x,b.y-13,20,P.W,2);
+    if(L){const f=L.t>=.85,x=b.x,y=b.y-16;pxLine(x,y,x+Math.cos(L.a)*900,y+Math.sin(L.a)*900,f?(F(GS.t*24)%2?P.W:B.hi):B.hi,f?1:3,f?0:4,f?0:-GS.t*40);}}
+  const q=SG.abs;if(q){const u=Math.min(1,q.t/.8),b=q.b;for(let i=0;i<14;i++){const k=clamp(u*1.5-i*.035,0,1);if(k>0&&k<1){g.fillStyle=i%3?B.hi:P.W;const s=Math.sin(k*Math.PI)*((i%5)-2)*9;g.fillRect(R(lerp(q.x,b.x,k)+s),R(lerp(q.y,b.y-14,k)-Math.abs(s)),3,3);}}pxRing(b.x,b.y-14,10+(1-u)*40,P.W,2);}}
+// screen space: one bar each with the powers it holds, and an arrow on the edge for whoever is out of view
+function drawSagesHud(B){if(GS.thr&&rm.big&&CAM.y+RH<AH-20){const x=clamp(DOOR.s.x-CAM.x,12,W-13),y=RH-10-F(GS.t*3)%3;g.fillStyle=B.hi;for(let i=0;i<5;i++)g.fillRect(R(x)-4+i,y+i,9-i*2,1);} // the way out is below the view
+  if(!sagesOn())return;const Q=T('sages');
+  for(const b of bosses){if(b.dead)continue;const x=b.x-CAM.x,y=b.y-14-CAM.y;if(x>-8&&x<W+8&&y>20&&y<RH+6)continue;const X=clamp(x,12,W-13),Y=clamp(y,40,RH-14),hot=b.lk||b.act>0,c=hot&&F(GS.t*10)%2?P.W:B.hi,a=Math.atan2(y-Y,x-X);box(X-6,Y-6,13,13,P.K,c);powMark(b.lk?'protocol':SAGE_POW[b.i],X-2,Y-2,c);g.fillStyle=c;for(let i=0;i<4;i++){const s=4-i;if(Math.abs(Math.cos(a))>.7){const d=Math.sign(Math.cos(a));g.fillRect(R(X+d*(7+i)),R(Y-s/2),1,s);}else{const d=Math.sign(Math.sin(a));g.fillRect(R(X-s/2),R(Y+d*(7+i)),s,1);}}}
+  if(sealed()&&!GS.banner||sealed()&&SG.t>.4){const I=SG.inheritedPowersBySide,row=(l,t,x,al)=>{if(!l.length)return;const w=Math.max(tw(t),l.length*19)+8,X=al?x-w:x;box(X,RH-38,w,34,P.K,al?B.hi:P.W);txt(t,X+4,RH-34,al?B.hi:P.W);l.forEach((id,i)=>g.drawImage(RI[SITTER_POW[id]],X+4+i*19,RH-24));};row(I.player,Q.with,6,0);row(I.sages,Q.against,W-6,1);
+    const q=clamp(SG.t/SAGES.seal,0,1),w=R(60*(1-q));txt(Q.seal,W/2,RH-22,B.hi,1);g.fillStyle=P.D4;g.fillRect(180,RH-10,120,1);g.fillStyle=B.hi;g.fillRect(240-w,RH-10,w*2,1);}
+  if(GS.banner)return;const Y=GS.gaze?RH-24:4;
+  bosses.forEach((b,i)=>{const x=116+i*83,w=80;dRect(x,Y,w,20,P.K,12);box(x,Y,w,20,null,b.dead?P.D3:b.act>0?B.hi:P.D4);txt(Q.names[i],x+4,Y+3,b.dead?P.D4:P.S);if(b.dead)return;b.powers.forEach((p,k)=>powMark(p,x+w-8-(b.powers.length-1-k)*7,Y+3,B.hi));g.fillStyle=P.D2;g.fillRect(x+4,Y+13,w-8,3);g.fillStyle=b.fl>0?P.W:B.hi;g.fillRect(x+4,Y+13,R((w-8)*b.hp/b.max),3);});}
+// the hall: concentric, exact, far larger than anything before it
+function bakeHall(rm){const w=HALL.c*16,h=HALL.r*16,B=BIOMES[3],c=newC(w,h),x=c.getContext('2d'),r=RNG(rm.seed+'art'),q=(X,Y,a,b,k)=>{x.fillStyle=k;x.fillRect(X,Y,a,b);},cx=w/2,cy=h/2+8;q(0,0,w,h,B.fl);
+  for(let j=2;j<HALL.r-1;j++)for(let i=1;i<HALL.c-1;i++)if((i>>1)+(j>>1)&1)q(i*16,j*16,16,16,B.fl2);
+  for(let k=0;k<7;k++){const X=16+k*44,Y=32+k*22,W1=w-32-k*88,H1=h-48-k*44;q(X,Y,W1,1,B.lo2);q(X,Y+H1-1,W1,1,B.lo2);q(X,Y,1,H1,B.lo2);q(X+W1-1,Y,1,H1,B.lo2);}
+  const im=x.getImageData(0,0,w,h),d=im.data,cl=hexRGB(B.lo),dk=hexRGB(B.lo2);
+  for(let y=32;y<h-16;y++)for(let X=16;X<w-16;X++){const u=(X-cx)/SAGES.orbit.rx,v=(y-cy)/SAGES.orbit.ry,e=Math.hypot(u,v),b=BAYER[(y&3)*4+(X&3)];let k=null;if(Math.abs(e-1)<.006||Math.abs(e-.5)<.008)k=cl;else if(e<1.7&&b<(1-Math.abs(e-1))*5)k=dk;if(k){const p=(y*w+X)*4;d[p]=k[0];d[p+1]=k[1];d[p+2]=k[2];}}
+  x.putImageData(im,0,0);for(let i=0;i<24;i++){const a=i/24*TAU;q(R(cx+Math.cos(a)*SAGES.orbit.rx)-1,R(cy+Math.sin(a)*SAGES.orbit.ry)-1,3,3,B.lo);}
+  q(0,0,w,32,'#17161A');for(let i=0;i<w;i+=24){q(i,4,3,28,B.lo);q(i,4,1,28,B.hi);if((i/24)%6===3){q(i+6,8,15,20,P.K);q(i+6,8,15,1,B.lo);q(i+12,13,3,9,B.lo2);}}q(0,4,w,1,B.hi);
+  q(0,0,w,4,P.K);q(0,31,w,1,P.K);q(0,0,16,h,P.K);q(w-16,0,16,h,P.K);q(0,h-16,w,16,P.K);q(15,32,1,h-48,P.D4);q(w-16,32,1,h-48,P.D4);q(16,h-16,w-32,1,P.D4);
+  x.fillStyle=P.K;for(let X=16;X<w-16;X++)for(let k=0;k<6;k++)if(BAYER[(k&3)*4+(X&3)]<12-k*2)x.fillRect(X,32+k,1,1);
+  for(const s in rm.doors){const D=DOOR[s];if(D.dy){const n=s==='n',y=n?0:h-16,t=n?32:16;q(D.x-18,y,36,t,P.D4);q(D.x-16,n?2:y,32,n?30:t,P.K);}else{const X=s==='w'?0:w-16;q(X,D.y-18,16,36,P.D4);q(X,D.y-16,16,32,P.K);}}
+  return c;}
 
 // The Snowbound Summit: floor id 4, second stop of the run. Three rules of its own: ice, blizzards, cold that slows.
 // surfaceFriction and visibilityMask are read by the loop at every step; on the other floors they stay at 1 and 0.
@@ -1554,7 +1674,7 @@ const inDisc=(h,x,y)=>Math.hypot(x-h.x,(y-h.y)/.75)<h.r;
 function stepCold(h){ // lingering shapes: frozen ground (theirs) and the slab (yours)
   if(h.t>h.l)h.dead=true;else if(h.sh==='rime'&&!GS.over&&inDisc(h,pl.x,pl.y)&&pl.dash<=0)chill();}
 function slabK(x,y){for(const h of hz)if(h.sh==='slab'&&!h.dead&&inDisc(h,x,y))return SLAB.k;return 1;}
-function castSlab(){const p=pl,a=Math.atan2(p.ay-p.y,p.ax-p.x);hz.push({sh:'slab',x:clamp(p.x+Math.cos(a)*SLAB.at,36,444),y:clamp(p.y+Math.sin(a)*SLAB.at*.85,50,210),r:SLAB.r,t:0,l:SLAB.life});AU.play('crack');}
+function castSlab(){const p=pl,a=Math.atan2(p.ay-p.y,p.ax-p.x);hz.push({sh:'slab',x:clamp(p.x+Math.cos(a)*SLAB.at,36,AW-36),y:clamp(p.y+Math.sin(a)*SLAB.at*.85,50,AH-30),r:SLAB.r,t:0,l:SLAB.life});AU.play('crack');}
 function drawCold(h){const q=h.l-h.t<.6&&F(GS.t*14)%2;if(q)return;const s=h.sh==='slab',k=Math.min(1,h.t*6);dDisc(h.x,h.y,h.r*k,s?'#BFE3F0':'#5B7C99',s?6:9,h.r*.75*k);pxRing(h.x,h.y,h.r*k,s?P.W:'#BFE3F0',s?1:2,h.r*.75*k);
   if(s)for(let i=0;i<6;i++){const a=i/6*TAU;pxLine(h.x,h.y,h.x+Math.cos(a)*h.r*.7*k,h.y+Math.sin(a)*h.r*.5*k,P.W,2,2);}}
 
@@ -1723,7 +1843,7 @@ function drawHelm(p,j){const x=R(p.x+j)-1,b=p.still?0:p.dash>0?1:p.moving&&F(p.w
   const t=(GS.t*.6+.2)%1.6;if(t<.7)for(let i=0;i<2;i++){g.fillStyle=i?'#A9BFC4':P.W;g.fillRect(x+2+i*2+R(Math.sin(t*9+i)),R(y-2-t*22-i*4),2-i,2-i);}}
 
 // ---- The power: a whirlpool -------------------------------------------------------------------
-function castWhirl(){const p=pl;hz.push({sh:'whirl',x:clamp(p.ax,40,440),y:clamp(p.ay+6,58,206),r:WHIRL.r,t:0,l:WHIRL.life});AU.play('whirl');}
+function castWhirl(){const p=pl;hz.push({sh:'whirl',x:clamp(p.ax,40,AW-40),y:clamp(p.ay+6,58,AH-34),r:WHIRL.r,t:0,l:WHIRL.life});AU.play('whirl');}
 function stepWhirl(h,dt){if(h.t>h.l){h.dead=true;return;}
   for(const e of ents){if(e.stat||e.orb||e.dead||e.under)continue;const dx=h.x-e.x,dy=h.y-e.y,m=Math.hypot(dx,dy);if(m<h.r&&m>4)moveE(e,(dx/m*WHIRL.pull-dy/m*30)*dt,(dy/m*WHIRL.pull+dx/m*30)*dt);}
   for(const b of bul){if(b.o!=='e'||b.h||b.hs)continue;const dx=h.x-b.x,dy=h.y-9-b.y,m=Math.hypot(dx,dy)||1;if(m>h.r)continue;if(m<WHIRL.eat){b.dead=true;spark(b.x,b.y,2,['#4FD1C5',P.W],30,.2);continue;}const v=b.wv||(b.wv=Math.max(60,Math.hypot(b.vx,b.vy))),k=Math.min(1,dt*7);b.vx=lerp(b.vx,dx/m*v,k);b.vy=lerp(b.vy,dy/m*v,k);b.hom=0;b.tk=0;}}
@@ -1899,7 +2019,7 @@ function drawEnemy(e,B){
   if(e.hp<e.max&&e.max>3&&!e.under){const n=16,q=Math.ceil(e.hp/e.max*n);g.fillStyle=P.K;g.fillRect(R(x-n/2)-1,R(y+3),n+2,3);g.fillStyle=B.hi;g.fillRect(R(x-n/2),R(y+4),q,1);}
 }
 function drawBullet(b,B){let x=b.x,y=b.y;const held=!!b.h;if(held){x+=F(GS.t*22+b.x)%2;}
-  const mine=b.o==='p'||b.o==='r',c=mine?P.W:held?P.W:B.hi,x0=R(x),y0=R(y),a=Math.atan2(b.vy,b.vx);
+  const mine=b.o==='p'||b.o==='r',c=mine?P.W:held?P.W:b.c||B.hi,x0=R(x),y0=R(y),a=Math.atan2(b.vy,b.vx);
   if(b.o==='p'){const l=b.crit?13:b.k==='heavy'?9:6;pxLine(x-Math.cos(a)*l,y-Math.sin(a)*l,x,y,b.crit||b.k==='heavy'?'#D99B26':P.S);g.fillStyle=P.W;g.fillRect(x0-1,y0-1,b.k==='heavy'?3:2,b.k==='heavy'?3:2);return;}
   if(b.o==='r')pxLine(x-Math.cos(a)*(b.crit?15:10),y-Math.sin(a)*(b.crit?15:10),x,y,b.crit?'#D99B26':P.S,b.crit?2:1,1);
   const bx=(X,Y,w,h,col)=>{g.fillStyle=col;g.fillRect(x0+X,y0+Y,w,h);};
@@ -1909,7 +2029,7 @@ function drawBullet(b,B){let x=b.x,y=b.y;const held=!!b.h;if(held){x+=F(GS.t*22+
   else{const r=b.k==='shell'||b.k==='gold'||b.k==='tk'?4:3;bx(-r,-r+1,r*2,r*2-2,P.K);bx(-r+1,-r,r*2-2,r*2,P.K);bx(-r+1,-r+2,r*2-2,r*2-4,c);bx(-r+2,-r+1,r*2-4,r*2-2,c);bx(-1,-1,2,2,mine||held?P.K:P.W);}
   if(b.hs)pxRing(x,y,7-b.hs.t*6,P.W,2);
 }
-function drawHz(h,B){
+function drawHz(h,B0){const B={hi:h.c||B0.hi,lo:B0.lo};if(h.sh==='pulse')return drawPulse(h,B);if(h.sh==='bar')return drawBar(h,B);
   if(h.sh==='ring'){const q=h.t/h.l;pxRing(h.x,h.y,h.R*Math.sqrt(q),P.W,q>.5?3:1);return;}
   if(h.sh==='cloud'){const k=h.l-h.t<1?h.l-h.t:Math.min(1,h.t*3);dDisc(h.x+Math.sin(h.t*2)*2,h.y-2,h.r,B.hi,5*k,h.r*.75);dDisc(h.x-4,h.y-4,h.r*.6,B.lo,7*k,h.r*.45);return;}
   if(h.sh==='rime'||h.sh==='slab')return drawCold(h);if(h.sh==='whirl')return drawWhirl(h);
@@ -1919,7 +2039,7 @@ function drawHz(h,B){
     else{const m=(1-q)*h.h/2;dRect(h.x+2,h.y+2+m,h.w-4,h.h-4-m*2,hot,h.soft?3+q*2:4+q*3);const c=q>.8&&F(GS.t*20)%2?P.W:hot;pxLine(h.x+1,h.y+1,h.x+h.w-2,h.y+1,c,3,2);pxLine(h.x+1,h.y+h.h-2,h.x+h.w-2,h.y+h.h-2,c,3,2);pxLine(h.x+1,h.y+1,h.x+1,h.y+h.h-2,c,3,2);pxLine(h.x+h.w-2,h.y+1,h.x+h.w-2,h.y+h.h-2,c,3,2);}
   }else{const u=(h.t-h.warn)/.28;
     if(h.k==='root'){const H0=R((1-u)*20);g.fillStyle=P.K;g.fillRect(R(h.x)-5,R(h.y)-H0,10,H0+2);g.fillStyle='#4A4244';g.fillRect(R(h.x)-4,R(h.y)-H0+2,8,H0);g.fillStyle='#6A5F5A';g.fillRect(R(h.x)-4,R(h.y)-H0+2,3,H0);g.fillStyle='#4A4244';g.fillRect(R(h.x)-2,R(h.y)-H0-4,4,7);}
-    else if(h.k==='gaze'){const w=R(h.w/2*(1-u)),cx=R(h.x+h.w/2);g.fillStyle=u<.3?P.W:'#C53030';g.fillRect(cx-w,34,w*2,R(h.y+h.h)-34);g.fillStyle=P.K;g.fillRect(cx-1,34,2,R(h.y+h.h)-34);box(h.x,h.y,h.w,h.h,null,P.W);}
+    else if(h.k==='gaze'){const w=R(h.w/2*(1-u)),cx=R(h.x+h.w/2);g.fillStyle=u<.3?P.W:'#C53030';const y0=CAM.y+34;g.fillRect(cx-w,y0,w*2,R(h.y+h.h)-y0);g.fillStyle=P.K;g.fillRect(cx-1,y0,2,R(h.y+h.h)-y0);box(h.x,h.y,h.w,h.h,null,P.W);}
     else if(h.k==='light'){const w=R(h.r*(1-u));dRect(h.x-w,0,w*2,h.y,B.hi,12);dDisc(h.x,h.y,h.r,P.W,14*(1-u),h.r*.75);}
     else if(h.k==='stamp'){dRect(h.x,h.y,h.w,h.h,u<.35?P.W:B.hi,h.soft?9*(1-u):15*(1-u));}
     else{dDisc(h.x,h.y-3,h.r*(.7+u*.4),u<.3?P.W:B.hi,15*(1-u),h.r*.8);pxRing(h.x,h.y-2,h.r*(1+u*.4),P.W,2);}}
@@ -1933,10 +2053,10 @@ function drawBoss(b,B){const s=b.id==='founders'?SP.founders[b.i]:b.id==='hermit
 }
 function drawPlay(){if(GS.cs)return drawCS();
   const B=BM(),p=pl;g.setTransform(1,0,0,1,0,0);g.fillStyle=P.K;g.fillRect(0,0,W,H);
-  const sx=shk(),sy=shk();g.translate(sx,sy);
+  const sx=shk(),sy=shk();g.translate(sx-CAM.x,sy-CAM.y);
   g.drawImage(GS.bg,0,0);
   // third notch: the room leans toward the accent, under everything that moves
-  if(OPT.corrupt&&!GS.deadT&&resK()>2){dRect(0,0,W,RH,B.lo,5+(BR.open?2:0));dRect(0,0,W,RH,B.hi,1);}
+  if(OPT.corrupt&&!GS.deadT&&resK()>2){dRect(CAM.x,CAM.y,W,RH,B.lo,5+(BR.open?2:0));dRect(CAM.x,CAM.y,W,RH,B.hi,1);}
   // breath made visible around the nucleus
   drawShade();drawTrails();drawSages(B);drawSummitArena(B);drawWater();drawDeepArena(B);
   if(rm.type==='core'&&!GS.thr&&run.level!==LAST){const t=BR.t<.5?BR.t*2:2-BR.t*2;for(const b of bosses)if(!b.dead){dDisc(b.x,b.y,50+t*50+GS.bp*10,B.lo,3+GS.bp,(50+t*50+GS.bp*10)*.75);dDisc(b.x,b.y,30+t*24,B.hi,1+GS.bp,(30+t*24)*.75);}}
@@ -1955,7 +2075,7 @@ function drawPlay(){if(GS.cs)return drawCS();
   const list=[];for(const o of covers)list.push([o.r*16+14-(o.dy||0)*16*(o.an||0),()=>drawCover(o,B)]);
   for(const e of ents){list.push([e.y+(e.fly?14:0),()=>drawEnemy(e,B)]);}
   for(const b of bosses)list.push([b.y+4,()=>drawBoss(b,B)]);
-  if(rm.type==='shop')shopList(list);
+  if(rm.type==='shop')shopList(list);if(rm.big)sageList(list,B);
   for(const q of picks)if(q.k!=='orb'&&q.k!=='coin')if(q.k!=='relic')list.push([q.y,()=>{const bob=Math.sin(GS.t*3)*1.5;shadow(q.x,q.y,7);dS(q.k==='file'?SP.file:SP.medkit,q.x,q.y-2+bob);}]);if(rm.ped){pedGlow();list.push([rm.ped.r*16+14,drawPed]);}
   for(const h of hz)if(h.done&&(h.k==='root'||h.k==='light'||h.k==='gaze'))list.push([h.y,()=>drawHz(h,B)]);
   if(GS.trunks&&bosses.length&&!GS.over)for(const t of GS.trunks){const x=240+Math.cos(t.a)*68,y=134+Math.sin(t.a)*54;list.push([y+4,()=>{dDisc(x,y+4,24,P.K,8,9);dC(rot(SP.trunk,Math.atan2(Math.sin(t.a)*54,Math.cos(t.a)*68)),x,y-3);}]);}
@@ -1981,7 +2101,7 @@ function drawPlay(){if(GS.cs)return drawCS();
   drawHUD(B);
 }
 function drawDoors(B){const open=doorsOpen();for(const s in rm.doors){const core=rm.toCore===s,D=DOOR[s];
-  if(!open){const c=B.lo;if(s==='n'||s==='s'){const y=s==='n'?4:225;for(let i=0;i<8;i++){g.fillStyle=P.D4;g.fillRect(225+i*4,y,2,s==='n'?27:14);}g.fillStyle=c;g.fillRect(224,s==='n'?16:231,32,2);}else{const x=s==='w'?1:465;for(let i=0;i<8;i++){g.fillStyle=P.D4;g.fillRect(x,113+i*4,14,2);}g.fillStyle=c;g.fillRect(s==='w'?7:471,112,2,32);}}
+  if(!open){const c=B.lo;if(s==='n'||s==='s'){const y=s==='n'?4:D.y+1;for(let i=0;i<8;i++){g.fillStyle=P.D4;g.fillRect(D.x-15+i*4,y,2,s==='n'?27:14);}g.fillStyle=c;g.fillRect(D.x-16,s==='n'?16:D.y+7,32,2);}else{const x=s==='w'?1:D.x+1;for(let i=0;i<8;i++){g.fillStyle=P.D4;g.fillRect(x,D.y-15+i*4,14,2);}g.fillStyle=c;g.fillRect(s==='w'?7:D.x+7,D.y-16,2,32);}}
   else{const t=F(GS.t*4)%3,c=core?B.hi:P.G;g.fillStyle=c;for(let k=0;k<3;k++){if(!core&&k)break;const o=(core?k*5+t:4)+ (s==='n'?4:2);for(let i=0;i<4;i++){const px=D.x-D.dx*0,py=D.y;if(D.dy){const y=py-D.dy*(o+i+(s==='n'?4:4));g.fillRect(px-1-i,y,2,1);g.fillRect(px-1+i,y,2,1);}else{const x=px-D.dx*(o+i+4);g.fillRect(x,py-1-i,1,2);g.fillRect(x,py-1+i,1,2);}}}}}}
 function corrupt(){if(!OPT.corrupt||!pl)return;if(resK()<3||GS.deadT)return;const q=pl.res/RM()*100,n=q>90?4:2;for(let i=0;i<n;i++){const h=F(1+((GS.t*7+i*37)%4)),y=F((GS.t*53*(i+1)+i*61)%(RH-h));if((F(GS.t*10)+i)%3===0)g.drawImage(cv,0,y,W,h,i%2?1:-1,y,W,h);}
   split();
@@ -1992,7 +2112,7 @@ function prompt(s,x,y,c){const w=tw(s);x=clamp(x,w/2+6,W-w/2-6);box(x-w/2-4,y-3,
 function drawHints(B){const K=KEYN();if(GS.over||GS.deadT)return;
   if(GS.tut){const s=GS.tut===5?T('tut5'):GS.tut===4?T('tut4'):GS.tut===3?T('tut3'):T('tut2');const t=s.replace('STILL',K.still);prompt(t,240,206,GS.tut===3||GS.tut===4?P.W:P.D4);if(GS.tut<5){const k=[[K.move,T('t_move')],[K.still,T('t_still')],[K.fire,T('t_fire')],[K.dash,T('t_dash')]];let x=30;k.forEach(([a,b])=>{const w=tw(a)+6;box(x,42,w,13,P.K,P.S);txt(a,x+3,45,P.W);txt(b,x+w+4,45,P.S);x+=w+tw(b)+16;});}}
   else if(run.level===0&&rm.type==='entry'&&!GS.fight&&run.st.rooms===0)prompt(T('tut1'),240,206);
-  if(GS.near){const q=GS.near;prompt('['+K.use+'] '+(q.k==='file'?T('file'):q.k==='shop'?ST('see'):q.k==='camel'?T('ride'):T('pick')),q.x,q.y-(q.k==='relic'?54:42),B.hi);}
+  if(GS.near){const q=GS.near;prompt('['+K.use+'] '+(q.k==='file'?T('file'):q.k==='shop'?ST('see'):q.k==='camel'?T('ride'):T('pick')),q.x-CAM.x,q.y-CAM.y-(q.k==='relic'?54:42),B.hi);}
   if(rm.type==='rest'&&dist(pl.x,pl.y,240,132)<70)prompt(rm.rest>0?T('rest')+' ['+K.still+']':T('restUsed'),240,164);
   if(GS.thr){prompt(T('throne1'),240,46,B.hi);prompt(T('throne2'),240,62);if(GS.thr.still>0){box(200,80,80,5,P.K,P.G);g.fillStyle=B.hi;g.fillRect(201,81,R(78*Math.min(1,GS.thr.still/7)),3);}}}
 
@@ -2135,8 +2255,8 @@ function drawEye(cx,cy,o,px,py,mode,B){ // o: how far the shutter is open, 0..12
     if(!o){g.fillStyle=P.K;for(let x=-46;x<46;x++){const t=(x+46)%8<4?1:0;g.fillRect(cx+x,cy+t,1,1);}}}}
 function drawGaze(z,B){const red='#C53030',S=[0,3,6,9,12],bl=F(GS.t*16)%2;
   const o=z.st==='open'?S[Math.min(4,F(z.n/.09))]:z.st==='rest'?S[z.n<.07?1:z.n<.2?0:Math.min(4,1+F((z.n-.2)/.07))]:z.st==='aim'?9:12,mode=z.st==='aim'?2:z.st==='seek'&&z.los&&z.lock>.15?1:0;
-  drawEye(GAZE.ex,18,o,z.px,z.py,mode,B);if(z.st==='open'||z.st==='rest')return;
-  const aim=z.st==='aim',ex=GAZE.ex+z.px,ey=32;
+  drawEye(GAZE.ex,CAM.y+18,o,z.px,z.py,mode,B);if(z.st==='open'||z.st==='rest')return;
+  const aim=z.st==='aim',ex=GAZE.ex+z.px,ey=CAM.y+32;
   // the line: dashed while it looks, whole when locked, a red cross where cover stops it
   if(!aim){if(z.los){pxLine(ex,ey,z.lx,z.ly,z.lock>.5?red:P.W,2+F(z.lock*6),4,GS.t*20);}else{pxLine(ex,ey,z.lx,z.ly,P.G,1,4);g.fillStyle=red;const x=R(z.lx),y=R(z.ly);for(let i=-3;i<=3;i++){g.fillRect(x+i,y+i,1,1);g.fillRect(x+i,y-i,1,1);}}}
   // the frame closes on the agent; its last size is exactly what gets struck
@@ -2165,7 +2285,7 @@ const roomLoot=r=>r.type==='shop'||r.rest>0||!r.cleared&&['relic','archive','res
 const kindCol=k=>({relic:'#D99B26',archive:'#C53030',shop:COIN,altar:BM().hi,core:BM().hi,thr:BM().hi}[k]||P.S);
 
 // a panel on the back wall; it thins out when the agent walks behind it
-function hudBox(x,y,w,h,line){const n=pl.y<60&&pl.x>x-12&&pl.x<x+w+12;if(n)dRect(x,y,w,h,P.K,7);box(x,y,w,h,n?null:P.K,line);}
+function hudBox(x,y,w,h,line){const n=pl.y-CAM.y<60&&pl.x-CAM.x>x-12&&pl.x-CAM.x<x+w+12;if(n)dRect(x,y,w,h,P.K,7);box(x,y,w,h,n?null:P.K,line);}
 // meter with thresholds: cells up to the next one are lit faintly, its tick is white and the number says how far it is
 function meter(x,y,w,v,c,marks,hot,tgt){v=clamp(v,0,1);box(x,y,w,8,P.K,P.D4);const n=F((w-2)/3),k=Math.ceil(v*n-1e-6),nx=marks.find(m=>v<m-1e-6),lim=(nx||1)*n;
   for(let i=0;i<n;i++){g.fillStyle=i<k?c:i<lim?P.D4:P.D1;g.fillRect(x+2+i*3,y+2,2,4);}
@@ -2198,6 +2318,7 @@ function drawHUD(B){if(!GS.banner)drawCoins();const y=RH,p=pl,K=KEYN();g.fillSty
   const bx=386,bw=88;box(bx,y+4,bw,22,P.D1,P.D3);g.fillStyle=P.D3;g.fillRect(bx+bw/2,y+5,1,20);for(let i=0;i<bw-2;i++){const t=i/(bw-2),v=t<.5?t*2:2-t*2,h=R(Math.pow(v,1.4)*15);g.fillStyle=t<BR.t?(BR.t>=.5?B.hi:P.S):P.D4;g.fillRect(bx+1+i,y+22-h,1,t<BR.t?2:1);}
   const q=toPeak();g.fillStyle=Math.abs(q)<.2?P.W:P.G;g.fillRect(bx+1+R(BR.t*(bw-3)),y+5,1,20);if(Math.abs(q)<.2){g.fillStyle=P.W;g.fillRect(bx+bw/2-3,y+5,7,2);}
   drawSynHud(X+60+mw+37,y);
+  drawSagesHud(B);
   // boss: on the wall opposite the only door
   if(rm.type==='core'&&bosses.length===1&&!GS.over&&!GS.banner){const b=bosses[0],w=180,x=150,Y=rm.doors.n||GS.gaze?229:8;box(x,Y,w,7,P.K,P.G);const op=bOpen(b);g.fillStyle=op?B.hi:P.G;g.fillRect(x+2,Y+2,R((w-4)*b.hp/b.max),3);g.fillStyle=P.K;g.fillRect(x+2+R((w-4)*.36),Y+2,1,3);g.fillRect(x+2+R((w-4)*.7),Y+2,1,3);}
 }
@@ -2304,12 +2425,12 @@ function openFile(){let i=FILES.findIndex((f,j)=>!META.files.includes(j)),old=i<
 function filePanel(i,old){const id='f'+UT;return{update(){if(UT-typeS[id]?.t>.3&&(inp.hit('ok')||inp.hit('back')||inp.h.Mouse0)){const d=L2(FILES[i])[1];if(typeS[id].n<d.length)typeS[id].t=-99;else{AU.play('ok');pop();}}},draw(){const d=L2(FILES[i]);dRect(0,0,W,H,P.K,12);box(100,46,280,170,P.S,P.W);g.fillStyle=P.W;g.fillRect(108,40,90,10);g.fillStyle=P.G;g.fillRect(100,216,280,2);txt(T('files')+' '+String(i+1).padStart(2,'0')+'/12',112,42,P.K);txt(d[0].toUpperCase(),112,60,P.K);g.fillStyle=P.G;g.fillRect(112,71,256,1);para(typed(d[1],id,90),112,80,256,P.D1,13);
     box(318,186,50,18,null,'#C53030');box(320,188,46,14,null,'#C53030');txt('0'+META.agent,343,192,'#C53030',1);if(old)txt(T('fileOld'),112,190,'#C53030');txt('['+KEYN().use+'] '+T('cont2'),112,204,P.D4);}};}
 function openChoice(){const id=BM().boss,pw={hermit:'roots',soldier:'kinetic',manager:'protocol',climber:'frost',nomad:'mirage',diver:'whirl'}[id];AU.play('open');const P0=L2(POWERS[pw]);
-  const m=new Menu([{a:'obey',s:()=>T('obey'),d:()=>T('obeyD'),go(){addSusRaw(-20);run.hp=Math.min(run.max,run.hp+2);pop();run.org=(run.org||0)+1;const n=()=>openRelics(null,true);csOn(id)?startPost('obey',n):n();}},{a:'steal',s:()=>T('steal'),d:()=>T('stealD')+' «'+P0[0]+'»: '+P0[1]+'. '+T('stealD2'),go(){addSus(30);gainPower(pw);run.conn=(run.conn|0)+1;run.resCarry=resonanceGainSources.absorb;pop();csOn(id)?startPost('steal',afterChoice):afterChoice();}},{a:'spare',s:()=>T('spare'),d:()=>T('spareD'),go(){addSus(45);run.spared++;run.max++;run.hp=run.max;pop();csOn(id)?startPost('spare',afterChoice):afterChoice();}}]);
+  const m=new Menu([{a:'obey',s:()=>T('obey'),d:()=>T('obeyD'),go(){settleBoss('killed',id);addSusRaw(-20);run.hp=Math.min(run.max,run.hp+2);pop();run.org=(run.org||0)+1;const n=()=>openRelics(null,true);csOn(id)?startPost('obey',n):n();}},{a:'steal',s:()=>T('steal'),d:()=>T('stealD')+' «'+P0[0]+'»: '+P0[1]+'. '+T('stealD2'),go(){settleBoss('killed',id);addSus(30);gainPower(pw);run.conn=(run.conn|0)+1;run.resCarry=resonanceGainSources.absorb;pop();csOn(id)?startPost('steal',afterChoice):afterChoice();}},{a:'spare',s:()=>T('spare'),d:()=>T('spareD'),go(){addSus(45);settleBoss('spared',id);run.max++;run.hp=run.max;pop();csOn(id)?startPost('spare',afterChoice):afterChoice();}}]);
   push({update(){m.update();},draw(){const B=BM();dRect(0,0,W,H,P.K,13);const s=SP[id][0];g.drawImage(s,0,0,s.width,s.height,W/2-s.width,14,s.width*2,s.height*2);{const ex=W/2-s.width,k=Math.min(2,F(this.t2=(this.t2||0)+.08));for(const e of[16,20]){g.fillStyle=k?P.W:P.K;g.fillRect(ex+e*2,14+14,4,k*2);g.fillStyle=P.K;if(k>1)g.fillRect(ex+e*2+1,14+15,2,2);}}txt(T('broken'),W/2,92,B.hi,1);txt(T('choice'),W/2,105,P.S,1);
     m.items.forEach((q,i)=>{const x=20+i*150,y=122,w=140,sel=i===m.i;q.r=[x,y,w,122];box(x,y,w,122,sel?P.W:P.K,sel?P.W:P.D4);txt(q.s(),x+w/2,y+10,sel?P.K:P.W,1);g.fillStyle=sel?'#C53030':P.D4;g.fillRect(x+10,y+21,w-20,1);para(q.d(),x+8,y+30,w-16,sel?P.D2:P.G,11);});}});}
 function addSusRaw(n){run.sus=clamp(run.sus+n,0,100);}
 function afterChoice(){saveMeta();const next=ORDER[posOf(run.level)+1];if(next===LAST){openLift();return;}run.carry=0;run.level=next;snapshot();openBrief();}
-function openLift(){const ok=META.files.length>=6||run.spared>0||run.sus>=60;const m=new Menu([{s:()=>T('down'),d:()=>ok?T('downD'):T('downL'),off:!ok,go(){pop();run.level=LAST;run.hp=Math.min(run.max,run.hp+2);snapshot();openBrief();}},{s:()=>T('up'),d:()=>T('upD'),go(){pop();finish('A');}}]);
+function openLift(){const ok=META.files.length>=6||run.sparedBossIds.length>0||run.sus>=60;const m=new Menu([{s:()=>T('down'),d:()=>ok?T('downD'):T('downL'),off:!ok,go(){pop();run.level=LAST;run.hp=Math.min(run.max,run.hp+2);snapshot();openBrief();}},{s:()=>T('up'),d:()=>T('upD'),go(){pop();finish('A');}}]);
   push({update(){m.update();},draw(){g.fillStyle=P.K;g.fillRect(0,0,W,H);for(let i=0;i<6;i++)dRect(60+i*4,20+i*3,W-120-i*8,H-40-i*6,P.D3,3+i);txt(T('lift'),W/2,46,P.W,1,2);m.items.forEach((q,i)=>{const y=86+i*70,sel=i===m.i;q.r=[90,y,300,56];box(90,y,300,56,sel?P.D2:P.K,sel?P.W:P.D4);g.fillStyle=i?P.G:(ok?'#E2C799':P.D3);g.fillRect(102,y+20,14,14);txt(q.s(),128,y+10,q.off?P.G:P.W);para(q.d(),128,y+24,254,q.off?P.G:P.S,11);});}});}
 function openBrief(){GS.cs=null;const id=BM().boss,days=[31,64,92,'—',47,55,60][run.level],key='b'+UT;screen='brief';const go=()=>{pop();screen='play';startLevel();};
   push({update(){if(!typeS[key])return;if(inp.hit('ok')||inp.h.Mouse0){const s=T('brief')[id];if(typeS[key].n<s.length&&UT-typeS[key].t>.2)typeS[key].t=-99;else if(UT-typeS[key].t>.4)go();}},draw(){const B=BM();g.fillStyle=P.K;g.fillRect(0,0,W,H);

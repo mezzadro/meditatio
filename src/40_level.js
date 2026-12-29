@@ -2,7 +2,7 @@
 const DIRS={n:[0,-1],s:[0,1],e:[1,0],w:[-1,0]},OPP={n:'s',s:'n',e:'w',w:'e'};
 const PATHLEN=[5,6,6,5,5,5,5];
 const HARD=[0,2.4,3.6,0,1.4,1.2,1.4]; // difficulty of a floor's rooms, apart from its id: later stops meet an agent with one more exhibit and one more heart
-function genLevel(seed,bi){
+function genLevel(seed,bi){setArena(null);
   for(let att=0;att<60;att++){const L=tryLevel(seed+':L'+bi+':'+att,bi);if(L)return L;}
   throw new Error('level generation failed '+seed);
 }
@@ -21,9 +21,19 @@ function tryLevel(seed,bi){
   path[Math.max(1,n-2)].gift=true; // one relic is always on the main route
   if(bi===0)path[1].gift=true;
   if(bi===6){path.forEach((p,i)=>p.depth=i/n);for(const k in rooms){const s=rooms[k];if(s.depth===undefined)s.depth=rooms[s.doors[s.toCore]].depth;}} // how far down: decides light and fauna
-  for(const k in rooms){carve(rooms[k],bi);if(bi===4)carveIce(rooms[k]);if(rooms[k].type==='relic'||rooms[k].gift)placePed(rooms[k]);}
+  if(bi===3)path[n].big=true;
+  for(const k in rooms){if(rooms[k].big){inArena(rooms[k],()=>carveHall(rooms[k]));continue;}carve(rooms[k],bi);if(bi===4)carveIce(rooms[k]);if(rooms[k].type==='relic'||rooms[k].gift)placePed(rooms[k]);}
   return{seed,bi,rooms,path:path.map(p=>p.k),cur:path[0].k,core:path[n].k};
 }
+// The Sages' hall is the only room larger than the screen. Grid, bounds and doors read these values; every other room keeps its own.
+const HALL={c:56,r:29};
+function setArena(rm){const b=!!(rm&&rm.big);COLS=b?HALL.c:30;ROWS=b?HALL.r:15;AW=COLS*16;AH=ROWS*16;const q=F(ROWS/2),m=COLS/2;DOOR.n.x=DOOR.s.x=AW/2;DOOR.s.y=AH-16;DOOR.e.x=AW-16;DOOR.w.y=DOOR.e.y=(q+1)*16;
+  doorCells.n=[[m-1,2],[m,2]];doorCells.s=[[m-1,ROWS-2],[m,ROWS-2]];doorCells.w=[[1,q],[1,q+1]];doorCells.e=[[COLS-2,q],[COLS-2,q+1]];}
+function inArena(rm,f){const big=COLS!==30;if(big===!!rm.big)return f();setArena(rm);const v=f();setArena({big});return v;}
+function carveHall(rm){rm.cov=[];let v=0;const at=(c,r)=>{for(const[x,y]of[[c,r],[COLS-1-c,r],[c,ROWS-r],[COLS-1-c,ROWS-r]])if(!rm.cov.some(o=>o.c===x&&o.r===y))rm.cov.push({c:x,r:y,v:v++%SP.cover[3].length});};
+  for(const[c,r]of[[5,5],[6,5],[11,4],[19,4],[5,11],[23,11],[24,11],[19,14],[11,9]])at(c,r);}
+function stepCam(dt){let tx=0,ty=0;if(AW>W){const mx=inp.usePad?W/2+Math.cos(pl.aim)*90:inp.mx,my=inp.usePad?RH/2+Math.sin(pl.aim)*60:inp.my;tx=clamp(pl.x-W/2+(mx-W/2)*.2,0,AW-W);ty=clamp(pl.y-8-RH/2+(Math.min(my,RH)-RH/2)*.25,0,AH-RH);}
+  const k=dt?1-Math.exp(-7*dt):1;CAM.fx=lerp(CAM.fx,tx,k);CAM.fy=lerp(CAM.fy,ty,k);CAM.x=R(CAM.fx);CAM.y=R(CAM.fy);if(AW>W&&!inp.usePad){pl.ax=inp.mx+CAM.x;pl.ay=Math.min(inp.my,RH)+CAM.y;}} // the crosshair stays under the pointer while the view slides
 const doorCells={n:[[14,2],[15,2]],s:[[14,13],[15,13]],w:[[1,7],[1,8]],e:[[28,7],[28,8]]};
 function carve(rm,bi){
   const r=RNG(rm.seed+'grid');
@@ -48,8 +58,9 @@ function carve(rm,bi){
 function placePed(rm){const s=solidGrid(rm),at=[];for(let r=5;r<=10;r++)for(let c=4;c<=24;c++)at.push([Math.abs(c-14)+Math.abs(r-7)*1.3,c,r]);at.sort((a,b)=>a[0]-b[0]);
   for(const strict of[1,0])for(const[,c,r]of at){let ok=true;for(let j=strict?-1:0;j<2;j++)for(let i=strict?-1:0;i<(strict?3:2);i++)if(s[(r+j)*COLS+c+i])ok=false;if(!ok)continue;rm.ped={c,r};if(connected(rm))return;}
   rm.cov=[];rm.ped={c:14,r:7};}
-function solidGrid(rm){const s=new Uint8Array(COLS*ROWS);for(let c=0;c<COLS;c++)for(let q=0;q<ROWS;q++)if(c<1||c>28||q<2||q>13)s[q*COLS+c]=1;for(const o of rm.cov)s[o.r*COLS+o.c]=2;if(rm.ped)s[rm.ped.r*COLS+rm.ped.c]=s[rm.ped.r*COLS+rm.ped.c+1]=2;if(rm.type==='shop'){for(let c=11;c<=18;c++)s[7*COLS+c]=1;for(let c=8;c<=21;c++)s[6*COLS+c]=1;}return s;}
-function connected(rm,grid){const s=grid||solidGrid(rm);let free=0,st=-1;for(let i=0;i<s.length;i++)if(!s[i]){free++;st=i;}
+function solidGrid(rm){const s=new Uint8Array(COLS*ROWS);for(let c=0;c<COLS;c++)for(let q=0;q<ROWS;q++)if(c<1||c>COLS-2||q<2||q>ROWS-2)s[q*COLS+c]=1;for(const o of rm.cov)s[o.r*COLS+o.c]=2;if(rm.ped)s[rm.ped.r*COLS+rm.ped.c]=s[rm.ped.r*COLS+rm.ped.c+1]=2;if(rm.type==='shop'){for(let c=11;c<=18;c++)s[7*COLS+c]=1;for(let c=8;c<=21;c++)s[6*COLS+c]=1;}return s;}
+const connected=(rm,grid)=>inArena(rm,()=>linked(rm,grid));
+function linked(rm,grid){const s=grid||solidGrid(rm);let free=0,st=-1;for(let i=0;i<s.length;i++)if(!s[i]){free++;st=i;}
   const seen=new Uint8Array(s.length),q=[st];seen[st]=1;let n=0;while(q.length){const i=q.pop();n++;for(const d of[1,-1,COLS,-COLS]){const j=i+d;if(!s[j]&&!seen[j]){seen[j]=1;q.push(j);}}}
   if(n!==free)return false;for(const d of['n','s','e','w'])for(const[c,r]of doorCells[d]){if(s[r*COLS+c])return false;}
   return true;}

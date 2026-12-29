@@ -127,7 +127,7 @@ function drawHelm(p,j){const x=R(p.x+j)-1,b=p.still?0:p.dash>0?1:p.moving&&F(p.w
   const t=(GS.t*.6+.2)%1.6;if(t<.7)for(let i=0;i<2;i++){g.fillStyle=i?'#A9BFC4':P.W;g.fillRect(x+2+i*2+R(Math.sin(t*9+i)),R(y-2-t*22-i*4),2-i,2-i);}}
 
 // ---- The power: a whirlpool -------------------------------------------------------------------
-function castWhirl(){const p=pl;hz.push({sh:'whirl',x:clamp(p.ax,40,440),y:clamp(p.ay+6,58,206),r:WHIRL.r,t:0,l:WHIRL.life});AU.play('whirl');}
+function castWhirl(){const p=pl;hz.push({sh:'whirl',x:clamp(p.ax,40,AW-40),y:clamp(p.ay+6,58,AH-34),r:WHIRL.r,t:0,l:WHIRL.life});AU.play('whirl');}
 function stepWhirl(h,dt){if(h.t>h.l){h.dead=true;return;}
   for(const e of ents){if(e.stat||e.orb||e.dead||e.under)continue;const dx=h.x-e.x,dy=h.y-e.y,m=Math.hypot(dx,dy);if(m<h.r&&m>4)moveE(e,(dx/m*WHIRL.pull-dy/m*30)*dt,(dy/m*WHIRL.pull+dx/m*30)*dt);}
   for(const b of bul){if(b.o!=='e'||b.h||b.hs)continue;const dx=h.x-b.x,dy=h.y-9-b.y,m=Math.hypot(dx,dy)||1;if(m>h.r)continue;if(m<WHIRL.eat){b.dead=true;spark(b.x,b.y,2,['#4FD1C5',P.W],30,.2);continue;}const v=b.wv||(b.wv=Math.max(60,Math.hypot(b.vx,b.vy))),k=Math.min(1,dt*7);b.vx=lerp(b.vx,dx/m*v,k);b.vy=lerp(b.vy,dy/m*v,k);b.hom=0;b.tk=0;}}

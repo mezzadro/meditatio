@@ -3,17 +3,18 @@
 //   meditatio.run   the run in progress (sheet, wallet, and `floor`: where on the floor it stopped)
 // Adding a field? Give it a default below: older saves receive it on load, no migration needed.
 // Renaming, moving or changing a field's meaning? Raise SAVE_VERSION and add one step to MIGRATIONS. Never delete old steps.
-const SAVE_VERSION=8;
+const SAVE_VERSION=9;
 // Rewrote the briefing or the cutscenes? Raise the number: everyone sees the new version in full, once.
 const CONTENT_REV={intro:1,cs:1};
 const DEFAULT_SAVE_STATE={
  meta:{saveVersion:SAVE_VERSION,agent:431,residue:0,files:[],shop:{},tut:false,best:0,runs:0,ends:[],alertMax:0,alert:0,
   cs:[],seenIntroBriefing:false,introKnown:0,trace:{sus:0,mark:0},rev:CONTENT_REV},
  run:{saveVersion:SAVE_VERSION,seed:'',level:0,agent:431,hp:5,max:5,assist:false,al:0,introVariant:0,
-  acquiredUpgrades:[],activeSynergies:[],skinModifiers:[],upgradeMiss:0,acquiredPowers:[],activePowerIndex:0,sagesEncounterState:{phase:'sealed',hp:[]},preBossAttritionSnapshot:null,sus:0,spared:0,org:0,conn:0,leaf:false,shell:false,sheet:false,rime:false,dune:false,tide:false,carry:0,resCarry:0,
+  acquiredUpgrades:[],activeSynergies:[],skinModifiers:[],upgradeMiss:0,acquiredPowers:[],activePowerIndex:0,sagesEncounterState:{phase:'sealed',hp:[]},preBossAttritionSnapshot:null,sus:0,sparedBossIds:[],killedBossIds:[],org:0,conn:0,leaf:false,shell:false,sheet:false,rime:false,dune:false,tide:false,carry:0,resCarry:0,
   st:{time:0,kills:0,ret:0,rooms:0,res:0},wallet:{coins:0,n:0},shopState:{level:-1,stock:[],talk:[]},
   floor:null} // acquiredPowers: [{id,ch:charges left,cd:seconds to the next one}]; floor: {level,print,currentRoom,from,clock,player:{x,y,res,ammo,fuse,lung},thermalExposure,mounted,torchActive,enemyStates:{room:'cleared'},rooms:{room:{seen,near,rest,cov,items}}}
 };
+const BOSS_IDS=ORDER.slice(0,-1).map(l=>BIOMES[l].boss);
 const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),clone=o=>o===undefined?o:JSON.parse(JSON.stringify(o));
 // Defaults first, saved values on top. A value of the wrong type falls back to its default; unknown keys are kept.
 function mergeDefaults(def,src){
@@ -42,7 +43,11 @@ const MIGRATIONS={
   d.acquiredUpgrades=[...new Set(old.map(k=>heir[k]).filter(Boolean))].map(id=>({id,floor:d.level}));
   const back=old.filter(k=>!heir[k]).length*6;if(back){d.wallet=isObj(d.wallet)?d.wallet:{};d.wallet.coins=(+d.wallet.coins||0)+back;}
   delete d.relics;delete d.kit;if(isObj(d.shopState)){d.shopState.level=-1;d.shopState.stock=[];}
-  if(isObj(d.floor)&&isObj(d.floor.rooms))for(const s of Object.values(d.floor.rooms))for(const q of(s&&s.items)||[])if(isObj(q))delete q.opts;return d;}}
+  if(isObj(d.floor)&&isObj(d.floor.rooms))for(const s of Object.values(d.floor.rooms))for(const q of(s&&s.items)||[])if(isObj(q))delete q.opts;return d;}},
+ // v8 -> v9: the run remembers whom it spared and whom it killed. Keepsakes and powers name the siphoned; of the others only the counts were kept, so they are dealt out along the road
+ 8:{meta:d=>d,run:d=>{const road=[['hermit','leaf','roots',0],['climber','rime','frost',4],['nomad','dune','mirage',5],['diver','tide','whirl',6],['soldier','shell','kinetic',1],['manager','sheet','protocol',2]],at=d.level===3?6:road.findIndex(q=>q[3]===d.level),
+  met=road.slice(0,Math.max(0,at)),took=met.filter(q=>d[q[1]]||(d.acquiredPowers||[]).some(p=>p&&p.id===q[2])),rest=met.filter(q=>!took.includes(q)),n=clamp(F(+d.spared||0),0,rest.length),cut=rest.length-n;
+  d.sparedBossIds=rest.slice(cut).map(q=>q[0]);d.killedBossIds=met.filter(q=>took.includes(q)||rest.indexOf(q)>=0&&rest.indexOf(q)<cut).map(q=>q[0]);delete d.spared;return d;}}
 };
 function migrateSave(data,part='meta'){
   if(!isObj(data))throw new Error('not a save');
@@ -57,6 +62,7 @@ const CHECK={
  run(r){if(!r.seed||!Number.isInteger(r.level)||!BIOMES[r.level]||!(r.hp>0)||!(r.max>0))throw new Error('run cannot be resumed');
   {const got=new Set();r.acquiredUpgrades=r.acquiredUpgrades.filter(q=>{if(!isObj(q))return false;const k=q.id==='stitch'?'stitch:'+q.tag:q.id;return(q.id==='stitch'?!!TAGS[q.tag]:!!MODS[q.id])&&!got.has(k)&&got.add(k);});} // content removed by an update
   const powers=l=>{const got=new Set();return l.filter(q=>isObj(q)&&POWERS[q.id]&&PWR[q.id]&&!got.has(q.id)&&got.add(q.id)).map(q=>{const w=PWR[q.id],ch=Number.isInteger(q.ch)?clamp(q.ch,0,w.max):w.max;return{id:q.id,ch,cd:ch<w.max?clamp(+q.cd||w.cd,0,w.cd):0};});};r.acquiredPowers=powers(r.acquiredPowers);checkSages(r,powers);
+  {const got=new Set(),ids=l=>l.filter(k=>BOSS_IDS.includes(k)&&!got.has(k)&&got.add(k));r.killedBossIds=ids(r.killedBossIds);r.sparedBossIds=ids(r.sparedBossIds);}
   r.activePowerIndex=clamp(F(r.activePowerIndex),0,Math.max(0,r.acquiredPowers.length-1));
   r.shopState.stock=r.shopState.stock.filter(q=>q&&(MODS[q.id]||KIT[q.id]||q.id==='stitch'));r.upgradeMiss=Math.max(0,F(r.upgradeMiss));r.wallet.coins=Math.max(0,F(r.wallet.coins));r.hp=Math.min(r.hp,r.max);{const s=resolveSynergies(r);r.activeSynergies=s.active;r.skinModifiers=skinOf(s.active);}return r;}};
 let saveNote=''; // key of the line shown on the title when something could not be used

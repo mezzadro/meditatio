@@ -220,7 +220,7 @@ Da non confondere con l'Altare di contagio, che è il Nucleo dopo la sconfitta d
   | `activeSynergies[]` | `id` in ordine di priorità | salvato, ma ricalcolato al caricamento |
   | `skinModifiers[]` | `{ zone, synergy }` | salvato, ma ricalcolato al caricamento |
 
-- **Compatibilità:** `SAVE_VERSION` 8, con un passo di `migrateSave` per le run in corso.
+- **Compatibilità:** introdotta con `SAVE_VERSION` 8, con un passo di `migrateSave` per le run in corso.
   - Diventano moduli equivalenti: `metronome` e `plugs` → `kneeler`, `sole` → `tar`, `mag` → `drum`, `wire` → `grit`, `casing` → `shard`, `mica` → `lens`, `tape` → `valve`, `fake` → `seal`. I doppioni contano una volta.
   - Ogni altro oggetto vecchio diventa 6 monete. L'integrità massima già guadagnata resta.
   - Le offerte non ancora raccolte si estraggono di nuovo dal nuovo pool.
@@ -381,10 +381,10 @@ Tre meditanti isolati, lontani da ogni struttura. Ognuno ha un piano proprio, co
   - *Nel gioco:* l'ordine è `ORDER` in `src/00_core.js`, la difficoltà delle stanze `HARD` in `src/40_level.js`.
 - **Da decidere:** niente in sospeso per i tre piani.
 
-### Endgame — Il Livello dei Tre Saggi (`#E2C799` su `#0A0A0C`)
+### Endgame — I Tre Saggi (Boss Finale) (`#E2C799` su `#0A0A0C`)
 *Stato: realizzato. I valori in uso sono in «Nel gioco», in fondo alla sezione.*
 
-- **Premessa & twist:** i Tre Saggi sono i vertici immortali dell'Organizzazione, i «fondatori» citati nel resto del documento. Sono immortali da troppo tempo: la loro risonanza attiva è spenta o residuale e non hanno la potenza bruta di chi sta meditando. Il loro vero potere è l'**influenza sistemica**. Per questo danno la caccia a ogni potenziale nuovo immortale: chi medita oggi è più forte di loro, e il monopolio regge solo se nessuno arriva alla soglia.
+- **Premessa & twist:** i Tre Saggi sono i vertici immortali dell'Organizzazione, i «fondatori» citati nel resto del documento. Sono immortali da troppo tempo: presi uno per uno sono più deboli di chi medita oggi, e in tre le loro risonanze si disturbano a vicenda. Per questo danno la caccia a ogni potenziale nuovo immortale: il monopolio regge solo se nessuno arriva alla soglia.
 - **Livello di accesso (la vera prova):** nettamente più ostico di Foresta, Base Militare e Ufficio.
   - *Densità:* più nemici per stanza e più ondate che nell'Ufficio, senza periferia: si parte già dalla pressione della zona intermedia o della soglia.
   - *Pressione ambientale:* coperture che si spostano a ogni respiro e `P_eff` alto in tutte le stanze di scontro.
@@ -397,22 +397,58 @@ Tre meditanti isolati, lontani da ogni struttura. Ognuno ha un piano proprio, co
     | Lettura di linea | aggancia la linea di tiro e anticipa chi corre dritto | spezzare la linea con una copertura o cambiare direzione |
 
   - *Recupero:* scarso e a scelta. Nessun banco dell'Ex Agente; un rifugio, se raggiunto, cura solo in parte.
-- **Bossfight (attrito & logoramento):** i Saggi non sono una prova di riflessi né di danno al secondo.
-  - *Schemi:* pochi, lenti e leggibili, ripresi da quelli già imparati. Nessun colpo che uccide da integrità piena, nessun limite di tempo, nessuna furia finale.
-  - *Difficoltà:* viene da come si arriva, cioè con integrità ridotta, cariche consumate e residui di `resonance` e `suspicion`. Chi arriva integro deve trovare lo scontro abbordabile.
-  - *Influenza sistemica:* i Saggi restano seduti e agiscono per interposta persona, con protocolli, ordini e scorte. La loro arena non aggiunge risonanza: quella che pesa è già addosso all'agente.
+- **Arena:** la stanza più ampia del gioco, 896×464 pixel contro i 480×240 di tutte le altre. La vista resta `480×270`: la telecamera segue l'agente con un leggero anticipo verso il mirino, si ferma ai bordi e si muove solo di pixel interi, quindi vale l'*integer scaling* di sempre. Un Saggio fuori vista è segnalato da una freccia sul bordo, che lampeggia quando agisce.
+- **I tre Saggi:** seduti, scorrono lenti su un'ellisse attorno al centro. Un potere ciascuno.
+
+  | Saggio | Potere | Cosa fa | Come si risponde |
+  |---|---|---|---|
+  | Archivio | controllo spaziale | alza barriere attorno all'agente, sempre con almeno un lato aperto, che feriscono e fermano i suoi colpi; poi un reticolo di proiettili | uscire dal lato aperto durante l'avviso, passare tra le file o scattare |
+  | Protocollo | pressione cinetica | una linea segue l'agente, si ferma, poi parte una raffica veloce. Contro una copertura la scuote, spinge via chi vi è appoggiato e al quarto colpo la apre per 14 s | lasciare la linea quando si ferma; chi è immobile non viene spinto |
+  | Soglia | deriva di risonanza | anelli lenti: chi ne è investito rallenta e sale di Risonanza, senza perdere integrità | mettere una copertura in mezzo o attraversarli con lo scatto |
+
+- **Assorbimento & cura:** quando un Saggio cade, il superstite più ferito prende i suoi poteri e recupera il 30% della vita massima. L'ultimo ha tutti e tre i poteri. Il passaggio si vede (scia di luce, nome del potere sul Saggio) e si sente.
+- **Interferenza:** con meno Saggi le risonanze si disturbano meno. Chi resta agisce più spesso e con colpi più veloci, e la sua presenza tiene più alta la Risonanza dell'agente.
+
+  | Saggi vivi | Interferenza | Atti per respiro | Velocità dei colpi | La Risonanza sale da sola fino a |
+  |---|---|---|---|---|
+  | 3 | 1 | 1 | base | 12 |
+  | 2 | 0,5 | 2 | +12% | 26 |
+  | 1 | 0 | 2 o 3, alternati | +25% | 38 |
+
+  La sola presenza resta sotto la prima soglia (40) e non chiama lo Sguardo. Gli anelli della Soglia sì, se non si evitano.
+- **Scelte di run:** ogni Meditante incontrato pesa sull'ultimo scontro, da una parte o dall'altra.
+  - *Risparmiati:* appaiono a turno accanto al Saggio più vicino, in bianco e con un suono di campana, lo colpiscono con il proprio potere e se ne vanno. Non feriscono mai l'agente.
+  - *Uccisi:* cedono una frazione del loro potere ai Saggi, nel colore del bioma d'origine. Passa anch'essa a chi assorbe.
+  - *Sottrai conta come ucciso:* dopo Sottrai il Meditante si dissolve. L'agente ha il potere, i Saggi ne hanno una parte.
+
+  | Meditante | Risparmiato: contro i Saggi | Ucciso: contro l'agente |
+  |---|---|---|
+  | Eremita | radici: il Saggio resta fermo e aperto per 2,2 s | fila di cinque radici |
+  | Cima | gelo: fermo e aperto per 3 s | chiazza di gelo che rallenta |
+  | Dune | un miraggio attira la mira | tre getti di sabbia in fila |
+  | Abisso | l'acqua porta via i proiettili vicini | quattro colonne di bolle attorno all'agente |
+  | Soldato | ventaglio di cinque colpi | cinque colpi che si fermano e ripartono |
+  | Dirigente | il Saggio salta due respiri | due timbri a terra |
+
+- **Difficoltà:** viene da come si arriva e da chi si è lasciato indietro. Nessun colpo toglie più di un punto e non c'è limite di tempo. Chi arriva integro deve trovare lo scontro abbordabile.
 - **Regole di attrito:**
   - All'ingresso dell'arena nessun ripristino: integrità, caricatore, cariche e ricariche dei poteri, `resonance` e `suspicion` restano quelli dell'ultima stanza.
   - Uniche eccezioni: gli effetti espliciti di *Soppressione* o *Contagio*, mostrati a schermo quando si applicano.
   - I Saggi non si adattano all'usura: non diventano più deboli se l'agente è ferito, né più forti se è integro.
   - Uscire e riprendere riporta alla porta dell'arena con la stessa usura, mai con più risorse.
 - **Regia visiva e sonora:** due linguaggi che si contrastano.
-  - *I Saggi, istituzione:* simmetria, immobilità, avorio su nero, testi da protocollo. *Hum* continuo a bassa frequenza e *Zero-DB Cut* cerimoniali, uno per ogni cambio di fase.
+  - *I Saggi, istituzione:* simmetria, moto lento e regolare, avorio su nero, testi da protocollo. *Hum* continuo a bassa frequenza e *Zero-DB Cut* cerimoniali, uno per ogni cambio di fase.
   - *L'agente, frammentazione:* i poteri rubati portano nell'arena frammenti di colore e di suono del bioma d'origine (Foresta, Base, Ufficio), brevi e fuori simmetria. Chi non ha rubato nulla affronta un'arena quasi muta.
   - *Leggibilità:* *hum* e tagli non coprono mai i suoni di avviso; i frammenti di colore non coprono proiettili e telegraph.
-- **Integrazione tecnica (JS/Canvas + Web Audio):** due campi in `runState`, aggiunti con i valori predefiniti del sistema di salvataggio.
-  - `sagesEncounterState`: `{ phase: 'sealed' | 'protocol' | 'open' | 'done', hp: [n, n, n] }`. È la fase dello scontro con la vita dei tre Saggi; guida schemi, *hum* e tagli. Alla ripresa torna a `sealed`, con i Saggi a vita piena.
-  - `preBossAttritionSnapshot`: `{ hp, ammo, resonance, suspicion, powers: [{ id, ch, cd }] }`. Si scrive una sola volta, varcando la porta dell'arena, e si rilegge solo alla ripresa. Non serve a regolare la difficoltà.
+- **Integrazione tecnica (JS/Canvas + Web Audio):**
+  - Campi salvati in `runState`:
+    - `sparedBossIds[]`, `killedBossIds[]`: chi è stato risparmiato e chi ucciso, in ordine. Un nome sta in una sola lista. Sostituiscono il contatore `spared`.
+    - `sagesEncounterState`: `{ phase: 'sealed' | 'protocol' | 'open' | 'last' | 'done', hp: [n, n, n] }`. Alla ripresa torna a `sealed`, con i tre Saggi a vita piena.
+    - `preBossAttritionSnapshot`: `{ hp, ammo, resonance, suspicion, powers: [{ id, ch, cd }] }`. Si scrive una sola volta, varcando la porta dell'arena, e si rilegge solo alla ripresa. Non serve a regolare la difficoltà.
+  - Campi nel loop, mai salvati, ricavati alla porta dell'arena:
+    - `sagesAliveCount` (3 → 0) e `interferenceFactor` = (vivi − 1) / 2: si aggiornano a ogni caduta e decidono cadenza, velocità e pressione sulla Risonanza.
+    - `inheritedPowersBySide`: `{ sages: killedBossIds, player: sparedBossIds }`: chi interviene per chi.
+  - `SAVE_VERSION` 9. Le run precedenti conservavano solo il numero dei risparmiati: chi è stato sottratto si riconosce da poteri e ricordi, gli altri si assegnano lungo il percorso, prima gli uccisi. I totali sono esatti, i nomi possono non esserlo.
 - **Nel gioco (realizzato):**
   - *Livello:* quattro stanze di scontro, una stanza reperto (sorvegliata) e un rifugio, tutte alla pressione della soglia. Ogni stanza ha due ondate, tre nel 35% dei casi. La prima ondata porta un élite, le successive due.
   - *Adepto (sincronizzazione):* inspira un respiro sì e uno no. Al culmine i compagni agiscono di nuovo insieme dopo 0,55 s e i custodi caricano per 1,2 s. Lo interrompono 4 danni durante l'inspirazione, uno stordimento o una Sincronizzazione del giocatore.
@@ -420,10 +456,11 @@ Tre meditanti isolati, lontani da ogni struttura. Ognuno ha un piano proprio, co
   - *Lettore (lettura di linea):* linea tratteggiata per 1,15 s, poi ferma per 0,4 s, poi un colpo rapido lungo la linea. Mira dove l'agente sta andando.
   - *Annuncio:* al primo incontro di ogni piano una scritta dà nome e risposta; una targhetta sopra la testa distingue i tre élite.
   - *Recupero:* un solo uso del rifugio; niente medicazione garantita dopo gli scontri (32% di probabilità).
-  - *Arena:* 3 s sigillata, poi *Protocollo I* con un Saggio che presiede a turno, ogni due respiri: *Convocazione* (un custode alla volta e un anello lento), *Verifica* (3 colpi che inseguono), *Sanzione* (5 segni a terra, a croce). *Protocollo II*, con due Saggi che presiedono, parte alla prima caduta o sotto il 55% della vita totale. Vita 126 ciascuno, circa la metà se tutti i bersagli della run sono stati risparmiati; ogni colpo toglie al massimo 1 punto.
+  - *Arena:* 3 s sigillata, con i Meditanti dei due schieramenti a schermo; poi *Protocollo I*, *II* e *III* con tre, due e un Saggio. Vita 108 ciascuno.
+  - *Interventi:* con sei risparmiati uno ogni 2 respiri, con uno solo ogni 6; ognuno toglie 9 punti vita. I poteri ceduti occupano un turno a testa in un giro di 6 respiri, che scende a 5 e poi a 4 quando cadono i Saggi.
   - *Regia:* il *hum* suona solo nell'arena e tace in pausa; lo *Zero-DB Cut* dura 0,4 s a ogni cambio di fase e ferma anche l'azione.
   - *Ripresa:* se i Saggi sono già caduti, la run riprende dal trono.
-  - *Misure (bot, non giocatori):* partendo da 6/7 di integrità il profilo prudente arriva all'arena 41 volte su 70, con 3,9 punti in media, e vince 22 volte. Il profilo esperto, in run complete, arriva 18 volte su 22 con circa 7 punti su 9 e vince sempre.
+  - *Misure (bot prudente, non giocatori; 21 moduli, ingresso con 5 punti su 12, 48 scontri per caso):* vince il 62% con sei uccisi e il 96% con sei risparmiati. Con 12 moduli e 6 punti su 11 (32 scontri): 44% con sei uccisi, 72% con tre e tre. Lo scontro dura circa 100 s. La Risonanza media passa da 13 con tre Saggi a 28 con due e 46 con uno.
   - *Discesa (deciso: si mantiene):* scendendo al quarto livello si recuperano 2 punti di integrità, il caricatore torna pieno e la risonanza riparte dal minimo della run.
 
 ### Cutscene Pre- e Post-Boss (Direzione Pixel Art 2D, Zero Dialoghi Superflui)

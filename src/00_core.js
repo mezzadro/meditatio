@@ -1,5 +1,7 @@
 // MEDITATIO — core: canvas, palette, dithering, bitmap font, input, rng
-const W=480,H=270,RH=240,TS=16,COLS=30,ROWS=15;
+const W=480,H=270,RH=240,TS=16;
+let COLS=30,ROWS=15,AW=480,AH=240; // the room in play: one screen, except the Sages' hall (setArena)
+const CAM={x:0,y:0,fx:0,fy:0}; // top left corner of the view, whole pixels, always inside the room
 const cv=document.getElementById('c');
 const g=cv.getContext('2d',{alpha:false});
 g.imageSmoothingEnabled=false;

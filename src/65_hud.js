@@ -15,7 +15,7 @@ const roomLoot=r=>r.type==='shop'||r.rest>0||!r.cleared&&['relic','archive','res
 const kindCol=k=>({relic:'#D99B26',archive:'#C53030',shop:COIN,altar:BM().hi,core:BM().hi,thr:BM().hi}[k]||P.S);
 
 // a panel on the back wall; it thins out when the agent walks behind it
-function hudBox(x,y,w,h,line){const n=pl.y<60&&pl.x>x-12&&pl.x<x+w+12;if(n)dRect(x,y,w,h,P.K,7);box(x,y,w,h,n?null:P.K,line);}
+function hudBox(x,y,w,h,line){const n=pl.y-CAM.y<60&&pl.x-CAM.x>x-12&&pl.x-CAM.x<x+w+12;if(n)dRect(x,y,w,h,P.K,7);box(x,y,w,h,n?null:P.K,line);}
 // meter with thresholds: cells up to the next one are lit faintly, its tick is white and the number says how far it is
 function meter(x,y,w,v,c,marks,hot,tgt){v=clamp(v,0,1);box(x,y,w,8,P.K,P.D4);const n=F((w-2)/3),k=Math.ceil(v*n-1e-6),nx=marks.find(m=>v<m-1e-6),lim=(nx||1)*n;
   for(let i=0;i<n;i++){g.fillStyle=i<k?c:i<lim?P.D4:P.D1;g.fillRect(x+2+i*3,y+2,2,4);}
@@ -48,6 +48,7 @@ function drawHUD(B){if(!GS.banner)drawCoins();const y=RH,p=pl,K=KEYN();g.fillSty
   const bx=386,bw=88;box(bx,y+4,bw,22,P.D1,P.D3);g.fillStyle=P.D3;g.fillRect(bx+bw/2,y+5,1,20);for(let i=0;i<bw-2;i++){const t=i/(bw-2),v=t<.5?t*2:2-t*2,h=R(Math.pow(v,1.4)*15);g.fillStyle=t<BR.t?(BR.t>=.5?B.hi:P.S):P.D4;g.fillRect(bx+1+i,y+22-h,1,t<BR.t?2:1);}
   const q=toPeak();g.fillStyle=Math.abs(q)<.2?P.W:P.G;g.fillRect(bx+1+R(BR.t*(bw-3)),y+5,1,20);if(Math.abs(q)<.2){g.fillStyle=P.W;g.fillRect(bx+bw/2-3,y+5,7,2);}
   drawSynHud(X+60+mw+37,y);
+  drawSagesHud(B);
   // boss: on the wall opposite the only door
   if(rm.type==='core'&&bosses.length===1&&!GS.over&&!GS.banner){const b=bosses[0],w=180,x=150,Y=rm.doors.n||GS.gaze?229:8;box(x,Y,w,7,P.K,P.G);const op=bOpen(b);g.fillStyle=op?B.hi:P.G;g.fillRect(x+2,Y+2,R((w-4)*b.hp/b.max),3);g.fillStyle=P.K;g.fillRect(x+2+R((w-4)*.36),Y+2,1,3);g.fillRect(x+2+R((w-4)*.7),Y+2,1,3);}
 }

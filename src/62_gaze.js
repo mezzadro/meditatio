@@ -17,8 +17,8 @@ function drawEye(cx,cy,o,px,py,mode,B){ // o: how far the shutter is open, 0..12
     if(!o){g.fillStyle=P.K;for(let x=-46;x<46;x++){const t=(x+46)%8<4?1:0;g.fillRect(cx+x,cy+t,1,1);}}}}
 function drawGaze(z,B){const red='#C53030',S=[0,3,6,9,12],bl=F(GS.t*16)%2;
   const o=z.st==='open'?S[Math.min(4,F(z.n/.09))]:z.st==='rest'?S[z.n<.07?1:z.n<.2?0:Math.min(4,1+F((z.n-.2)/.07))]:z.st==='aim'?9:12,mode=z.st==='aim'?2:z.st==='seek'&&z.los&&z.lock>.15?1:0;
-  drawEye(GAZE.ex,18,o,z.px,z.py,mode,B);if(z.st==='open'||z.st==='rest')return;
-  const aim=z.st==='aim',ex=GAZE.ex+z.px,ey=32;
+  drawEye(GAZE.ex,CAM.y+18,o,z.px,z.py,mode,B);if(z.st==='open'||z.st==='rest')return;
+  const aim=z.st==='aim',ex=GAZE.ex+z.px,ey=CAM.y+32;
   // the line: dashed while it looks, whole when locked, a red cross where cover stops it
   if(!aim){if(z.los){pxLine(ex,ey,z.lx,z.ly,z.lock>.5?red:P.W,2+F(z.lock*6),4,GS.t*20);}else{pxLine(ex,ey,z.lx,z.ly,P.G,1,4);g.fillStyle=red;const x=R(z.lx),y=R(z.ly);for(let i=-3;i<=3;i++){g.fillRect(x+i,y+i,1,1);g.fillRect(x+i,y-i,1,1);}}}
   // the frame closes on the agent; its last size is exactly what gets struck
