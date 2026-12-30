@@ -53,7 +53,7 @@ const SAGES={hp:108,heal:.3,seal:3,cut:.4,orbit:{x:448,y:240,rx:235,ry:105,w:.09
 const SAGE_PHASES=['sealed','protocol','open','last','done'],SAGE_POW=['archive','protocol','threshold'];
 const SITTER={hermit:0,soldier:1,manager:2,climber:4,nomad:5,diver:6}; // whose power it is, and the colour it keeps
 // what the loop keeps for the fight; all of it is worked out again from the run at the door, none of it is saved
-const SG={t:0,k:0,sagesAliveCount:3,interferenceFactor:1,inheritedPowersBySide:{sages:[],player:[]},ev:[],broken:[],ally:null,abs:null,rk:0,ak:0};
+const SG={t:0,k:0,sagesAliveCount:3,interferenceFactor:1,inheritedPowersBySide:{sages:[],player:[]},ev:[],broken:[],ally:null,abs:null,rk:0,ak:0,end:null};
 const sagesOn=()=>!!run&&run.level===3&&!!rm&&rm.type==='core'&&bosses.length===3&&run.sagesEncounterState.phase!=='done'&&!GS.over;
 const sealed=()=>sagesOn()&&run.sagesEncounterState.phase==='sealed';
 const sagePull=()=>sealed()?0:SAGES.pull[SG.sagesAliveCount]/100*RM();

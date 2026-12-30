@@ -635,6 +635,28 @@ Tutte le cutscene rispettano l'estetica brutalista/editoriale: **poche battute o
   - *Inizio dello scontro:* l'occhio si chiude e le lampade tornano.
   - *Durata e salto:* come nella Foresta.
 
+#### 7. I Tre Saggi — Prima e Dopo (`#E2C799` su `#0A0A0C`)
+*Stato: realizzata, in `src/86_cut_sages.js`.*
+
+- **Forma:** tavole come quelle del dossier, 432×164 px, bordo da 1 px, una battuta sotto. Le prime cinque durano circa 25 s se non si tocca nulla: è l'unica eccezione agli 8–15 s, e solo la prima volta.
+- **Prima dello scontro:** *La sala* (panoramica sull'arena vera), *I fondatori*, *Il paradosso*, *Chi hai incontrato*, *Come arrivi*.
+- **Dopo lo scontro:** *L'ultimo* (il Saggio caduto per ultimo, con i tre poteri che non trovano nessuno), *Chi resta*, *Il resto*, *Il posto* (panoramica dalla porta aperta all'agente).
+- **Dalla seconda volta:** solo le tavole che cambiano con la run: *Chi hai incontrato* e *Come arrivi*, poi *Chi resta* e *Il posto*.
+- **Varianti:**
+
+  | Tavola | Da cosa dipende | Versioni |
+  |---|---|---|
+  | Chi hai incontrato, Chi resta | `sparedBossIds`, `killedBossIds` | tutti risparmiati, misto, tutti consegnati, nessuno |
+  | Come arrivi | `preBossAttritionSnapshot` | integro, consumato, a pezzi (integrità fino al 40%); una frase in più con sospetto da 60 |
+  | L'ultimo | il Saggio caduto per ultimo | tre |
+  | Il resto | sospetto e risonanza al colpo finale | telefoni (sospetto da 60), respiro (risonanza da 30), silenzio |
+
+- **Comandi:** USA o conferma completa la battuta o gira la tavola; tenuto premuto 0,45 s salta tutto. Il fuoco non fa nulla, un tasto già premuto all'ingresso non conta, la pausa ferma la scena.
+- **Sicurezza:** la scena sta sopra uno stato già pronto. Prima, lo scontro è sigillato e i 3 s del sigillo partono alla fine. Dopo, il seggio è già offerto e la run già salvata: saltare o chiudere il gioco non toglie la meditazione finale. Alla ripresa la scena non si ripete.
+- **Suono:** musica abbassata come nel dossier, *hum* dei Saggi acceso prima e spento dopo, un suono per tavola tra quelli esistenti. Alla fine i bus tornano come prima.
+- **Salvataggio:** `meta.cs` conserva `sagesPre` e `sagesPost`. Nessun campo nuovo in `runState`, `SAVE_VERSION` resta 9.
+- **Visualizer:** voce *I Tre Saggi* nel menu provvisorio, con lati, condizione e versione intera o breve. Il salto *Meditazione finale* arriva al seggio senza scena.
+
 ## 5. Direzione Artistica (Pixel Art 2D)
 - **Estetica:** *Brutalismo Surreale & Chiaroscuro Editoriale* tradotto in pixel art pulita, ad alta leggibilità e a **bassa risoluzione nativa** (es. `480×270` o `320×180` scalata con integer scaling). Niente neon cyberpunk, anti-aliasing morbido o sfumature sporche ("pillow shading").
 - **Trattamento Pixel:**

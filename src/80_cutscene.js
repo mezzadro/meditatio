@@ -26,7 +26,7 @@ function csEnd(){const c=GS.cs;AU.hush(false);AU.rain(0);BR.t=0;BR.i=0;BR.peak=B
     for(const d of c.drops)parts.push({x:d.x,y:d.y,vx:0,vy:60,t:0,l:rnd(.15,.5),c:P.S,s:1,grav:900});}
   else{c.done=true;c.s=c.end;if(c.kind==='steal')run[KEEP[run.level]]=true;c.wind=0;c.then();}
 }
-function updateCS(dt){const c=GS.cs;if(c.done)return;c.t+=dt;c.gl-=dt;const o=c.s;c.s=Math.min(c.end,c.s+dt/c.P*16*c.rate);const s=c.s,at=n=>o<n&&s>=n,P0=c.P/c.rate,X=SCN();
+function updateCS(dt){const c=GS.cs;if(c.done)return;if(c.id==='sages')return updateSagesCS(dt);c.t+=dt;c.gl-=dt;const o=c.s;c.s=Math.min(c.end,c.s+dt/c.P*16*c.rate);const s=c.s,at=n=>o<n&&s>=n,P0=c.P/c.rate,X=SCN();
   updateFx(dt);
   // holding USE skips; a key already down when the scene opens does not count
   if(!inp.down('use'))c.armed=true;c.hold=c.armed&&inp.down('use')?c.hold+dt:0;if(c.hold>.45){csEnd();return;}
@@ -88,7 +88,7 @@ function csBug(b,a){const x=b.x,y=b.y-(b.fly?9:0),ca=R(Math.cos(a)),sa=R(Math.si
 function csDeer(c,alert){const x=240+c.deer*62,v=!alert?0:c.D.dx?(c.D.dx===-c.deer?2:1):c.D.dy<0?3:1;shadow(x,122,13);dS(SP.deer[v],x,123,c.deer<0);}
 function drawRain(c,held,n){for(let i=0;i<(n===undefined?c.drops.length:n);i++){const d=c.drops[i],x=d.x,y=R(d.y);g.fillStyle=i%3?P.G:P.S;g.fillRect(x,y,1,held?3:d.l);if(held){g.fillStyle=P.W;g.fillRect(x,y+2,1,2);}}}
 function halo(b,B,k){const t=b<.5?b*2:2-b*2;dDisc(240,140,50+t*50,B.lo,4*k,(50+t*50)*.75);dDisc(240,140,30+t*24,B.hi,2.5*k,(30+t*24)*.75);}
-function drawCS(){const c=GS.cs,B=BM(),s=c.s,b=(s%16)/16,x0=CS.rx,y0=CS.ry;
+function drawCS(){if(GS.cs.id==='sages')return drawSagesCS();const c=GS.cs,B=BM(),s=c.s,b=(s%16)/16,x0=CS.rx,y0=CS.ry;
   g.setTransform(1,0,0,1,0,0);g.fillStyle=P.K;g.fillRect(0,0,W,H);const sh=shk();
   const X=SCN();if(X){if(c.id==='pre')X.preDraw(c,s,B);else{g.translate(sh,sh);X.postDraw(c,s,B);}g.setTransform(1,0,0,1,0,0);}
   else if(c.id==='pre'){

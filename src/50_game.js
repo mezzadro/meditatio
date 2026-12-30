@@ -20,7 +20,7 @@ function snapshot(){if(!CS.pv)Store.set('run',run);}
 let resuming=false,savedAt=0; // Continue puts the floor back; every other start builds it new
 function autosave(){run.floor=captureFloor();savedAt=GS.t;snapshot();}
 function saveNow(){if(run&&L&&screen==='play'&&!CS.pv&&!GS.fight&&!GS.over&&!GS.thr&&!GS.cs&&!GS.deadT&&!GS.trans)autosave();} // on entering a room, then once a second while no fight is on: a fight is resumed from its door
-function startLevel(){const back=resuming?run.floor:null;resuming=false;GS.cs=null;GS.banner=null;pl=pl||mkPlayer();shopInit();{const q=GS.synQ;refreshSynergies(false);GS.synQ=q;}snapshot();L=genLevel(run.seed,run.level);L.print=floorPrint(L);GS.met={};[PH2,PH3]=PHT[run.level];GS.clock=run.carry||0;run.carry=0;GS.phase=phaseOf();pl=mkPlayer();pl.res=resFloor();pl.fuse=pl.lung=true;GS.trail=GS.steps=null;GS.gaze=null;GS.over=null;GS.deadT=0;GS.thr=null;GS.trans=null;GS.cause='';GS.stop=0;GS.storm=null;GS.heatSaid=GS.mounted=GS.torchSaid=false;GS.seen=GS.dk=GS.dq=GS.dqN=null;BR.t=0;BR.i=0;
+function startLevel(){const back=resuming?run.floor:null;resuming=false;GS.cs=null;GS.banner=null;if(AU.hd)AU.hold(false);pl=pl||mkPlayer();shopInit();{const q=GS.synQ;refreshSynergies(false);GS.synQ=q;}snapshot();L=genLevel(run.seed,run.level);L.print=floorPrint(L);GS.met={};[PH2,PH3]=PHT[run.level];GS.clock=run.carry||0;run.carry=0;GS.phase=phaseOf();pl=mkPlayer();pl.res=resFloor();pl.fuse=pl.lung=true;GS.trail=GS.steps=null;GS.gaze=null;GS.over=null;GS.deadT=0;GS.thr=null;GS.trans=null;GS.cause='';GS.stop=0;GS.storm=null;GS.heatSaid=GS.mounted=GS.torchSaid=false;GS.seen=GS.dk=GS.dq=GS.dqN=null;BR.t=0;BR.i=0;
   GS.tut=(run.level===0&&!META.tut)?1:0;
   const ok=back&&restoreFloor(back),q=ok?back.player||{}:0;if(ok){GS.clock=back.clock;GS.phase=phaseOf();if(Number.isFinite(q.res))pl.res=clamp(q.res,resFloor(),RM()*.95);if(q.ammo>0)pl.ammo=Math.min(magSize(),F(q.ammo));pl.fuse=q.fuse!==false;pl.lung=q.lung!==false;}
   if(!ok)run.tro.hurt=false;
@@ -310,11 +310,11 @@ function setupBoss(){GS.fight=true;GS.bossHurt=false;GS.bossShots=0;AU.play('doo
   if(id==='founders')setupSages();
   else bosses=[{id,i:0,x:240,y:140,hp,max:hp,off:0,r:14,ch:16,fl:0,n:0}];
   if(id!=='founders')for(const b of bosses){for(const[c,r]of[[F((b.x-8)/16),F((b.y-4)/16)],[F((b.x+7)/16),F((b.y-4)/16)]])rm.sg[r*COLS+c]=3;}
-  GS.trunks=[];GS.belt=null;GS.bp=1;if(id==='founders'){if(run.sagesEncounterState.phase==='done')startThrone(true);return;}if(!run.sparedBossIds.length)banner(T('tn')[id],BM().hi);if(csOn(id))startPre();}
+  GS.trunks=[];GS.belt=null;GS.bp=1;if(id==='founders'){if(run.sagesEncounterState.phase==='done')startThrone(true);else startSages('pre');return;}if(!run.sparedBossIds.length)banner(T('tn')[id],BM().hi);if(csOn(id))startPre();}
 const bT=b=>(BR.t+b.off)%1, bOpen=b=>b.frz>0||(isFar(b)?farOpen(b):bT(b)>=.5);
 function hitBoss(b,d,src,crit,resid){if(b.dead)return;if(sealed()){AU.play('empty');return;}if(isFar(b))d=farHurt(b,d,src,crit,resid);b.hp-=d;b.fl=.08;AU.play('hit');spark(b.x,b.y-14,5,[P.W,BM().hi],90,.35);
   if(b.hp<=0){b.dead=true;b.hp=0;shake(4);GS.stop=.18;AU.play('break');spark(b.x,b.y-14,50,[P.W,BM().hi,BM().lo],170,1);for(const q of bul)if(q.h===b)q.dead=true;if(b.id==='founders')sageFalls(b);
-    if(bosses.every(q=>q.dead)){ents.forEach(e=>{spark(e.x,e.y-8,8,[BM().hi,P.K],80);});ents=[];marks=[];bul=[];hz=[];GS.trunks=[];GS.belt=null;GS.black=0;GS.gaze=null;GS.over='boss';if(b.id==='founders'){sagesPhase('done');if(GS.bossHurt===false)tro('nohitSages');}GS.choiceT=1.9;pl.res=Math.min(pl.res,40);run.st.rooms++;if(pl.still)leaveStill(true);}}}
+    if(bosses.every(q=>q.dead)){ents.forEach(e=>{spark(e.x,e.y-8,8,[BM().hi,P.K],80);});ents=[];marks=[];bul=[];hz=[];GS.trunks=[];GS.belt=null;GS.black=0;GS.gaze=null;GS.over='boss';if(b.id==='founders'){SG.end={i:b.i,res:pl.res/RM(),sus:run.sus};sagesPhase('done');if(GS.bossHurt===false)tro('nohitSages');}GS.choiceT=1.9;pl.res=Math.min(pl.res,40);run.st.rooms++;if(pl.still)leaveStill(true);}}}
 function add(type,x,y,o){if(!(o&&o.orb)&&dist(x,y,pl.x,pl.y)<SPAWN.spawnSafeRadius)[x,y]=spawnPos(RNG(rm.seed+'add'+R(GS.t*60)+marks.length),0,ED[type].stat);marks.push({t:0,d:SPAWN.tele,x,y,type,o});}
 function updateBosses(dt){
   const p=pl,alive=bosses.filter(b=>!b.dead);if(!alive.length||GS.over)return;if(alive[0].id==='founders')return updateSages(dt,alive);const tot=alive.reduce((s,b)=>s+b.hp,0)/bosses.reduce((s,b)=>s+b.max,0);
@@ -434,7 +434,7 @@ function updatePlay(dt){
   if(GS.fight&&rm.type!=='core'&&!GS.waves.length&&!marks.length&&!ents.length&&!GS.deadT)clearRoom();
   if(GS.tut&&GS.tut<5){if(GS.tut===1)GS.tut=2;if(GS.tut===2&&bul.length)GS.tut=3;if(GS.tut===3&&pl.held)GS.tut=4;if(GS.tut===4&&!pl.held&&!bul.some(b=>b.o==='r'))GS.tut=3;}
   if(GS.tut===5&&rm.type!=='entry')GS.tut=0;
-  if(GS.over==='boss'){GS.choiceT-=dt;if(GS.choiceT<=0){GS.over='wait';if(run.level===3)startThrone();else openChoice();}}
+  if(GS.over==='boss'){GS.choiceT-=dt;if(GS.choiceT<=0){GS.over='wait';if(run.level===3){startThrone();startSages('post');}else openChoice();}}
   if(GS.thr)updateThrone(dt);
   if(Math.abs(GS.t-savedAt)>1&&!panels.length)saveNow();
 }
