@@ -132,4 +132,4 @@ function drawHints(B){const K=KEYN();if(GS.over||GS.deadT)return;
   else if(run.level===0&&rm.type==='entry'&&!GS.fight&&run.st.rooms===0)prompt(T('tut1'),240,206);
   if(GS.near){const q=GS.near;prompt('['+K.use+'] '+(q.k==='file'?T('file'):q.k==='shop'?ST('see'):q.k==='exit'?XT(ORDER[posOf(run.level)+1]===LAST?'lift':'near'):q.k==='camel'?T('ride'):T('pick')),q.x-CAM.x,q.y-CAM.y-(q.k==='relic'?54:42),B.hi);}
   if(rm.type==='rest'&&dist(pl.x,pl.y,240,132)<70)prompt(rm.rest>0?T('rest')+' ['+K.still+']':T('restUsed'),240,164);
-  if(GS.thr){prompt(T('throne1'),240,46,B.hi);prompt(T('throne2'),240,62);if(GS.thr.still>0){box(200,80,80,5,P.K,P.G);g.fillStyle=B.hi;g.fillRect(201,81,R(78*Math.min(1,GS.thr.still/7)),3);}}}
+  if(GS.thr){prompt(T('throne1'),240,46,B.hi);prompt('['+K.still+'] '+T('throne2'),240,62);if(GS.thr.still>0){box(200,80,80,5,P.K,P.G);g.fillStyle=B.hi;g.fillRect(201,81,R(78*Math.min(1,GS.thr.still/7)),3);}}}

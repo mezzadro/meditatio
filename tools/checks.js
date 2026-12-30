@@ -34,6 +34,17 @@ window.CHECKS=part=>{const out=[],ok=(n,c,x)=>out.push((c?'ok   ':'FAIL ')+n+(x!
    const base=JSON.parse(JSON.stringify(run));delete base.sparedBossIds;delete base.killedBossIds;Object.assign(base,{saveVersion:8,level:2,spared:2,leaf:true,rime:false,dune:false,tide:false,shell:false,sheet:false,acquiredPowers:[{id:'roots',ch:2,cd:0}]});Store.set('run',base);let l=loadPart('run');
    ok('save v8: the choices are rebuilt',!!l&&l.saveVersion===SAVE_VERSION&&l.sparedBossIds.length===2&&l.killedBossIds.includes('hermit')&&l.sparedBossIds.length+l.killedBossIds.length===5&&!l.killedBossIds.includes('manager')&&l.spared===undefined,l&&l.sparedBossIds+'|'+l.killedBossIds);
    Store.set('run',{...base,saveVersion:9,spared:undefined,sparedBossIds:['diver','x','diver',3],killedBossIds:['diver','hermit','founders']});l=loadPart('run');ok('save: unknown, double and contradictory names go',!!l&&l.killedBossIds.join()==='diver,hermit'&&l.sparedBossIds.length===0);}
+  // the end can always be reached: with the real key, whatever was going on when the last Sage fell
+  {const ST=BIND.still[0],door=()=>OPP[L.rooms[L.path[L.path.length-2]].toCore],hall=f=>{fresh(3);f&&f();enterRoom(L.core,door());GS.trans=null;},inv=()=>{pl.inv=9;run.hp=50;},open=()=>{for(let i=0;i<400&&sealed();i++)step(1,inv);},sit=()=>{META.ends=[];inp.k={[ST]:true};let n=0;while(n++<60*9&&screen==='play'&&!panels.length)step(1);inp.k={};return screen==='end'&&META.ends.join()==='B';},
+    win=(f,g)=>{hall(()=>{for(const r of Object.values(L.rooms))if(r.type!=='core')Object.assign(r,{seen:true,rest:0,items:[]});});open();inv();f&&f();for(const b of bosses)for(let i=0;i<9&&!b.dead;i++)hitBoss(b,99999,'r');for(let i=0;i<400&&!GS.thr;i++)step(1);g&&g();},eye=()=>{pl.res=RM();openGaze();};
+   for(const[n,f,g]of[['nothing else',null],['the Gaze open',eye],['the critical window running',()=>pl.syncCritTimer=3],['the agent already still',()=>{inp.k={[ST]:true};step(10,inv);}],['a far corner',null,()=>{pl.x=860;pl.y=440;unstickP();}],['full suspicion and resonance',()=>run.sus=100,()=>pl.res=RM()-.1],
+     ['a Gaze brought in from outside',null,()=>{enterRoom(L.path[1],null);GS.trans=null;eye();enterRoom(L.core,door());GS.trans=null;}],['a resume',null,()=>{run=loadPart('run');resuming=true;startLevel();GS.trans=null;step(5);}]]){win(f,g);const at=FINALE.meditationPromptAvailable||GS.thr&&(step(1),FINALE.meditationPromptAvailable);ok('finale: sitting down works with '+n,sit()&&at&&FINALE.finalMeditationCompleted);}
+   ok('finale: the run is closed, the trophy and the ending are stored',Store.raw('run')===null&&Store.get('meta').ends.includes('B')&&loadPart('trophiesState').unlockedIds.includes('endB'));
+   win(null,()=>L.rooms[L.path[1]].seen=false);inp.k={[ST]:true};for(let i=0;i<60*9&&!panels.length;i++)step(1);inp.k={};const q=panels.length===1&&!!panels[0].leave;step(12);inp.h={[ST]:true};update(STEP);inp.h={};ok('finale: with rooms unseen it asks, and the same key says yes',q&&screen==='end');
+   for(const lv of[0,1]){fresh(lv);enterRoom(L.core,Object.keys(L.rooms[L.core].doors)[0]);GS.trans=null;GS.cs=null;eye();hitBoss(bosses[0],9999,'r');GS.over=null;clearFloor();inp.k={[ST]:true};step(40);ok('floor '+lv+': stillness is back after a boss that fell under the Gaze',pl.still);inp.k={};}
+   if(typeof debugFinale==='function'){panels=[];newRun('REAL');run.level=0;screen='play';startLevel();const all=()=>JSON.stringify(Object.keys(localStorage).sort().map(k=>[k,localStorage[k]])),s0=all();debugFinale();step(40);const up=!!GS.thr&&SG.sagesAliveCount===0&&!GS.gaze&&!GS.stop&&FINALE.meditationPromptAvailable;debugReset();step(40);const again=!!GS.thr;
+    const e=sit();ok('debug: final meditation, offered at once, restarts, ends',up&&again&&e,[up,again,e]);ok('debug: and nothing is written',all()===s0);toTitle();ok('debug: the real run is still there',loadPart('run').seed==='REAL');}
+   panels=[];}
  }
  if(part===3)return out.join('\n');
  // trophies: the table, every trigger through the game's own functions, the save, the banner and the screen
@@ -136,8 +147,8 @@ if(part===5){panels=[];fade=null;META.seenIntroBriefing=false;booted=false;key('
   arm();let e=0;hold(3600,()=>{e++;if(GS.gaze.st==='aim')pl.x=GS.gaze.x>240?200:GS.gaze.x+40;});ok('gaze: missed strikes close it too',!GS.gaze&&e>60*7&&e<60*15,(e/60).toFixed(1)+'s');
   arm();pl.res=80;ents.push(mkEnemy('moth',60,60));hitEnemy(ents[0],99,'p');ok('gaze: a kill lowers resonance',pl.res<=74);
   arm();inp.k.Space=true;step(30);ok('gaze: no stillness while it looks',!pl.still);inp.k={};
-  arm();GS.gaze.t=GAZE.wave[0];step(2);ok('gaze: left open it calls the squad',marks.some(m=>m.type==='exec')||ents.some(q=>q.type==='exec'));GS.gaze=null;GS.gazeLock=false;
-  arm();draw();for(const st of['open','seek','aim','rest'])for(const l of[0,.6,1]){GS.gaze.st=st;GS.gaze.lock=l;GS.gaze.n=.1;draw();}GS.gaze=null;GS.gazeLock=false;}
+  arm();GS.gaze.t=GAZE.wave[0];step(2);ok('gaze: left open it calls the squad',marks.some(m=>m.type==='exec')||ents.some(q=>q.type==='exec'));GS.gaze=null;
+  arm();draw();for(const st of['open','seek','aim','rest'])for(const l of[0,.6,1]){GS.gaze.st=st;GS.gaze.lock=l;GS.gaze.n=.1;draw();}GS.gaze=null;}
  // powers live side by side
  {fresh(1);enterRoom(L.path[1],'w');GS.trans=null;step(100);GS.waves=[['moth']];GS.waveT=999;ents=[];marks=[];const P3=['roots','kinetic','protocol'];P3.forEach(gainPower);gainPower('roots');ok('powers: three kept, none twice',run.acquiredPowers.map(q=>q.id).join()===P3.join()&&run.activePowerIndex===0);
   const tap=(c,w)=>{inp.h={[c]:true};inp.wheel=w||0;update(STEP);inp.h={};inp.wheel=0;pl.res=0;pl.inv=9;};const ch=()=>run.acquiredPowers.map(q=>q.ch).join('');
@@ -222,7 +233,7 @@ if(part===5){panels=[];fade=null;META.seenIntroBriefing=false;booted=false;key('
   up(1,['ledger']);run.sus=20;pl.clean=true;clearRoom();const s1=run.sus;up(1,['ledger']);run.sus=20;hurt('bullet');clearRoom();ok('module: ledger',s1===14&&run.sus===20);
   const fade=()=>{pl.res=60;pl.resPause=0;const v=pl.res;stepRes(pl,1);return v-pl.res;};up(1,[]);rm.zone=0;const f0=fade();up(1,['valve']);rm.zone=0;ok('module: valve',near(fade()/f0,1.5));
   const run1=()=>{pl.vx=0;inp.k.KeyD=true;step(30);inp.k={};return pl.vx;};up(1,['notch']);pl.res=30;const v0=run1();up(1,['notch']);pl.res=90;ok('module: notch',near(run1()/v0,1.12,.03));
-  up(1,['fuse']);addRes(100);step(1);const z1=!GS.gaze&&pl.res<71&&pl.res>69;addRes(100);step(1);ok('module: fuse, once per floor',z1&&!!GS.gaze);GS.gaze=null;GS.gazeLock=false;
+  up(1,['fuse']);addRes(100);step(1);const z1=!GS.gaze&&pl.res<71&&pl.res>69;addRes(100);step(1);ok('module: fuse, once per floor',z1&&!!GS.gaze);GS.gaze=null;
   up(1,['hotplate']);pl.res=70;const h1=fire(),h2=fire();ok('module: hot plate',near(h1.d,3)&&near(h2.d,1));
   up(1,['plumb']);const p2=fire().d;rm.zone=1;const p1=fire().d;rm.zone=0;ok('module: plumb line',near(p2,1.2)&&near(p1,1.1)&&near(fire().d,1));
   up(5,[]);pl.sun=true;pl.thermalExposure=1;const k0=sunK();gainUpgrade('ballast');ok('module: ballast in the heat',k0===0&&near(sunK(),.4));

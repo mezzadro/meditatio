@@ -15,9 +15,9 @@ function settleCore(){run.floorCleared=run.extractionUnlocked=true;bosses=[];GS.
 function leftBehind(){const n={};let unseen=0;for(const k in L.rooms){const r=L.rooms[k];if(r.type==='core')continue;if(!r.seen){unseen++;continue;}
     const add=q=>n[q]=(n[q]||0)+1,hurt=run.hp<run.max;if(r.rest>0&&hurt)add('rest');for(const i of r.items||[])if(!i.dead){if(i.k==='relic')add('relic');else if(i.k==='file')add('archive');else if(i.k==='med'&&hurt)add('med');}}
   return{unseen,loot:Object.entries(n)};}
-// asks only when something is still there
-function askLeave(go,end){const b=leftBehind();if(!b.unseen&&!b.loot.length){go();return;}
-  const m=new Menu([{s:()=>XT('stay'),go:pop},{s:()=>XT('map'),go(){push(mapPanel());AU.muffle(true);}},{s:()=>XT('go'),go(){pop();go();}}]);AU.play('ui');
+// asks only when something is still there. `sat`: seven seconds of stillness already said yes, so the cursor waits on it; its key also confirms, and used to pick STAY
+function askLeave(go,end,sat){const b=leftBehind();if(!b.unseen&&!b.loot.length){go();return;}
+  const m=new Menu([{s:()=>XT('stay'),go:pop},{s:()=>XT('map'),go(){push(mapPanel());AU.muffle(true);}},{s:()=>XT('go'),go(){pop();go();}}]);if(sat)m.i=2;AU.play('ui');
   push({leave:m,update(){if(inp.hit('back')||inp.hit('pause')){pop();return;}m.update();},draw(){frame(120,54,240,154,XT(end?'tEnd':'t'),BM().hi);let y=78;
     if(b.unseen){icon('entry',134,y-2,P.W);txt(XT('unseen'),152,y,P.S);txt(String(b.unseen),346,y,P.W,2);y+=17;}
     if(b.loot.length){txt(XT('left')+':',134,y,P.G);y+=13;b.loot.forEach(([k,n],i)=>{const x=134+(i&1)*108,Y=y+(i>>1)*15;icon(k==='med'?'rest':k,x,Y-2,k==='med'?P.S:kindCol(k));txt(XT('k')[k]+(n>1?' ×'+n:''),x+16,Y,P.S);});}

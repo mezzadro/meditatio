@@ -4,7 +4,7 @@
 <style>html,body{margin:0;height:100%;background:#0A0A0C;overflow:hidden;cursor:none}body{display:flex;align-items:center;justify-content:center}canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;touch-action:none;outline:none}</style></head>
 <body><canvas id="c" width="480" height="270" tabindex="0"></canvas>
 <script>
-(()=>{'use strict';const VERSION='0.1.11';
+(()=>{'use strict';const VERSION='0.1.12';
 // MEDITATIO — core: canvas, palette, dithering, bitmap font, input, rng
 const W=480,H=270,RH=240,TS=16;
 let COLS=30,ROWS=15,AW=480,AH=240; // the room in play: one screen, except the Sages' hall (setArena)
@@ -841,7 +841,7 @@ function snapshot(){if(!CS.pv)Store.set('run',run);}
 let resuming=false,savedAt=0; // Continue puts the floor back; every other start builds it new
 function autosave(){run.floor=captureFloor();savedAt=GS.t;snapshot();}
 function saveNow(){if(run&&L&&screen==='play'&&!CS.pv&&!GS.fight&&!GS.over&&!GS.thr&&!GS.cs&&!GS.deadT&&!GS.trans)autosave();} // on entering a room, then once a second while no fight is on: a fight is resumed from its door
-function startLevel(){const back=resuming?run.floor:null;resuming=false;GS.cs=null;GS.banner=null;pl=pl||mkPlayer();shopInit();{const q=GS.synQ;refreshSynergies(false);GS.synQ=q;}snapshot();L=genLevel(run.seed,run.level);L.print=floorPrint(L);GS.met={};[PH2,PH3]=PHT[run.level];GS.clock=run.carry||0;run.carry=0;GS.phase=phaseOf();pl=mkPlayer();pl.res=resFloor();pl.fuse=pl.lung=true;GS.trail=GS.steps=null;GS.gaze=null;GS.over=null;GS.deadT=0;GS.thr=null;GS.trans=null;GS.cause='';GS.stop=0;GS.gazeLock=false;GS.storm=null;GS.heatSaid=GS.mounted=GS.torchSaid=false;GS.seen=GS.dk=GS.dq=GS.dqN=null;BR.t=0;BR.i=0;
+function startLevel(){const back=resuming?run.floor:null;resuming=false;GS.cs=null;GS.banner=null;pl=pl||mkPlayer();shopInit();{const q=GS.synQ;refreshSynergies(false);GS.synQ=q;}snapshot();L=genLevel(run.seed,run.level);L.print=floorPrint(L);GS.met={};[PH2,PH3]=PHT[run.level];GS.clock=run.carry||0;run.carry=0;GS.phase=phaseOf();pl=mkPlayer();pl.res=resFloor();pl.fuse=pl.lung=true;GS.trail=GS.steps=null;GS.gaze=null;GS.over=null;GS.deadT=0;GS.thr=null;GS.trans=null;GS.cause='';GS.stop=0;GS.storm=null;GS.heatSaid=GS.mounted=GS.torchSaid=false;GS.seen=GS.dk=GS.dq=GS.dqN=null;BR.t=0;BR.i=0;
   GS.tut=(run.level===0&&!META.tut)?1:0;
   const ok=back&&restoreFloor(back),q=ok?back.player||{}:0;if(ok){GS.clock=back.clock;GS.phase=phaseOf();if(Number.isFinite(q.res))pl.res=clamp(q.res,resFloor(),RM()*.95);if(q.ammo>0)pl.ammo=Math.min(magSize(),F(q.ammo));pl.fuse=q.fuse!==false;pl.lung=q.lung!==false;}
   if(!ok)run.tro.hurt=false;
@@ -962,7 +962,7 @@ function updatePlayer(dt){
   const aimA=Math.atan2(p.ay-(p.y-9),p.ax-p.x);
   p.cd-=dt;p.fireT-=dt;p.dashCd-=dt;p.inv-=dt;p.brakeT-=dt;p.gun-=dt;p.hitF-=dt;p.slowT-=dt;if(p.syncCritTimer>0&&(p.syncCritTimer-=dt)<=0){p.syncCritTimer=0;delayEcho();}
   // stillness
-  const want=inp.down('still')&&!GS.mounted&&p.dash<=0&&!GS.gazeLock;
+  const want=inp.down('still')&&!GS.mounted&&p.dash<=0&&!GS.gaze; // the Gaze itself is the lock: a flag of its own once outlived it and forbade stillness for good
   if(want&&!p.still&&p.cd<=0)enterStill();else if(!want&&p.still)leaveStill();
   const fr=surfaceFriction(),spd=88*(has('notch')&&p.res>=HOT?1.12:1)*(p.slowT>0?COLD.slow:1)*(GS.mounted?CAMEL.k:1);p.moving=false;
   if(p.dash>0){p.dash-=dt;moveE(p,p.dx*270*dt,p.dy*270*dt,true);if(p.dash<=0){p.brakeT=.6;if(fr<1){p.vx=p.dx*88;p.vy=p.dy*88;}}if(GS.t%.03<dt)parts.push({ghost:humC.agent[p.dir][5],fl:p.fl,x:p.x,y:p.y,vx:0,vy:0,t:0,l:.18,c:P.D4});
@@ -1032,8 +1032,8 @@ function usePower(i){const p=pl,q=run.acquiredPowers[i];if(!q)return;run.activeP
 // The frame runs `lead` seconds ahead of the agent: running straight on ends inside it, turning, stopping or dashing does not.
 // A finished lock freezes the frame for `aim` seconds, then strikes it. Opening ends the critical window and forbids stillness. Left open too long it calls the squad.
 const GAZE={min:6,open:.45,lock:1.15,aim:.42,rest:.55,lead:.42,w:52,h:40,sus:2,susUp:.35,susMax:5,wave:[14,8,2],get ex(){return CAM.x+240;},get ey(){return CAM.y+30;}}; // the eye hangs above the view, wherever the view is
-function openGaze(){const p=pl;GS.gaze={t:0,st:'open',n:0,x:p.x,y:p.y,lock:0,los:true,px:0,py:0,pt:0,k:L.cur,waves:0};GS.gazeLock=true;p.syncCritTimer=0;if(p.still)leaveStill();AU.play('gaze');banner(T('gaze'),'#C53030',T('gazeHint'));GS.banner.low=true;shake(2);}
-function closeGaze(){troGaze(GS.gaze);GS.gaze=null;GS.gazeLock=false;AU.play('shutter');float(T('gazeOff'),pl.x,pl.y-30,P.W);loseSight();}
+function openGaze(){const p=pl;GS.gaze={t:0,st:'open',n:0,x:p.x,y:p.y,lock:0,los:true,px:0,py:0,pt:0,k:L.cur,waves:0};p.syncCritTimer=0;if(p.still)leaveStill();AU.play('gaze');banner(T('gaze'),'#C53030',T('gazeHint'));GS.banner.low=true;shake(2);}
+function closeGaze(){troGaze(GS.gaze);GS.gaze=null;AU.play('shutter');float(T('gazeOff'),pl.x,pl.y-30,P.W);loseSight();}
 const inFrame=(z,p)=>Math.abs(p.x-z.x)<GAZE.w/2-2&&Math.abs(p.y-1-z.y)<GAZE.h/2-2;
 // where the eye's line stops: the first cover on the way, or the agent
 function gazeLine(z){const x1=pl.x,y1=pl.y-8,n=Math.ceil(dist(GAZE.ex,GAZE.ey,x1,y1)/4);for(let i=1;i<n;i++){const x=lerp(GAZE.ex,x1,i/n),y=lerp(GAZE.ey,y1,i/n);if(y>GAZE.ey+4&&solid(x,y))return[x,y,false];}return[x1,y1,true];}
@@ -1259,8 +1259,9 @@ function updatePlay(dt){
   if(GS.thr)updateThrone(dt);
   if(Math.abs(GS.t-savedAt)>1&&!panels.length)saveNow();
 }
-function startThrone(again){if(!again)autosave();GS.over=null;GS.fight=false;GS.thr={t:0,still:0};bosses.forEach(b=>b.gone=true);run.floorCleared=run.extractionUnlocked=true;rm.way=rm.way||(rm.doors.s?'n':'s');rm.doors[rm.way]='exit';GS.bg=bakeRoom(rm,3,1);AU.play('open');for(const c of covers)rm.sg[c.r*COLS+c.c]=0;covers.length=0;GS.gaze=null;pl.res=0;if(!again){run.st.res+=20;META.residue+=20;saveMeta();snapshot();}}
-function updateThrone(dt){const t=GS.thr;t.t+=dt;if(pl.still){t.still+=dt;if(t.still>7){t.still=0;return askLeave(()=>{GS.thr=null;finish('B');},true);}}else t.still=Math.max(0,t.still-dt*2);}
+// the fight is over, whatever was going on: nothing left from it may keep the agent from sitting down
+function startThrone(again){if(!again)autosave();Object.assign(pl,{syncCritTimer:0,slowT:0,cd:0,kx:0,ky:0,rel:0});Object.assign(GS,{stop:0,belt:null,noFire:false,mir:null});GS.over=null;GS.fight=false;GS.thr={t:0,still:0};bosses.forEach(b=>b.gone=true);run.floorCleared=run.extractionUnlocked=true;rm.way=rm.way||(rm.doors.s?'n':'s');rm.doors[rm.way]='exit';GS.bg=bakeRoom(rm,3,1);AU.play('open');for(const c of covers)rm.sg[c.r*COLS+c.c]=0;covers.length=0;GS.gaze=null;pl.res=0;if(!again){run.st.res+=20;META.residue+=20;saveMeta();snapshot();}}
+function updateThrone(dt){const t=GS.thr;t.t+=dt;watchFinale(dt);if(pl.still){t.still+=dt;if(t.still>7){t.still=0;return askLeave(()=>{GS.thr=null;finaleLog('finalMeditationCompleted',true);finish('B');},true,true);}}else t.still=Math.max(0,t.still-dt*2);}
 
 // The Ex-Agent: run-only coins, a seeded stock per floor, a few dry words.
 // run.wallet {coins,n}: n counts drop rolls, so a resumed floor repeats the same luck. run.shopState {level,stock,talk}.
@@ -1627,11 +1628,18 @@ const orbitAt=a=>{const O=SAGES.orbit;return[O.x+Math.cos(a)*O.rx,O.y+Math.sin(a
 function setupSages(){const S=run.sagesEncounterState,h=SAGES.hp*(1+.1*(run.al||0)),done=S.phase==='done';
   bosses=[0,1,2].map(i=>{const th=i*TAU/3-Math.PI/2,[x,y]=orbitAt(th);return{id:'founders',i,x,y,th,hp:h,max:h,off:[0,1/3,2/3][i],r:14,ch:16,fl:0,n:0,dead:done,powers:[SAGE_POW[i]],left:[],q:[],act:0,frz:0,mute:0};});
   Object.assign(SG,{t:0,k:0,ev:[],broken:[],ally:null,abs:null,rk:0,ak:0,inheritedPowersBySide:{sages:run.killedBossIds.slice(),player:run.sparedBossIds.slice()}});countSages();
+  Object.assign(FINALE,{sagesDefeatedAt:done?FINALE.sagesDefeatedAt:null,meditationPromptAvailable:false,finalMeditationCompleted:false,deaf:0,said:false});
   if(done)return;
   SG.inheritedPowersBySide.sages.forEach((id,i)=>bosses[i%3].left.push(id));
   if(run.preBossAttritionSnapshot)applyAttrition(run.preBossAttritionSnapshot);else run.preBossAttritionSnapshot=readAttrition();
   S.phase='sealed';S.hp=bosses.map(b=>b.hp);AU.cut0(SAGES.cut);AU.play('gavel');banner(T('tn').founders,BM().hi,run.sparedBossIds.length?T('spared'):T('sages').sealed);}
-function sagesPhase(k){const S=run.sagesEncounterState;S.phase=k;SG.t=0;AU.cut0(SAGES.cut);GS.stop=Math.max(GS.stop,SAGES.cut);AU.play('gavel');if(k!=='done'){const q=T('sages')[k];banner(q[0],BM().hi,q[1]);}}
+// The end, traced: when the last Sage fell, whether sitting down is offered, whether it was carried through. Logged after a debug jump;
+// a held key that does not still the agent is reported always, once
+const FINALE={sagesDefeatedAt:null,meditationPromptAvailable:false,finalMeditationCompleted:false,deaf:0,said:false};
+function finaleLog(k,v){if(FINALE[k]===v)return;FINALE[k]=v;if(typeof DBG!=='undefined'&&DBG.on)console.info('Meditatio finale: '+k+' = '+v);}
+function watchFinale(dt){finaleLog('meditationPromptAvailable',true);FINALE.deaf=inp.down('still')&&!pl.still?FINALE.deaf+dt:0;
+  if(FINALE.deaf>1&&!FINALE.said){FINALE.said=true;console.warn('Meditatio: stillness refused after the Sages '+JSON.stringify({gaze:!!GS.gaze,mounted:!!GS.mounted,dash:pl.dash,cd:pl.cd,over:GS.over,stop:GS.stop}));}}
+function sagesPhase(k){const S=run.sagesEncounterState;if(k==='done')finaleLog('sagesDefeatedAt',+GS.t.toFixed(2));S.phase=k;SG.t=0;AU.cut0(SAGES.cut);GS.stop=Math.max(GS.stop,SAGES.cut);AU.play('gavel');if(k!=='done'){const q=T('sages')[k];banner(q[0],BM().hi,q[1]);}}
 // a Sage falls: the most wounded of those left takes the powers and some of the life back
 function sageFalls(b){countSages();SG.ev=SG.ev.filter(e=>e.b!==b);b.lk=null;const l=bosses.filter(q=>!q.dead);if(!l.length)return;
   const h=l.reduce((m,q)=>q.hp/q.max<m.hp/m.max?q:m);for(const p of b.powers)h.powers.push(p);h.left.push(...b.left);h.hp=Math.min(h.max,h.hp+h.max*SAGES.heal);
@@ -2262,7 +2270,7 @@ function drawHints(B){const K=KEYN();if(GS.over||GS.deadT)return;
   else if(run.level===0&&rm.type==='entry'&&!GS.fight&&run.st.rooms===0)prompt(T('tut1'),240,206);
   if(GS.near){const q=GS.near;prompt('['+K.use+'] '+(q.k==='file'?T('file'):q.k==='shop'?ST('see'):q.k==='exit'?XT(ORDER[posOf(run.level)+1]===LAST?'lift':'near'):q.k==='camel'?T('ride'):T('pick')),q.x-CAM.x,q.y-CAM.y-(q.k==='relic'?54:42),B.hi);}
   if(rm.type==='rest'&&dist(pl.x,pl.y,240,132)<70)prompt(rm.rest>0?T('rest')+' ['+K.still+']':T('restUsed'),240,164);
-  if(GS.thr){prompt(T('throne1'),240,46,B.hi);prompt(T('throne2'),240,62);if(GS.thr.still>0){box(200,80,80,5,P.K,P.G);g.fillStyle=B.hi;g.fillRect(201,81,R(78*Math.min(1,GS.thr.still/7)),3);}}}
+  if(GS.thr){prompt(T('throne1'),240,46,B.hi);prompt('['+K.still+'] '+T('throne2'),240,62);if(GS.thr.still>0){box(200,80,80,5,P.K,P.G);g.fillStyle=B.hi;g.fillRect(201,81,R(78*Math.min(1,GS.thr.still/7)),3);}}}
 
 // Module icons, 14x14: greys of the base palette plus the accent of the module's tag.
 {const m=(k,fn)=>{const c=TAGS[k==='stitch'?'friction':MODS[k].tag].c;ic(k,p=>fn(p,k==='stitch'?COIN:c));};
@@ -2826,9 +2834,9 @@ function settleCore(){run.floorCleared=run.extractionUnlocked=true;bosses=[];GS.
 function leftBehind(){const n={};let unseen=0;for(const k in L.rooms){const r=L.rooms[k];if(r.type==='core')continue;if(!r.seen){unseen++;continue;}
     const add=q=>n[q]=(n[q]||0)+1,hurt=run.hp<run.max;if(r.rest>0&&hurt)add('rest');for(const i of r.items||[])if(!i.dead){if(i.k==='relic')add('relic');else if(i.k==='file')add('archive');else if(i.k==='med'&&hurt)add('med');}}
   return{unseen,loot:Object.entries(n)};}
-// asks only when something is still there
-function askLeave(go,end){const b=leftBehind();if(!b.unseen&&!b.loot.length){go();return;}
-  const m=new Menu([{s:()=>XT('stay'),go:pop},{s:()=>XT('map'),go(){push(mapPanel());AU.muffle(true);}},{s:()=>XT('go'),go(){pop();go();}}]);AU.play('ui');
+// asks only when something is still there. `sat`: seven seconds of stillness already said yes, so the cursor waits on it; its key also confirms, and used to pick STAY
+function askLeave(go,end,sat){const b=leftBehind();if(!b.unseen&&!b.loot.length){go();return;}
+  const m=new Menu([{s:()=>XT('stay'),go:pop},{s:()=>XT('map'),go(){push(mapPanel());AU.muffle(true);}},{s:()=>XT('go'),go(){pop();go();}}]);if(sat)m.i=2;AU.play('ui');
   push({leave:m,update(){if(inp.hit('back')||inp.hit('pause')){pop();return;}m.update();},draw(){frame(120,54,240,154,XT(end?'tEnd':'t'),BM().hi);let y=78;
     if(b.unseen){icon('entry',134,y-2,P.W);txt(XT('unseen'),152,y,P.S);txt(String(b.unseen),346,y,P.W,2);y+=17;}
     if(b.loot.length){txt(XT('left')+':',134,y,P.G);y+=13;b.loot.forEach(([k,n],i)=>{const x=134+(i&1)*108,Y=y+(i>>1)*15;icon(k==='med'?'rest':k,x,Y-2,k==='med'?P.S:kindCol(k));txt(XT('k')[k]+(n>1?' ×'+n:''),x+16,Y,P.S);});}
@@ -3604,9 +3612,9 @@ function endPreview(){const at=CS.pv.at;CS.pv=null;GS.cs=null;GS.over=null;AU.hu
 const DEBUG_JUMP=true;
 // A session starts at the first jump and ends on the title. Meanwhile progress (`meta`) is never written, and the run only when dryRun is off.
 const DBG={on:false,dryRun:true,seed:'',meta:null,arr:null,lv:0,peek:{}};
-const DBN={it:{t:'DEBUG — SALTI (PROVVISORIO)',floor:'PIANO',room:'STANZA',state:'STATO',hall:'Saggi: arena',sages:'Saggi: accesso',reset:'RIAVVIA STANZA [F9]',seed:'NUOVO SEME',dry:'SALVA LA RUN',no:'NO',yes:'SÌ',close:'CHIUDI [F8]',tag:'DEBUG F8',here:'qui',
+const DBN={it:{t:'DEBUG — SALTI (PROVVISORIO)',floor:'PIANO',room:'STANZA',state:'STATO',hall:'Saggi: arena',sages:'Saggi: accesso',reset:'RIAVVIA STANZA [F9]',end:'MEDITAZIONE FINALE',seed:'NUOVO SEME',dry:'SALVA LA RUN',no:'NO',yes:'SÌ',close:'CHIUDI [F8]',tag:'DEBUG F8',here:'qui',
   k:{entry:'Ingresso',fight:'Combattimento',relic:'Altare moduli',archive:'Archivio',rest:'Rifugio',shop:'Ex Agente',core:'Nucleo / Boss'},f:['Foresta','Base Militare','Ufficio','','Vetta Innevata','Deserto','Fondale']},
- en:{t:'DEBUG — JUMPS (TEMPORARY)',floor:'FLOOR',room:'ROOM',state:'STATE',hall:'Sages: hall',sages:'Sages: access',reset:'RESTART ROOM [F9]',seed:'NEW SEED',dry:'SAVE THE RUN',no:'NO',yes:'YES',close:'CLOSE [F8]',tag:'DEBUG F8',here:'here',
+ en:{t:'DEBUG — JUMPS (TEMPORARY)',floor:'FLOOR',room:'ROOM',state:'STATE',hall:'Sages: hall',sages:'Sages: access',reset:'RESTART ROOM [F9]',end:'FINAL MEDITATION',seed:'NEW SEED',dry:'SAVE THE RUN',no:'NO',yes:'YES',close:'CLOSE [F8]',tag:'DEBUG F8',here:'here',
   k:{entry:'Entrance',fight:'Fight',relic:'Module altar',archive:'Archive',rest:'Shelter',shop:'Ex Agent',core:'Core / Boss'},f:['Forest','Military Base','Office','','Snowy Summit','Desert','Seabed']}};
 const DT=k=>DBN[OPT.lang][k];
 {const set=Store.set,del=Store.del,shut=k=>DBG.on&&(k==='meta'||k==='run'&&DBG.dryRun); // settings always go through
@@ -3621,16 +3629,18 @@ const debugRooms=l=>l.path.concat(Object.keys(l.rooms).filter(k=>!l.path.include
 // the door one would have come through: from the previous room of the main road, or from the road for a side room
 function debugDoor(l,k){const i=l.path.indexOf(k);return i===0?null:i>0?OPP[l.rooms[l.path[i-1]].toCore]:l.rooms[k].toCore;}
 // everything that could outlive the room it belonged to
-function debugClean(){const c=GS.clock;panels=[];pl=mkPlayer();pl.res=resFloor();Object.assign(GS,{cs:null,over:null,thr:null,gaze:null,gazeLock:false,deadT:0,stop:0,shake:0,flash:0,black:0,banner:null,trans:null,near:null,syn:null,synQ:[],lost:null,mir:null,trail:null,steps:null,clockHold:0,choiceT:0,cause:'',tut:0,mounted:false,storm:null,trunks:[],clock:c});
+function debugClean(){const c=GS.clock;panels=[];pl=mkPlayer();pl.res=resFloor();Object.assign(GS,{cs:null,over:null,thr:null,gaze:null,deadT:0,stop:0,shake:0,flash:0,black:0,banner:null,trans:null,near:null,syn:null,synQ:[],lost:null,mir:null,trail:null,steps:null,clockHold:0,choiceT:0,cause:'',tut:0,mounted:false,storm:null,trunks:[],clock:c});
   CS.pv=null;Object.assign(BR,{t:0,i:0,peak:false,start:false});inp.release();AU.muffle(false);AU.hush(false);AU.rain(0);run.sagesEncounterState=clone(DEFAULT_SAVE_STATE.run.sagesEncounterState);run.preBossAttritionSnapshot=null;run.floorCleared=run.extractionUnlocked=false;}
-function debugEnter(k){const f=genLevel(run.seed,run.level);L.rooms[k]=f.rooms[k];debugClean();screen='play';refreshSynergies(false);GS.phase=phaseOf();enterRoom(k,debugDoor(L,k));unstickP();stepCam(0);autosave();GS.trans={t:0,k:null,d:.25,half:true};}
-function debugJump(lv,k){const live=debugLive(lv);debugStart();
+// fin: the Sages have already fallen and every room is spent, so the seat is offered at once and closes the run without a question
+function debugEnter(k,fin){const f=genLevel(run.seed,run.level);L.rooms[k]=f.rooms[k];debugClean();if(fin){run.sagesEncounterState.phase='done';for(const r of Object.values(L.rooms))if(r.type!=='core')Object.assign(r,{seen:true,near:true,cleared:true,rest:0,items:[]});finaleLog('sagesDefeatedAt',+GS.t.toFixed(2));}screen='play';refreshSynergies(false);GS.phase=phaseOf();enterRoom(k,debugDoor(L,k));unstickP();stepCam(0);autosave();GS.trans={t:0,k:null,d:.25,half:true};}
+function debugFinale(){debugJump(LAST,debugFloor(LAST).core,true);}
+function debugJump(lv,k,fin){const live=debugLive(lv);debugStart();
   run=run?clone(run):mergeDefaults(DEFAULT_SAVE_STATE.run,{seed:DBG.seed,level:lv,agent:META.agent,hp:5+shop('hp'),max:5+shop('hp')});if(!(run.hp>0))run.hp=run.max;run.debug=true; // trophies show but are not kept, even if this run is saved and resumed
   if(!live){Object.assign(run,{seed:DBG.seed,level:lv,floor:null,carry:0,resCarry:0});run.shopState.level=-1;resuming=false;panels=[];screen='play';startLevel();} // the game's own way in: palette, clock, weather, heat, depth and pool of the floor
-  DBG.arr={run:clone(run),k,clock:GS.clock};debugEnter(k);AU.play('door');}
+  DBG.arr={run:clone(run),k,clock:GS.clock,fin};debugEnter(k,fin);AU.play('door');}
 function debugReset(){const a=DBG.arr;if(!DBG.on||!a)return;run=clone(a.run);
   if(!L||L.bi!==run.level||!L.rooms[a.k]||!L.seed.startsWith(run.seed+':L'))L=genLevel(run.seed,run.level);
-  GS.clock=a.clock;debugEnter(a.k);AU.play('door');}
+  GS.clock=a.clock;debugEnter(a.k,a.fin);AU.play('door');}
 // true when a key was taken: the loop skips that step
 function debugKeys(){if(!DEBUG_JUMP||!booted||CS.pv||inp.grab)return false;
   if(inp.h.F8){inp.clear();const p=panels[panels.length-1];if(p&&p.debug)p.close();else{push(debugPanel());AU.muffle(true);AU.play('ui');}return true;}
@@ -3639,7 +3649,7 @@ function debugPanel(){
   if(run&&!DBG.seed)DBG.seed=run.seed;if(!DBG.seed)DBG.seed='DBG'+(Date.now()%1e6).toString(36).toUpperCase();
   const close=()=>{pop();if(!panels.length)AU.muffle(false);AU.play('ui');},live=run&&L&&screen==='play',FL=[...ORDER,'hall'];
   let col=0,rows=[0,0,0];const lvAt=()=>FL[rows[0]]==='hall'?LAST:FL[rows[0]];
-  const acts=[{s:()=>DT('reset'),off:()=>!DBG.arr,go:debugReset},{s:()=>DT('seed'),go(){DBG.seed='DBG'+F(rnd(1e8)).toString(36).toUpperCase();rows[1]=0;}},{s:()=>DT('dry'),v:()=>DBG.dryRun?DT('no'):DT('yes'),off:()=>!DBG.on,go(){DBG.dryRun=!DBG.dryRun;if(!DBG.dryRun)snapshot();}},{s:()=>DT('close'),go:close}];
+  const acts=[{s:()=>DT('reset'),off:()=>!DBG.arr,go:debugReset},{s:()=>DT('end'),go:debugFinale},{s:()=>DT('seed'),go(){DBG.seed='DBG'+F(rnd(1e8)).toString(36).toUpperCase();rows[1]=0;}},{s:()=>DT('dry'),v:()=>DBG.dryRun?DT('no'):DT('yes'),off:()=>!DBG.on,go(){DBG.dryRun=!DBG.dryRun;if(!DBG.dryRun)snapshot();}},{s:()=>DT('close'),go:close}];
   if(live&&debugLive(run.level)){rows[0]=rm.big?FL.length-1:posOf(run.level);rows[1]=Math.max(0,debugRooms(L).indexOf(L.cur));}
   const items=c=>c===0?FL.map(f=>({s:()=>f==='hall'?DT('hall'):f===LAST?DT('sages'):DT('f')[f],c:BIOMES[f==='hall'?LAST:f].hi})):c===1?debugRooms(debugFloor(lvAt())).map((k,i)=>{const l=debugFloor(lvAt()),r=l.rooms[k];return{k,s:()=>(i<l.path.length?i+1:'+')+' '+DT('k')[r.type]+(r.gift?' *':''),v:()=>l===L&&k===L.cur?DT('here'):'z'+r.zone};}):acts;
   const pick=()=>{rows[1]=FL[rows[0]]==='hall'?debugFloor(LAST).path.length-1:0;},
@@ -3657,7 +3667,8 @@ function debugPanel(){
     const l=live?L:null,rs=l?Object.values(l.rooms):[],lv=lvAt(),pool=upgradePoolByFloor[lv].weights,n=x=>(+x).toFixed(2);
     [['currentFloor',l?run.level+' '+BIOMES[run.level].id:'-'],['currentRoomId',l?l.cur:'-'],['visitedRooms',l?rs.filter(r=>r.seen).length+'/'+rs.length:'-'],['surfaceFriction',l?n(surfaceFriction()):'-'],['visibilityMask',l?n(visibilityMask()):'-'],['thermalExposure',l?n(pl.thermalExposure):'-'],['depthFactor',l?n(depthFactor()):'-'],['seed',DBG.seed]].forEach(([a,b],i)=>{txt(a,X[2]+6,44+i*11,P.D4);txt(b,X[2]+WD[2]-5,44+i*11,P.W,2);});
     txt('upgradePoolByFloor',X[2]+6,134,P.D4);TAGK.forEach((k,i)=>{tagMark(k,X[2]+7+i*25,146,TAGS[k].c);txt(pool[k],X[2]+16+i*25,145,P.W);});g.fillStyle=P.D4;g.fillRect(X[2],165,WD[2],1);}};}
-function drawDebugTag(){if(!DBG.on||screen!=='play'||panels.length)return;const s=DT('tag')+(DBG.dryRun?'':' · '+DT('dry')),w=tw(s)+6;box(4,RH-14,w,11,P.K,'#C53030');txt(s,7,RH-11,'#C53030');}
+function drawDebugTag(){if(!DBG.on||screen!=='play'||panels.length)return;const s=DT('tag')+(DBG.dryRun?'':' · '+DT('dry')),w=tw(s)+6;box(4,RH-14,w,11,P.K,'#C53030');txt(s,7,RH-11,'#C53030');
+  if(run.level===LAST&&rm.type==='core')['sagesDefeatedAt','meditationPromptAvailable','finalMeditationCompleted'].forEach((k,i)=>{const s=k+': '+FINALE[k];box(4,RH-47+i*11,tw(s)+6,11,P.K,P.D4);txt(s,7,RH-44+i*11,P.S);});}
 
 let booted=false,lastT=0,acc=0;const STEP=1/60;
 onFirstInput=()=>{AU.init();};

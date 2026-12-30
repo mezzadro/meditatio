@@ -325,6 +325,12 @@ Si comprano con i residui, dal menu iniziale o direttamente dalla schermata di m
 - **Audio:** musica, ambiente e respiro scendono insieme al 10% e risalgono con l'immagine; gli effetti restano.
 - **Input:** mentre dura, clic e tasti non hanno effetto e il gioco aspetta fermo sul primo frame. `Esc` la taglia; se si apre sull'intro, salta l'intro.
 
+### Meditazione Finale — Sblocco Garantito
+- Caduto l'ultimo Saggio, il seggio si offre in tutta l'arena: scritta fissa a schermo con il tasto dell'immobilità e barra di 7 s. Vale anche dalla zona più lontana.
+- Lo Sguardo e ciò che resta dello scontro (finestra critica, rallentamento, spinte, ricarica) si chiudono lì. L'immobilità è vietata solo mentre lo Sguardo è davvero aperto: nessun flag separato può sopravvivergli. Vale per tutti i boss.
+- Se restano stanze o oggetti, la domanda compare lo stesso, ma dopo i 7 s parte su *Lascia*. Dalla porta parte ancora su *Resta*.
+- `FINALE` in `src/57_sages.js` tiene `sagesDefeatedAt`, `meditationPromptAvailable`, `finalMeditationCompleted`: a schermo e in console dopo un salto di debug. Se il tasto è premuto per 1 s e l'agente non si ferma, la console lo segnala sempre.
+
 ### Trofei (`trophiesState`)
 *Stato: realizzati (`src/78_trophies.js`).*
 
@@ -362,7 +368,7 @@ Trentasei trofei in tre gruppi da 12, più il Platino. Tutti si possono ottenere
 - **Arena:** con Sopprimi o Sottrai resta spoglia e grigia, come alla fine della cutscene; con Risparmia il Meditante resta al suo posto e respira. Il boss non torna.
 - **Il piano continua:** orologio della meditazione, fasi, freddo, caldo, buio e correnti valgono come prima. Esplorare dopo il boss ha lo stesso costo di esplorare prima.
 - **Soglia d'uscita:** una lastra con gradini sul lato dell'arena opposto alla porta. Si attiva con USA e nella mappa il Nucleo diventa *Uscita*. Dopo l'Ufficio porta all'ascensore, da cui si può ancora tornare indietro.
-- **Conferma:** compare solo se resta qualcosa. Elenca stanze mai viste, moduli e dossier lasciati; rifugio e cure solo se l'agente è ferito. La scelta iniziale è *Resta*; da lì si può aprire la mappa.
+- **Conferma:** compare solo se resta qualcosa. Elenca stanze mai viste, moduli e dossier lasciati; rifugio e cure solo se l'agente è ferito. La scelta iniziale è *Resta* (*Lascia* solo dopo la meditazione finale); da lì si può aprire la mappa.
 - **Tre Saggi:** caduti loro, si riapre la porta d'ingresso e se ne apre una nuova. Restare immobili o uscire dalla porta nuova chiude la run, con la stessa conferma.
 - **Stato:** `floorCleared` e `extractionUnlocked` nel salvataggio della run; tornano `false` al piano seguente. I salvataggi precedenti li ricevono con il valore iniziale, senza migrazione. Se la run non registra la sorte del Meditante, i due valori vengono annullati.
 - **Contagio:** la Risonanza assorbita aspetta il piano successivo, anche se si esce e si riprende la partita.

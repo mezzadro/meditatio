@@ -31,6 +31,8 @@ Dopo ogni modifica a `src/` lancia `python tools/build.py`, poi fai commit e pus
 
 **Provvisorio:** il pannello di debug (F8 apre e chiude, F9 riavvia la stanza dopo un salto) sta in `src/91_debug.js`. Dopo un salto la partita salvata e i progressi non vengono toccati, finché non attivi SALVA LA RUN; tornando al titolo il debug finisce. Per spegnerlo metti `DEBUG_JUMP=false`; per toglierlo, cancella il file. Poi ricostruisci.
 
+**Provare il finale:** `F8` → colonna STATO → *MEDITAZIONE FINALE*. Porta nella sala dei Saggi già vinta; tieni premuto il tasto dell'immobilità per 7 secondi. `F9` ripete. Non scrive nulla.
+
 **Versione:** sta solo nel file `VERSION` (es. `0.0.3` o `0.0.3-a`). Aggiornala prima di ricostruire e usa lo stesso numero nel messaggio del commit.
 
 **Salvataggi** (`src/45_save.js`): gli aggiornamenti non richiedono di cancellare i progressi.

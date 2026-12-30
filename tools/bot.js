@@ -29,7 +29,7 @@ window.BOT={
     if(bodyHit(p.x+Math.sign(mx)*6,p.y-3,4,3))my+=this.sp||1;
     if(gv){const m=Math.hypot(...gv)||1,k=GZe.st==='aim'?3:1.4;mx=mx*.5+gv[0]/m*k;my=my*.5+gv[1]/m*k;}
     this.move(mx,my);
-    let wantStill=pol.still==='spam'?(p.res<92&&!GS.gazeLock&&(p.still?p.stillT<1.2:true)):pol.still==='good'?((p.still?(p.stillT<.55&&p.res<88):(near>=(pol.near||2)&&p.res<70&&!GS.gaze&&(rnd()<(pol.react||.25))))):false;
+    let wantStill=pol.still==='spam'?(p.res<92&&!GS.gaze&&(p.still?p.stillT<1.2:true)):pol.still==='good'?((p.still?(p.stillT<.55&&p.res<88):(near>=(pol.near||2)&&p.res<70&&!GS.gaze&&(rnd()<(pol.react||.25))))):false;
     if(pol.sync&&Math.abs(toPeak())<.13&&GS.bar-p.syncBar>=(pol.gap||1)&&p.res<(pol.cap||70)&&!GS.gaze)wantStill=true;
     this.set('still',wantStill);if(!wantStill||GS.tut)0;
     this.set('fire',!!e&&!wantStill&&!pol.pacifist&&(!bosses.length||pol.dumb||(pol.habit?BR.t>=.5:bOpen(e))||e.hp===undefined||ents.includes(e)));
@@ -40,7 +40,7 @@ window.BOT={
   if(GS.gaze){gv?this.move(...gv):this.move(Math.cos(t*2),Math.sin(t*2));return;}
   const it=picks.find(q=>q.k==='relic'||q.k==='file'||(q.k==='med'&&run.hp<run.max));if(it){if(dist(it.x,it.y,p.x,p.y)<(it.k==='relic'?26:20)){this.move(0,0);if(F(t*10)%3===0)this.set('use',true);else this.set('use',false);if(it.k==='med')this.move(it.x-p.x,it.y-p.y);}else this.move(...this.nav(it.x,it.y));return;}
   if(rm.type==='shop'&&!rm.botDone){if(shopNear()){this.move(0,0);this.set('use',F(t*10)%3===0);}else this.move(...this.nav(240,160));return;}
-  if(rm.type==='rest'&&rm.rest>0&&run.hp<run.max){if(dist(p.x,p.y,240,132)<14){this.move(0,0);this.set('still',p.res<95&&!GS.gazeLock);}else this.move(...this.nav(240,132));return;}
+  if(rm.type==='rest'&&rm.rest>0&&run.hp<run.max){if(dist(p.x,p.y,240,132)<14){this.move(0,0);this.set('still',p.res<95&&!GS.gaze);}else this.move(...this.nav(240,132));return;}
   // explore: unseen side rooms first when the policy likes them, else follow the core
   let go=null;if(pol.explore){for(const d in rm.doors){const q=L.rooms[rm.doors[d]];if(!q.seen&&d!==rm.toCore)go=d;}}go=go||rm.toCore;if(!go&&rm.exit){const e=rm.exit;if(dist(e.x,e.y,p.x,p.y)<22){this.move(0,0);this.set('use',F(t*10)%3===0);}else this.move(...this.nav(e.x,e.y));return;}if(!go)return;
   const D=DOOR[go];if(D.dx?(p.x-D.x)*D.dx>-14&&Math.abs(p.y-131)<9:(p.y-D.y)*D.dy>-14&&Math.abs(p.x-240)<8){this.move(D.dx,D.dy);return;}if(Math.hypot(p.x-(D.x-D.dx*8),p.y-(D.y-D.dy*8+(D.dx?4:0)))<12)this.move(D.dx,D.dy);else this.move(...this.nav(D.x-D.dx*8,D.y-D.dy*(go==='n'?-10:8)+(D.dx?4:0)));

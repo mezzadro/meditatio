@@ -70,11 +70,18 @@ const orbitAt=a=>{const O=SAGES.orbit;return[O.x+Math.cos(a)*O.rx,O.y+Math.sin(a
 function setupSages(){const S=run.sagesEncounterState,h=SAGES.hp*(1+.1*(run.al||0)),done=S.phase==='done';
   bosses=[0,1,2].map(i=>{const th=i*TAU/3-Math.PI/2,[x,y]=orbitAt(th);return{id:'founders',i,x,y,th,hp:h,max:h,off:[0,1/3,2/3][i],r:14,ch:16,fl:0,n:0,dead:done,powers:[SAGE_POW[i]],left:[],q:[],act:0,frz:0,mute:0};});
   Object.assign(SG,{t:0,k:0,ev:[],broken:[],ally:null,abs:null,rk:0,ak:0,inheritedPowersBySide:{sages:run.killedBossIds.slice(),player:run.sparedBossIds.slice()}});countSages();
+  Object.assign(FINALE,{sagesDefeatedAt:done?FINALE.sagesDefeatedAt:null,meditationPromptAvailable:false,finalMeditationCompleted:false,deaf:0,said:false});
   if(done)return;
   SG.inheritedPowersBySide.sages.forEach((id,i)=>bosses[i%3].left.push(id));
   if(run.preBossAttritionSnapshot)applyAttrition(run.preBossAttritionSnapshot);else run.preBossAttritionSnapshot=readAttrition();
   S.phase='sealed';S.hp=bosses.map(b=>b.hp);AU.cut0(SAGES.cut);AU.play('gavel');banner(T('tn').founders,BM().hi,run.sparedBossIds.length?T('spared'):T('sages').sealed);}
-function sagesPhase(k){const S=run.sagesEncounterState;S.phase=k;SG.t=0;AU.cut0(SAGES.cut);GS.stop=Math.max(GS.stop,SAGES.cut);AU.play('gavel');if(k!=='done'){const q=T('sages')[k];banner(q[0],BM().hi,q[1]);}}
+// The end, traced: when the last Sage fell, whether sitting down is offered, whether it was carried through. Logged after a debug jump;
+// a held key that does not still the agent is reported always, once
+const FINALE={sagesDefeatedAt:null,meditationPromptAvailable:false,finalMeditationCompleted:false,deaf:0,said:false};
+function finaleLog(k,v){if(FINALE[k]===v)return;FINALE[k]=v;if(typeof DBG!=='undefined'&&DBG.on)console.info('Meditatio finale: '+k+' = '+v);}
+function watchFinale(dt){finaleLog('meditationPromptAvailable',true);FINALE.deaf=inp.down('still')&&!pl.still?FINALE.deaf+dt:0;
+  if(FINALE.deaf>1&&!FINALE.said){FINALE.said=true;console.warn('Meditatio: stillness refused after the Sages '+JSON.stringify({gaze:!!GS.gaze,mounted:!!GS.mounted,dash:pl.dash,cd:pl.cd,over:GS.over,stop:GS.stop}));}}
+function sagesPhase(k){const S=run.sagesEncounterState;if(k==='done')finaleLog('sagesDefeatedAt',+GS.t.toFixed(2));S.phase=k;SG.t=0;AU.cut0(SAGES.cut);GS.stop=Math.max(GS.stop,SAGES.cut);AU.play('gavel');if(k!=='done'){const q=T('sages')[k];banner(q[0],BM().hi,q[1]);}}
 // a Sage falls: the most wounded of those left takes the powers and some of the life back
 function sageFalls(b){countSages();SG.ev=SG.ev.filter(e=>e.b!==b);b.lk=null;const l=bosses.filter(q=>!q.dead);if(!l.length)return;
   const h=l.reduce((m,q)=>q.hp/q.max<m.hp/m.max?q:m);for(const p of b.powers)h.powers.push(p);h.left.push(...b.left);h.hp=Math.min(h.max,h.hp+h.max*SAGES.heal);

@@ -3,9 +3,9 @@
 const DEBUG_JUMP=true;
 // A session starts at the first jump and ends on the title. Meanwhile progress (`meta`) is never written, and the run only when dryRun is off.
 const DBG={on:false,dryRun:true,seed:'',meta:null,arr:null,lv:0,peek:{}};
-const DBN={it:{t:'DEBUG — SALTI (PROVVISORIO)',floor:'PIANO',room:'STANZA',state:'STATO',hall:'Saggi: arena',sages:'Saggi: accesso',reset:'RIAVVIA STANZA [F9]',seed:'NUOVO SEME',dry:'SALVA LA RUN',no:'NO',yes:'SÌ',close:'CHIUDI [F8]',tag:'DEBUG F8',here:'qui',
+const DBN={it:{t:'DEBUG — SALTI (PROVVISORIO)',floor:'PIANO',room:'STANZA',state:'STATO',hall:'Saggi: arena',sages:'Saggi: accesso',reset:'RIAVVIA STANZA [F9]',end:'MEDITAZIONE FINALE',seed:'NUOVO SEME',dry:'SALVA LA RUN',no:'NO',yes:'SÌ',close:'CHIUDI [F8]',tag:'DEBUG F8',here:'qui',
   k:{entry:'Ingresso',fight:'Combattimento',relic:'Altare moduli',archive:'Archivio',rest:'Rifugio',shop:'Ex Agente',core:'Nucleo / Boss'},f:['Foresta','Base Militare','Ufficio','','Vetta Innevata','Deserto','Fondale']},
- en:{t:'DEBUG — JUMPS (TEMPORARY)',floor:'FLOOR',room:'ROOM',state:'STATE',hall:'Sages: hall',sages:'Sages: access',reset:'RESTART ROOM [F9]',seed:'NEW SEED',dry:'SAVE THE RUN',no:'NO',yes:'YES',close:'CLOSE [F8]',tag:'DEBUG F8',here:'here',
+ en:{t:'DEBUG — JUMPS (TEMPORARY)',floor:'FLOOR',room:'ROOM',state:'STATE',hall:'Sages: hall',sages:'Sages: access',reset:'RESTART ROOM [F9]',end:'FINAL MEDITATION',seed:'NEW SEED',dry:'SAVE THE RUN',no:'NO',yes:'YES',close:'CLOSE [F8]',tag:'DEBUG F8',here:'here',
   k:{entry:'Entrance',fight:'Fight',relic:'Module altar',archive:'Archive',rest:'Shelter',shop:'Ex Agent',core:'Core / Boss'},f:['Forest','Military Base','Office','','Snowy Summit','Desert','Seabed']}};
 const DT=k=>DBN[OPT.lang][k];
 {const set=Store.set,del=Store.del,shut=k=>DBG.on&&(k==='meta'||k==='run'&&DBG.dryRun); // settings always go through
@@ -20,16 +20,18 @@ const debugRooms=l=>l.path.concat(Object.keys(l.rooms).filter(k=>!l.path.include
 // the door one would have come through: from the previous room of the main road, or from the road for a side room
 function debugDoor(l,k){const i=l.path.indexOf(k);return i===0?null:i>0?OPP[l.rooms[l.path[i-1]].toCore]:l.rooms[k].toCore;}
 // everything that could outlive the room it belonged to
-function debugClean(){const c=GS.clock;panels=[];pl=mkPlayer();pl.res=resFloor();Object.assign(GS,{cs:null,over:null,thr:null,gaze:null,gazeLock:false,deadT:0,stop:0,shake:0,flash:0,black:0,banner:null,trans:null,near:null,syn:null,synQ:[],lost:null,mir:null,trail:null,steps:null,clockHold:0,choiceT:0,cause:'',tut:0,mounted:false,storm:null,trunks:[],clock:c});
+function debugClean(){const c=GS.clock;panels=[];pl=mkPlayer();pl.res=resFloor();Object.assign(GS,{cs:null,over:null,thr:null,gaze:null,deadT:0,stop:0,shake:0,flash:0,black:0,banner:null,trans:null,near:null,syn:null,synQ:[],lost:null,mir:null,trail:null,steps:null,clockHold:0,choiceT:0,cause:'',tut:0,mounted:false,storm:null,trunks:[],clock:c});
   CS.pv=null;Object.assign(BR,{t:0,i:0,peak:false,start:false});inp.release();AU.muffle(false);AU.hush(false);AU.rain(0);run.sagesEncounterState=clone(DEFAULT_SAVE_STATE.run.sagesEncounterState);run.preBossAttritionSnapshot=null;run.floorCleared=run.extractionUnlocked=false;}
-function debugEnter(k){const f=genLevel(run.seed,run.level);L.rooms[k]=f.rooms[k];debugClean();screen='play';refreshSynergies(false);GS.phase=phaseOf();enterRoom(k,debugDoor(L,k));unstickP();stepCam(0);autosave();GS.trans={t:0,k:null,d:.25,half:true};}
-function debugJump(lv,k){const live=debugLive(lv);debugStart();
+// fin: the Sages have already fallen and every room is spent, so the seat is offered at once and closes the run without a question
+function debugEnter(k,fin){const f=genLevel(run.seed,run.level);L.rooms[k]=f.rooms[k];debugClean();if(fin){run.sagesEncounterState.phase='done';for(const r of Object.values(L.rooms))if(r.type!=='core')Object.assign(r,{seen:true,near:true,cleared:true,rest:0,items:[]});finaleLog('sagesDefeatedAt',+GS.t.toFixed(2));}screen='play';refreshSynergies(false);GS.phase=phaseOf();enterRoom(k,debugDoor(L,k));unstickP();stepCam(0);autosave();GS.trans={t:0,k:null,d:.25,half:true};}
+function debugFinale(){debugJump(LAST,debugFloor(LAST).core,true);}
+function debugJump(lv,k,fin){const live=debugLive(lv);debugStart();
   run=run?clone(run):mergeDefaults(DEFAULT_SAVE_STATE.run,{seed:DBG.seed,level:lv,agent:META.agent,hp:5+shop('hp'),max:5+shop('hp')});if(!(run.hp>0))run.hp=run.max;run.debug=true; // trophies show but are not kept, even if this run is saved and resumed
   if(!live){Object.assign(run,{seed:DBG.seed,level:lv,floor:null,carry:0,resCarry:0});run.shopState.level=-1;resuming=false;panels=[];screen='play';startLevel();} // the game's own way in: palette, clock, weather, heat, depth and pool of the floor
-  DBG.arr={run:clone(run),k,clock:GS.clock};debugEnter(k);AU.play('door');}
+  DBG.arr={run:clone(run),k,clock:GS.clock,fin};debugEnter(k,fin);AU.play('door');}
 function debugReset(){const a=DBG.arr;if(!DBG.on||!a)return;run=clone(a.run);
   if(!L||L.bi!==run.level||!L.rooms[a.k]||!L.seed.startsWith(run.seed+':L'))L=genLevel(run.seed,run.level);
-  GS.clock=a.clock;debugEnter(a.k);AU.play('door');}
+  GS.clock=a.clock;debugEnter(a.k,a.fin);AU.play('door');}
 // true when a key was taken: the loop skips that step
 function debugKeys(){if(!DEBUG_JUMP||!booted||CS.pv||inp.grab)return false;
   if(inp.h.F8){inp.clear();const p=panels[panels.length-1];if(p&&p.debug)p.close();else{push(debugPanel());AU.muffle(true);AU.play('ui');}return true;}
@@ -38,7 +40,7 @@ function debugPanel(){
   if(run&&!DBG.seed)DBG.seed=run.seed;if(!DBG.seed)DBG.seed='DBG'+(Date.now()%1e6).toString(36).toUpperCase();
   const close=()=>{pop();if(!panels.length)AU.muffle(false);AU.play('ui');},live=run&&L&&screen==='play',FL=[...ORDER,'hall'];
   let col=0,rows=[0,0,0];const lvAt=()=>FL[rows[0]]==='hall'?LAST:FL[rows[0]];
-  const acts=[{s:()=>DT('reset'),off:()=>!DBG.arr,go:debugReset},{s:()=>DT('seed'),go(){DBG.seed='DBG'+F(rnd(1e8)).toString(36).toUpperCase();rows[1]=0;}},{s:()=>DT('dry'),v:()=>DBG.dryRun?DT('no'):DT('yes'),off:()=>!DBG.on,go(){DBG.dryRun=!DBG.dryRun;if(!DBG.dryRun)snapshot();}},{s:()=>DT('close'),go:close}];
+  const acts=[{s:()=>DT('reset'),off:()=>!DBG.arr,go:debugReset},{s:()=>DT('end'),go:debugFinale},{s:()=>DT('seed'),go(){DBG.seed='DBG'+F(rnd(1e8)).toString(36).toUpperCase();rows[1]=0;}},{s:()=>DT('dry'),v:()=>DBG.dryRun?DT('no'):DT('yes'),off:()=>!DBG.on,go(){DBG.dryRun=!DBG.dryRun;if(!DBG.dryRun)snapshot();}},{s:()=>DT('close'),go:close}];
   if(live&&debugLive(run.level)){rows[0]=rm.big?FL.length-1:posOf(run.level);rows[1]=Math.max(0,debugRooms(L).indexOf(L.cur));}
   const items=c=>c===0?FL.map(f=>({s:()=>f==='hall'?DT('hall'):f===LAST?DT('sages'):DT('f')[f],c:BIOMES[f==='hall'?LAST:f].hi})):c===1?debugRooms(debugFloor(lvAt())).map((k,i)=>{const l=debugFloor(lvAt()),r=l.rooms[k];return{k,s:()=>(i<l.path.length?i+1:'+')+' '+DT('k')[r.type]+(r.gift?' *':''),v:()=>l===L&&k===L.cur?DT('here'):'z'+r.zone};}):acts;
   const pick=()=>{rows[1]=FL[rows[0]]==='hall'?debugFloor(LAST).path.length-1:0;},
@@ -56,4 +58,5 @@ function debugPanel(){
     const l=live?L:null,rs=l?Object.values(l.rooms):[],lv=lvAt(),pool=upgradePoolByFloor[lv].weights,n=x=>(+x).toFixed(2);
     [['currentFloor',l?run.level+' '+BIOMES[run.level].id:'-'],['currentRoomId',l?l.cur:'-'],['visitedRooms',l?rs.filter(r=>r.seen).length+'/'+rs.length:'-'],['surfaceFriction',l?n(surfaceFriction()):'-'],['visibilityMask',l?n(visibilityMask()):'-'],['thermalExposure',l?n(pl.thermalExposure):'-'],['depthFactor',l?n(depthFactor()):'-'],['seed',DBG.seed]].forEach(([a,b],i)=>{txt(a,X[2]+6,44+i*11,P.D4);txt(b,X[2]+WD[2]-5,44+i*11,P.W,2);});
     txt('upgradePoolByFloor',X[2]+6,134,P.D4);TAGK.forEach((k,i)=>{tagMark(k,X[2]+7+i*25,146,TAGS[k].c);txt(pool[k],X[2]+16+i*25,145,P.W);});g.fillStyle=P.D4;g.fillRect(X[2],165,WD[2],1);}};}
-function drawDebugTag(){if(!DBG.on||screen!=='play'||panels.length)return;const s=DT('tag')+(DBG.dryRun?'':' · '+DT('dry')),w=tw(s)+6;box(4,RH-14,w,11,P.K,'#C53030');txt(s,7,RH-11,'#C53030');}
+function drawDebugTag(){if(!DBG.on||screen!=='play'||panels.length)return;const s=DT('tag')+(DBG.dryRun?'':' · '+DT('dry')),w=tw(s)+6;box(4,RH-14,w,11,P.K,'#C53030');txt(s,7,RH-11,'#C53030');
+  if(run.level===LAST&&rm.type==='core')['sagesDefeatedAt','meditationPromptAvailable','finalMeditationCompleted'].forEach((k,i)=>{const s=k+': '+FINALE[k];box(4,RH-47+i*11,tw(s)+6,11,P.K,P.D4);txt(s,7,RH-44+i*11,P.S);});}
