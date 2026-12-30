@@ -105,7 +105,7 @@ function drawDark(B){if(!onDeep()||!GS.dk||GS.dk[1]<1)return;const p=pl,[r,l]=GS
   for(const m of marks){const q=m.t/m.d;pxRing(m.x,m.y,14*(1-q)+3,B.hi,2,(14*(1-q)+3)*.6);}
   if(doorsOpen())drawDoors(B);
   for(const q of picks)if(q.k!=='orb'&&q.k!=='coin'&&!lit(q.x,q.y)&&F(GS.t*3+q.x)%3){g.fillStyle=P.W;g.fillRect(R(q.x),R(q.y)-9,1,5);g.fillRect(R(q.x)-2,R(q.y)-7,5,1);}
-  for(const b of bosses)if(!b.dead&&!b.gone){pxRing(b.x,b.y-13,bOpen(b)?26+(bT(b)-.5)*32:38,bOpen(b)?B.hi:P.S,bOpen(b)?3:2);if(!lit(b.x,b.y)){g.fillStyle=B.hi;g.fillRect(R(b.x)-2,R(b.y)-16,1,2);g.fillRect(R(b.x)+1,R(b.y)-16,1,2);}}
+  for(const b of bosses)if(!b.dead&&!b.gone){farCue(b);pxRing(b.x,b.y-13,bOpen(b)?26+openK(b)*16:38,bOpen(b)?B.hi:P.S,bOpen(b)?3:2);if(!lit(b.x,b.y)){g.fillStyle=B.hi;g.fillRect(R(b.x)-2,R(b.y)-16,1,2);g.fillRect(R(b.x)+1,R(b.y)-16,1,2);}}
   for(const e of ents){if(e.type==='angler'||e.type==='siphon'||lit(e.x,e.y-e.ch))continue;const X=R(e.x),Y=R(e.y-e.ch-e.al*.3);g.fillStyle=e.st===1&&F(GS.t*16)%2?P.W:B.hi;g.fillRect(X-3,Y,2,1);g.fillRect(X+1,Y,2,1);}}
 function lamp(x,y,r,hot){dDisc(x,y,r+3,'#4FD1C5',hot?6:3);g.fillStyle=hot?P.W:'#4FD1C5';g.fillRect(R(x)-1,R(y)-1,hot?3:2,hot?3:2);}
 function drawDeepCues(){if(!onDeep())return;const s=GS.seen;
@@ -135,14 +135,17 @@ function drawWhirl(h){if(h.l-h.t<.5&&F(GS.t*14)%2)return;const k=Math.min(1,h.t*
   for(let s=0;s<3;s++)for(let i=0;i<22;i++){const q=i/22,a=s*TAU/3+q*4.2-GS.t*7,R0=r*(1-q);g.fillStyle=q<.3?'#2E7F93':q<.8?'#4FD1C5':P.W;g.fillRect(R(h.x+Math.cos(a)*R0),R(h.y+Math.sin(a)*R0*.7),2,1);}}
 
 // ---- The Sitter of the Abyss -------------------------------------------------------------------
-// 1: water in, water out. 2: the four lamps of the room go out in turn, and something lives in the dark one. 3: almost no light; every blow brings its own.
+// 1: water in, water out; every other breath the bubbles left in the room come back. 2: the four lamps of the room go out in turn, and something lives in the dark one. 3: almost no light; every blow brings its own.
 function diverStep(b,B,peak,start,A,S){const p=pl,s=spot();if(B>=3)A=Math.atan2(s.y-9-(b.y-16),s.x-b.x);
-  if(peak){const n=[10,12,12][B-1],o=b.n*.23;for(let i=0;i<n;i++)shoot(S,A+o+i/n*TAU,[58,62,62][B-1],{k:'bub',r:4,m:20});if(B>=2&&b.n%2)for(let i=-1;i<=1;i++)shoot(S,A+i*.2,98,{k:'slug',m:20});AU.play('bubble');}
+  if(peak){const n=[10,12,12][B-1],o=b.n*.23;for(let i=0;i<n;i++)shoot(S,A+o+i/n*TAU,[60,70,74][B-1],{k:'bub',r:4,m:20});if(B>=2)for(let i=-B+1;i<B;i++)shoot(S,A+i*.2,[0,104,112][B-1],{k:'slug',m:20});AU.play('bubble');}
   if(peak&&B===2)GS.dqN=(b.n+1)%4;
+  // undertow: what is still in the water stops, then comes back to him
+  if(start&&(B>=3||b.n%2===0)){let k=0;for(const q of bul)if(q.o==='e'&&!q.h&&q.k==='bub'){q.und=.5;k++;}if(k)AU.play('bubble');}
   if(start){GS.dqN=null;if(B===2){GS.dq=b.n%4;AU.play('torchoff');}else GS.dq=null;
-    if(b.n%2){const u=p.x-b.x,v=p.y-b.y,m=Math.hypot(u,v)||1;for(let i=-1;i<=1;i++)hz.push({sh:'c',x:clamp(p.x-v/m*i*46,32,448),y:clamp(p.y+u/m*i*40,48,214),r:20,t:0,warn:1.05+Math.abs(i)*.15,k:'bubble'});}
-    else if(B>=3){const a=rnd(TAU);for(let i=-4;i<=4;i++){const x=s.x+Math.cos(a)*i*42,y=s.y+Math.sin(a)*i*36;if(x>28&&x<452&&y>44&&y<216)hz.push({sh:'c',x,y,r:15,t:0,warn:1+(i+4)*.07,k:'lume'});}}
+    if(b.n%2||B>=2){const u=p.x-b.x,v=p.y-b.y,m=Math.hypot(u,v)||1;for(let i=-1;i<=1;i++)hz.push({sh:'c',x:clamp(p.x-v/m*i*46,32,448),y:clamp(p.y+u/m*i*40,48,214),r:20,t:0,warn:1.05+Math.abs(i)*.15,k:'bubble'});}
+    if(B>=3&&b.n%2===0){const a=rnd(TAU);for(let i=-4;i<=4;i++){const x=s.x+Math.cos(a)*i*42,y=s.y+Math.sin(a)*i*36;if(x>28&&x<452&&y>44&&y<216)hz.push({sh:'c',x,y,r:15,t:0,warn:1+(i+4)*.07,k:'lume'});}}
     if(B>=2&&b.n%2===0&&ents.length+marks.length<1){const q=B===2?GS.dq:p.x<240?1:0;add(B>=3&&b.n%4===0?'siphon':'angler',q&1?390:90,q&2?186:74);}}}
+function undertow(q){const b=bosses[0];if(!b||b.dead){q.dead=true;return;}const a=Math.atan2(b.y-14-q.y,b.x-q.x),v=GS.bp>=2?96:72;q.vx=Math.cos(a)*v;q.vy=Math.sin(a)*v;q.back=true;q.t=0;q.l=dist(q.x,q.y,b.x,b.y-14)/v-.2;}
 function drawDeepArena(B){if(!deepCore()||GS.over||!bosses.length)return;for(let i=0;i<4;i++){const x=i&1?452:28,y=i&2?212:44,off=GS.bp>=3||GS.dq===i||GS.dqN===i&&F(GS.t*12)%2;g.fillStyle=P.K;g.fillRect(x-4,y-5,8,11);g.fillStyle='#6B4126';g.fillRect(x-3,y-4,6,9);g.fillStyle=off?P.D2:B.hi;g.fillRect(x-2,y-3,4,6);if(!off){g.fillStyle=P.W;g.fillRect(x-1,y-2,1,3);dDisc(x,y,20,B.hi,2);}}}
 function reefSeat(x,y){g.fillStyle=P.K;g.fillRect(x-26,y-5,52,13);g.fillStyle='#33434C';g.fillRect(x-25,y-4,50,11);g.fillStyle='#6F8790';g.fillRect(x-25,y-4,50,1);for(let i=0;i<6;i++){g.fillStyle=i&1?'#B5545F':'#1F6B63';g.fillRect(x-23+i*9,y-6-(i%3),2,7);g.fillStyle='#A9BFC4';g.fillRect(x-20+i*8,y+2+(i&1),2,2);}}
 function drawTide(p,j){const x=R(p.x+j),y=R(p.y);for(let i=0;i<3;i++){const q=(GS.t*.8+i/3)%1;if(q>.8)continue;g.fillStyle=i&1?'#4FD1C5':'#A9BFC4';g.fillRect(x-4+i*3+R(Math.sin(q*8+i)),R(y-20-q*10),1,1);}} // a breath that still rises as if through water

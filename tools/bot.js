@@ -32,7 +32,7 @@ window.BOT={
     let wantStill=pol.still==='spam'?(p.res<92&&!GS.gazeLock&&(p.still?p.stillT<1.2:true)):pol.still==='good'?((p.still?(p.stillT<.55&&p.res<88):(near>=(pol.near||2)&&p.res<70&&!GS.gaze&&(rnd()<(pol.react||.25))))):false;
     if(pol.sync&&Math.abs(toPeak())<.13&&GS.bar-p.syncBar>=(pol.gap||1)&&p.res<(pol.cap||70)&&!GS.gaze)wantStill=true;
     this.set('still',wantStill);if(!wantStill||GS.tut)0;
-    this.set('fire',!!e&&!wantStill&&!pol.pacifist&&(!bosses.length||pol.dumb||bOpen(e)||e.hp===undefined||ents.includes(e)));
+    this.set('fire',!!e&&!wantStill&&!pol.pacifist&&(!bosses.length||pol.dumb||(pol.habit?BR.t>=.5:bOpen(e))||e.hp===undefined||ents.includes(e)));
     let ch=foes.find(q=>q.st===2&&dist(q.x,q.y,p.x,p.y)<60);this.set('dash',((inH&&rnd()<.06)||(ch&&rnd()<.2)||(ringNear&&rnd()<(pol.blind?.05:.25)))&&p.dashCd<=0);
     if(run.acquiredPowers.length&&pol.still==='good'&&p.res<40&&rnd()<.01){run.activePowerIndex=F(rnd()*run.acquiredPowers.length);this.set('power',true);}else this.set('power',false);
     return;}

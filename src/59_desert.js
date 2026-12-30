@@ -108,10 +108,14 @@ function castMirage(){const p=pl;GS.mir={x:p.x,y:p.y,vx:0,vy:0,still:false,still
 function drawMirage(m){if(MIRAGE.life-m.t<.7&&F(GS.t*14)%2)return;const s=humC.agent[m.dir][F(m.t*3)%4];dS(sieve(s),m.x+Math.sin(GS.t*9),m.y+1,m.fl,'#F0A04B');pxRing(m.x,m.y,10+Math.sin(GS.t*6)*2,'#F0A04B',2,5);}
 
 // ---- The Sitter of the Dunes ------------------------------------------------------------------
-// 1: the shade turns, and the arms of the pattern turn with it. 2: the sand opens, two at a time at most. 3: storm, two rocks buried, short shade.
+// 1: the shade turns, the arms of the pattern turn with it, and the shade itself opens. 2: a second wave between the arms; ambushes, two at a time at most. 3: storm, two rocks buried, short shade.
+// the sand opens in the shade you are using, or in the nearest one
+function shadeMouth(p){const a=sunA(1);let z=null,m=1e9;if(inShade(p.x,p.y))z=[p.x,p.y];else for(const o of covers){const[x,y]=shadeAt(o),X=x+Math.cos(a)*28,Y=y+Math.sin(a)*28*SHADE.sq,d=dist(X,Y,p.x,p.y);if(d<m){m=d;z=[X,Y];}}if(z)hz.push({sh:'c',x:clamp(z[0],32,448),y:clamp(z[1],48,214),r:23,t:0,warn:1.2,k:'sand'});}
 function nomadStep(b,B,peak,start,A,S){const p=pl;
-  if(peak){const n=[4,5,5][B-1],a0=sunA();for(let k=0;k<n;k++)for(let i=0;i<4;i++)shoot(S,a0+k/n*TAU+i*.09,58+i*15,{m:20});if(B>=2&&b.n%2)for(let i=-1;i<=1;i++)shoot(S,A+i*.22,96,{m:20});AU.play('espit');}
-  if(start){if(B===3&&!b.cl){b.cl=1;const out=covers.filter(o=>(o.c<15)===(o.r<8)).slice(0,2);for(const o of out){rm.sg[o.r*COLS+o.c]=0;spark(o.c*16+8,o.r*16+8,22,['#C9A37A','#6B4C38'],80,.7);}for(const o of out)covers.splice(covers.indexOf(o),1);AU.play('dull');shake(2);}
+  if(peak){const n=[4,5,5][B-1],a0=sunA();for(let k=0;k<n;k++)for(let i=0;i<(B>1?3:4);i++)shoot(S,a0+k/n*TAU+i*.09,58+i*15,{m:20});if(B>=2&&b.n%2)for(let i=-1;i<=1;i++)shoot(S,A+i*.22,96,{m:20});AU.play('espit');}
+  // the second wave fills the gaps of the first; a held breath has none
+  if(B>=2&&!b.held&&b.w2!==b.n&&BR.t>=.72&&!(b.gate>0)&&!(b.stg>0)){b.w2=b.n;const n=5,a0=sunA();for(let k=0;k<n;k++)for(let i=0;i<2;i++)shoot(S,a0+(k+.5)/n*TAU+i*.09,66+i*15,{m:20});AU.play('espit');}
+  if(start){if(b.n%2===0)shadeMouth(p);if(B===3&&!b.cl){b.cl=1;const out=covers.filter(o=>(o.c<15)===(o.r<8)).slice(0,2);for(const o of out){rm.sg[o.r*COLS+o.c]=0;spark(o.c*16+8,o.r*16+8,22,['#C9A37A','#6B4C38'],80,.7);}for(const o of out)covers.splice(covers.indexOf(o),1);AU.play('dull');shake(2);}
     if(b.n%2){const a=sunA(1);for(let i=-1;i<=1;i++)hz.push({sh:'c',x:clamp(p.x+Math.cos(a)*i*42,32,448),y:clamp(p.y+Math.sin(a)*i*34,48,214),r:20,t:0,warn:1.05+Math.abs(i)*.15,k:'sand'});}
     if(B>=2&&b.n%2===0&&ents.length+marks.length<2){const far=p.x<240?1:0;add(b.n%4?'spider':'snake',far?400:80,p.y<130?186:70);}}}
 function sandSeat(x,y){for(let k=0;k<12;k++){const v=R(30*Math.sqrt((k+2)/13));g.fillStyle=k<2?'#C9A37A':k<6?'#9A7654':'#6B4C38';g.fillRect(x-v,y-5+k,v*2,1);}g.fillStyle='#5A2C1E';g.fillRect(x+4,y+1,20,1);g.fillRect(x-22,y+3,14,1);g.fillStyle='#C9A37A';g.fillRect(x-14,y,9,1);}

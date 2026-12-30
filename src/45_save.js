@@ -5,7 +5,7 @@
 // Renaming, moving or changing a field's meaning? Raise SAVE_VERSION and add one step to MIGRATIONS. Never delete old steps.
 const SAVE_VERSION=9;
 // Rewrote the briefing or the cutscenes? Raise the number: everyone sees the new version in full, once.
-const CONTENT_REV={intro:1,cs:1};
+const CONTENT_REV={intro:2,cs:1};
 const DEFAULT_SAVE_STATE={
  meta:{saveVersion:SAVE_VERSION,agent:431,residue:0,files:[],shop:{},tut:false,best:0,runs:0,ends:[],alertMax:0,alert:0,
   cs:[],seenIntroBriefing:false,introKnown:0,trace:{sus:0,mark:0},rev:CONTENT_REV},

@@ -242,15 +242,18 @@ Da non confondere con l'Altare di contagio, che è il Nucleo dopo la sconfitta d
 - **Coerenza visiva/audio (JS/Canvas + Web Audio):** banco e NPC in pixel art coerente con la palette base (`#0A0A0C`, `#80767B`, `#C4C9CD`, `#F2F2F0`) più un solo accento d'inventario; *ducking* leggero del bus di tensione durante il dialogo e *one-shot* secchi per transazioni.
 - **Nel gioco:** un solo banco per piano; il livello dei Tre Saggi non ne ha. Le monete valgono solo per la run e si perdono alla sua fine. Prezzi e probabilità di drop stanno in `src/55_shop.js`. Il prezzo del servizio sale di 1 moneta per ogni piano già passato.
 
-### Briefing Pre-Run (Contesto Visivo)
-- **Scopo:** dare subito contesto ai nuovi giocatori prima della prima infiltrazione tramite una sequenza a **tavole illustrate con testo sottostante** (coerente con l'impaginazione editoriale brutalista e la pixel art `480×270` / `gl.NEAREST` del gioco).
-- **Struttura (3 tavole, 1–2 righe sotto, skip istantaneo):**
+### Intro di Apertura (Contesto Visivo)
+- **Scopo:** dare subito contesto ai nuovi giocatori, dopo il clic sulla pagina d'avvio e prima del menu, tramite una sequenza a **tavole illustrate con testo sottostante** (coerente con l'impaginazione editoriale brutalista e la pixel art `480×270` / `gl.NEAREST` del gioco).
+- **Struttura (6 tavole, 1–2 righe sotto, skip istantaneo):**
   1. *La Regola:* meditare immobili a lungo apre la soglia dell'immortalità.
-  2. *Il Rischio:* più la stasi dura, più la risonanza sale e piega l'ambiente rendendo il bersaglio visibile agli Immortali.
-  3. *Il Tuo Ruolo:* sei un agente della squadra di eliminazione incaricato di interrompere il ciclo prima del collasso (nessuno spoiler iniziale sui vertici).
+  2. *La Risonanza:* più la stasi dura, più la risonanza sale e piega l'ambiente rendendo il bersaglio visibile agli Immortali.
+  3. *Il Luogo:* bosco, caserma o ufficio prendono il respiro di chi medita, e chi ci vive si ferma.
+  4. *La Bonifica:* dove il respiro finisce, l'Organizzazione copre tutto di cemento e chiude la pratica.
+  5. *L'Organizzazione:* assegna i bersagli, conta i giorni, archivia i nomi; nessuno è mai salito all'ultimo piano.
+  6. *Il Tuo Ruolo:* sei un agente della squadra di eliminazione incaricato di interrompere il ciclo prima del collasso (nessuno spoiler iniziale sui vertici).
 - **Varianti tra run (meta-narrazione):** al crescere di `dossierCount`, `suspicion` o `contagionLayers`, le tavole mantengono il layout ma sostituiscono una frase o un dettaglio grafico (es. timbro/nota a margine) per anticipare il monopolio degli Immortali.
 - **UX & Web (JS/HTML):** avanzamento a clic/tasto, *skip* sempre attivo, *ducking* leggero dell'audio ambientale e salvataggio in `runState` / `localStorage` (`seenIntroBriefing`) per poterla rivedere da un pulsante "Dossier" senza bloccare il retry.
-- **Nel gioco:** parte da solo una volta, con *Nuovo incarico*; *Riprendi* e *Nuovo agente* non lo mostrano mai. Si rivede dalla voce *Dossier* nel menu e nella schermata di morte, che segnala quando c'è una variante non letta. `seenIntroBriefing` sta nel salvataggio permanente. Poiché sospetto e contagio si azzerano a ogni run, le varianti usano il massimo raggiunto nelle run concluse, oltre ai dossier. Prima variante: nota a margine; seconda: timbro, frase e dettaglio cambiati. Testi e soglie stanno in `src/75_intro.js`.
+- **Nel gioco:** parte da sola una volta, dopo il clic sulla pagina d'avvio; *Nuovo incarico*, *Riprendi* e *Nuovo agente* non la mostrano mai. Si salta con `Esc`, con un clic su SALTA o tenendo premuto Spazio, Invio o il clic per mezzo secondo. Si rivede dalla voce *Dossier* nel menu e nella schermata di morte, che segnala quando c'è una variante non letta. `seenIntroBriefing` sta nel salvataggio permanente. Poiché sospetto e contagio si azzerano a ogni run, le varianti usano il massimo raggiunto nelle run concluse, oltre ai dossier. Prima variante: nota a margine; seconda: timbro, frase e dettaglio cambiati. Testi e soglie stanno in `src/75_intro.js`.
 
 ## 4. Progressione dei Livelli / Boss (Natura → Controllo → Automazione)
 1. **Livello 1 — La Foresta (L'Eremita):** controllo biologico e istintivo.
@@ -273,6 +276,13 @@ Tre meditanti isolati, lontani da ogni struttura. Ognuno ha un piano proprio, co
 
 - **Posto nella run (deciso):** sono tappe obbligatorie, presenti in ogni run. *Fuori rotta* descrive i meditanti, lontani da ogni struttura, non il percorso.
   - *Ordine (deciso):* Foresta → Vetta → Deserto → Fondale → Base → Ufficio → Tre Saggi. Prima i paesaggi naturali, poi i luoghi costruiti dall'uomo. L'Ufficio resta l'ultimo prima dell'ascensore, quindi il primo finale e la discesa dai Saggi funzionano come oggi.
+  - *Regole comuni ai tre boss* (`src/57_far.js`): chiedono di leggere le aperture, senza più vita né nugoli di colpi.
+    - *Respiro trattenuto:* ogni 3 o 4 respiri il Meditante resta chiuso fino a tre quarti del respiro, poi si apre per il solito tempo. Lo annuncia un anello più largo con quattro fermi. I colpi sparati a memoria tornano indietro più veloci.
+    - *Tenuta:* 22 punti. La consumano solo i colpi restituiti, i critici e quelli rimasti in aria durante una Sincronizzazione. Spezzata, annulla gli attacchi in preparazione e lascia il boss aperto per 1,7 s.
+    - *Soglie:* al 70% e al 36% della vita il boss si chiude per 1,2 s. Una raffica non può saltare una fase.
+    - *Risposta allo scatto:* un colpo annunciato nel punto di arrivo, una volta per respiro.
+    - *Risposta alla stasi:* chi resta nello stesso punto per 2,3 s ne riceve uno sotto i piedi; 1,5 s dalla seconda tacca di risonanza in su.
+    - *Misura (bot, non giocatori; 60 scontri per caso, prima 60 o 40):* chi gioca di fretta vince 18% sulla Vetta (prima 38%), 18% nel Deserto (58%), 38% nel Fondale (63%). Il bot esperto resta tra il 95% e il 100%.
   - *Durata:* la run passa da tre a sei piani prima dell'ascensore. Difficoltà, monete, cure e potenziamenti vanno ritarati sull'intero percorso; se risulta troppo lunga, si accorciano le stanze di ogni piano, non i boss.
   - *Misura (bot, non giocatori):* 14 run intere con il profilo prudente, tutti e sette i piani: 12 arrivano ai Saggi e li battono, in 22–25 minuti.
 
@@ -286,15 +296,15 @@ Tre meditanti isolati, lontani da ogni struttura. Ognuno ha un piano proprio, co
 - **Nemici:** a tema gelo, con colpi o aree che rallentano: −35% di velocità per 1,5 s. Il rallentamento non si somma e non tocca lo scatto.
 - **Legame con il loop:** andando immobili sul ghiaccio si scivola ancora per un massimo di 24 px. La Sincronizzazione riesce comunque, ma va preparata: chi la chiama all'ultimo può finire nella linea di tiro, con la `resonance` già salita.
 - **Boss:**
-  - *Fase 1:* il respiro spinge raffiche di neve in una direzione annunciata.
+  - *Fase 1:* il respiro spinge raffiche di neve in una direzione annunciata; a respiri alterni la corda si tende dal Meditante all'agente e schiocca lungo la linea.
   - *Fase 2:* al culmine una parte del pavimento gela.
-  - *Fase 3:* bufera e valanghe a corsie, con almeno una corsia sempre libera.
+  - *Fase 3:* bufera e valanghe a corsie. Due corsie sembrano libere, una si chiude a metà annuncio, l'altra resta sempre libera.
 - **Potere, il Gelo:** una lastra davanti all'agente, che porta al 40% la velocità dei nemici e dei loro proiettili. I colpi dell'agente non rallentano.
 - **Nel gioco:** regole e valori in `src/58_summit.js`.
   - *Ghiaccio:* circa 0,65 s per arrivare a velocità quasi piena e fino a 23 px di scivolata andando immobili. Dopo uno scatto si scivola per altri 21 px.
   - *Bufera:* solo negli scontri fuori dalla periferia. Con il boss, solo in fase 3.
   - *Nemici:* Lupo (salta in linea retta), Brina (vola e spara 3 schegge), Guglia (ferma, alterna schegge e gelo a terra), Scalatore congelato (lento e resistente). Il gelo a terra rallenta ma non toglie integrità.
-  - *Boss:* vita 140. Le raffiche ci sono in fase 1 e 2; in fase 3 la prima valanga seppellisce il ghiaccio, così restano due pressioni. La corsia libera è al massimo a una di distanza dall'agente.
+  - *Boss:* vita 140. Le raffiche ci sono in fase 1 e 2; in fase 3 la prima valanga seppellisce il ghiaccio, così restano due pressioni. La corsia che si chiude tardi è sempre accanto a quella libera e lascia almeno 1,25 s.
   - *Gelo:* 1 carica, 7 s di ricarica, 25 di risonanza, lastra di 4 s.
   - *Cutscene:* realizzata, vedi la sezione Cutscene.
 
@@ -316,8 +326,8 @@ Tre meditanti isolati, lontani da ogni struttura. Ognuno ha un piano proprio, co
   - *All'ombra:* la temperatura scende in circa 4 s e il decadimento riprende. Sincronizzazione, poteri, serie di uccisioni e immobilità costano come sempre.
   - *Lettura:* il confine dell'ombra è netto. Le ombre si spostano con il respiro, quindi nessun punto è sicuro per sempre.
 - **Boss:**
-  - *Fase 1:* le ombre ruotano a ogni respiro.
-  - *Fase 2:* emergono i nemici imboscati, al massimo due insieme.
+  - *Fase 1:* le ombre ruotano a ogni respiro; a respiri alterni la sabbia si apre nell'ombra in cui ci si ripara.
+  - *Fase 2:* emergono i nemici imboscati, al massimo due insieme; una seconda ondata riempie i vuoti della prima.
   - *Fase 3:* tempesta e ombre ridotte, mai meno di una raggiungibile.
 - **Potere, il Miraggio:** l'agente lascia sul posto la propria immagine. Nemici, Meditanti e Saggi mirano a quella; il contatto, i colpi già in volo e lo Sguardo restano per l'agente vero.
 - **Nel gioco:** regole e valori in `src/59_desert.js`.
@@ -345,7 +355,7 @@ Tre meditanti isolati, lontani da ogni struttura. Ognuno ha un piano proprio, co
   - *Accesa:* un cono nella direzione di mira mostra stanza, coperture e nemici.
   - *Prezzo:* è una firma. Le creature abissali puntano la luce; spegnendola perdono il bersaglio dopo circa 1,5 s. Nessuna batteria: un solo compromesso, facile da capire.
 - **Boss:**
-  - *Fase 1:* il respiro inverte la corrente.
+  - *Fase 1:* il respiro inverte la corrente. Risacca: a respiri alterni le bolle rimaste in acqua si fermano e tornano dal Meditante; in fase 3 a ogni respiro.
   - *Fase 2:* le luci della stanza si spengono a turno.
   - *Fase 3:* buio quasi totale. Gli attacchi si leggono dai lumi anche a torcia spenta.
 - **Potere, il Gorgo:** un vortice nel punto mirato attira i nemici e inghiotte i loro proiettili. Nemici fissi, Meditanti e colpi dell'agente non ne risentono.

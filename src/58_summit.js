@@ -83,22 +83,28 @@ function drawStorm(B){const m=visibilityMask();if(m<=0)return;const cx=R(pl.x),c
   for(const h of hz)if(!h.done&&(h.sh==='c'||h.sh==='r')){drawHz(h,{hi:P.K,lo:P.K});if(h.sh==='r')dRect(h.x,h.y,h.w,h.h,P.K,4);} // black on white: the clear lane is the one left pale
   if(onDesert())for(const o of covers)quadLine(shadeQuad(o,sunA()),P.K);
   for(const q of marks){const k=q.t/q.d;pxRing(q.x,q.y,14*(1-k)+3,P.K,2,(14*(1-k)+3)*.6);}
-  for(const b of bosses)if(!b.dead){pxRing(b.x,b.y-13,bOpen(b)?28:38,P.K,bOpen(b)?4:2);pxRing(b.x,b.y-13,bOpen(b)?27:37,P.W,bOpen(b)?4:2);} // closed or open: when to shoot
+  for(const b of bosses)if(!b.dead){farCue(b,P.K);pxRing(b.x,b.y-13,bOpen(b)?28:38,P.K,bOpen(b)?4:2);pxRing(b.x,b.y-13,bOpen(b)?27:37,P.W,bOpen(b)?4:2);} // closed or open: when to shoot
   for(const e of ents){if(e.under)continue;g.fillStyle=P.K;g.fillRect(R(e.x)-4,R(e.y-e.ch)-1,8,4);g.fillStyle=P.W;g.fillRect(R(e.x)-3,R(e.y-e.ch),2,2);g.fillRect(R(e.x)+1,R(e.y-e.ch),2,2);}}
 function drawFrostCues(){if(!onSummit())return;for(const e of ents)if(e.type==='wolf'&&e.st===1){const l=Math.min(1,e.n/.3)*100;pxLine(e.x,e.y-4,e.x+Math.cos(e.a)*l,e.y-4+Math.sin(e.a)*l,P.K,3,3,-GS.t*30);pxLine(e.x,e.y-5,e.x+Math.cos(e.a)*l,e.y-5+Math.sin(e.a)*l,P.W,3,3,-GS.t*30);}
   if(pl.slowT>0&&!GS.deadT){g.fillStyle='#BFE3F0';for(let i=0;i<6;i++){const a=i/6*TAU+GS.t;g.fillRect(R(pl.x+Math.cos(a)*9)-1,R(pl.y-1+Math.sin(a)*4),2,2);}}}
 
 // ---- The Sitter of the Summit ----------------------------------------------------------------
-// 1: gusts, announced on the inhale and blowing on the exhale. 2: the floor freezes under you. 3: avalanches by lanes, one always clear, inside the storm.
+// 1: gusts, announced on the inhale and blowing on the exhale, and the rope. 2: the floor freezes under you. 3: avalanches by lanes inside the storm: two lanes look clear, one shuts, one always stays.
 const GUST={push:36,dirs:[[1,0],[0,1],[-1,0],[0,-1]]};
+const SLIDE={late:.55,least:1.25};
+const lane=(i,warn)=>hz.push({sh:'r',x:16,y:32+i*48,w:448,h:48,t:0,warn,k:'snow',soft:1});
+// the rope pulls taut from him through you, and snaps outward
+function rope(b,A){for(let i=0;i<8;i++){const x=b.x+Math.cos(A)*(40+i*25),y=b.y+Math.sin(A)*(40+i*25);if(x>24&&x<456&&y>40&&y<220)hz.push({sh:'c',x,y,r:14,t:0,warn:1.05+i*.05,k:'rope'});}}
 function climberStep(b,B,peak,start,A,S){const p=pl,odd=b.n%2===1;
   if(peak){const n=[9,11,12][B-1],off=b.n*.19;for(let i=0;i<n;i++)shoot(S,A+off+i/n*TAU,[62,68,70][B-1],{...ICEB,m:20});AU.play('espit');}
   if(start){GS.gust=null;
     if(B===3&&!b.cl){b.cl=1;rm.ice.fill(0);GS.bg=bakeRoom(rm,run.level,GS.phase);} // the first slide buries the ice: storm and lanes are enough
     if(odd&&B<3){GS.gust=GUST.dirs[(b.n>>1)%4];AU.play('gust');}
     if(!odd&&B===2)b.fz=[F(p.x/16),F(p.y/16)];
-    if(!odd&&B===3){const mine=clamp(F((p.y-33)/48),0,3),free=clamp(mine+F(rnd(3))-1,0,3);for(let i=0;i<4;i++)if(i!==free)hz.push({sh:'r',x:16,y:32+i*48,w:448,h:48,t:0,warn:BR.P*.66,k:'snow',soft:1});}
+    if(!odd&&B===3){const mine=clamp(F((p.y-33)/48),0,3),free=clamp(mine+F(rnd(3))-1,0,3),near=[free-1,free+1].filter(i=>i>=0&&i<4),late=near[F(rnd(near.length))];b.av={late,at:SLIDE.late,free};for(let i=0;i<4;i++)if(i!==free&&i!==late)lane(i,BR.P*.66);}
+    if(B===1?!odd:B===2?b.n%3===1:odd)rope(b,A);
     if(B>=2&&b.n%3===0&&ents.length+marks.length<B)add(b.n%2?'rime':'wolf',p.x<240?430:50,p.y<130?200:60);}
+  if(b.av&&BR.t*BR.P>=b.av.at){lane(b.av.late,Math.max(SLIDE.least,BR.P*.66-b.av.at));b.av=null;AU.play('warn');} // one of the two open lanes shuts
   if(peak&&b.fz){const I=rm.ice;let n=0;for(const v of I)n+=v;if(n>150){I.fill(0);}icePatch(rm,b.fz[0],b.fz[1],4.3,2.6);b.fz=null;GS.bg=bakeRoom(rm,run.level,GS.phase);AU.play('crack');}
   GS.belt=GS.gust&&BR.t>=.5&&!GS.over?GS.gust.map(v=>v*GUST.push):null;}
 function drawSummitArena(B){if(!onSummit()||rm.type!=='core'||GS.over||!bosses.length)return;const b=bosses[0];
