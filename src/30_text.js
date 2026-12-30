@@ -19,7 +19,7 @@ const TX={it:{
  endB:'IL QUARTO SEGGIO',endBT:'Resti immobile. Il respiro del palazzo diventa il tuo. Da qualche parte, un ragazzo chiude gli occhi in un bosco e tu lo senti come una spina.\nFirmi l’ordine senza muovere la mano.',
  endC:'USCITA',endCT:'Cammini. Dietro di te tre seggi vuoti e nessuno a contare i giorni. In superficie, migliaia di persone sono sedute in silenzio.\nNessuno va a fermarle.',
  throne1:'IL SEGGIO È VUOTO',throne2:'Resta immobile e sarà tuo. Oppure cammina: la porta è aperta.',
- squad:'SQUADRA DI ELIMINAZIONE IN ARRIVO',phaseUp:'IL DOMINIO SI ESTENDE',bought:'ACQUISITO',maxed:'COMPLETO',cost:'costo',locked2:'non ancora recuperato',
+ squad:'SQUADRA DI ELIMINAZIONE IN ARRIVO',phaseUp:'IL DOMINIO SI ESTENDE',bought:'ACQUISITO',maxed:'COMPLETO',lastS:['PRATICA SOSPESA','non succederà una seconda volta'],cost:'costo',locked2:'non ancora recuperato',
  boxClick:'CLICCA PER INIZIARE',skip:'TIENI PREMUTO: SALTA',subj:['SOGGETTO 01 — STATO: RADICAMENTO CRITICO','SOGGETTO 02 — CONTROLLO CINETICO TOTALE','SOGGETTO 03 — AUTOMAZIONE COMPLETA','','FUORI ROTTA 01 — CORDATA SENZA DISCESA','FUORI ROTTA 02 — NESSUNA OMBRA PROPRIA','FUORI ROTTA 03 — CAVO ESAURITO, DISCESA IN CORSO'],order1:'ELIMINAZIONE APPROVATA —',order2:'PROSSIMO BERSAGLIO: AGENTE',steril:'STERILIZZATO',spared:'Chi hai risparmiato respira contro di loro',mapHint:'mappa',saved:'incarico salvato',
  storm:['BUFERA','la neve copre tutto tranne ciò che ti è vicino'],sandstorm:['TEMPESTA DI SABBIA','vedi solo ciò che ti è vicino'],heat:['IL SOLE','alza la risonanza: raffreddati all’ombra'],torch:['LA TORCIA','KEY: vedi più lontano, ma ti vedono'],ride:'Sali sul cammello',rideOff:'usa: scendi',sub:{deep:'IL FONDALE MARINO',desert:'IL DESERTO',summit:'LA VETTA INNEVATA',forest:'LA FORESTA',base:'LA BASE MILITARE',office:'L’UFFICIO',vault:'LE CAMERE BLINDATE'},
  tn:{diver:'Il Meditante dell’Abisso',nomad:'Il Meditante delle Dune',climber:'Il Meditante della Cima',hermit:'L’Eremita',soldier:'Il Soldato',manager:'Il Dirigente',founders:'I Tre Saggi'},
@@ -46,7 +46,7 @@ const TX={it:{
  endB:'THE FOURTH SEAT',endBT:'You stay still. The breath of the building becomes yours. Somewhere a boy closes his eyes in a wood, and you feel it like a thorn.\nYou sign the order without moving your hand.',
  endC:'EXIT',endCT:'You walk. Behind you, three empty seats and nobody counting the days. On the surface, thousands of people are sitting in silence.\nNo one goes to stop them.',
  throne1:'THE SEAT IS EMPTY',throne2:'Stay still and it is yours. Or walk: the door is open.',
- squad:'ELIMINATION SQUAD INBOUND',phaseUp:'THE DOMAIN SPREADS',bought:'ACQUIRED',maxed:'COMPLETE',cost:'cost',locked2:'not yet recovered',
+ squad:'ELIMINATION SQUAD INBOUND',phaseUp:'THE DOMAIN SPREADS',bought:'ACQUIRED',maxed:'COMPLETE',lastS:['PENDING FILE','it will not happen twice'],cost:'cost',locked2:'not yet recovered',
  boxClick:'CLICK TO START',skip:'HOLD TO SKIP',subj:['SUBJECT 01 — STATUS: CRITICAL ROOTING','SUBJECT 02 — TOTAL KINETIC CONTROL','SUBJECT 03 — FULL AUTOMATION','','OFF ROUTE 01 — ROPE TEAM, NO DESCENT','OFF ROUTE 02 — NO SHADOW OF THEIR OWN','OFF ROUTE 03 — OUT OF CABLE, STILL DESCENDING'],order1:'ELIMINATION APPROVED —',order2:'NEXT TARGET: AGENT',steril:'STERILIZED',spared:'Someone you spared is breathing against them',mapHint:'map',saved:'assignment saved',
  storm:['BLIZZARD','the snow hides all but what is near you'],sandstorm:['SANDSTORM','you only see what is near you'],heat:['THE SUN','it raises resonance: cool down in the shade'],torch:['THE TORCH','KEY: you see further, and are seen'],ride:'Mount the camel',rideOff:'use: dismount',sub:{deep:'THE SEABED',desert:'THE DESERT',summit:'THE SNOWBOUND SUMMIT',forest:'THE FOREST',base:'THE MILITARY BASE',office:'THE OFFICE',vault:'THE SEALED CHAMBERS'},
  tn:{diver:'The Sitter of the Abyss',nomad:'The Sitter of the Dunes',climber:'The Sitter of the Summit',hermit:'The Hermit',soldier:'The Soldier',manager:'The Manager',founders:'The Three Sages'},
@@ -65,12 +65,20 @@ const POWERS={
  whirl:{it:['Gorgo','nel punto mirato attira i nemici e inghiotte i proiettili (25 risonanza)'],en:['Whirlpool','where you aim, pulls enemies in and swallows projectiles (25 resonance)']}
 };
 const SHOP=[
- {id:'hp',max:2,cost:[20,45],it:['Imbottitura','+1 integrità iniziale'],en:['Padding','+1 starting integrity']},
- {id:'ammo',max:2,cost:[12,28],it:['Tasca interna','+2 colpi nel caricatore'],en:['Inner pocket','+2 rounds per magazine']},
- {id:'aura',max:2,cost:[18,40],it:['Postura','aura di immobilità +12%'],en:['Posture','stillness aura +12%']},
- {id:'choice',max:1,cost:[30],it:['Magazziniere amico','una scelta in più fra i moduli'],en:['Friendly storeman','one more module to choose from']},
- {id:'start',max:1,cost:[50],it:['Prova sottratta','inizi con un modulo casuale'],en:['Stolen evidence','start with a random module']},
- {id:'cover',max:1,cost:[35],it:['Agente di copertura','il sospetto cresce del 25% in meno'],en:['Handler','suspicion grows 25% slower']}
+ {id:'hp',max:2,cost:[30,80],it:['Imbottitura','+1 integrità iniziale'],en:['Padding','+1 starting integrity']},
+ {id:'ammo',max:2,cost:[20,50],it:['Tasca interna','+2 colpi nel caricatore'],en:['Inner pocket','+2 rounds per magazine']},
+ {id:'aura',max:2,cost:[30,70],it:['Postura','aura di immobilità +12%'],en:['Posture','stillness aura +12%']},
+ {id:'choice',max:1,cost:[90],it:['Magazziniere amico','una scelta in più fra i moduli'],en:['Friendly storeman','one more module to choose from']},
+ {id:'start',max:1,cost:[110],it:['Prova sottratta','inizi con un modulo casuale, mai raro'],en:['Stolen evidence','start with a random module, never a rare one']},
+ {id:'cover',max:1,cost:[70],it:['Agente di copertura','il sospetto cresce del 25% in meno'],en:['Handler','suspicion grows 25% slower']},
+ {id:'coins',max:3,cost:[15,35,60],it:['Fondo spese','+4 monete a inizio missione'],en:['Petty cash','+4 coins at the start of a mission']},
+ {id:'reload',max:2,cost:[20,50],it:['Mani ferme','ricarichi il 12% più in fretta'],en:['Steady hands','you reload 12% faster']},
+ {id:'dash',max:2,cost:[30,75],it:['Suole nuove','lo scatto torna pronto l’8% prima'],en:['New soles','your dash is ready 8% sooner']},
+ {id:'power',max:2,cost:[35,80],it:['Cinghia isolata','i poteri si ricaricano il 15% più in fretta'],en:['Insulated strap','powers recharge 15% faster']},
+ {id:'low',max:2,cost:[40,90],it:['Profilo basso','lo Sguardo impiega il 12% in più ad agganciarti'],en:['Low profile','the Gaze takes 12% longer to lock on']},
+ {id:'rest',max:1,cost:[60],it:['Coperta di servizio','un riposo in più in ogni rifugio'],en:['Service blanket','one more rest in every refuge']},
+ {id:'rare',max:1,cost:[120],it:['Canale riservato','i moduli rari escono il 40% più spesso'],en:['Private channel','rare modules turn up 40% more often']},
+ {id:'last',max:1,cost:[200],it:['Pratica sospesa','una volta per missione resti a 1 integrità invece di morire'],en:['Pending file','once per mission you stay at 1 integrity instead of dying']}
 ];
 const FILES=[
  {it:['Protocollo 1','Un soggetto che resta immobile oltre il nono giorno smette di invecchiare. Oltre il trentesimo, è l’ambiente a invecchiare al posto suo. Intervenire prima.'],en:['Protocol 1','A subject who stays motionless past the ninth day stops ageing. Past the thirtieth, the surroundings age in their place. Intervene earlier.']},

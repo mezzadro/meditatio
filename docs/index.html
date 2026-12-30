@@ -4,7 +4,7 @@
 <style>html,body{margin:0;height:100%;background:#0A0A0C;overflow:hidden;cursor:none}body{display:flex;align-items:center;justify-content:center}canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;touch-action:none;outline:none}</style></head>
 <body><canvas id="c" width="480" height="270" tabindex="0"></canvas>
 <script>
-(()=>{'use strict';const VERSION='0.1.8';
+(()=>{'use strict';const VERSION='0.1.9';
 // MEDITATIO — core: canvas, palette, dithering, bitmap font, input, rng
 const W=480,H=270,RH=240,TS=16;
 let COLS=30,ROWS=15,AW=480,AH=240; // the room in play: one screen, except the Sages' hall (setArena)
@@ -514,6 +514,7 @@ function bakeRoom(rm,bi,phase){if(rm.big)return bakeHall(rm);
   q(0,0,16,RH,cap);q(464,0,16,RH,cap);q(0,224,W,16,cap);q(15,32,1,192,P.D4);q(464,32,1,192,P.D4);q(16,224,448,1,P.D4);
   for(let i=0;i<60;i++)q(r.int(0,29)*16,r.int(14,14)*16+r.int(4,13),r.int(2,9),1,P.D2);
   x.fillStyle=P.K;for(let X=16;X<464;X++)for(let k=0;k<6;k++)if(BAYER[(k&3)*4+(X&3)]<12-k*2)x.fillRect(X,32+k,1,1);
+  if(rm.type==='shop')shopWalls(rm,x,q,cap);
   // doors
   for(const s of['n','s','w','e'])if(rm.doors[s]){const D=DOOR[s];
     if(s==='n'){q(222,0,36,32,P.D4);q(222,0,36,2,P.S);q(224,2,32,30,P.K);}
@@ -547,7 +548,7 @@ const TX={it:{
  endB:'IL QUARTO SEGGIO',endBT:'Resti immobile. Il respiro del palazzo diventa il tuo. Da qualche parte, un ragazzo chiude gli occhi in un bosco e tu lo senti come una spina.\nFirmi l’ordine senza muovere la mano.',
  endC:'USCITA',endCT:'Cammini. Dietro di te tre seggi vuoti e nessuno a contare i giorni. In superficie, migliaia di persone sono sedute in silenzio.\nNessuno va a fermarle.',
  throne1:'IL SEGGIO È VUOTO',throne2:'Resta immobile e sarà tuo. Oppure cammina: la porta è aperta.',
- squad:'SQUADRA DI ELIMINAZIONE IN ARRIVO',phaseUp:'IL DOMINIO SI ESTENDE',bought:'ACQUISITO',maxed:'COMPLETO',cost:'costo',locked2:'non ancora recuperato',
+ squad:'SQUADRA DI ELIMINAZIONE IN ARRIVO',phaseUp:'IL DOMINIO SI ESTENDE',bought:'ACQUISITO',maxed:'COMPLETO',lastS:['PRATICA SOSPESA','non succederà una seconda volta'],cost:'costo',locked2:'non ancora recuperato',
  boxClick:'CLICCA PER INIZIARE',skip:'TIENI PREMUTO: SALTA',subj:['SOGGETTO 01 — STATO: RADICAMENTO CRITICO','SOGGETTO 02 — CONTROLLO CINETICO TOTALE','SOGGETTO 03 — AUTOMAZIONE COMPLETA','','FUORI ROTTA 01 — CORDATA SENZA DISCESA','FUORI ROTTA 02 — NESSUNA OMBRA PROPRIA','FUORI ROTTA 03 — CAVO ESAURITO, DISCESA IN CORSO'],order1:'ELIMINAZIONE APPROVATA —',order2:'PROSSIMO BERSAGLIO: AGENTE',steril:'STERILIZZATO',spared:'Chi hai risparmiato respira contro di loro',mapHint:'mappa',saved:'incarico salvato',
  storm:['BUFERA','la neve copre tutto tranne ciò che ti è vicino'],sandstorm:['TEMPESTA DI SABBIA','vedi solo ciò che ti è vicino'],heat:['IL SOLE','alza la risonanza: raffreddati all’ombra'],torch:['LA TORCIA','KEY: vedi più lontano, ma ti vedono'],ride:'Sali sul cammello',rideOff:'usa: scendi',sub:{deep:'IL FONDALE MARINO',desert:'IL DESERTO',summit:'LA VETTA INNEVATA',forest:'LA FORESTA',base:'LA BASE MILITARE',office:'L’UFFICIO',vault:'LE CAMERE BLINDATE'},
  tn:{diver:'Il Meditante dell’Abisso',nomad:'Il Meditante delle Dune',climber:'Il Meditante della Cima',hermit:'L’Eremita',soldier:'Il Soldato',manager:'Il Dirigente',founders:'I Tre Saggi'},
@@ -574,7 +575,7 @@ const TX={it:{
  endB:'THE FOURTH SEAT',endBT:'You stay still. The breath of the building becomes yours. Somewhere a boy closes his eyes in a wood, and you feel it like a thorn.\nYou sign the order without moving your hand.',
  endC:'EXIT',endCT:'You walk. Behind you, three empty seats and nobody counting the days. On the surface, thousands of people are sitting in silence.\nNo one goes to stop them.',
  throne1:'THE SEAT IS EMPTY',throne2:'Stay still and it is yours. Or walk: the door is open.',
- squad:'ELIMINATION SQUAD INBOUND',phaseUp:'THE DOMAIN SPREADS',bought:'ACQUIRED',maxed:'COMPLETE',cost:'cost',locked2:'not yet recovered',
+ squad:'ELIMINATION SQUAD INBOUND',phaseUp:'THE DOMAIN SPREADS',bought:'ACQUIRED',maxed:'COMPLETE',lastS:['PENDING FILE','it will not happen twice'],cost:'cost',locked2:'not yet recovered',
  boxClick:'CLICK TO START',skip:'HOLD TO SKIP',subj:['SUBJECT 01 — STATUS: CRITICAL ROOTING','SUBJECT 02 — TOTAL KINETIC CONTROL','SUBJECT 03 — FULL AUTOMATION','','OFF ROUTE 01 — ROPE TEAM, NO DESCENT','OFF ROUTE 02 — NO SHADOW OF THEIR OWN','OFF ROUTE 03 — OUT OF CABLE, STILL DESCENDING'],order1:'ELIMINATION APPROVED —',order2:'NEXT TARGET: AGENT',steril:'STERILIZED',spared:'Someone you spared is breathing against them',mapHint:'map',saved:'assignment saved',
  storm:['BLIZZARD','the snow hides all but what is near you'],sandstorm:['SANDSTORM','you only see what is near you'],heat:['THE SUN','it raises resonance: cool down in the shade'],torch:['THE TORCH','KEY: you see further, and are seen'],ride:'Mount the camel',rideOff:'use: dismount',sub:{deep:'THE SEABED',desert:'THE DESERT',summit:'THE SNOWBOUND SUMMIT',forest:'THE FOREST',base:'THE MILITARY BASE',office:'THE OFFICE',vault:'THE SEALED CHAMBERS'},
  tn:{diver:'The Sitter of the Abyss',nomad:'The Sitter of the Dunes',climber:'The Sitter of the Summit',hermit:'The Hermit',soldier:'The Soldier',manager:'The Manager',founders:'The Three Sages'},
@@ -593,12 +594,20 @@ const POWERS={
  whirl:{it:['Gorgo','nel punto mirato attira i nemici e inghiotte i proiettili (25 risonanza)'],en:['Whirlpool','where you aim, pulls enemies in and swallows projectiles (25 resonance)']}
 };
 const SHOP=[
- {id:'hp',max:2,cost:[20,45],it:['Imbottitura','+1 integrità iniziale'],en:['Padding','+1 starting integrity']},
- {id:'ammo',max:2,cost:[12,28],it:['Tasca interna','+2 colpi nel caricatore'],en:['Inner pocket','+2 rounds per magazine']},
- {id:'aura',max:2,cost:[18,40],it:['Postura','aura di immobilità +12%'],en:['Posture','stillness aura +12%']},
- {id:'choice',max:1,cost:[30],it:['Magazziniere amico','una scelta in più fra i moduli'],en:['Friendly storeman','one more module to choose from']},
- {id:'start',max:1,cost:[50],it:['Prova sottratta','inizi con un modulo casuale'],en:['Stolen evidence','start with a random module']},
- {id:'cover',max:1,cost:[35],it:['Agente di copertura','il sospetto cresce del 25% in meno'],en:['Handler','suspicion grows 25% slower']}
+ {id:'hp',max:2,cost:[30,80],it:['Imbottitura','+1 integrità iniziale'],en:['Padding','+1 starting integrity']},
+ {id:'ammo',max:2,cost:[20,50],it:['Tasca interna','+2 colpi nel caricatore'],en:['Inner pocket','+2 rounds per magazine']},
+ {id:'aura',max:2,cost:[30,70],it:['Postura','aura di immobilità +12%'],en:['Posture','stillness aura +12%']},
+ {id:'choice',max:1,cost:[90],it:['Magazziniere amico','una scelta in più fra i moduli'],en:['Friendly storeman','one more module to choose from']},
+ {id:'start',max:1,cost:[110],it:['Prova sottratta','inizi con un modulo casuale, mai raro'],en:['Stolen evidence','start with a random module, never a rare one']},
+ {id:'cover',max:1,cost:[70],it:['Agente di copertura','il sospetto cresce del 25% in meno'],en:['Handler','suspicion grows 25% slower']},
+ {id:'coins',max:3,cost:[15,35,60],it:['Fondo spese','+4 monete a inizio missione'],en:['Petty cash','+4 coins at the start of a mission']},
+ {id:'reload',max:2,cost:[20,50],it:['Mani ferme','ricarichi il 12% più in fretta'],en:['Steady hands','you reload 12% faster']},
+ {id:'dash',max:2,cost:[30,75],it:['Suole nuove','lo scatto torna pronto l’8% prima'],en:['New soles','your dash is ready 8% sooner']},
+ {id:'power',max:2,cost:[35,80],it:['Cinghia isolata','i poteri si ricaricano il 15% più in fretta'],en:['Insulated strap','powers recharge 15% faster']},
+ {id:'low',max:2,cost:[40,90],it:['Profilo basso','lo Sguardo impiega il 12% in più ad agganciarti'],en:['Low profile','the Gaze takes 12% longer to lock on']},
+ {id:'rest',max:1,cost:[60],it:['Coperta di servizio','un riposo in più in ogni rifugio'],en:['Service blanket','one more rest in every refuge']},
+ {id:'rare',max:1,cost:[120],it:['Canale riservato','i moduli rari escono il 40% più spesso'],en:['Private channel','rare modules turn up 40% more often']},
+ {id:'last',max:1,cost:[200],it:['Pratica sospesa','una volta per missione resti a 1 integrità invece di morire'],en:['Pending file','once per mission you stay at 1 integrity instead of dying']}
 ];
 const FILES=[
  {it:['Protocollo 1','Un soggetto che resta immobile oltre il nono giorno smette di invecchiare. Oltre il trentesimo, è l’ambiente a invecchiare al posto suo. Intervenire prima.'],en:['Protocol 1','A subject who stays motionless past the ninth day stops ageing. Past the thirtieth, the surroundings age in their place. Intervene earlier.']},
@@ -658,7 +667,7 @@ function carve(rm,bi){
     const sym=(c,q)=>{put(c,q);put(29-c,q);put(c,15-q);put(29-c,15-q);};
     if(bi===5)carveDesert(rm,r,put,sym);
     else if(rm.type==='core'){if(bi!==3){sym(5,4);sym(9,3);}else{sym(3,4);for(const o of cov)o.v=0;}}
-    else if(rm.type==='shop')sym(4,4);
+    else if(rm.type==='shop')sym(6,4);
     else if(rm.type==='entry'||rm.type==='rest'||rm.type==='archive'){sym(r.int(4,7),r.int(4,5));}
     else{const kind=r.int(0,6);
       if(kind===0){sym(6,5);sym(11,5);}
@@ -675,11 +684,15 @@ function carve(rm,bi){
 function placePed(rm){const s=solidGrid(rm),at=[];for(let r=5;r<=10;r++)for(let c=4;c<=24;c++)at.push([Math.abs(c-14)+Math.abs(r-7)*1.3,c,r]);at.sort((a,b)=>a[0]-b[0]);
   for(const strict of[1,0])for(const[,c,r]of at){let ok=true;for(let j=strict?-1:0;j<2;j++)for(let i=strict?-1:0;i<(strict?3:2);i++)if(s[(r+j)*COLS+c+i])ok=false;if(!ok)continue;rm.ped={c,r};if(connected(rm))return;}
   rm.cov=[];rm.ped={c:14,r:7};}
-function solidGrid(rm){const s=new Uint8Array(COLS*ROWS);for(let c=0;c<COLS;c++)for(let q=0;q<ROWS;q++)if(c<1||c>COLS-2||q<2||q>ROWS-2)s[q*COLS+c]=1;for(const o of rm.cov)s[o.r*COLS+o.c]=2;if(rm.ped)s[rm.ped.r*COLS+rm.ped.c]=s[rm.ped.r*COLS+rm.ped.c+1]=2;if(rm.type==='shop'){for(let c=11;c<=18;c++)s[7*COLS+c]=1;for(let c=8;c<=21;c++)s[6*COLS+c]=1;}return s;}
+// The Ex-Agent's room is smaller than the others: 20x10 cells instead of 28x12, with a short passage to each real door
+const SHOPR={c0:5,c1:24,r0:3,r1:12};
+function shopSolid(rm,s){const Z=SHOPR;for(let q=2;q<ROWS-1;q++)for(let c=1;c<COLS-1;c++)if(c<Z.c0||c>Z.c1||q<Z.r0||q>Z.r1)s[q*COLS+c]=1;
+  for(const d in rm.doors||{})for(const[c,q]of doorCells[d]){const[x,y]=DIRS[d];for(let i=0;i<5;i++){const X=c-x*i,Y=q-y*i;if(X>=Z.c0&&X<=Z.c1&&Y>=Z.r0&&Y<=Z.r1)break;s[Y*COLS+X]=0;}}}
+function solidGrid(rm){const s=new Uint8Array(COLS*ROWS);for(let c=0;c<COLS;c++)for(let q=0;q<ROWS;q++)if(c<1||c>COLS-2||q<2||q>ROWS-2)s[q*COLS+c]=1;if(rm.type==='shop')shopSolid(rm,s);for(const o of rm.cov)s[o.r*COLS+o.c]=2;if(rm.ped)s[rm.ped.r*COLS+rm.ped.c]=s[rm.ped.r*COLS+rm.ped.c+1]=2;if(rm.type==='shop'){for(let c=11;c<=18;c++)s[7*COLS+c]=1;for(let c=8;c<=21;c++)s[6*COLS+c]=1;}return s;}
 const connected=(rm,grid)=>inArena(rm,()=>linked(rm,grid));
 function linked(rm,grid){const s=grid||solidGrid(rm);let free=0,st=-1;for(let i=0;i<s.length;i++)if(!s[i]){free++;st=i;}
   const seen=new Uint8Array(s.length),q=[st];seen[st]=1;let n=0;while(q.length){const i=q.pop();n++;for(const d of[1,-1,COLS,-COLS]){const j=i+d;if(!s[j]&&!seen[j]){seen[j]=1;q.push(j);}}}
-  if(n!==free)return false;for(const d of['n','s','e','w'])for(const[c,r]of doorCells[d]){if(s[r*COLS+c])return false;}
+  if(n!==free)return false;for(const d of['n','s','e','w'])if(rm.type!=='shop'||rm.doors[d])for(const[c,r]of doorCells[d]){if(s[r*COLS+c])return false;}
   return true;}
 
 // Encounter tables -----------------------------------------------------------------
@@ -709,7 +722,7 @@ const DEFAULT_SAVE_STATE={
  meta:{saveVersion:SAVE_VERSION,agent:431,residue:0,files:[],shop:{},tut:false,best:0,runs:0,ends:[],alertMax:0,alert:0,
   cs:[],seenIntroBriefing:false,introKnown:0,trace:{sus:0,mark:0},rev:CONTENT_REV},
  run:{saveVersion:SAVE_VERSION,seed:'',level:0,agent:431,hp:5,max:5,assist:false,al:0,introVariant:0,
-  acquiredUpgrades:[],activeSynergies:[],skinModifiers:[],upgradeMiss:0,acquiredPowers:[],activePowerIndex:0,sagesEncounterState:{phase:'sealed',hp:[]},preBossAttritionSnapshot:null,sus:0,sparedBossIds:[],killedBossIds:[],org:0,conn:0,leaf:false,shell:false,sheet:false,rime:false,dune:false,tide:false,carry:0,resCarry:0,floorCleared:false,extractionUnlocked:false,
+  acquiredUpgrades:[],activeSynergies:[],skinModifiers:[],upgradeMiss:0,acquiredPowers:[],activePowerIndex:0,sagesEncounterState:{phase:'sealed',hp:[]},preBossAttritionSnapshot:null,sus:0,sparedBossIds:[],killedBossIds:[],org:0,conn:0,leaf:false,shell:false,sheet:false,rime:false,dune:false,tide:false,carry:0,resCarry:0,floorCleared:false,extractionUnlocked:false,lastUsed:false,
   st:{time:0,kills:0,ret:0,rooms:0,res:0},wallet:{coins:0,n:0},shopState:{level:-1,stock:[],talk:[]},
   floor:null} // floorCleared: the Sitter of this floor is settled; extractionUnlocked: its way out works. acquiredPowers: [{id,ch:charges left,cd:seconds to the next one}]; floor: {level,print,currentRoom,from,clock,player:{x,y,res,ammo,fuse,lung},thermalExposure,mounted,torchActive,enemyStates:{room:'cleared'},rooms:{room:{seen,near,rest,cov,items}}}
 };
@@ -790,7 +803,7 @@ function restoreFloor(f){ // true when the floor could be put back; otherwise th
   try{if(!isObj(f)||f.level!==run.level)return false;
     if(f.print!==floorPrint(L)||!L.rooms[f.currentRoom]||!Number.isFinite(f.clock)||!Object.keys(f.rooms).every(k=>L.rooms[k]))throw new Error('floor changed');
     const bad=o=>!Number.isInteger(o.c)||!Number.isInteger(o.r)||o.c<1||o.c>28||o.r<2||o.r>13||!SP.cover[run.level][o.v];
-    const todo=Object.keys(f.rooms).map(k=>{const s=f.rooms[k],done=f.enemyStates[k]==='cleared',cov=done&&Array.isArray(s.cov)&&!s.cov.some(bad)&&connected({type:L.rooms[k].type,cov:s.cov,ped:L.rooms[k].ped})&&!s.cov.some(o=>L.rooms[k].ped&&o.r===L.rooms[k].ped.r&&(o.c===L.rooms[k].ped.c||o.c===L.rooms[k].ped.c+1))?s.cov:null;
+    const todo=Object.keys(f.rooms).map(k=>{const s=f.rooms[k],done=f.enemyStates[k]==='cleared',cov=done&&L.rooms[k].type!=='shop'&&Array.isArray(s.cov)&&!s.cov.some(bad)&&connected({type:L.rooms[k].type,cov:s.cov,ped:L.rooms[k].ped})&&!s.cov.some(o=>L.rooms[k].ped&&o.r===L.rooms[k].ped.r&&(o.c===L.rooms[k].ped.c||o.c===L.rooms[k].ped.c+1))?s.cov:null;
       return[L.rooms[k],{seen:!!s.seen,near:!!s.near,cleared:done},cov,done?(s.items||[]).filter(q=>['relic','file','med','coin'].includes(q.k)&&Number.isFinite(q.x)&&Number.isFinite(q.y)&&(!q.opts||q.opts.every(i=>MODS[i]))).map(q=>q.k==='relic'&&L.rooms[k].ped?Object.assign(q,{x:(L.rooms[k].ped.c+1)*16,y:L.rooms[k].ped.r*16+16}):q).filter(q=>q.k!=='relic'||L.rooms[k].ped):null,s.rest];});
     for(const[r,o,cov,items,rest]of todo){Object.assign(r,o);if(cov)r.cov=cov;if(items)r.items=items;if(Number.isFinite(rest))r.rest=rest;}
     return true;
@@ -812,7 +825,7 @@ function newRun(seed){
   META.runs++;saveMeta();
   const hp=5+shop('hp')+(OPT.assist?3:0);
   run=mergeDefaults(DEFAULT_SAVE_STATE.run,{seed:seed||('R'+(Date.now()%1e9).toString(36).toUpperCase()),level:0,agent:META.agent,hp,max:hp,assist:OPT.assist,introVariant:introLevel(),al:Math.min(META.alert||0,META.alertMax||0)});
-  GS.syn=null;GS.synQ=[];if(shop('start'))run.acquiredUpgrades.push({id:pickMods(RNG(run.seed+'start'),0,1)[0],floor:-1});refreshSynergies(false);
+  GS.syn=null;GS.synQ=[];run.wallet.coins=4*shop('coins');if(shop('start'))run.acquiredUpgrades.push({id:pickMods(RNG(run.seed+'start'),0,1,null,'start')[0],floor:-1});refreshSynergies(false);
 }
 function snapshot(){if(!CS.pv)Store.set('run',run);}
 let resuming=false,savedAt=0; // Continue puts the floor back; every other start builds it new
@@ -829,6 +842,8 @@ function startLevel(){const back=resuming?run.floor:null;resuming=false;GS.cs=nu
   if(ok&&onDeep())pl.torchActive=back.torchActive===true;
   autosave();GS.trans={t:0,k:null,d:.35,half:true};}
 function mkPlayer(){return{x:240,y:150,vx:0,vy:0,kx:0,ky:0,still:false,stillT:0,cd:0,res:0,ammo:magSize(),rel:0,fireT:0,dash:0,dashCd:0,dx:1,dy:0,inv:0,dir:0,fl:false,walk:0,aim:0,held:0,moving:false,gun:0,ax:240,ay:100,free:0,hitF:0,slowT:0,syncCritTimer:0,critMax:SYNC.crit,brakeT:0,fuse:true,lung:true,carbon:true,press:true,office:true,clean:true,grazed:0,syncBar:-9,syncRun:0,thermalExposure:0,torchActive:false,sun:false,resPause:0,resFl:0,streak:0,lastKill:-9};}
+// Permanent equipment (META.shop, never in the run): what it does here is all read through shop(id)
+const dashWait=()=>.62*(1-.08*shop('dash'))*(has('bearing')?.75:1);
 const magSize=()=>8+shop('ammo')*2+(has('drum')?4:0);
 const auraR=()=>36*(1+.12*shop('aura'))*(has('tar')?1.3:1);
 const phaseOf=()=>GS.clock>PH3?3:GS.clock>PH2?2:1;
@@ -854,7 +869,7 @@ function enterRoom(k,from){
     GS.waves=w;GS.fight=true;GS.waveT=.25;AU.play('door');
   }else if(rm.type==='core')setupBoss();
   else if(rm.type==='entry'&&GS.tut){GS.fight=true;ents.push(mkEnemy('pod',240,104));ents[0].tut=true;ents[0].hp=ents[0].max=3;pl.x=240;pl.y=190;rm.cov=covers=[];rm.sg=solidGrid(rm);}
-  else{rm.cleared=true;if(rm.type==='rest')rm.rest=run.level===3?1:2;}
+  else{rm.cleared=true;if(rm.type==='rest')rm.rest=(run.level===3?1:2)+shop('rest');}
 }
 const doorsOpen=()=>!GS.fight&&!GS.over;
 function clearRoom(){
@@ -863,13 +878,23 @@ function clearRoom(){
   const r=RNG(rm.seed+'loot');
   if(rm.ped){const q={k:'relic',x:(rm.ped.c+1)*16,y:rm.ped.r*16+16};pedOffer(q);if(!q.done)picks.push(q);}
   if(pl.clean&&has('ledger')&&run.sus>0){addSusRaw(-6);float('-6',pl.x,pl.y-30,TAGS.protocol.c);}
+  if(has('samples')&&rm.zone>=1&&run.level!==LAST)for(const s of[-1,1])picks.push({k:'coin',x:clamp(pl.x+s*26,30,450),y:clamp(pl.y,50,214),vx:s*20,vy:-20,t:0});
   if(rm.type==='archive')drop('file',240,132);
   if(run.hp<run.max&&(run.level!==LAST&&rm.zone===2&&rm.type==='fight'||r.chance(run.level===LAST?.18:.32)))drop('med',240+r.int(-60,60),120+r.int(-20,40));
 }
 function drop(k,x,y){let bx=x,by=y;for(let i=0;i<120&&bodyHit(bx,by-3,8,6);i++){const a=i*2.4,q=4+i*1.1;bx=clamp(x+Math.cos(a)*q,40,440);by=clamp(y+Math.sin(a)*q,56,210);}picks.push({k,x:bx,y:by});}
 const cellFree=(c,r)=>c>=1&&c<=COLS-2&&r>=2&&r<=ROWS-2&&!rm.sg[r*COLS+c];
-function spawnPos(r,min,open){for(let i=0;i<200;i++){const c=r.int(2,27),q=r.int(3,12);if(!cellFree(c,q))continue;if(open&&i<150&&[[1,0],[-1,0],[0,1],[0,-1]].some(d=>rm.sg[(q+d[1])*COLS+c+d[0]]===2))continue;const x=c*16+8,y=q*16+12;if(dist(x,y,pl.x,pl.y)<(min||110)-i*.3)continue;if(marks.some(m=>dist(m.x,m.y,x,y)<26)||ents.some(e=>dist(e.x,e.y,x,y)<24))continue;return[x,y];}return[240,120];}
-function spawnWave(list){const r=RNG(rm.seed+'pos'+GS.waves.length+'|'+list.length);for(const t of list){const[x,y]=spawnPos(r,110,ED[t].stat);marks.push({t:0,d:onDesert()?RISE:.75,x,y,type:t});}meetElite(list);AU.play('warn');}
+// Nothing appears on the agent. A mark is drawn at least `spawnSafeRadius` away: a dash plus the ground covered while the mark is closing.
+// If the agent walks into `hold` anyway, the mark moves instead of opening. What comes out is visible but neither acts nor hurts for `wake` seconds.
+const SPAWN={spawnSafeRadius:112,hold:56,tele:.75,again:.55,wake:.35};
+function spawnPos(r,min,open){const R0=min||SPAWN.spawnSafeRadius,far=(x,y)=>dist(x,y,pl.x,pl.y),busy=(x,y)=>marks.some(m=>dist(m.x,m.y,x,y)<26)||ents.some(e=>dist(e.x,e.y,x,y)<24);
+  for(let i=0;i<200;i++){const c=r.int(2,27),q=r.int(3,12);if(!cellFree(c,q))continue;if(open&&i<150&&[[1,0],[-1,0],[0,1],[0,-1]].some(d=>rm.sg[(q+d[1])*COLS+c+d[0]]===2))continue;const x=c*16+8,y=q*16+12;if(far(x,y)<R0||busy(x,y))continue;return[x,y];}
+  let b=null,bd=-1;for(let q=3;q<13;q++)for(let c=2;c<28;c++){if(!cellFree(c,q))continue;const x=c*16+8,y=q*16+12,d=far(x,y)-(busy(x,y)?60:0);if(d>bd){bd=d;b=[x,y];}}return b;} // no room left: the farthest cell, never a nearer one
+function moveMark(m){const b=bosses[0];spark(m.x,m.y-4,6,[BM().hi,P.K],50,.3);if(m.o&&m.o.orb&&b){m.x=2*b.x-m.x;m.y=2*b.y-m.y;}else[m.x,m.y]=spawnPos(RNG(rm.seed+'mv'+R(GS.t*60)),0,ED[m.type].stat);m.t=0;m.d=onDesert()?RISE:SPAWN.again;AU.play('warn');}
+function stepMarks(dt){for(const m of marks){m.t+=dt;if(m.t<m.d)continue;if(dist(m.x,m.y,pl.x,pl.y)<SPAWN.hold){moveMark(m);continue;}
+    m.dead=true;const e=mkEnemy(m.type,m.x,m.y,m.o);e.wake=SPAWN.wake;ents.push(e);if(has('badge')&&rm.type!=='core')e.stun=.6;spark(m.x,m.y-6,8,[BM().hi,P.K],60);}
+  marks=marks.filter(m=>!m.dead);}
+function spawnWave(list){const r=RNG(rm.seed+'pos'+GS.waves.length+'|'+list.length);for(const t of list){const[x,y]=spawnPos(r,0,ED[t].stat);marks.push({t:0,d:onDesert()?RISE:SPAWN.tele,x,y,type:t});}meetElite(list);AU.play('warn');}
 
 // ---- Collision ------------------------------------------------------------------------
 function solid(x,y){const c=F(x/16),r=F(y/16);if(c<0||r<0||c>=COLS||r>=ROWS)return true;return rm.sg[r*COLS+c]>0;}
@@ -934,7 +959,7 @@ function updatePlayer(dt){
   }else if(!p.still){
     const k=1-Math.pow(.0001,dt*2.2*fr);p.vx=lerp(p.vx,mx*spd,k);p.vy=lerp(p.vy,my*spd*.92,k);moveE(p,p.vx*dt,p.vy*dt,true);
     if(m>.15){p.moving=true;const o=F(p.walk);p.walk+=dt*9;if(F(p.walk)!==o&&F(p.walk)%2)AU.play('step');}
-    if(inp.hit('dash')&&p.dashCd<=0&&!GS.mounted){let dx=mx,dy=my;if(m<.15){dx=Math.cos(aimA);dy=Math.sin(aimA);}const q=Math.hypot(dx,dy);p.dx=dx/q;p.dy=dy/q;p.dash=.17;p.dashCd=.62;p.inv=Math.max(p.inv,.24);AU.play('dash');spark(p.x,p.y,5,syn('static')?[TAGS.friction.c,P.G]:[P.D4,P.G],40,.3);}
+    if(inp.hit('dash')&&p.dashCd<=0&&!GS.mounted){let dx=mx,dy=my;if(m<.15){dx=Math.cos(aimA);dy=Math.sin(aimA);}const q=Math.hypot(dx,dy);p.dx=dx/q;p.dy=dy/q;p.dash=.17;p.dashCd=dashWait();p.inv=Math.max(p.inv,.24);AU.play('dash');spark(p.x,p.y,5,syn('static')?[TAGS.friction.c,P.G]:[P.D4,P.G],40,.3);}
   }else if(fr<1){const q=Math.max(1,Math.hypot(p.vx,p.vy)/ICE.slide),k=Math.pow(.0001,dt*2.2*fr);p.vx*=k/q;p.vy*=k/q;moveE(p,p.vx*dt,p.vy*dt,true); // no brakes on ice
   }else{p.vx=p.vy=0;}
   if(GS.belt&&p.dash<=0)moveE(p,GS.belt[0]*dt,GS.belt[1]*dt,true);
@@ -945,10 +970,10 @@ function updatePlayer(dt){
   stepRes(p,dt);
   if(p.res>=RM()&&!GS.gaze&&!GS.thr&&!blowFuse())openGaze();
   // weapon
-  if(p.rel>0){p.rel-=dt*(p.still?1.8:1);if(p.rel<=0){p.ammo=magSize();p.rel=0;AU.play('pick');}}
+  if(p.rel>0){p.rel-=dt*(p.still?1.8:1)*(1+.12*shop('reload'));if(p.rel<=0){p.ammo=magSize();p.rel=0;AU.play('pick');}}
   if(inp.hit('reload')&&p.rel<=0&&p.ammo<magSize()){p.rel=.85;AU.play('reload');}
   if(inp.down('fire')&&!p.still&&p.dash<=0&&p.fireT<=0&&p.rel<=0&&!GS.over&&!GS.noFire&&!GS.mounted){
-    if(p.ammo>0){const hot=p.res>=HOT,one=hot&&has('hotplate')&&p.ammo===magSize(),br=has('brake')&&p.brakeT>0,heavy=one||br,crit=p.syncCritTimer>0,d=(one?3:1)*dmgBonus((hot&&has('lens')?.4:0)+(br?.5:0));p.ammo--;p.fireT=.17;p.gun=.08;p.brakeT=0;
+    if(p.ammo>0){const hot=p.res>=HOT,one=hot&&has('hotplate')&&p.ammo===magSize(),br=has('brake')&&p.brakeT>0,heavy=one||br,crit=critNow(),d=(one?3:1)*dmgBonus((hot&&has('lens')?.4:0)+(br?.5:0));p.ammo--;p.fireT=.17;p.gun=.08;p.brakeT=0;
       const a=aimA+rnd(-.025,.025);bul.push({x:p.x+Math.cos(a)*9,y:p.y-9+Math.sin(a)*9,vx:Math.cos(a)*330,vy:Math.sin(a)*330,o:'p',d:d*(crit?SYNC.mul:1),crit,frag:crit&&p.ammo===0&&syn('workshop'),r:heavy?3:2,t:0,k:heavy?'heavy':'shot'});
       parts.push({x:p.x-Math.cos(a)*2,y:p.y-10,vx:-Math.cos(a)*30+rnd(-20,20),vy:-50,grav:260,t:0,l:.4,c:'#D99B26',s:1});AU.play('shot');p.vx-=Math.cos(a)*14;p.vy-=Math.sin(a)*14;
       if(p.ammo===0){p.rel=.95;AU.play('reload');}
@@ -966,21 +991,26 @@ function unstickP(){const p=pl;if(bodyHit(p.x,p.y-3,3,2,true))unstick(p);}
 const SYNC={crit:3,mul:2,stun:.8};
 function resetAction(e){if(e.aura>0){e.aura=0;relHeld(e);}e.st=0;e.n=0;e.burst=0;e.bt=0;e.dsh=0;e.mv=0;e.cool=Math.max(e.cool,rnd(.7,1.1));}
 function enterStill(){const p=pl;p.still=true;p.stillT=0;p.held=0;p.free=has('kneeler')?.8:.12;AU.play('still');
-  const q=toPeak();if(Math.abs(q)<.2&&(GS.fight||GS.tut)&&p.syncBar!==GS.bar){p.syncRun=GS.bar-p.syncBar===1?p.syncRun+1:1;p.syncBar=GS.bar;p.syncCritTimer=p.critMax=critTime();p.grazed=0;if(syn('press')&&p.press&&rm.zone>=2)p.press=false;else addRes(resonanceGainSources.sync*p.syncRun);for(const b of bul)if(b.o==='e')b.resid=true;AU.play('sync');float(T('sync')+(p.syncRun>1?' x'+p.syncRun:''),p.x,p.y-30,p.syncRun>1?'#D99B26':P.W);hz.push({sh:'ring',x:p.x,y:p.y-6,t:0,l:.5,R:300});for(const e of ents)if(!e.tut){e.stun=Math.max(e.stun||0,has('sap')?1.2:SYNC.stun);resetAction(e);}}}
-function leaveStill(silent){const p=pl;p.still=false;p.cd=.16;let n=0;
-  for(const b of bul)if(b.h==='p'){n++;if(silent){b.dead=true;continue;}let dx=p.ax-b.x,dy=p.ay-b.y,m=Math.hypot(dx,dy);if(m<14){dx=Math.cos(p.aim);dy=Math.sin(p.aim);m=1;}b.h=null;b.o='r';b.vx=dx/m*285;b.vy=dy/m*285;b.crit=p.syncCritTimer>0;b.d=(b.resid&&has('cullet')?3:2)*dmgBonus(0)*(b.crit?SYNC.mul:1);b.t=0;b.tk=0;b.hom=0;b.r=Math.max(b.r,3);pierceOf(b);b.hs=null;}
+  const q=toPeak();if(Math.abs(q)<.2&&(GS.fight||GS.tut)&&p.syncBar!==GS.bar){p.syncRun=GS.bar-p.syncBar===1?p.syncRun+1:1;p.syncBar=GS.bar;p.syncCritTimer=p.critMax=critTime();p.grazed=0;if(syn('press')&&p.press&&rm.zone>=2)p.press=false;else addRes(resonanceGainSources.sync*p.syncRun);for(const b of bul)if(b.o==='e')b.resid=true;if(has('windup')){p.ammo=magSize();p.rel=0;}if(has('deadpoint'))for(const e of ents)e.cold=Math.max(e.cold||0,critTime());AU.play('sync');float(T('sync')+(p.syncRun>1?' x'+p.syncRun:''),p.x,p.y-30,p.syncRun>1?'#D99B26':P.W);hz.push({sh:'ring',x:p.x,y:p.y-6,t:0,l:.5,R:300});for(const e of ents)if(!e.tut){e.stun=Math.max(e.stun||0,has('sap')?1.2:SYNC.stun);resetAction(e);}}}
+// A shot turns back once. `reflected` is set by whoever turns it, agent or enemy; from then on stillness still stops it, but it falls instead of leaving again.
+// Only the rare module `mirror` returns it a second time, for +1 damage.
+const canReflect=b=>!b.reflected||has('mirror');
+function dropShot(b){b.dead=true;b.h=null;spark(b.x,b.y,4,[P.G,P.D4],35,.35);}
+function leaveStill(silent){const p=pl;p.still=false;p.cd=.16;let n=0,first=null;
+  for(const b of bul)if(b.h==='p'){if(silent){b.dead=true;continue;}if(!canReflect(b)){dropShot(b);continue;}n++;let dx=p.ax-b.x,dy=p.ay-b.y,m=Math.hypot(dx,dy);if(m<14){dx=Math.cos(p.aim);dy=Math.sin(p.aim);m=1;}b.h=null;b.o='r';b.vx=dx/m*285;b.vy=dy/m*285;b.crit=p.syncCritTimer>0;b.d=((b.resid&&has('cullet')?3:2)+(b.reflected?1:0))*dmgBonus(0)*(b.crit?SYNC.mul:1);b.reflected=true;first=first||b;b.t=0;b.tk=0;b.hom=0;b.r=Math.max(b.r,3);pierceOf(b);b.hs=null;}
+  if(first&&has('prism'))for(const s of[-.2,.2]){const c=Math.cos(s),q=Math.sin(s);bul.push(Object.assign({},first,{vx:first.vx*c-first.vy*q,vy:first.vx*q+first.vy*c,d:first.d/2}));}
   if(n&&!silent){run.st.ret+=n;AU.play('release');shake(1);hz.push({sh:'ring',x:p.x,y:p.y-6,t:0,l:.2,R:auraR()+14});}p.held=0;if(!silent)earth();}
 // Powers taken from the Sitters live side by side: each has its own charges and its own clock. Using one costs resonance as well.
 const PWR={roots:{max:2,cd:5},kinetic:{max:1,cd:6},protocol:{max:1,cd:9},frost:{max:1,cd:7},mirage:{max:1,cd:8},whirl:{max:1,cd:9}};
 const hasPower=id=>run.acquiredPowers.some(q=>q.id===id);
 function gainPower(id){if(!hasPower(id))run.acquiredPowers.push({id,ch:PWR[id].max,cd:0});run.activePowerIndex=run.acquiredPowers.findIndex(q=>q.id===id);refreshSynergies(true);}
-function stepPowers(dt){for(const q of run.acquiredPowers){const w=PWR[q.id];if(q.ch>=w.max)continue;q.cd-=dt;if(q.cd<=0){q.ch++;q.cd=q.ch<w.max?w.cd:0;if(q.ch===1)AU.play('pick');}}}
+function stepPowers(dt){for(const q of run.acquiredPowers){const w=PWR[q.id];if(q.ch>=w.max)continue;q.cd-=dt*(1+.15*shop('power'));if(q.cd<=0){q.ch++;q.cd=q.ch<w.max?w.cd:0;if(q.ch===1)AU.play('pick');}}}
 function cyclePower(d){const a=run.acquiredPowers,n=a.length;if(n<2)return;run.activePowerIndex=(run.activePowerIndex+d+n)%n;AU.play('ui');texts=texts.filter(q=>!q.pw);float(L2(POWERS[a[run.activePowerIndex].id])[0],pl.x,pl.y-30,P.W);texts[texts.length-1].pw=1;}
 function usePower(i){const p=pl,q=run.acquiredPowers[i];if(!q)return;run.activePowerIndex=i;const id=q.id,c=resonanceGainSources.power[id]*(has('carbon')&&p.carbon?.5:1);
   if(q.ch<1||p.res+c>=RM()){AU.play('empty');float(q.ch<1?T('recharge')+' '+Math.ceil(q.cd):T('locked'),p.x,p.y-28,P.G);return;}
-  if(q.ch===PWR[id].max)q.cd=PWR[id].cd;q.ch--;p.carbon=false;addRes(c);AU.play('release');shake(1);
+  if(q.ch===PWR[id].max)q.cd=PWR[id].cd;q.ch--;p.carbon=false;addRes(c);if(has('waiver')&&!GS.gaze&&p.syncCritTimer<2)p.syncCritTimer=p.critMax=2;AU.play('release');shake(1);
   if(id==='roots'){for(let i=0;i<7;i++){const a=i/6*TAU,x=p.ax+(i?Math.cos(a)*26:0),y=p.ay+6+(i?Math.sin(a)*18:0);hz.push({sh:'c',x,y,r:15,t:0,warn:.12+i*.02,k:'root',ally:true,d:5});}for(const e of ents)if(dist(e.x,e.y,p.ax,p.ay)<54)e.stun=1.6;}
-  if(id==='kinetic'){hz.push({sh:'ring',x:p.x,y:p.y-6,t:0,l:.5,R:260});for(const b of bul)if(b.o==='e'){const d=dist(b.x,b.y,p.x,p.y-9)||1;b.o='r';b.h=null;b.hs=null;b.d=2;b.vx=(b.x-p.x)/d*280;b.vy=(b.y-p.y+9)/d*280;b.r=Math.max(b.r,3);b.tk=0;b.hom=0;}for(const e of ents)if(!e.stat&&dist(e.x,e.y,p.x,p.y)<90){e.kx=(e.x-p.x)*4;e.ky=(e.y-p.y)*4;e.stun=.6;}}
+  if(id==='kinetic'){hz.push({sh:'ring',x:p.x,y:p.y-6,t:0,l:.5,R:260});for(const b of bul)if(b.o==='e'){if(!canReflect(b)){dropShot(b);continue;}b.reflected=true;const d=dist(b.x,b.y,p.x,p.y-9)||1;b.o='r';b.h=null;b.hs=null;b.d=2;b.vx=(b.x-p.x)/d*280;b.vy=(b.y-p.y+9)/d*280;b.r=Math.max(b.r,3);b.tk=0;b.hom=0;}for(const e of ents)if(!e.stat&&dist(e.x,e.y,p.x,p.y)<90){e.kx=(e.x-p.x)*4;e.ky=(e.y-p.y)*4;e.stun=.6;}}
   if(id==='protocol'){hz.push({sh:'ring',x:p.x,y:p.y-6,t:0,l:.6,R:300});for(const e of ents)e.stun=2.5;}
   if(id==='frost')castSlab();
   if(id==='mirage')castMirage();
@@ -1003,15 +1033,18 @@ function updateGaze(dt){const z=GS.gaze,p=pl,D=resonanceDecayRate.gaze;if(!z)ret
   const go=s=>{z.st=s;z.n=0;};
   if(z.st==='open'){if(z.n>GAZE.open)go('seek');}
   else if(z.st==='seek'){const k=Math.min(1,dt*9),m=p.moving&&p.dash<=0?GAZE.lead:0;z.x=lerp(z.x,clamp(p.x+p.vx*m,30,AW-30),k);z.y=lerp(z.y,clamp(p.y-1+p.vy*m,46,AH-26),k);
-    if(z.los){z.lock+=dt/GAZE.lock;addSus(Math.min(GAZE.susMax,GAZE.sus+z.t*GAZE.susUp)*(syn('permit')&&p.res>=HOT?.5:1)*dt);if(z.lock>=1){z.lock=1;go('aim');AU.cut0(.12);}}else z.lock=Math.max(0,z.lock-dt*3);}
+    if(z.los){z.lock+=dt/(GAZE.lock*(1+.12*shop('low')));addSus(Math.min(GAZE.susMax,GAZE.sus+z.t*GAZE.susUp)*(syn('permit')&&p.res>=HOT?.5:1)*dt);if(z.lock>=1){z.lock=1;go('aim');AU.cut0(.12);}}else z.lock=Math.max(0,z.lock-dt*3);}
   else if(z.st==='aim'){if(z.n>GAZE.aim){const hit=inFrame(z,p)&&p.dash<=0;hz.push({sh:'r',x:z.x-GAZE.w/2,y:z.y-GAZE.h/2,w:GAZE.w,h:GAZE.h,t:0,warn:.001,k:'gaze'});z.lock=0;go('rest');AU.play('shutter');if(!hit){loseRes(D.dodge);AU.play('evade');float(T('evaded'),p.x,p.y-30,P.W);}}}
   else if(z.n>GAZE.rest)go('seek');
   if(GS.fight&&rm.type!=='core'&&!GS.tut&&z.waves<GAZE.wave[2]&&z.t>GAZE.wave[0]+z.waves*GAZE.wave[1]){z.waves++;spawnWave(['exec']);banner(T('squad'),'#C53030');GS.banner.low=true;}
   if(z.t>GAZE.min&&p.res<RM()*RT[0])closeGaze();}
+function snapshotLast(){const s=CS.pv?null:Store.get('run');if(s){s.lastUsed=true;Store.set('run',s);}} // spent at once, even if the fight is then left halfway
 function hurt(cause){const p=pl;if(p.inv>0||p.dash>0||GS.over||GS.thr||GS.deadT)return false;
   if(officeCover())return true;
   p.clean=false;run.hp--;p.inv=1.15;p.hitF=.25;GS.stop=.09;shake(3);if(OPT.flash)GS.flash=.07;AU.play('hurt');spark(p.x,p.y-9,14,[P.W,'#C53030',P.K],90);
   if(p.still)leaveStill(true);for(const b of bul)if(b.o==='e'&&dist(b.x,b.y,p.x,p.y-9)<34)b.dead=true;
+  if(has('overflow'))loseRes(25);
+  if(run.hp<=0&&shop('last')&&!run.lastUsed){run.lastUsed=true;run.hp=1;p.inv=2.2;AU.play('stamp');banner(T('lastS')[0],P.W,T('lastS')[1]);snapshotLast();}
   if(run.hp<=0){GS.cause=cause;GS.deadT=.01;GS.stop=.35;AU.play('break');AU.muffle(true);}return true;}
 
 // ---- Enemies ----------------------------------------------------------------------------------
@@ -1022,9 +1055,11 @@ const ED={moth:{hp:2,r:7,ch:8,fly:1,al:13,res:.25},stag:{hp:7,r:10,ch:9,hw:8,hh:
 function mkEnemy(type,x,y,o){const d=ED[type];return Object.assign({type,x,y,hp:d.hp,max:d.hp,r:d.r,ch:d.ch,hw:d.hw||5,hh:d.hh||3,fly:d.fly,al:d.al||0,stat:d.stat,t:rnd(3),cool:rnd(.7,1.7),st:0,fl:0,stun:0,face:1,a:rnd(TAU),n:0,kx:0,ky:0,vx:0,vy:0,sp:rnd()<.5?1:-1,off:F(rnd(2))},o||{});}
 function shoot(e,a,sp,o){o=o||{};bul.push(Object.assign({x:e.x+Math.cos(a)*(o.m||8),y:e.y-e.ch+Math.sin(a)*(o.m||8),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,o:'e',d:1,r:3,t:0,k:'orb',src:e.type},o));}
 function hitEnemy(e,d,src){if(e.dead)return;if(e.tut&&src!=='r'){AU.play('empty');spark(e.x,e.y-9,3,[P.G],40,.2);return;}
+  if(has('dryseal')&&e.stun>0)d*=1.3;
   e.hp-=d;e.fl=.09;AU.play('hit');spark(e.x,e.y-e.ch,4,[P.W,BM().hi],70,.3);
   if(e.hp<=0){e.dead=true;GS.stop=Math.max(GS.stop,.04);shake(1);AU.play('kill');spark(e.x,e.y-e.ch,14,[BM().hi,BM().lo,P.W,P.K],110,.5);run.st.kills++;if(!e.tut)streak();
     if(has('recoil')&&pl.syncCritTimer>0){pl.ammo=Math.min(magSize(),pl.ammo+2);if(pl.rel>0&&pl.ammo===2)pl.rel=0;}
+    if(has('flywheel')&&!e.tut){pl.dashCd=0;if(pl.rel<=0)pl.ammo=Math.min(magSize(),pl.ammo+1);}
     if(e.type==='pod'&&!e.tut)hz.push({sh:'cloud',x:e.x,y:e.y,r:24,t:0,l:4});
     const q=ED[e.type].res;let n=F(q)+(rnd()<q%1?1:0);if(rm.type!=='core')while(n--)picks.push({k:'orb',x:e.x+rnd(-8,8),y:e.y+rnd(-4,4),vx:rnd(-40,40),vy:rnd(-40,40),t:0});
     dropCoins(e);if(e.type==='exec')addSus(4);if(e.tut){META.tut=true;saveMeta();GS.tut=5;}}}
@@ -1036,6 +1071,7 @@ function updateEnemies(dt){
   for(const e of ents){if(e.dead)continue;e.t+=dt;e.fl-=dt;if(e.wired)e.wired=Math.max(0,e.wired-dt);if(e.cold>0)e.cold-=dt;
     if(e.kx||e.ky){moveE(e,e.kx*dt,e.ky*dt);e.kx*=Math.pow(.02,dt);e.ky*=Math.pow(.02,dt);if(Math.abs(e.kx)+Math.abs(e.ky)<4)e.kx=e.ky=0;}
     if(!e.fly&&!e.stat)unstick(e);
+    if(e.wake>0){e.wake-=dt;continue;}
     if(e.stun>0){e.stun-=dt;settleSand(e);if(e.held)relHeld(e);if(ELITE[e.type]||e.again||e.rush)calmElite(e);continue;}
     const dx=p.x-e.x,dy=p.y-9-(e.y-e.ch),d=Math.hypot(dx,dy)||1,a=Math.atan2(dy,dx);let touch=0;if(e.type!=='stag'||e.st===0)e.face=dx>0?1:-1;
     switch(e.type){
@@ -1077,7 +1113,7 @@ function updateEnemies(dt){
   for(let i=0;i<ents.length;i++)for(let j=i+1;j<ents.length;j++){const a=ents[i],b=ents[j];if(a.stat&&b.stat||a.st===2||b.st===2||a.orb||b.orb)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;if(d<14){const k=(14-d)*4*dt;if(!a.stat)moveE(a,-dx/d*k,-dy/d*k);if(!b.stat)moveE(b,dx/d*k,dy/d*k);}}
   ents=ents.filter(e=>!e.dead);
 }
-function relHeld(e){e.held=false;for(const b of bul)if(b.h===e){const a=Math.atan2(pl.y-9-b.y,pl.x-b.x);b.h=null;b.o='e';b.vx=Math.cos(a)*170;b.vy=Math.sin(a)*170;b.d=1;b.k='slug';b.r=3;b.src='exec';b.t=0;}}
+function relHeld(e){e.held=false;for(const b of bul)if(b.h===e){const a=Math.atan2(pl.y-9-b.y,pl.x-b.x);b.h=null;b.o='e';b.reflected=true;b.vx=Math.cos(a)*170;b.vy=Math.sin(a)*170;b.d=1;b.k='slug';b.r=3;b.src='exec';b.t=0;}}
 
 // ---- Bosses: the level itself. The body never moves. ----------------------------------------------
 function setupBoss(){GS.fight=true;AU.play('door');const id=BM().boss;const hp=[110,170,215,0,140,155,165][run.level]*(1+.1*(run.al||0));
@@ -1089,7 +1125,7 @@ const bT=b=>(BR.t+b.off)%1, bOpen=b=>b.frz>0||(isFar(b)?farOpen(b):bT(b)>=.5);
 function hitBoss(b,d,src,crit,resid){if(b.dead)return;if(sealed()){AU.play('empty');return;}if(isFar(b))d=farHurt(b,d,src,crit,resid);b.hp-=d;b.fl=.08;AU.play('hit');spark(b.x,b.y-14,5,[P.W,BM().hi],90,.35);
   if(b.hp<=0){b.dead=true;b.hp=0;shake(4);GS.stop=.18;AU.play('break');spark(b.x,b.y-14,50,[P.W,BM().hi,BM().lo],170,1);for(const q of bul)if(q.h===b)q.dead=true;if(b.id==='founders')sageFalls(b);
     if(bosses.every(q=>q.dead)){ents.forEach(e=>{spark(e.x,e.y-8,8,[BM().hi,P.K],80);});ents=[];marks=[];bul=[];hz=[];GS.trunks=[];GS.belt=null;GS.black=0;GS.gaze=null;GS.over='boss';if(b.id==='founders')sagesPhase('done');GS.choiceT=1.9;pl.res=Math.min(pl.res,40);run.st.rooms++;if(pl.still)leaveStill(true);}}}
-function add(type,x,y,o){marks.push({t:0,d:.7,x,y,type,o});}
+function add(type,x,y,o){if(!(o&&o.orb)&&dist(x,y,pl.x,pl.y)<SPAWN.spawnSafeRadius)[x,y]=spawnPos(RNG(rm.seed+'add'+R(GS.t*60)+marks.length),0,ED[type].stat);marks.push({t:0,d:SPAWN.tele,x,y,type,o});}
 function updateBosses(dt){
   const p=pl,alive=bosses.filter(b=>!b.dead);if(!alive.length||GS.over)return;if(alive[0].id==='founders')return updateSages(dt,alive);const tot=alive.reduce((s,b)=>s+b.hp,0)/bosses.reduce((s,b)=>s+b.max,0);
   const hpP=tot<.36?3:tot<.7?2:1,ph=Math.max(hpP,GS.phase);if(ph>GS.bp){GS.bp=ph;AU.play('phase');shake(3);banner(T('phase')+' '+'I'.repeat(ph),BM().hi,T('phaseUp'));if(alive[0].id==='hermit'&&ph===3)GS.trunks=[0,Math.PI].map(a=>({a}));}
@@ -1098,13 +1134,13 @@ function updateBosses(dt){
   for(const b of alive){b.fl-=dt;const o=b.pt===undefined?bT(b):b.pt,t=bT(b);b.pt=t;const start=t<o;if(start)b.n++;if(isFar(b))farStep(b,B,start,dt);const peak=o<openAt(b)&&t>=openAt(b);const A=Math.atan2(tgt().y-9-(b.y-16),tgt().x-b.x),S={x:b.x,y:b.y,ch:16,type:b.id};
     // the aura mirrors yours: closed on the inhale, it keeps your shots and returns them on the exhale
     if(!bOpen(b)){let n=bul.filter(q=>q.h===b).length;for(const q of bul)if(q.o==='p'&&!q.h&&dist(q.x,q.y,b.x,b.y-14)<auraOf(b)){if(n++<12){q.h=b;q.o='x';AU.play('freeze');}else q.dead=true;}}
-    let i=0;if(peak)for(const q of bul)if(q.h===b){const a=Math.atan2(p.y-9-q.y,p.x-q.x);q.h=null;q.o='e';{const v=b.held?225:165,s=b.held?(i++%3-1)*.16:0;q.vx=Math.cos(a+s)*v;q.vy=Math.sin(a+s)*v;}q.d=1;q.k='slug';q.r=3;q.t=0;}
+    let i=0;if(peak)for(const q of bul)if(q.h===b){const a=Math.atan2(p.y-9-q.y,p.x-q.x);q.h=null;q.o='e';q.reflected=true;{const v=b.held?225:165,s=b.held?(i++%3-1)*.16:0;q.vx=Math.cos(a+s)*v;q.vy=Math.sin(a+s)*v;}q.d=1;q.k='slug';q.r=3;q.t=0;}
     if(b.id==='hermit'){
       if(peak){const n=[12,16,18][B-1],off=b.n*.21;for(let i=0;i<n;i++)shoot(S,A+off+i/n*TAU,[58,64,70][B-1],{k:'spore',m:20});AU.play('espit');}
       if(start){const k=B;for(let j=0;j<k;j++){const a=A+(j-(k-1)/2)*.6;for(let i=0;i<9;i++)hz.push({sh:'c',x:b.x+Math.cos(a)*(34+i*21),y:b.y+Math.sin(a)*(34+i*21)*.85,r:12,t:0,warn:.75+i*.07,k:'root'});}
         if(B>=2&&b.n%2===0&&ents.length<4){const s=F(rnd(4)),q=[[60,60],[420,60],[60,205],[420,205]][s];add(b.n%4===0?'stag':'moth',q[0],q[1]);add('moth',q[0]+14,q[1]);}}
     }else if(b.id==='soldier'){
-      const want=B+2;if(start&&b.n%2===0||b.n===0&&!b.init){b.init=1;const k=ents.filter(e=>e.orb).length+marks.length;for(let i=k;i<want;i++)add('rifle',b.x+Math.cos(i)*70,b.y+Math.sin(i)*50,{orb:1,oi:i});}
+      const want=B+2;if(start&&b.n%2===0||b.n===0&&!b.init){b.init=1;const k=ents.filter(e=>e.orb).length+marks.length;const a0=Math.atan2(b.y-p.y,b.x-p.x);for(let i=k;i<want;i++){const a=a0+(i-(k+want-1)/2)*.55;add('rifle',b.x+Math.cos(a)*70,b.y+Math.sin(a)*50,{orb:1,oi:i});}} // they come out on the far side of him
       const os=ents.filter(e=>e.orb);os.forEach((e,i)=>{const a=GS.t*.45+i/os.length*TAU;e.x=lerp(e.x,b.x+Math.cos(a)*78,dt*4);e.y=lerp(e.y,b.y+Math.sin(a)*56+4,dt*4);});
       if(peak){const n=[6,9,12][B-1];for(let i=0;i<n;i++)shoot(S,A+i/n*TAU+(b.n&1?.2:0),B>=2?130:90,{k:'slug',m:20,tk:B>=2?.45:0});AU.play('espit');}
       if(start&&B>=2){for(let i=0;i<3;i++)hz.push({sh:'c',x:clamp(p.x+(i-1)*44,30,450),y:clamp(p.y+rnd(-20,20),46,216),r:22,t:0,warn:1.1+i*.2,k:'shell'});}
@@ -1202,8 +1238,7 @@ function updatePlay(dt){
   stepUpgrades(dt);stepWeather(dt);stepHeat(dt);stepDeep(dt);updatePlayer(dt);
   if(GS.fight){
     if(GS.waves.length&&!marks.length&&!ents.length){GS.waveT-=dt;if(GS.waveT<=0){spawnWave(GS.waves[0]);GS.waves.shift();GS.waveT=.5;}}
-    for(const m of marks){m.t+=dt;if(m.t>=m.d){m.dead=true;ents.push(mkEnemy(m.type,m.x,m.y,m.o));if(has('badge')&&rm.type!=='core')ents[ents.length-1].stun=.6;spark(m.x,m.y-6,8,[BM().hi,P.K],60);}}
-    marks=marks.filter(m=>!m.dead);
+    stepMarks(dt);
   }
   updateEnemies(dt);updateBosses(dt);updateBullets(dt);updateHazards(dt);updateCovers(dt);updatePicks(dt);updateFx(dt);stepCam(dt);
   if(GS.fight&&rm.type!=='core'&&!GS.waves.length&&!marks.length&&!ents.length&&!GS.deadT)clearRoom();
@@ -1266,7 +1301,7 @@ function dropCoins(e){if(run.level===LAST||rm.type==='core'||e.tut||!run.wallet)
   for(let n=1+(r()<.25?1:0)+(e.type==='exec'?1:0);n--;)picks.push({k:'coin',x:e.x+rnd(-6,6),y:e.y+rnd(-3,3),vx:rnd(-50,50),vy:rnd(-40,40),t:0});}
 // three modules from the pool of the floor, one stitch, one service: the same seed shows the same counter
 function shopStock(){const s=run.shopState;if(s.level===run.level)return s.stock;const r=RNG(run.seed+'shop'+run.level),sv=r.pick(['flask','flask','pass']);s.level=run.level;
-  return s.stock=pickMods(r,run.level,3).map(id=>({id,price:MODS[id].price,sold:false})).concat({id:'stitch',price:STITCH,sold:false},{id:sv,price:KIT[sv].price+posOf(run.level),sold:false});}
+  return s.stock=pickMods(r,run.level,3,null,'shop').map(id=>({id,price:MODS[id].price,sold:false})).concat({id:'stitch',price:STITCH,sold:false},{id:sv,price:KIT[sv].price+posOf(run.level),sold:false});}
 const gone=q=>q.sold||has(q.id)&&q.id!=='stitch';
 function itemText(q){if(q.id!=='stitch')return L2(MODS[q.id]||KIT[q.id]);const t=stitchTag(),s=UP('stitch');return[s[0],q.sold?'':t?s[1]+' '+tagName(t)+'.':UP('noStitch')];}
 function shopBuy(q){if(gone(q))return null;if(coins()<q.price){AU.play('empty');return ST('poor');}const tag=q.id==='stitch'?stitchTag():null;
@@ -1279,32 +1314,66 @@ function shopLine(first){const s=run.shopState.talk,ix=OPT.lang==='it'?0:1,c=SAY
 
 // ---- Art: base palette plus one accent, the coin's pale gold --------------------------------
 SP.coin=[0,1].map(f=>mk(5,6,p=>{if(f)p(2,0,1,6,COIN);else{p(1,0,3,6,COIN);p(0,1,5,4,COIN);p(2,2,1,2,P.D3);p(1,1,1,2,P.W);}}));
-SP.exag=[0,1].map(f=>mk(16,23,p=>{ // the same coat, unbelted and grey; no mask on the face, one hanging from the lapel
-  p(3,10,10,2,P.G);p(2,11,12,9,P.G);p(3,20,10,3,P.G);p(3,10,4,1,P.S);p(2,11,1,7,P.S);p(8,11,1,12,P.D3);p(6,10,2,4,P.D2);p(9,10,1,3,P.D2);p(12,15,2,2,P.D4);p(2,18,2,1,P.S);p(12,18,2,1,P.S);
+// He carries the whole counter on his back: a pack taller than he is, tan against the greys, so he reads as the shop from any door. 46x46, feet at the bottom centre
+const PK=['#8C7A58','#5E523C','#3A3328'];
+SP.exag=[0,1].map(f=>mk(46,46,(p,x)=>{const d=(X,Y,w,h,c,l)=>{x.fillStyle=c;for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(BAYER[((Y+j)&3)*4+((X+i)&3)]<l)x.fillRect(X+i,Y+j,1,1);};
+  // bedroll across the top, strapped down
+  p(6,1,34,7,PK[1]);p(6,1,34,1,COIN);d(6,2,34,3,PK[0],9);p(4,2,2,5,PK[2]);p(40,2,2,5,PK[2]);p(5,3,1,3,COIN);p(40,3,1,3,COIN);for(const X of[13,31]){p(X,0,3,9,P.D1);p(X,4,3,2,COIN);}
+  // body: a slab with one cut corner
+  p(7,8,34,31,PK[0]);p(5,12,36,26,PK[0]);p(7,8,34,1,COIN);p(5,12,1,24,COIN);d(6,9,16,12,COIN,3);d(22,9,19,30,PK[1],8);d(5,29,36,10,PK[2],7);p(37,8,4,4,P.D2);p(38,9,3,3,PK[1]);p(40,12,1,26,PK[2]);p(7,38,32,1,PK[2]);
+  // flap, side pockets, things hung outside
+  p(5,18,36,1,PK[2]);p(5,19,36,1,PK[1]);
+  p(1,22,8,14,PK[1]);p(1,22,8,1,COIN);p(1,26,8,1,PK[2]);p(4,25,2,3,COIN);p(1,35,8,1,PK[2]);p(37,22,8,14,PK[1]);p(37,22,8,1,PK[0]);p(37,26,8,1,PK[2]);p(40,25,2,3,COIN);p(37,35,8,1,PK[2]);
+  p(9,11,5,6,P.S);p(9,11,5,1,P.W);p(10,13,3,1,P.D3);p(10,15,2,1,P.D3); // an old tag, still pinned on
+  p(34,10,1,9,P.S);p(32,9,5,2,P.W); // a stamp
+  // the man: same coat, unbelted and grey; no mask on the face, one hanging from the lapel
+  const X=15,Y=23;x.save();x.translate(X,Y);p(4,-1,8,1,P.K);p(3,0,10,9,P.K);p(1,9,14,14,P.K);
+  p(3,10,10,2,P.G);p(2,11,12,9,P.G);p(3,20,10,3,P.G);p(3,10,4,1,P.S);p(2,11,1,7,P.S);p(8,11,1,12,P.D3);p(6,10,2,4,P.D2);p(9,10,1,3,P.D2);p(12,18,2,1,P.S);p(2,18,2,1,P.S);
+  p(4,10,2,9,PK[1]);p(4,10,1,9,COIN);p(11,10,2,3,PK[1]);p(4,14,2,1,P.K); // the straps
   p(10,13,3,4,P.W);p(10,14,1,1,P.K);p(12,14,1,1,P.K);
   p(5,0,6,1,P.W);p(4,1,8,2,P.W);p(4,3,1,4,P.W);p(11,3,1,4,P.W);p(5,2,6,6,P.S);p(6,8,4,2,P.G);p(5,2,3,1,P.W);
-  p(6,4,1,f?1:2,f?P.G:P.K);p(9,4,1,f?1:2,f?P.G:P.K);p(5,3,2,1,P.G);p(9,3,2,1,P.G);p(9,5,1,3,P.G);p(6,7,4,1,P.D4);}));
-SP.counter=mk(136,24,p=>{p(0,0,136,9,P.G);p(0,0,136,1,P.W);p(0,1,136,1,P.S);p(0,8,136,1,P.D4);p(2,9,132,15,P.D3);for(let i=0;i<8;i++){p(4+i*17,11,13,11,P.D2);p(4+i*17,11,13,1,P.D4);p(9+i*17,16,3,1,P.S);}p(0,9,136,1,P.K);});
-SP.rack=mk(30,30,p=>{p(0,0,30,30,P.D3);p(0,0,30,2,P.G);for(const y of[2,11,20]){p(2,y,26,8,P.D1);p(2,y+7,26,1,P.G);}p(4,5,5,4,P.G);p(11,4,4,5,P.S);p(18,6,7,3,P.D4);p(4,14,8,4,P.D4);p(15,13,3,5,P.G);p(21,14,5,4,P.S);p(5,23,4,4,P.S);p(12,22,9,5,P.G);p(23,24,3,3,P.D4);});
+  p(6,4,1,f?1:2,f?P.G:P.K);p(9,4,1,f?1:2,f?P.G:P.K);p(5,3,2,1,P.G);p(9,3,2,1,P.G);p(9,5,1,3,P.G);p(6,7,4,1,P.D4);x.restore();}));
+// one block of concrete, a corner missing, a slit that lets the light out
+SP.counter=mk(136,24,(p,x)=>{p(0,0,136,9,P.S);p(0,0,136,1,P.W);p(0,8,136,1,P.G);p(2,9,132,15,P.D3);p(2,9,132,1,P.K);x.fillStyle=P.D4;for(let j=10;j<24;j++)for(let i=2;i<134;i++)if(BAYER[(j&3)*4+(i&3)]<(i<60?9-(j-10)*.6:2))x.fillRect(i,j,1,1);
+  for(const X of[35,68,101])p(X,10,1,14,P.D1);for(const X of[8,29,41,62,74,95,107,128])p(X,12,1,1,P.K);p(46,17,44,2,P.K);p(47,17,42,1,COIN);x.clearRect(128,16,8,8);p(127,16,1,8,P.D1);p(127,15,7,1,P.D1);});
+// two monoliths instead of shelves: what he keeps is walled in
+SP.rack=mk(24,52,(p,x)=>{p(0,0,24,52,P.D4);p(0,0,24,1,P.S);p(0,0,1,52,P.S);p(23,1,1,51,P.D2);x.fillStyle=P.D2;for(let j=0;j<52;j++)for(let i=1;i<23;i++)if(BAYER[(j&3)*4+(i&3)]<j*.22)x.fillRect(i,j,1,1);
+  for(const y of[7,22,37]){p(4,y,16,11,P.K);p(4,y+10,16,1,P.G);}p(6,12,4,5,P.S);p(12,10,5,7,PK[1]);p(12,10,5,1,COIN);p(7,27,9,5,P.G);p(7,27,9,1,P.S);p(5,44,3,3,P.S);p(10,42,3,5,P.G);p(15,40,3,7,P.S);});
+// the room: thick poured walls, a lintel, his number left in the formwork
+function shopWalls(rm,x,q,cap){const Z=SHOPR,X0=Z.c0*16,X1=(Z.c1+1)*16,Y0=Z.r0*16,Y1=(Z.r1+1)*16,d=(X,Y,w,h,c,l)=>{for(let j=Y;j<Y+h;j++)for(let i=X;i<X+w;i++)if(BAYER[(j&3)*4+(i&3)]<(typeof l==='function'?l(i,j):l)){x.fillStyle=c;x.fillRect(i,j,1,1);}};
+  // floor: one slab, dark towards the walls
+  q(X0,Y0,X1-X0,Y1-Y0,P.D2);d(X0,Y0,X1-X0,Y1-Y0,P.D3,(i,j)=>13-Math.hypot((i-240)/150,(j-134)/72)*11);for(let c=X0+64;c<X1;c+=64)q(c,Y0,1,Y1-Y0,P.D1);q(X0,Y0+96,X1-X0,1,P.D1);
+  const no=(X,Y,w,h)=>{q(X,Y,w,h,cap);};
+  const cor={n:rm.doors.n,s:rm.doors.s,w:rm.doors.w,e:rm.doors.e},side=(X,w,on)=>{if(on){no(X,0,w,112);no(X,144,w,RH-144);q(X,112,w,32,P.D2);d(X,112,w,32,P.D3,5);d(X,112,w,5,P.K,9);}else no(X,0,w,RH);};
+  side(0,X0,cor.w);side(X1,W-X1,cor.e);
+  const cap2=(Y,h,on)=>{if(on){no(X0,Y,224-X0,h);no(256,Y,X1-256,h);q(224,Y,32,h,P.D2);d(224,Y,32,h,P.D3,5);}else no(X0,Y,X1-X0,h);};cap2(Y1,RH-Y1,cor.s);cap2(0,Y0,cor.n);
+  // the face of the far wall
+  for(const[a,b]of cor.n?[[X0,222],[258,X1]]:[[X0,X1]]){q(a,14,b-a,34,P.D4);q(a,14,b-a,1,P.S);d(a,15,b-a,33,P.D2,(i,j)=>(j-15)*.32+(i-X0)/(X1-X0)*4);q(a,30,b-a,1,P.D2);for(let i=X0+32;i<X1;i+=32)if(i>a&&i<b){q(i,15,1,33,P.D2);q(i-26,22,2,2,P.D1);q(i-8,22,2,2,P.D1);}q(a,47,b-a,1,P.K);}
+  {const G={0:'111101101101111',1:'010110010010111',7:'111001001010010'};let X=X1-62;for(const c of'0117'){for(let i=0;i<15;i++)if(G[c][i]==='1')q(X+i%3*3,F(i/3)*3+31,3,3,P.D1);X+=13;}} // 0117
+  d(X0,Y0,X1-X0,7,P.K,(i,j)=>12-(j-Y0)*2);if(cor.n){q(224,Y0,32,7,P.D2);d(224,Y0,32,7,P.D3,5);}
+  // one hard edge all round, open where there is a way out
+  x.fillStyle=P.G;for(const[on,X]of[[cor.w,X0-1],[cor.e,X1]]){if(on){x.fillRect(X,Y0,1,112-Y0);x.fillRect(X,144,1,Y1-144);for(const y of[111,144]){x.fillRect(X<240?16:X1,y,X<240?X0-16:464-X1,1);}}else x.fillRect(X,Y0,1,Y1-Y0);}
+  if(cor.s){x.fillRect(X0-1,Y1,224-X0+1,1);x.fillRect(256,Y1,X1-255,1);x.fillRect(223,Y1,1,224-Y1);x.fillRect(256,Y1,1,224-Y1);}else x.fillRect(X0-1,Y1,X1-X0+2,1);if(cor.n){x.fillRect(222,32,1,16);x.fillRect(257,32,1,16);}}
 const ki=(k,fn)=>RI[k]=mk(14,14,fn);
 ki('flask',p=>{p(5,0,4,2,P.D4);p(3,2,8,11,P.G);p(3,2,2,10,P.S);p(5,6,5,4,COIN);});
 ki('pass',p=>{p(1,2,12,10,P.S);p(1,2,12,2,P.G);p(3,5,4,5,P.D3);p(4,6,2,2,P.W);p(8,6,4,1,P.D4);p(8,8,3,1,P.D4);p(7,10,5,1,COIN);});
 const SHX=[-56,-38,-20,22,42]; // modules to the left of him, stitch and service to the right
-function shopFloor(){dDisc(240,124,96,P.S,1.6,58);dDisc(240,122,64,COIN,1.4,38);dS(SP.rack,150,112);dS(SP.rack,330,112);}
-function shopList(list){const f=F(GS.t*1.1)%5===0&&GS.t*1.1%1<.12?1:0;list.push([110,()=>{shadow(240,111,10);dS(SP.exag[f],240,113);}]);
+function shopFloor(){dDisc(240,124,96,P.S,1.6,58);dDisc(240,122,64,COIN,1.4,38);}
+function shopList(list){const f=F(GS.t*1.1)%5===0&&GS.t*1.1%1<.12?1:0;const back=X=>Math.abs(pl.x-X)<(X===240?28:17)&&pl.y<111&&pl.y>(X===240?66:58);
+  list.push([110,()=>{shadow(240,111,20);const s=SP.exag[f];dS(back(240)?sieve(s):s,240,114);}]);for(const X of[142,338])list.push([111,()=>dS(back(X)?sieve(SP.rack):SP.rack,X,113)]);
   list.push([128,()=>{dS(SP.counter,240,130);shopStock().forEach((q,i)=>{const x=240+SHX[i];if(gone(q)){g.fillStyle=P.D4;g.fillRect(x-5,108,10,1);}else{dS(RI[q.id],x,113);if(coins()>=q.price){g.fillStyle=COIN;g.fillRect(x-1,115,2,1);}}});}]);}
 function drawCoins(){if(run.level===LAST||!run.wallet||(!coins()&&rm.type!=='shop'))return;const s=String(coins()),w=tw(s)+16;box(365-w,4,w,13,P.K,P.D4);dC(SP.coin[0],373-w,10.5);txt(s,361,7,COIN,2);}
 const shopNear=()=>rm.type==='shop'&&Math.abs(pl.x-240)<74&&pl.y>126&&pl.y<158;
-function shopTag(q){const t=q.id==='stitch'?stitchTag():MODS[q.id]&&MODS[q.id].tag;if(!t){txt(q.id==='stitch'?UP('stitch')[0].toUpperCase():ST('serv'),166,196,COIN);return;}tagMark(t,166,197,TAGS[t].c);txt(tagName(t).toUpperCase(),174,196,P.S);const h=MODS[q.id]&&!gone(q)?helps(q.id):null;if(h)synHint(h,440,196,2);}
+function shopTag(q){const t=q.id==='stitch'?stitchTag():MODS[q.id]&&MODS[q.id].tag;if(!t){txt(q.id==='stitch'?UP('stitch')[0].toUpperCase():ST('serv'),166,196,COIN);return;}tagMark(t,166,197,TAGS[t].c);const n=tagName(t).toUpperCase();txt(n,174,196,P.S);if(MODS[q.id])rarMark(q.id,182+tw(n),196);const h=MODS[q.id]&&!gone(q)?helps(q.id):null;if(h)synHint(h,440,196,2);}
 function openShop(){const stock=shopStock();let line=shopLine(true),key='sh'+UT;const say=s=>{if(s){line=s;key='sh'+UT;}};AU.hold(true);
   const close=()=>{AU.hold(false);pop();};
   const m=new Menu(stock.map(q=>({q,s:()=>itemText(q)[0],go(){say(shopBuy(q));}})).concat([{s:()=>ST('talk'),d:()=>ST('talkD'),go(){say(shopLine(false));}},{s:()=>ST('leave'),d:()=>ST('leaveD'),go:close}]));
   push({shop:m,update(){if(inp.hit('back')){close();return;}m.update();},draw(){frame(30,18,420,234,ST('name')+' — '+ST('off'),P.S);
-    box(40,40,112,96,P.D1,P.D4);dDisc(96,92,46,P.G,3,40);const s=SP.exag[UT%4<.14?1:0];g.save();g.beginPath();g.rect(41,41,110,94);g.clip();g.drawImage(s,0,0,s.width,s.height,96-s.width*2,46,s.width*4,s.height*4);g.restore();
+    box(40,40,112,96,P.D1,P.D4);dDisc(96,92,46,P.G,3,40);const s=SP.exag[UT%4<.14?1:0];g.save();g.beginPath();g.rect(41,41,110,94);g.clip();g.drawImage(s,0,0,s.width,s.height,96-s.width,43,s.width*2,s.height*2);g.restore();
     para(typed(line,key,70),40,144,116,P.W,11);
     dC(SP.coin[0],408,38);txt(String(coins()),440,35,COIN,2);txt(ST('coins'),398,35,P.G,2);
     m.items.forEach((it,i)=>{const sel=i===m.i,y=i<5&&it.q?50+i*20:158+(i-stock.length)*14;if(!it.q){it.r=[166,y-3,136,13];if(sel){g.fillStyle=P.W;g.fillRect(166,y-3,136,13);}txt(it.s(),172,y,sel?P.K:P.S);return;}
-      const q=it.q,off=gone(q),can=!off&&coins()>=q.price;it.r=[166,y,274,19];if(sel)box(166,y,274,19,P.D2,P.W);g.drawImage(off?tint(RI[q.id],P.D3):RI[q.id],169,y+1);txt(it.s(),190,y+6,off?P.D4:can?P.W:P.G);if(off)txt(ST('sold'),434,y+6,P.D4,2);else txt(String(q.price),434,y+6,can?COIN:P.D4,2);});
+      const q=it.q,off=gone(q),can=!off&&coins()>=q.price;it.r=[166,y,274,19];if(sel)box(166,y,274,19,P.D2,P.W);g.drawImage(off?tint(RI[q.id],P.D3):RI[q.id],169,y+1);txt(it.s(),190,y+6,off?P.D4:can?P.W:P.G);if(MODS[q.id]&&!off){const z=RARITY[MODS[q.id].rarity];for(let k=0;k<z.n;k++){g.fillStyle=z.c;g.fillRect(414-k*4,y+8,3,3);}}if(off)txt(ST('sold'),434,y+6,P.D4,2);else txt(String(q.price),434,y+6,can?COIN:P.D4,2);});
     const c=m.items[m.i];g.fillStyle=P.D4;g.fillRect(166,190,274,1);if(c.q)shopTag(c.q);para(c.q?itemText(c.q)[1]:c.d(),166,c.q?209:196,270,P.S,11);
     txt('['+KEYN().use+'] '+T('take'),40,236,P.D4);}});}
 
@@ -1319,30 +1388,48 @@ const TAGS={
  depth:{c:'#4FD1C5',power:'whirl',it:'Profondità',en:'Depth',px:['..#..','.#.#.','#...#','.#.#.','..#..']}};
 const TAGK=Object.keys(TAGS);
 const MODS={
- pendulum:{tag:'stasis',price:7,it:['Pendolo fermo','La finestra critica dura 0,5 s in più.'],en:['Still pendulum','The critical window lasts 0.5 s longer.']},
- tar:{tag:'stasis',price:6,it:['Catrame nelle suole','L’aura di immobilità è più ampia del 30%.'],en:['Tarred soles','Your aura of stillness is 30% wider.']},
- kneeler:{tag:'stasis',price:6,it:['Inginocchiatoio','I primi 0,8 s di immobilità non alzano la risonanza.'],en:['Kneeler','The first 0.8 s of stillness build no resonance.']},
- sap:{tag:'stasis',price:9,only:[0],it:['Linfa ferma','La Sincronizzazione ferma la stanza per 1,2 s invece di 0,8.'],en:['Still sap','Synchrony halts the room for 1.2 s instead of 0.8.']},
- grit:{tag:'friction',price:7,it:['Polvere di mola','Lo scatto infligge 3 danni a chi attraversi.'],en:['Grinding dust','Your dash deals 3 damage to whatever you pass through.']},
- brake:{tag:'friction',price:6,it:['Ganascia','Entro 0,6 s da uno scatto, il primo sparo fa +50% di danno.'],en:['Brake shoe','Within 0.6 s of a dash, your first shot deals +50% damage.']},
- drum:{tag:'friction',price:7,it:['Tamburo maggiorato','+4 colpi nel caricatore.'],en:['Oversized drum','+4 rounds per magazine.']},
- recoil:{tag:'friction',price:9,only:[1],it:['Rinculo guidato','Uccidere nella finestra critica rimette 2 colpi nel caricatore.'],en:['Guided recoil','A kill in the critical window puts 2 rounds back.']},
- shard:{tag:'glass',price:7,it:['Scheggia','I colpi restituiti attraversano un nemico.'],en:['Splinter','Returned shots pass through one enemy.']},
- cullet:{tag:'glass',price:6,it:['Cascame','I proiettili già in volo quando ti sincronizzi fanno +1 danno, se li restituisci.'],en:['Cullet','Shots already in the air when you synchronise deal +1 damage once returned.']},
- lens:{tag:'glass',price:8,it:['Lente incrinata','Sopra 60 di risonanza i tuoi spari fanno +40% di danno.'],en:['Cracked lens','Above 60 resonance your own shots deal +40% damage.']},
- frostglass:{tag:'glass',price:9,only:[4],it:['Vetro brinato','I colpi restituiti rallentano chi colpiscono per 2 s.'],en:['Frosted glass','Returned shots slow whatever they hit for 2 s.']},
- seal:{tag:'protocol',price:7,it:['Ceralacca','Il sospetto cresce del 35% in meno.'],en:['Sealing wax','Suspicion grows 35% slower.']},
- carbon:{tag:'protocol',price:6,it:['Carta carbone','Il primo potere usato in ogni stanza costa metà risonanza.'],en:['Carbon paper','The first power used in each room costs half the resonance.']},
- badge:{tag:'protocol',price:7,it:['Cartellino altrui','I nemici di ogni stanza attendono 0,6 s prima di agire.'],en:['Someone’s badge','Enemies in every room wait 0.6 s before they act.']},
- ledger:{tag:'protocol',price:9,only:[2],it:['Registro a ricalco','Stanza ripulita senza subire danni: sospetto -6.'],en:['Duplicate ledger','Clear a room without taking damage: suspicion -6.']},
- valve:{tag:'threshold',price:7,it:['Valvola','Negli scontri la risonanza cala il 50% più in fretta.'],en:['Valve','In a fight resonance fades 50% faster.']},
- notch:{tag:'threshold',price:6,it:['Tacca limata','Sopra 60 di risonanza: velocità +12%.'],en:['Filed notch','Above 60 resonance: +12% speed.']},
- fuse:{tag:'threshold',price:8,it:['Fusibile','Una volta per piano: a 100 la risonanza scende a 70 e lo Sguardo non si apre.'],en:['Fuse','Once per floor: at 100, resonance drops to 70 and the Gaze stays shut.']},
- hotplate:{tag:'threshold',price:9,only:[5],it:['Piastra rovente','Sopra 60 di risonanza il primo colpo del caricatore fa danno triplo.'],en:['Hot plate','Above 60 resonance the first round of a magazine deals triple damage.']},
- plumb:{tag:'depth',price:8,it:['Filo a piombo','Danno +10% in zona intermedia, +20% in soglia e nel Nucleo.'],en:['Plumb line','+10% damage in the middle zone, +20% at the threshold and in the Nucleus.']},
- ballast:{tag:'depth',price:6,only:[4,5,6],it:['Zavorra','Ghiaccio, calore e corrente pesano il 40% in meno.'],en:['Ballast','Ice, heat and current weigh on you 40% less.']},
- lantern:{tag:'depth',price:6,it:['Lume di scavo','La risonanza che viene dal Nucleo cresce alla metà.'],en:['Mining lamp','The resonance drawn from the Nucleus grows at half speed.']},
- brasslung:{tag:'depth',price:9,only:[6],it:['Polmone d’ottone','Una volta per piano, entrando ferito in soglia: +1 integrità.'],en:['Brass lung','Once per floor, entering the threshold wounded: +1 integrity.']}};
+ pendulum:{tag:'stasis',rarity:'uncommon',it:['Pendolo fermo','La finestra critica dura 0,5 s in più.'],en:['Still pendulum','The critical window lasts 0.5 s longer.']},
+ tar:{tag:'stasis',rarity:'common',it:['Catrame nelle suole','L’aura di immobilità è più ampia del 30%.'],en:['Tarred soles','Your aura of stillness is 30% wider.']},
+ kneeler:{tag:'stasis',rarity:'common',it:['Inginocchiatoio','I primi 0,8 s di immobilità non alzano la risonanza.'],en:['Kneeler','The first 0.8 s of stillness build no resonance.']},
+ sap:{tag:'stasis',rarity:'uncommon',only:[0],it:['Linfa ferma','La Sincronizzazione ferma la stanza per 1,2 s invece di 0,8.'],en:['Still sap','Synchrony halts the room for 1.2 s instead of 0.8.']},
+ windup:{tag:'stasis',rarity:'uncommon',it:['Carica a molla','Ogni Sincronizzazione riempie il caricatore.'],en:['Wound spring','Every Synchrony fills the magazine.']},
+ deadpoint:{tag:'stasis',rarity:'rare',it:['Punto morto','Sincronizzarsi rallenta i nemici per tutta la finestra critica.'],en:['Dead point','A Synchrony slows enemies for the whole critical window.']},
+ grit:{tag:'friction',rarity:'uncommon',it:['Polvere di mola','Lo scatto infligge 3 danni a chi attraversi.'],en:['Grinding dust','Your dash deals 3 damage to whatever you pass through.']},
+ brake:{tag:'friction',rarity:'common',it:['Ganascia','Entro 0,6 s da uno scatto, il primo sparo fa +50% di danno.'],en:['Brake shoe','Within 0.6 s of a dash, your first shot deals +50% damage.']},
+ drum:{tag:'friction',rarity:'common',it:['Tamburo maggiorato','+4 colpi nel caricatore.'],en:['Oversized drum','+4 rounds per magazine.']},
+ recoil:{tag:'friction',rarity:'uncommon',only:[1],it:['Rinculo guidato','Uccidere nella finestra critica rimette 2 colpi nel caricatore.'],en:['Guided recoil','A kill in the critical window puts 2 rounds back.']},
+ bearing:{tag:'friction',rarity:'common',it:['Cuscinetto a sfere','Lo scatto si ricarica il 25% più in fretta.'],en:['Ball bearing','Your dash is ready 25% sooner.']},
+ flywheel:{tag:'friction',rarity:'rare',it:['Volano','Ogni uccisione ricarica subito lo scatto e rimette 1 colpo nel caricatore.'],en:['Flywheel','Every kill readies your dash at once and puts 1 round back.']},
+ shard:{tag:'glass',rarity:'uncommon',it:['Scheggia','I colpi restituiti attraversano un nemico.'],en:['Splinter','Returned shots pass through one enemy.']},
+ cullet:{tag:'glass',rarity:'common',it:['Cascame','I proiettili già in volo quando ti sincronizzi fanno +1 danno, se li restituisci.'],en:['Cullet','Shots already in the air when you synchronise deal +1 damage once returned.']},
+ lens:{tag:'glass',rarity:'uncommon',it:['Lente incrinata','Sopra 60 di risonanza i tuoi spari fanno +40% di danno.'],en:['Cracked lens','Above 60 resonance your own shots deal +40% damage.']},
+ frostglass:{tag:'glass',rarity:'uncommon',only:[4],it:['Vetro brinato','I colpi restituiti rallentano chi colpiscono per 2 s.'],en:['Frosted glass','Returned shots slow whatever they hit for 2 s.']},
+ prism:{tag:'glass',rarity:'uncommon',it:['Prisma','Il primo colpo che restituisci si divide in tre: i due in più fanno metà danno.'],en:['Prism','The first shot you return splits in three: the two extra ones deal half damage.']},
+ mirror:{tag:'glass',rarity:'rare',it:['Doppio specchio','Restituisci anche i proiettili già rimbalzati, con +1 danno.'],en:['Double mirror','You also return shots that have already bounced, for +1 damage.']},
+ seal:{tag:'protocol',rarity:'common',it:['Ceralacca','Il sospetto cresce del 35% in meno.'],en:['Sealing wax','Suspicion grows 35% slower.']},
+ carbon:{tag:'protocol',rarity:'common',it:['Carta carbone','Il primo potere usato in ogni stanza costa metà risonanza.'],en:['Carbon paper','The first power used in each room costs half the resonance.']},
+ badge:{tag:'protocol',rarity:'uncommon',it:['Cartellino altrui','I nemici di ogni stanza attendono 0,6 s prima di agire.'],en:['Someone’s badge','Enemies in every room wait 0.6 s before they act.']},
+ ledger:{tag:'protocol',rarity:'common',only:[2],it:['Registro a ricalco','Stanza ripulita senza subire danni: sospetto -6.'],en:['Duplicate ledger','Clear a room without taking damage: suspicion -6.']},
+ dryseal:{tag:'protocol',rarity:'uncommon',it:['Timbro a secco','I nemici fermi o storditi subiscono il 30% di danno in più.'],en:['Embossing stamp','Halted or stunned enemies take 30% more damage.']},
+ waiver:{tag:'protocol',rarity:'rare',when:r=>r.acquiredPowers.length>0,it:['Delega in bianco','Usare un potere apre la finestra critica per 2 s.'],en:['Blank mandate','Using a power opens the critical window for 2 s.']},
+ valve:{tag:'threshold',rarity:'common',it:['Valvola','Negli scontri la risonanza cala il 50% più in fretta.'],en:['Valve','In a fight resonance fades 50% faster.']},
+ notch:{tag:'threshold',rarity:'common',it:['Tacca limata','Sopra 60 di risonanza: velocità +12%.'],en:['Filed notch','Above 60 resonance: +12% speed.']},
+ fuse:{tag:'threshold',rarity:'uncommon',it:['Fusibile','Una volta per piano: a 100 la risonanza scende a 70 e lo Sguardo non si apre.'],en:['Fuse','Once per floor: at 100, resonance drops to 70 and the Gaze stays shut.']},
+ hotplate:{tag:'threshold',rarity:'uncommon',only:[5],it:['Piastra rovente','Sopra 60 di risonanza il primo colpo del caricatore fa danno triplo.'],en:['Hot plate','Above 60 resonance the first round of a magazine deals triple damage.']},
+ overflow:{tag:'threshold',rarity:'common',it:['Troppopieno','Quando perdi integrità, la risonanza scende di 25.'],en:['Overflow','When you lose integrity, resonance drops by 25.']},
+ redline:{tag:'threshold',rarity:'rare',it:['Fondo scala','Sopra 80 di risonanza i tuoi spari sono sempre critici.'],en:['Full scale','Above 80 resonance your own shots are always critical.']},
+ plumb:{tag:'depth',rarity:'uncommon',it:['Filo a piombo','Danno +10% in zona intermedia, +20% in soglia e nel Nucleo.'],en:['Plumb line','+10% damage in the middle zone, +20% at the threshold and in the Nucleus.']},
+ ballast:{tag:'depth',rarity:'common',only:[4,5,6],it:['Zavorra','Ghiaccio, calore e corrente pesano il 40% in meno.'],en:['Ballast','Ice, heat and current weigh on you 40% less.']},
+ lantern:{tag:'depth',rarity:'common',it:['Lume di scavo','La risonanza che viene dal Nucleo cresce alla metà.'],en:['Mining lamp','The resonance drawn from the Nucleus grows at half speed.']},
+ brasslung:{tag:'depth',rarity:'uncommon',only:[6],it:['Polmone d’ottone','Una volta per piano, entrando ferito in soglia: +1 integrità.'],en:['Brass lung','Once per floor, entering the threshold wounded: +1 integrity.']},
+ samples:{tag:'depth',rarity:'common',it:['Carotaggio','Dalla zona intermedia in poi, ogni stanza ripulita lascia 2 monete.'],en:['Core sample','From the middle zone on, every cleared room leaves 2 coins.']},
+ sounding:{tag:'depth',rarity:'rare',it:['Scandaglio','+3% di danno per ogni stanza vista in questo piano, fino a +30%.'],en:['Sounding line','+3% damage for each room seen on this floor, up to +30%.']}};
+// ---- Rarity: how much a module changes a fight, and so how often it turns up and what it costs
+const RARITY={common:{n:1,price:6,c:P.G,it:'Comune',en:'Common'},uncommon:{n:2,price:8,c:P.W,it:'Non comune',en:'Uncommon'},rare:{n:3,price:13,c:'#D99B26',it:'Raro',en:'Rare'}};
+const RARK=Object.keys(RARITY);for(const k in MODS)MODS[k].price=RARITY[MODS[k].rarity].price;
+// by source, in the order common, uncommon, rare: the pedestal on the way, the guarded room, the order carried out, the counter, the module one starts with
+const rarityWeights={path:[60,32,8],relic:[48,38,14],order:[36,42,22],shop:[54,34,12],start:[70,30,0]};
+const rarityAt=(src,lv)=>rarityWeights[src].map((w,i)=>i<2?w:w*(1+.15*posOf(lv))*(1+.4*shop('rare')));
 // Floor ids as in run.level. Tag weights; `only` marks what a floor alone can offer. The last floor has nothing of its own.
 const upgradePoolByFloor=(()=>{const w=(...a)=>Object.fromEntries(TAGK.map((k,i)=>[k,a[i]])),o={0:w(4,2,1,0,2,1),4:w(2,1,4,0,2,1),5:w(1,2,1,0,4,2),6:w(1,1,2,1,1,4),1:w(1,4,2,2,1,0),2:w(1,1,1,4,2,1),3:w(1,1,1,1,1,1)};
  return Object.fromEntries(Object.keys(o).map(k=>[k,{weights:o[k],only:Object.keys(MODS).filter(m=>MODS[m].only&&MODS[m].only.includes(+k))}]));})();
@@ -1384,18 +1471,19 @@ const withMod=(id)=>({acquiredUpgrades:run.acquiredUpgrades.concat({id}),acquire
 function helps(id){const r=withMod(id),p0=synergyResolverState.points,p1=tagPoints(r);let b=null;for(const s of SYN){if(syn(s.id))continue;const h0=synHave(run,s,p0),h1=synHave(r,s,p1),need=synNeed(s);if(h1<=h0)continue;const q={id:s.id,have:h1,need,done:h1>=need,begun:h0>0};if(!b||q.done>b.done||q.done===b.done&&(q.begun>b.begun||q.begun===b.begun&&need-h1<b.need-b.have))b=q;}return b;}
 
 // ---- Offers ---------------------------------------------------------------------------------------
-const poolAt=lv=>Object.keys(MODS).filter(k=>!owned(run,k)&&(!MODS[k].only||MODS[k].only.includes(lv)));
-function pickMods(r,lv,n,first){const out=[],W=upgradePoolByFloor[lv].weights;let pool=poolAt(lv);
-  const take=l=>{if(!l.length)return false;const ts=TAGK.filter(t=>l.some(k=>MODS[k].tag===t)),sum=ts.reduce((s,t)=>s+(W[t]||.001),0);let x=r()*sum,t=ts[ts.length-1];for(const q of ts){x-=W[q]||.001;if(x<0){t=q;break;}}const k=r.pick(l.filter(q=>MODS[q].tag===t));out.push(k);pool=pool.filter(q=>q!==k);return true;};
+const poolAt=lv=>Object.keys(MODS).filter(k=>!owned(run,k)&&(!MODS[k].only||MODS[k].only.includes(lv))&&(!MODS[k].when||MODS[k].when(run)));
+// the floor decides the tag, the source decides the rarity among the modules of that tag still to be had
+function pickMods(r,lv,n,first,src='path'){const out=[],Q=rarityAt(src,lv),W=upgradePoolByFloor[lv].weights;let pool=poolAt(lv);
+  const take=l=>{if(!l.length)return false;const ts=TAGK.filter(t=>l.some(k=>MODS[k].tag===t)),sum=ts.reduce((s,t)=>s+(W[t]||.001),0);let x=r()*sum,t=ts[ts.length-1];for(const q of ts){x-=W[q]||.001;if(x<0){t=q;break;}}const c=l.filter(q=>MODS[q].tag===t),rs=RARK.filter((q,i)=>Q[i]>0&&c.some(m=>MODS[m].rarity===q));let z=r()*rs.reduce((s,q)=>s+Q[RARK.indexOf(q)],0),v=rs[rs.length-1];for(const q of rs){z-=Q[RARK.indexOf(q)];if(z<0){v=q;break;}}const k=r.pick(v?c.filter(q=>MODS[q].rarity===v):c);out.push(k);pool=pool.filter(q=>q!==k);return true;};
   if(first)take(pool.filter(k=>first(k)&&(W[MODS[k].tag]>0)));
   while(out.length<n){const used=out.map(k=>MODS[k].tag),live=pool.filter(k=>W[MODS[k].tag]>0);if(!take(live.filter(k=>!used.includes(MODS[k].tag)))&&!take(live)&&!take(pool))break;}
   return out;}
 // two offers in a row that move no synergy along, from the second floor on: the third one does. The last floor looks for what completes one.
-function offerMods(key,n,quiet){const r=RNG(run.seed+'mod'+key),lv=run.level,moves=k=>{const h=helps(k);return!!h&&h.begun;};
-  const o=pickMods(r,lv,n,lv===LAST?k=>{const h=helps(k);return!!h&&h.done;}:posOf(lv)>0&&run.upgradeMiss>=2?moves:null);
+function offerMods(key,n,quiet,src){const r=RNG(run.seed+'mod'+key),lv=run.level,moves=k=>{const h=helps(k);return!!h&&h.begun;};
+  const o=pickMods(r,lv,n,lv===LAST?k=>{const h=helps(k);return!!h&&h.done;}:posOf(lv)>0&&run.upgradeMiss>=2?moves:null,src);
   if(!quiet)run.upgradeMiss=o.some(moves)?0:run.upgradeMiss+1;return r.shuffle(o);}
 const offerSize=()=>2+shop('choice');
-function pedOffer(q){if(q.done)return[];const n=q.opts?q.opts.length:0,left=(q.opts||[]).filter(k=>MODS[k]&&!has(k));if(!n||left.length<n){const more=offerMods(run.level+'|'+L.cur+(n?'+'+run.acquiredUpgrades.length:''),Math.max(n,offerSize()),n>0);q.opts=left.concat(more.filter(k=>!left.includes(k)&&!left.some(j=>MODS[j].tag===MODS[k].tag))).slice(0,Math.max(n,offerSize()));if(!q.opts.length)q.opts=left.concat(more).slice(0,1);if(!q.opts.length)q.done=true;}return q.opts;}
+function pedOffer(q){if(q.done)return[];const n=q.opts?q.opts.length:0,left=(q.opts||[]).filter(k=>MODS[k]&&!has(k));if(!n||left.length<n){const more=offerMods(run.level+'|'+L.cur+(n?'+'+run.acquiredUpgrades.length:''),Math.max(n,offerSize()),n>0,rm.type==='relic'?'relic':'path');q.opts=left.concat(more.filter(k=>!left.includes(k)&&!left.some(j=>MODS[j].tag===MODS[k].tag))).slice(0,Math.max(n,offerSize()));if(!q.opts.length)q.opts=left.concat(more).slice(0,1);if(!q.opts.length)q.done=true;}return q.opts;}
 // the first module of each floor also widens the coat: +1 maximum integrity, 2 recovered
 function gainUpgrade(id,tag){if(MODS[id]&&!run.acquiredUpgrades.some(q=>MODS[q.id]&&q.floor===run.level)){run.max++;run.hp=Math.min(run.max,run.hp+2);if(pl)float('+1',pl.x,pl.y-28,P.W);}run.acquiredUpgrades.push(id==='stitch'?{id,tag,floor:run.level}:{id,floor:run.level});AU.play('relic');if(id==='drum'&&pl)pl.ammo=Math.min(magSize(),pl.ammo+4);refreshSynergies(true);}
 // the tag a stitch would go to: owned, not stitched yet, and the closest to three points
@@ -1406,7 +1494,9 @@ const HOT=60; // the notch several modules wait for
 const critTime=()=>Math.min(4.5,SYNC.crit+(has('pendulum')?.5:0)+(syn('frame')?1:0));
 // bonuses add up and stop at +100%; the critical and the triple shot come after
 const depthBonus=()=>has('plumb')?rm.zone>=2?.2:rm.zone>=1?.1:0:0;
-const dmgBonus=b=>1+Math.min(1,b+depthBonus());
+const seenBonus=()=>has('sounding')?Math.min(.3,.03*Object.values(L.rooms).filter(r=>r.seen).length):0;
+const dmgBonus=b=>1+Math.min(1,b+depthBonus()+seenBonus());
+const critNow=()=>pl.syncCritTimer>0||has('redline')&&pl.res>=80;
 const ballast=()=>has('ballast')?.6:1;
 function loseSight(){const p=pl;if(!syn('absent'))return;GS.lost={x:p.x,y:p.y,vx:0,vy:0,still:false,stillT:0,moving:false,dash:0,held:0,t:0};float(UP('lost'),p.x,p.y-38,TAGS.threshold.c);}
 function blowFuse(){const p=pl;if(!has('fuse')||!p.fuse)return false;p.fuse=false;p.res=70;AU.play('stamp');float(UP('fuse'),p.x,p.y-30,TAGS.threshold.c);spark(p.x,p.y-9,12,[TAGS.threshold.c,P.W],90,.4);loseSight();return true;}
@@ -1414,10 +1504,10 @@ function blowFuse(){const p=pl;if(!has('fuse')||!p.fuse)return false;p.fuse=fals
 function dashThrough(){const p=pl,cut=has('grit'),eng=syn('engine'),st=syn('static')&&p.syncCritTimer>0;if(!cut&&!eng&&!st)return;
   for(const e of ents)if(!e.under&&!e.wired&&dist(e.x,e.y-6,p.x,p.y-6)<16){e.wired=.4;if(cut)hitEnemy(e,3*dmgBonus(0),'d');if(eng)loseRes(8);if(st&&p.dashCd>0){p.dashCd=0;spark(p.x,p.y-4,6,[TAGS.friction.c,P.W],70,.25);}}}
 // the end of the critical window: a few shots still in the air stop, then go home
-function delayEcho(){const p=pl;if(!syn('delay'))return;bul.filter(b=>b.o==='e'&&!b.h&&!b.dead&&dist(b.x,b.y,p.x,p.y-9)<90).sort((a,b)=>dist(a.x,a.y,p.x,p.y-9)-dist(b.x,b.y,p.x,p.y-9)).slice(0,4).forEach(b=>{b.o='r';b.wait=.5;b.d=b.resid&&has('cullet')?3:2;b.r=Math.max(b.r,3);b.tk=0;b.hom=0;b.hs=null;b.crit=false;b.d*=dmgBonus(0);pierceOf(b);AU.play('freeze');});}
+function delayEcho(){const p=pl;if(!syn('delay'))return;bul.filter(b=>b.o==='e'&&!b.h&&!b.dead&&canReflect(b)&&dist(b.x,b.y,p.x,p.y-9)<90).sort((a,b)=>dist(a.x,a.y,p.x,p.y-9)-dist(b.x,b.y,p.x,p.y-9)).slice(0,4).forEach(b=>{b.o='r';b.reflected=true;b.wait=.5;b.d=b.resid&&has('cullet')?3:2;b.r=Math.max(b.r,3);b.tk=0;b.hom=0;b.hs=null;b.crit=false;b.d*=dmgBonus(0);pierceOf(b);AU.play('freeze');});}
 function pierceOf(b){b.pierce=syn('slope')?3:has('shard')?1:0;b.up=syn('slope')?3:0;b.skip=null;}
 function homeward(b){let t=null,m=1e9;for(const e of ents.concat(bosses)){if(e.dead||e.under)continue;const d=dist(e.x,e.y-9,b.x,b.y);if(d<m){m=d;t=e;}}const a=t?Math.atan2(t.y-(t.ch||9)-b.y,t.x-b.x):Math.atan2(b.y-pl.y+9,b.x-pl.x);b.vx=Math.cos(a)*285;b.vy=Math.sin(a)*285;b.t=0;}
-function graze(b){const p=pl;if(!syn('layer')||p.syncCritTimer<=0||p.grazed>=3||p.still||dist(b.x,b.y,p.x,p.y-9)>=14)return false;p.grazed++;const a=Math.atan2(p.ay-b.y,p.ax-b.x);b.o='r';b.vx=Math.cos(a)*285;b.vy=Math.sin(a)*285;b.crit=true;b.d=(b.resid&&has('cullet')?3:2)*SYNC.mul*dmgBonus(0);pierceOf(b);b.t=0;b.tk=0;b.hom=0;b.hs=null;b.slow=0;b.r=Math.max(b.r,3);AU.play('freeze');spark(b.x,b.y,5,[TAGS.glass.c,P.W],50,.25);return true;}
+function graze(b){const p=pl;if(!syn('layer')||p.syncCritTimer<=0||p.grazed>=3||p.still||!canReflect(b)||dist(b.x,b.y,p.x,p.y-9)>=14)return false;p.grazed++;const a=Math.atan2(p.ay-b.y,p.ax-b.x);b.o='r';b.reflected=true;b.vx=Math.cos(a)*285;b.vy=Math.sin(a)*285;b.crit=true;b.d=(b.resid&&has('cullet')?3:2)*SYNC.mul*dmgBonus(0);pierceOf(b);b.t=0;b.tk=0;b.hom=0;b.hs=null;b.slow=0;b.r=Math.max(b.r,3);AU.play('freeze');spark(b.x,b.y,5,[TAGS.glass.c,P.W],50,.25);return true;}
 function splinters(b,skip){for(let i=0;i<4;i++){const a=i*TAU/4+rnd(1);bul.push({x:b.x,y:b.y,vx:Math.cos(a)*240,vy:Math.sin(a)*240,o:'r',d:2,r:3,t:0,k:'orb',skip});}}
 function earth(){const p=pl;if(!syn('ground')||p.res<HOT||!GS.fight)return;p.res=Math.max(resFloor(),p.res-20);hz.push({sh:'ring',x:p.x,y:p.y-6,t:0,l:.25,R:48});AU.play('boom');shake(1);
   for(const e of ents){const d=dist(e.x,e.y,p.x,p.y)||1;if(d<48&&!e.stat&&!e.orb){e.kx=(e.x-p.x)/d*190;e.ky=(e.y-p.y)/d*190;}}
@@ -1601,7 +1691,7 @@ function updateSages(dt,alive){const p=pl,S=run.sagesEncounterState,n=alive.leng
     sageAura(b,peak);if(dist(b.x,b.y-8,p.x,p.y-6)<16)hurt('contact');
     if(t<o&&!(b.frz>0)){const q=b.q;b.q=[];for(const w of q)castSage(b,w);}stepLock(b,dt);}}
 function sageAura(b,peak){const p=pl;if(!bOpen(b)){let n=bul.filter(q=>q.h===b).length;for(const q of bul)if(q.o==='p'&&!q.h&&dist(q.x,q.y,b.x,b.y-14)<38){if(n++<12){q.h=b;q.o='x';AU.play('freeze');}else q.dead=true;}}
-  if(peak)for(const q of bul)if(q.h===b){const a=Math.atan2(p.y-9-q.y,p.x-q.x);q.h=null;q.o='e';q.vx=Math.cos(a)*165;q.vy=Math.sin(a)*165;q.d=1;q.k='slug';q.r=3;q.t=0;}}
+  if(peak)for(const q of bul)if(q.h===b){const a=Math.atan2(p.y-9-q.y,p.x-q.x);q.h=null;q.o='e';q.reflected=true;q.vx=Math.cos(a)*165;q.vy=Math.sin(a)*165;q.d=1;q.k='slug';q.r=3;q.t=0;}}
 // Direction: the institution is symmetrical; the powers you carry bring in pieces of other places, briefly and off the axis.
 const fragments=()=>run.acquiredPowers.map(q=>['roots','kinetic','protocol','','frost','mirage','whirl'].indexOf(q.id)).filter(i=>i>=0);
 const POWM={archive:['#####','#.#.#','#####','#.#.#','#####'],protocol:['#....','###..','#####','###..','#....'],threshold:['.###.','#...#','#.#.#','#...#','.###.']};
@@ -1935,7 +2025,7 @@ function heatRes(p,dt){const cap=HEAT.cap*RM()*ballast();if(p.sun&&!GS.gaze&&p.r
 // ---- Floor -----------------------------------------------------------------------------------
 function carveDesert(rm,r,put,sym){ // wide rooms, few covers: each one is a place to cool down
   if(rm.type==='core'){sym(8,4);return;}
-  if(rm.type==='shop'){sym(4,4);return;}
+  if(rm.type==='shop'){sym(6,4);return;}
   if(rm.type==='entry'||rm.type==='rest'||rm.type==='archive'){sym(r.int(5,8),r.int(4,5));return;}
   const k=r.int(0,4);if(k===0)sym(8,5);else if(k===1){sym(5,4);put(12,7);put(17,8);}else if(k===2){sym(r.int(5,7),4);sym(12,5);}else if(k===3){put(7,7);put(22,8);put(14,4);put(15,11);}else for(let i=0;i<6;i++)put(r.int(4,25),r.int(4,11));}
 function desertFloor(rm,q,r,flat){const B=BIOMES[5];
@@ -1949,7 +2039,7 @@ function quadFill(a,col){let y0=1e9,y1=-1e9;for(const p of a){y0=Math.min(y0,p[1
   for(let y=Math.max(32,Math.ceil(y0));y<=Math.min(223,y1);y++){let l=1e9,h=-1e9;for(let i=0;i<4;i++){const p=a[i],q=a[(i+1)&3];if((p[1]<=y)===(q[1]<=y))continue;const x=p[0]+(y-p[1])/(q[1]-p[1])*(q[0]-p[0]);l=Math.min(l,x);h=Math.max(h,x);}l=Math.max(16,R(l));h=Math.min(464,R(h));if(h>l)g.fillRect(l,y,h-l,1);}}
 function shadeQuad(o,a){const[bx,by]=shadeAt(o),c=Math.cos(a),s=Math.sin(a),l=shadeL();return[[-8,-SHADE.w],[l,-SHADE.w],[l,SHADE.w],[-8,SHADE.w]].map(([t,u])=>[bx+t*c-u*s,by+(t*s+u*c)*SHADE.sq]);}
 function quadLine(q,col,on,off,ph){for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)&3];pxLine(clamp(a[0],16,463),clamp(a[1],32,223),clamp(b[0],16,463),clamp(b[1],32,223),col,on,off,ph);}}
-function drawShade(){if(!onDesert())return;if(roofed()){dRect(16,32,448,192,P.K,6);return;}
+function drawShade(){if(!onDesert())return;if(roofed()){if(rm.type==='shop')dRect(80,48,320,160,P.K,4);else dRect(16,32,448,192,P.K,6);return;}
   const a=sunA(),q=covers.map(o=>shadeQuad(o,a));for(const s of q)quadLine(s,'#2A1712');for(const s of q)quadFill(s,dith(P.K,10));
   if(BR.t>.28&&BR.t<.62)for(const o of covers)quadLine(shadeQuad(o,sunA(1)),'#C98A56',2,3,0);} // where it is about to go
 
@@ -2068,6 +2158,7 @@ function drawEnemy(e,B){
      if(e.aura>0){dDisc(x,y-8,28,'#C53030',3);pxRing(x,y-8,28,'#C53030',2);}dS(s[sd][fr],x,y+1,sd===1&&Math.cos(a)<0,hot);if(e.type==='exec'&&!e.aura)agentGun(x,y-9,a,P.S);break;}
   }
   if(e.again>0||e.rush>0)pxRing(x,y-e.ch,e.r+2+(e.again||0)*16,P.W,2);
+  if(e.wake>0)pxRing(x,y-e.ch,e.r+2+e.wake*26,B.hi,2);
   if(e.stun>0&&F(GS.t*8)%2)pxRing(x,y-e.ch,e.r+3,P.S,3);
   if(e.hp<e.max&&e.max>3&&!e.under){const n=16,q=Math.ceil(e.hp/e.max*n);g.fillStyle=P.K;g.fillRect(R(x-n/2)-1,R(y+3),n+2,3);g.fillStyle=B.hi;g.fillRect(R(x-n/2),R(y+4),q,1);}
 }
@@ -2080,6 +2171,7 @@ function drawBullet(b,B){let x=b.x,y=b.y;const held=!!b.h;if(held){x+=F(GS.t*22+
   else if(b.k==='paper'){bx(-5,-4,9,8,P.K);bx(-4,-3,7,6,c);if(!mine&&!held)bx(-3,-2,5,1,P.W);bx(-3,0,4,1,mine||held?P.G:P.W);}
   else if(b.k==='slug'){const ca=Math.cos(a),sa=Math.sin(a);for(let i=-3;i<=3;i++)bx(R(ca*i)-2,R(sa*i)-2,4,4,P.K);for(let i=-3;i<=2;i++)bx(R(ca*i)-1,R(sa*i)-1,2,2,c);bx(R(ca*2)-1,R(sa*2)-1,2,2,P.W);}
   else{const r=b.k==='shell'||b.k==='gold'||b.k==='tk'?4:3;bx(-r,-r+1,r*2,r*2-2,P.K);bx(-r+1,-r,r*2-2,r*2,P.K);bx(-r+1,-r+2,r*2-2,r*2-4,c);bx(-r+2,-r+1,r*2-4,r*2-2,c);bx(-1,-1,2,2,mine||held?P.K:P.W);}
+  if(b.o==='e'&&b.reflected){pxRing(x,y,7,P.K,1);pxRing(x,y,6,P.W,3);} // already turned once: stillness stops it but does not send it back
   if(b.hs)pxRing(x,y,7-b.hs.t*6,P.W,2);if(b.und>0)pxRing(x,y,3+b.und*9,P.W,1);
 }
 function drawHz(h,B0){const B={hi:h.c||B0.hi,lo:B0.lo};if(h.sh==='pulse')return drawPulse(h,B);if(h.sh==='bar')return drawBar(h,B);
@@ -2195,6 +2287,18 @@ m('plumb',(p,c)=>{p(2,0,10,2,P.S);p(6,2,2,5,P.W);p(4,7,6,3,c);p(5,10,4,2,c);p(6,
 m('ballast',(p,c)=>{p(5,0,4,2,P.S);p(4,2,6,2,P.G);p(2,4,10,9,P.D4);p(2,4,10,1,P.S);p(2,4,1,9,P.G);p(5,7,4,3,c);});
 m('lantern',(p,c)=>{p(5,0,4,1,P.S);p(4,1,6,2,P.G);p(3,3,8,1,P.S);p(3,4,1,7,P.S);p(10,4,1,7,P.S);p(4,4,6,7,c);p(6,5,2,5,P.W);p(2,11,10,2,P.G);});
 m('brasslung',(p,c)=>{p(6,0,2,5,'#E0A468');p(2,4,4,8,'#B0703C');p(8,4,4,8,'#B0703C');p(2,4,1,7,'#E0A468');p(8,4,1,7,'#E0A468');p(1,8,5,5,'#B0703C');p(8,8,5,5,'#B0703C');p(3,8,2,2,c);p(9,8,2,2,c);});
+m('windup',(p,c)=>{p(6,0,2,5,P.S);p(3,1,8,2,P.S);p(3,1,8,1,P.W);for(let i=0;i<4;i++){p(2+(i&1),5+i*2,9,1,c);p(2+(i&1),6+i*2,9,1,P.D3);}p(2,13,10,1,P.G);});
+m('deadpoint',(p,c)=>{p(3,1,8,12,P.G);p(1,3,12,8,P.G);p(3,2,8,10,P.D1);p(2,3,10,8,P.D1);p(6,2,2,2,c);p(6,10,2,2,c);p(2,6,2,2,c);p(10,6,2,2,c);p(6,4,2,4,P.W);p(6,6,2,2,c);});
+m('bearing',(p,c)=>{p(3,1,8,12,P.S);p(1,3,12,8,P.S);p(3,3,8,8,P.K);p(5,5,4,4,P.G);p(6,6,2,2,P.K);for(const[x,y]of[[6,3],[6,9],[3,6],[9,6]])p(x,y,2,2,c);});
+m('flywheel',(p,c)=>{p(3,1,8,12,c);p(1,3,12,8,c);p(4,3,6,8,P.K);p(3,4,8,6,P.K);p(6,2,2,10,P.S);p(2,6,10,2,P.S);p(5,5,4,4,P.W);p(6,6,2,2,P.K);});
+m('prism',(p,c)=>{for(let i=0;i<9;i++)p(6-F(i/2),2+i,2+F(i/2)*2,1,i%3?c:P.W);p(0,7,3,1,P.W);p(11,5,3,1,'#D99B26');p(11,8,3,1,P.W);p(11,11,3,1,c);});
+m('mirror',(p,c)=>{p(1,2,4,11,P.G);p(2,3,3,9,c);p(2,3,1,9,P.W);p(9,1,4,11,P.G);p(9,2,3,9,c);p(11,2,1,9,P.W);p(5,4,2,1,'#D99B26');p(7,5,2,1,'#D99B26');p(6,8,2,1,'#D99B26');p(5,9,1,1,'#D99B26');});
+m('dryseal',(p,c)=>{p(5,0,4,4,P.G);p(5,0,4,1,P.S);p(6,4,2,2,P.D4);p(3,6,8,3,P.S);p(3,6,8,1,P.W);p(1,10,12,3,c);p(3,11,2,1,P.W);p(6,11,2,1,P.W);p(9,11,2,1,P.W);});
+m('waiver',(p,c)=>{p(2,1,10,12,P.W);p(2,1,10,2,c);p(4,5,6,1,P.S);p(4,7,6,1,P.S);p(3,10,4,1,P.K);p(8,9,3,3,c);p(9,0,2,2,P.G);});
+m('overflow',(p,c)=>{p(1,4,12,9,P.G);p(2,4,10,8,P.D1);p(1,4,1,9,P.S);p(2,6,10,6,c);p(2,6,10,1,P.W);p(11,3,3,2,P.S);p(12,5,2,5,c);p(5,0,2,3,c);});
+m('redline',(p,c)=>{p(2,2,10,9,P.S);p(1,4,12,7,P.S);p(3,4,8,6,P.K);p(2,5,10,5,P.K);p(9,4,2,3,c);p(10,6,2,3,c);p(6,8,1,1,P.W);p(7,7,1,1,P.W);p(8,6,1,1,P.W);p(9,5,1,1,P.W);p(4,12,6,1,P.G);});
+m('samples',(p,c)=>{p(1,3,3,10,P.S);p(5,1,3,12,P.S);p(9,4,3,9,P.S);p(1,5,3,2,c);p(1,9,3,3,P.D4);p(5,4,3,3,P.D4);p(5,9,3,3,c);p(9,7,3,2,P.D4);p(9,10,3,2,c);p(5,1,1,12,P.W);});
+m('sounding',(p,c)=>{p(1,1,5,4,P.G);p(2,2,3,2,P.K);p(6,2,3,1,P.S);p(8,3,1,5,P.S);p(6,4,1,1,c);p(10,4,1,1,c);p(10,6,1,1,c);p(6,7,5,5,c);p(7,12,3,1,c);p(6,7,1,5,P.W);});
 m('stitch',(p,c)=>{p(1,3,12,9,P.D4);p(1,3,12,1,P.G);p(7,3,1,9,P.K);for(const y of[4,7,10])p(4,y,6,1,c);p(11,0,1,6,P.S);p(12,0,1,2,P.W);});}
 
 // What a synergy leaves on the agent, and the monolith that holds a module. Overlays on the same rig: same cell, same feet, same hit area.
@@ -2278,12 +2382,14 @@ function pedState(){const q=picks.find(i=>i.k==='relic'&&!i.dead);if(!rm.cleared
   return{st:'open',id,done:!!(b&&b.done),c:b&&b.done?accOf(b.id):TAGS[MODS[id].tag].c};}
 function drawPed(){const at=pedAt(),s=pedState(),c=pedSprite(run.level,s.st),x=at.x,y=at.y,hid=!GS.deadT&&Math.abs(pl.x-x)<19&&pl.y<y&&pl.y>y-34||ents.some(e=>!e.fly&&Math.abs(e.x-x)<19&&e.y<y&&e.y>y-34);
   const L0=x-23,T0=y-40;g.drawImage(hid?sieve(c):c,L0,T0);if(s.st!=='open')return;
-  g.drawImage(RI[s.id],x-9,y-39+(F(GS.t*1.5)%2));const lit=run.level!==LAST||s.done;if(!lit)return; // L0+18 is the slit
+  g.drawImage(RI[s.id],x-9,y-39+(F(GS.t*1.5)%2));{const q=RARITY[MODS[s.id].rarity];if(q.n>1)for(let i=0;i<q.n;i++){g.fillStyle=P.K;g.fillRect(x-2-q.n*2+i*4-1,y-45,5,5);g.fillStyle=q.c;g.fillRect(x-2-q.n*2+i*4,y-44,3,3);}}const lit=run.level!==LAST||s.done;if(!lit)return; // L0+18 is the slit
   g.fillStyle=s.c;if(s.done){const k=BR.open?1-(BR.t-.5)*2:BR.t*2,h=6+R(k*5);g.fillRect(L0+17,T0+25,1,h);g.fillRect(L0+20,T0+25,1,h);g.fillRect(L0+16,T0+23,6,1);}else g.fillRect(L0+18,T0+25,2,9);}
 function pedGlow(){const s=pedState();if(s.st!=='open'||run.level===LAST&&!s.done)return;const at=pedAt(),k=s.done?BR.open?1-(BR.t-.5)*2:BR.t*2:.4;dDisc(at.x-3,at.y+4,20+k*10,s.c,3+k*3,7+k*3);}
 
 // ---- Marks used by HUD and panels ----------------------------------------------------------------------
 function tagMark(t,x,y,c){g.fillStyle=c;TAGS[t].px.forEach((s,j)=>{for(let i=0;i<5;i++)if(s[i]==='#')g.fillRect(x+i,y+j,1,1);});}
+// rarity: one, two or three squares and, where there is room, the word. al: 1 centred, 2 right-aligned
+function rarMark(id,x,y,al,on){const q=RARITY[MODS[id].rarity],s=q[OPT.lang],w=q.n*4+3+tw(s);x=R(al===1?x-w/2:al===2?x-w:x);for(let i=0;i<q.n;i++){g.fillStyle=q.c;g.fillRect(x+i*4,y+2,3,3);}txt(s,x+q.n*4+3,y,on===false?P.G:q.c);return w;}
 function missing(s){return Array.isArray(s.need)?s.need.filter(k=>!has(k)):[];}
 // tag of the piece that is missing, so the mark says what to look for
 const nextTag=n=>{const s=SYNX[n.id],m=missing(s);return m.length?MODS[m[0]].tag:s.tag;};
@@ -2369,8 +2475,6 @@ function drawHUD(B){if(!GS.banner)drawCoins();const y=RH,p=pl,K=KEYN();g.fillSty
   txt(T('reson'),X,y+6,rk>2&&F(GS.t*8)%2?'#C53030':P.S);meter(X+60,y+5,mw,p.res/RM(),p.resFl>0?P.W:rk?RC[rk-1]:P.S,RT,RC[rk],GS.gaze?RT[0]:0);
   if(onDesert()&&p.thermalExposure>.01){g.fillStyle=p.sun?B.hi:P.G;g.fillRect(X+60,y+14,R(mw*p.thermalExposure),2);}
   txt(T('susp'),X,y+18,P.S);meter(X+60,y+17,mw,run.sus/100,'#C53030',[.4,.6,.75,1],'#C53030');
-  const bx=386,bw=88;box(bx,y+4,bw,22,P.D1,P.D3);g.fillStyle=P.D3;g.fillRect(bx+bw/2,y+5,1,20);for(let i=0;i<bw-2;i++){const t=i/(bw-2),v=t<.5?t*2:2-t*2,h=R(Math.pow(v,1.4)*15);g.fillStyle=t<BR.t?(BR.t>=.5?B.hi:P.S):P.D4;g.fillRect(bx+1+i,y+22-h,1,t<BR.t?2:1);}
-  const q=toPeak();g.fillStyle=Math.abs(q)<.2?P.W:P.G;g.fillRect(bx+1+R(BR.t*(bw-3)),y+5,1,20);if(Math.abs(q)<.2){g.fillStyle=P.W;g.fillRect(bx+bw/2-3,y+5,7,2);}
   drawSynHud(X+60+mw+37,y);
   drawSagesHud(B);
   // boss: on the wall opposite the only door
@@ -2431,7 +2535,9 @@ let screen='title',panels=[];
 let UT=0;const typeS={};
 function typed(s,key,rate){const o=typeS[key]||(typeS[key]={t:UT,n:0});const n=F((UT-o.t)*(rate||70));if(n>o.n&&n<s.length&&n%3===0){AU.play('type');}o.n=n;return s.slice(0,n);}
 class Menu{constructor(items){this.items=items;this.i=Math.max(0,items.findIndex(q=>!q.off));this.t=0;}
-  update(){this.t++;const it=this.items,mv=d=>{let k=this.i;for(let n=0;n<it.length;n++){k=(k+d+it.length)%it.length;if(!it[k].off)break;}if(k!==this.i){this.i=k;AU.play('ui');}};
+  update(){this.t++;const it=this.items,C=this.col; // col: rows per column, for menus laid out in two columns with one last row under both
+    if(C&&this.i<2*C&&(inp.hit('nleft')||inp.hit('nright'))){this.i=Math.min((this.i+C)%(2*C),it.length-2);AU.play('ui');inp.clear();}
+    const mv=d=>{let k=this.i;for(let n=0;n<it.length;n++){k=(k+d+it.length)%it.length;if(!it[k].off)break;}if(k!==this.i){this.i=k;AU.play('ui');}};
     if(inp.hit('ndown')||inp.hit('nright')&&it[this.i].h===undefined&&!it[this.i].adj)mv(1);if(inp.hit('nup')||inp.hit('nleft')&&!it[this.i].adj)mv(-1);
     let over=-1;it.forEach((q,i)=>{if(q.r&&inp.mx>=q.r[0]&&inp.mx<q.r[0]+q.r[2]&&inp.my>=q.r[1]&&inp.my<q.r[1]+q.r[3])over=i;});
     if(inp.mmoved&&over>=0&&!it[over].off&&over!==this.i){this.i=over;AU.play('ui');}
@@ -2448,18 +2554,18 @@ function pausePanel(){let ab=0;const m=new Menu([{s:()=>T('resume'),go:()=>{pop(
     const K=KEYN();txt(T('controls'),52,120,P.G);[[K.move,'t_move'],[K.fire,'t_fire'],[K.still,'t_still'],[K.dash,'t_dash'],[K.reload,'t_reload'],[K.power,'t_power'],[K.cycle,'t_cycle'],[K.use,'t_use'],[K.map,'t_map'],...(onDeep()?[[K.torch,'t_torch']]:[])].forEach(([a,b],i)=>{txt(a.length>8?T('keys4'):a,52,133+i*11,P.W);txt(T(b),104,133+i*11,P.S);});
     txt(T('relics'),276,44,P.G);let hov=null;const own=modList();own.slice(0,18).forEach((k,i)=>{const x=274+(i%9)*18,y=55+F(i/9)*19;g.drawImage(RI[k],x,y);g.fillStyle=TAGS[MODS[k].tag].c;g.fillRect(x+4,y+16,8,1);if(inp.mx>=x&&inp.mx<x+17&&inp.my>=y&&inp.my<y+17)hov=k;});if(!own.length)txt(T('none'),276,58,P.D4);
     const pw=run.acquiredPowers;if(pw.length){let o=run.activePowerIndex;pw.forEach((s,i)=>{const x=277+i*20;if(inp.mx>=x&&inp.mx<x+17&&inp.my>=96&&inp.my<113)o=i;});pw.forEach((s,i)=>{const x=277+i*20;if(i===o)box(x-1,95,19,19,null,P.W);g.drawImage(RI[s.id],x,96);});const s=pw[o],q=L2(POWERS[s.id]),w=PWR[s.id];const m=pw.length>3;txt(q[0],m?276:280+pw.length*20,m?117:97,P.W);if(m)txt(s.ch+'/'+w.max+' · '+w.cd+' s',434,117,P.G,2);else txt(T('charges')+' '+s.ch+'/'+w.max+' · '+w.cd+' s',280+pw.length*20,107,P.G);para(q[1],276,m?129:119,158,P.S,10);}
-    const k=hov||(run.acquiredUpgrades.slice().reverse().find(q=>MODS[q.id])||{}).id;if(k){const q=L2(MODS[k]);txt(q[0],276,160,TAGS[MODS[k].tag].c);para(q[1],276,171,156,P.S,10);}
+    const k=hov||(run.acquiredUpgrades.slice().reverse().find(q=>MODS[q.id])||{}).id;if(k){const q=L2(MODS[k]);txt(q[0],276,160,TAGS[MODS[k].tag].c);rarMark(k,434,160,2);para(q[1],276,171,156,P.S,10);}
     {const a=synergyResolverState.active,n=synergyResolverState.next;let y=205;a.slice(0,n?1:2).forEach(k=>{tagMark(SYNX[k].tag,276,y+1,accOf(k));txt(L2(SYNX[k])[0]+(a.length>1&&n?' +'+(a.length-1):''),285,y,P.W);y+=11;});if(n){const t=nextTag(n);tagMark(t,276,y+1,TAGS[t].c);txt(n.have+'/'+n.need+' '+L2(SYNX[n.id])[0],285,y,P.G);}}
     txt(T('seed')+' '+run.seed,276,232,P.D4);}};}
 const modList=()=>TAGK.flatMap(t=>run.acquiredUpgrades.filter(q=>MODS[q.id]&&MODS[q.id].tag===t).map(q=>q.id));
-function openRelics(q,org){const o=q?pedOffer(q):offerMods('o'+run.level,offerSize()+1);if(!o.length){if(q)q.dead=true;else afterChoice();return;}
-  const w=Math.min(140,F(440/o.length)-6),x0=W/2-(o.length*(w+6)-6)/2;const m=new Menu(o.map(k=>({k,s:'',go(){gainUpgrade(k);if(q)q.dead=true;pop();if(org)afterChoice();}})));
+function openRelics(q,org){const o=q?pedOffer(q):offerMods('o'+run.level,offerSize()+1,false,'order');if(!o.length){if(q)q.dead=true;else afterChoice();return;}
+  const w=Math.min(140,F(464/o.length)-6),x0=W/2-(o.length*(w+6)-6)/2;const m=new Menu(o.map(k=>({k,s:'',go(){gainUpgrade(k);if(q)q.dead=true;pop();if(org)afterChoice();}})));
   push({mods:m,update(){if(q&&inp.hit('back')&&!inp.h.Pad1){pop();return;}m.update();},draw(){dRect(0,0,W,H,P.K,12);txt(org?T('pickOrg'):T('pick'),W/2,34,P.W,1);txt(T('pickSub'),W/2,47,P.G,1);
-    m.items.forEach((it,i)=>{const x=R(x0+i*(w+6)),y=62,h=146,s=i===m.i,q=MODS[it.k],d=L2(q),c=TAGS[q.tag].c,z=helps(it.k);it.r=[x,y,w,h];box(x,y,w,h,s?P.D2:P.K,s?P.W:P.D4);g.fillStyle=s?c:P.D3;g.fillRect(x+1,y+1,w-2,2);
-      const tn=tagName(q.tag).toUpperCase(),tx=x+R((w-tw(tn)-9)/2);tagMark(q.tag,tx,y+9,c);txt(tn,tx+9,y+8,s?P.S:P.G);const k=RI[it.k];g.drawImage(k,0,0,k.width,k.height,x+R(w/2)-16,y+20,32,32);
-      const nm=wrap(d[0],w-10);nm.forEach((l,j)=>txt(l,x+w/2,y+57+j*10,s?P.W:P.S,1));para(d[1],x+7,y+62+nm.length*10,w-14,s?P.S:P.G,10);
+    m.items.forEach((it,i)=>{const x=R(x0+i*(w+6)),y=57,h=163,s=i===m.i,q=MODS[it.k],d=L2(q),c=TAGS[q.tag].c,z=helps(it.k);it.r=[x,y,w,h];box(x,y,w,h,s?P.D2:P.K,s?P.W:P.D4);g.fillStyle=s?c:P.D3;g.fillRect(x+1,y+1,w-2,2);
+      const tn=tagName(q.tag).toUpperCase(),tx=x+R((w-tw(tn)-9)/2);tagMark(q.tag,tx,y+9,c);txt(tn,tx+9,y+8,s?P.S:P.G);const k=RI[it.k];g.drawImage(k,0,0,k.width,k.height,x+R(w/2)-16,y+18,32,32);
+      rarMark(it.k,x+w/2,y+53,1,s);const nm=wrap(d[0],w-10);nm.forEach((l,j)=>txt(l,x+w/2,y+64+j*10,s?P.W:P.S,1));para(d[1],x+7,y+67+nm.length*10,w-14,s?P.S:P.G,10);
       if(z){g.fillStyle=P.D4;g.fillRect(x+6,y+h-27,w-12,1);const sc=accOf(z.id);tagMark(SYNX[z.id].tag,x+7,y+h-22,sc);txt(z.done?UP('on'):z.have+'/'+z.need,x+15,y+h-23,z.done?sc:P.G);txt(L2(SYNX[z.id])[0],x+7,y+h-12,z.done?P.W:P.S);}});
-    txt('['+(inp.usePad?'A':KEYN().use)+'] '+T('take'),W/2,216,P.G,1);}});}
+    txt('['+(inp.usePad?'A':KEYN().use)+'] '+T('take'),W/2,226,P.G,1);}});}
 // the whole build: modules by tag with their points, then what is active and what one piece would complete
 function buildPanel(){const S=synergyResolverState,act=S.active.map(k=>({id:k})),near=SYN.filter(s=>!syn(s.id)).map(s=>{const have=synHave(run,s,S.points),need=synNeed(s);return{id:s.id,have,need};}).filter(q=>q.have>0).sort((a,b)=>(a.need-a.have)-(b.need-b.have)),
   rows=act.concat(near).slice(0,12);let i=0,hov=null;
@@ -2467,12 +2573,12 @@ function buildPanel(){const S=synergyResolverState,act=S.active.map(k=>({id:k}))
     if(inp.mmoved)rows.forEach((q,j)=>{if(q.r&&inp.mx>=q.r[0]&&inp.mx<q.r[0]+q.r[2]&&inp.my>=q.r[1]&&inp.my<q.r[1]+q.r[3])i=j;});},draw(){frame(16,10,448,250,UP('build'));hov=null;
     TAGK.forEach((t,j)=>{const y=30+j*25,c=TAGS[t].c,n=S.points[t]||0,l=run.acquiredUpgrades.filter(q=>MODS[q.id]&&MODS[q.id].tag===t);tagMark(t,24,y+1,n?c:P.D4);txt(tagName(t),33,y,n?P.W:P.D4);for(let k=0;k<3;k++){box(24+k*7,y+10,6,4,k<n?c:P.K,k<n?null:P.D4);}
       const pw=run.acquiredPowers.find(q=>q.id===TAGS[t].power),st=run.acquiredUpgrades.some(q=>q.id==='stitch'&&q.tag===t),ic=l.map(q=>q.id).concat(pw?[pw.id]:[],st?['stitch']:[]);
-      ic.forEach((k,m)=>{const x=94+m*18;g.drawImage(RI[k],x,y-2);if(inp.mx>=x&&inp.mx<x+17&&inp.my>=y-2&&inp.my<y+15)hov=k;});g.fillStyle=P.D2;g.fillRect(24,y+18,186,1);});
+      ic.forEach((k,m)=>{const x=94+m*Math.min(18,F(120/ic.length));g.drawImage(RI[k],x,y-2);if(inp.mx>=x&&inp.mx<x+17&&inp.my>=y-2&&inp.my<y+15)hov=k;});g.fillStyle=P.D2;g.fillRect(24,y+18,186,1);});
     if(!run.acquiredUpgrades.length)txt(UP('empty'),24,184,P.G);
     g.fillStyle=P.D4;g.fillRect(218,28,1,150);let y=30;const X=226;txt(act.length?UP('active'):UP('near'),X,y,P.G);y+=12;if(!rows.length)txt(UP('nosyn'),X,y,P.D4);
     rows.forEach((q,j)=>{if(j===act.length&&act.length){txt(UP('near'),X,y+1,P.G);y+=12;}const s=SYNX[q.id],on=j<act.length,sel=j===i;q.r=[X-3,y-2,232,10];if(sel){g.fillStyle=P.D3;g.fillRect(X-3,y-2,232,10);}tagMark(s.tag,X,y,on?accOf(q.id):P.D4);txt(L2(s)[0],X+9,y-1,on?P.W:P.S);if(!on)txt(q.have+'/'+q.need,454,y-1,q.need-q.have===1?P.W:P.G,2);y+=11;});
     g.fillStyle=P.D4;g.fillRect(24,184+(run.acquiredUpgrades.length?0:12),430,1);
-    if(hov){const d=hov==='stitch'?[UP('stitch')[0],'+1']:L2(MODS[hov]||POWERS[hov]);txt(d[0],24,199,P.W);para(d[1],24,211,424,P.S,11);}
+    if(hov){const d=hov==='stitch'?[UP('stitch')[0],'+1']:L2(MODS[hov]||POWERS[hov]);txt(d[0],24,199,P.W);if(MODS[hov])rarMark(hov,454,199,2);para(d[1],24,211,424,P.S,11);}
     else if(rows[i]){const q=rows[i],s=SYNX[q.id];txt(L2(s)[0],24,199,accOf(q.id));para(L2(s)[1],24,211,424,P.S,11);if(i>=act.length){const m=missing(s);txt(UP('miss')+': '+(m.length?m.map(k=>L2(MODS[k])[0]).join(', '):(q.need-q.have)+' '+UP('points')+' '+tagName(s.need)),24,234,P.W);}}
     txt('['+(inp.usePad?'B':'ESC')+'] '+T('back'),454,246,P.D4,2);}};}
 function openFile(){let i=FILES.findIndex((f,j)=>!META.files.includes(j)),old=i<0;if(old)i=F(rnd(FILES.length));if(!old){META.files.push(i);}else{META.residue+=4;run.st.res+=4;}saveMeta();addSus(6);AU.play('relic');push(filePanel(i,old));}
@@ -2493,10 +2599,10 @@ function openBrief(){GS.cs=null;const id=BM().boss,days=[31,64,92,'—',47,55,60
     const K=KEYN();if(F(UT*2)%2)txt('['+K.use+'] '+T('begin'),238,214,P.W);txt(T('agent')+' 0'+run.agent,238,228,P.D4);}});}
 function results(kind){const st=run.st,mm=F(st.time/60)+':'+String(F(st.time%60)).padStart(2,'0');return[[T('time'),mm],[T('rooms'),st.rooms],[T('kills'),st.kills],[T('returned'),st.ret],[T('gained'),st.res],[T('seed'),run.seed]];}
 function onDeath(){AU.muffle(false);introTrace();const prog=posOf(run.level);META.best=Math.max(META.best,prog);const old=META.agent;META.agent++;Store.del('run');saveMeta();screen='end';panels=[];
-  const rs=results(),cause=GS.cause?T('causes')[GS.cause]:'—',where=T('sub')[BM().id];const m=new Menu([{s:()=>T('again'),go(){pop();newRun();openBrief();}},{s:()=>T('menu'),go(){pop();toTitle();}},{s:()=>introLabel(true),go(){openIntro(introLevel());}}]);
+  const rs=results(),cause=GS.cause?T('causes')[GS.cause]:'—',where=T('sub')[BM().id];const m=new Menu([{s:()=>T('again'),go(){pop();newRun();openBrief();}},{s:()=>T('depot')+' · '+META.residue,go(){push(depotPanel());}},{s:()=>T('menu'),go(){pop();toTitle();}},{s:()=>introLabel(true),go(){openIntro(introLevel());}}]);
   push({update(){m.update();},draw(){g.fillStyle=P.K;g.fillRect(0,0,W,H);for(let i=0;i<9;i++)dRect(0,i*8,W,8,P.D3,8-i);txt(T('dead'),40,36,P.W,0,4);txt(T('agent')+' 0'+old+' · '+where+' · '+T('cause')+': '+cause,40,72,'#C53030');txt(T('dead2'),40,86,P.S);rs.forEach(([a,b],i)=>{txt(a,40,108+i*13,P.G);txt(b,170,108+i*13,P.W);});
     const s=SKN.b[0][0],s0=humC.agent[0][0];for(let i=0;i<7;i++){const x=250+i*32;if(i===1)g.drawImage(s,0,0,s.width,s.height,x,124,s.width*2,s.height*2);else{const b=i?tint(s.bare,P.D2):s0.bare;g.drawImage(b,0,0,b.width,b.height,x+2,132,b.width*2,b.height*2);}} // tint the figure without its black outline, or the row looks fatter than the agent
-    txt('0'+old,266,182,P.D4,1);txt('0'+META.agent,298,182,P.W,1);m.items.forEach((q,i)=>mrow(q,40+i*146,206,136,i===m.i,1));}});}
+    txt('0'+old,266,182,P.D4,1);txt('0'+META.agent,298,182,P.W,1);m.items.forEach((q,i)=>mrow(q,28+i*107,206,104,i===m.i,1));}});}
 function finish(kind){AU.play('break');introTrace();const e={A:'endA',B:'endB',C:'endC'}[kind];const up=(run.al||0)>=(META.alertMax||0)&&(META.alertMax||0)<5;if(up)META.alertMax=(META.alertMax||0)+1;if(!META.ends.includes(kind))META.ends.push(kind);META.best=Math.max(META.best,kind==='A'?MAINS:MAINS+1);if(kind!=='C')META.agent++;META.residue+=kind==='A'?15:25;run.st.res+=kind==='A'?15:25;Store.del('run');saveMeta();screen='end';panels=[];GS.thr=null;const rs=results(),k='e'+UT;
   const m=new Menu([{s:()=>T('menu'),go(){pop();toTitle();}}]);push({update(){if(typeS[k]&&UT-typeS[k].t>1.2)m.update();},draw(){const gold=kind==='A'?P.W:'#E2C799';g.fillStyle=kind==='A'?P.S:P.K;g.fillRect(0,0,W,H);const bg=kind==='A'?P.K:P.W;
     if(kind==='B'){for(let i=7;i>0;i--)dDisc(380,130,i*18+Math.sin(UT)*4,'#8C7A58',8-i);const s=SP.founders[1][0];g.drawImage(s,0,0,s.width,s.height,380-54,80,s.width*3,s.height*3);}
@@ -2504,7 +2610,12 @@ function finish(kind){AU.play('break');introTrace();const e={A:'endA',B:'endB',C
     if(kind==='A'){for(let i=0;i<8;i++)dRect(290+i*4,30+i*4,170-i*8,200-i*8,P.W,2+i*2);const s=humC.agent[0][4];g.drawImage(s,0,0,s.width,s.height,360,120,32,48);}
     txt(T(e),30,30,kind==='A'?P.K:gold,0,tw(T(e),3)>250?2:3);para(typed(T(e+'T'),k,60),30,66,240,kind==='A'?P.D2:P.S,12);rs.slice(0,5).forEach(([a,b],i)=>{txt(a,30,168+i*12,kind==='A'?P.D4:P.G);txt(b,160,168+i*12,bg);});if(up)txt(T('alertUp'),164,240,kind==='A'?'#C53030':'#D99B26');m.items.forEach((q,i)=>mrow(q,30,240,120,true,1));}});}
 function archivePanel(){let i=0;const m=new Menu(FILES.map((f,j)=>({s:()=>String(j+1).padStart(2,'0')+' '+(META.files.includes(j)?L2(f)[0]:'————————'),go(){}})).concat([{s:()=>T('back'),go:pop}]));return{update(){if(inp.hit('back')){pop();return;}m.update();},draw(){frame(20,14,440,242,T('archive')+' '+META.files.length+'/12');m.items.forEach((q,j)=>mrow(q,28,36+j*16,176,j===m.i));g.fillStyle=P.D4;g.fillRect(212,34,1,214);const k=m.i;if(k<12){if(META.files.includes(k)){const d=L2(FILES[k]);txt(d[0].toUpperCase(),224,40,P.W);para(d[1],224,58,224,P.S,13);}else txt(T('locked2'),224,40,P.D4);}}};}
-function depotPanel(){const m=new Menu(SHOP.map(o=>({s:()=>L2(o)[0],o,go(){const l=shop(o.id);if(l>=o.max||META.residue<o.cost[l]){AU.play('empty');return;}META.residue-=o.cost[l];META.shop[o.id]=l+1;saveMeta();AU.play('relic');}})).concat([{s:()=>T('back'),go:pop}]));return{update(){if(inp.hit('back')){pop();return;}m.update();},draw(){frame(50,24,380,216,T('depot'));txt(T('residue')+' '+META.residue,240,48,P.W,1);m.items.forEach((q,i)=>{const y=66+i*22;if(q.o){const l=shop(q.o.id),mx=l>=q.o.max,can=!mx&&META.residue>=q.o.cost[l];q.r=[60,y-4,360,20];if(i===m.i)box(60,y-4,360,20,P.D2,P.W);txt(q.s(),68,y+2,can||mx?P.W:P.G);txt(L2(q.o)[1],186,y+2,P.G);txt(mx?T('maxed'):'□'.repeat(q.o.max-l)+' '+q.o.cost[l],412,y+2,mx?P.G:can?'#D99B26':P.D4,2);}else mrow(q,60,y+4,120,i===m.i);});}};}
+// permanent equipment, two columns of seven; the note at the foot belongs to the row in hand
+function depotPanel(){const N=SHOP.length,C=Math.ceil(N/2),m=new Menu(SHOP.map(o=>({s:()=>L2(o)[0],o,go(){const l=shop(o.id);if(l>=o.max||META.residue<o.cost[l]){AU.play('empty');return;}META.residue-=o.cost[l];META.shop[o.id]=l+1;saveMeta();AU.play('relic');}})).concat([{s:()=>T('back'),go:pop}]));m.col=C;
+  return{depot:m,update(){if(inp.hit('back')){pop();return;}m.update();},draw(){frame(18,12,444,246,T('depot'));txt(T('residue')+' '+META.residue,454,31,'#D99B26',2);
+    m.items.forEach((q,i)=>{if(!q.o){mrow(q,26,238,96,i===m.i);return;}const x=26+F(i/C)*216,y=44+(i%C)*22,l=shop(q.o.id),mx=l>=q.o.max,can=!mx&&META.residue>=q.o.cost[l],sel=i===m.i;q.r=[x,y,212,20];box(x,y,212,20,sel?P.D2:P.K,sel?P.W:P.D3);
+      txt(q.s(),x+7,y+6,mx?P.G:can?P.W:P.S);for(let k=0;k<q.o.max;k++)box(x+148+k*8,y+7,6,6,k<l?P.S:P.K,k<l?null:P.D4);txt(mx?'—':String(q.o.cost[l]),x+205,y+6,can?'#D99B26':P.D4,2);});
+    g.fillStyle=P.D4;g.fillRect(26,203,428,1);const c=m.items[m.i];if(c.o){txt(L2(c.o)[0],26,210,P.W);const l=shop(c.o.id);txt(l>=c.o.max?T('maxed'):l+'/'+c.o.max,454,210,P.G,2);txt(L2(c.o)[1],26,222,P.S);}}};}
 let titleM=null;
 function toTitle(){screen='title';panels=[];run=null;refreshSynergies(false);GS.fight=false;GS.phase=1;const sv=loadPart('run'),it=[];if(sv)it.push({s:()=>T('cont')+' · 0'+sv.agent+' · '+T('sub')[BIOMES[sv.level].id],go(){fadeTo(()=>{run=sv;resuming=true;openBrief();});}});
   it.push({s:()=>T('newrun'),go:()=>fadeTo(beginRun)},...(META.alertMax?[{s:()=>T('alert')+' « '+(META.alert||0)+' »',adj(d){META.alert=clamp((META.alert||0)+d,0,META.alertMax);saveMeta();},go(){META.alert=((META.alert||0)+1)%(META.alertMax+1);saveMeta();}}]:[]),{s:()=>T('archive')+' '+META.files.length+'/12',go(){push(archivePanel());}},{s:()=>T('depot')+' · '+META.residue,go(){push(depotPanel());}},{s:()=>introLabel(),go(){openIntro(introLevel());}},{s:()=>T('options'),go(){push(optionsPanel());}});

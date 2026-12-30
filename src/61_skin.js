@@ -79,12 +79,14 @@ function pedState(){const q=picks.find(i=>i.k==='relic'&&!i.dead);if(!rm.cleared
   return{st:'open',id,done:!!(b&&b.done),c:b&&b.done?accOf(b.id):TAGS[MODS[id].tag].c};}
 function drawPed(){const at=pedAt(),s=pedState(),c=pedSprite(run.level,s.st),x=at.x,y=at.y,hid=!GS.deadT&&Math.abs(pl.x-x)<19&&pl.y<y&&pl.y>y-34||ents.some(e=>!e.fly&&Math.abs(e.x-x)<19&&e.y<y&&e.y>y-34);
   const L0=x-23,T0=y-40;g.drawImage(hid?sieve(c):c,L0,T0);if(s.st!=='open')return;
-  g.drawImage(RI[s.id],x-9,y-39+(F(GS.t*1.5)%2));const lit=run.level!==LAST||s.done;if(!lit)return; // L0+18 is the slit
+  g.drawImage(RI[s.id],x-9,y-39+(F(GS.t*1.5)%2));{const q=RARITY[MODS[s.id].rarity];if(q.n>1)for(let i=0;i<q.n;i++){g.fillStyle=P.K;g.fillRect(x-2-q.n*2+i*4-1,y-45,5,5);g.fillStyle=q.c;g.fillRect(x-2-q.n*2+i*4,y-44,3,3);}}const lit=run.level!==LAST||s.done;if(!lit)return; // L0+18 is the slit
   g.fillStyle=s.c;if(s.done){const k=BR.open?1-(BR.t-.5)*2:BR.t*2,h=6+R(k*5);g.fillRect(L0+17,T0+25,1,h);g.fillRect(L0+20,T0+25,1,h);g.fillRect(L0+16,T0+23,6,1);}else g.fillRect(L0+18,T0+25,2,9);}
 function pedGlow(){const s=pedState();if(s.st!=='open'||run.level===LAST&&!s.done)return;const at=pedAt(),k=s.done?BR.open?1-(BR.t-.5)*2:BR.t*2:.4;dDisc(at.x-3,at.y+4,20+k*10,s.c,3+k*3,7+k*3);}
 
 // ---- Marks used by HUD and panels ----------------------------------------------------------------------
 function tagMark(t,x,y,c){g.fillStyle=c;TAGS[t].px.forEach((s,j)=>{for(let i=0;i<5;i++)if(s[i]==='#')g.fillRect(x+i,y+j,1,1);});}
+// rarity: one, two or three squares and, where there is room, the word. al: 1 centred, 2 right-aligned
+function rarMark(id,x,y,al,on){const q=RARITY[MODS[id].rarity],s=q[OPT.lang],w=q.n*4+3+tw(s);x=R(al===1?x-w/2:al===2?x-w:x);for(let i=0;i<q.n;i++){g.fillStyle=q.c;g.fillRect(x+i*4,y+2,3,3);}txt(s,x+q.n*4+3,y,on===false?P.G:q.c);return w;}
 function missing(s){return Array.isArray(s.need)?s.need.filter(k=>!has(k)):[];}
 // tag of the piece that is missing, so the mark says what to look for
 const nextTag=n=>{const s=SYNX[n.id],m=missing(s);return m.length?MODS[m[0]].tag:s.tag;};

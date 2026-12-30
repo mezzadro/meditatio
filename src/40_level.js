@@ -41,7 +41,7 @@ function carve(rm,bi){
     const sym=(c,q)=>{put(c,q);put(29-c,q);put(c,15-q);put(29-c,15-q);};
     if(bi===5)carveDesert(rm,r,put,sym);
     else if(rm.type==='core'){if(bi!==3){sym(5,4);sym(9,3);}else{sym(3,4);for(const o of cov)o.v=0;}}
-    else if(rm.type==='shop')sym(4,4);
+    else if(rm.type==='shop')sym(6,4);
     else if(rm.type==='entry'||rm.type==='rest'||rm.type==='archive'){sym(r.int(4,7),r.int(4,5));}
     else{const kind=r.int(0,6);
       if(kind===0){sym(6,5);sym(11,5);}
@@ -58,11 +58,15 @@ function carve(rm,bi){
 function placePed(rm){const s=solidGrid(rm),at=[];for(let r=5;r<=10;r++)for(let c=4;c<=24;c++)at.push([Math.abs(c-14)+Math.abs(r-7)*1.3,c,r]);at.sort((a,b)=>a[0]-b[0]);
   for(const strict of[1,0])for(const[,c,r]of at){let ok=true;for(let j=strict?-1:0;j<2;j++)for(let i=strict?-1:0;i<(strict?3:2);i++)if(s[(r+j)*COLS+c+i])ok=false;if(!ok)continue;rm.ped={c,r};if(connected(rm))return;}
   rm.cov=[];rm.ped={c:14,r:7};}
-function solidGrid(rm){const s=new Uint8Array(COLS*ROWS);for(let c=0;c<COLS;c++)for(let q=0;q<ROWS;q++)if(c<1||c>COLS-2||q<2||q>ROWS-2)s[q*COLS+c]=1;for(const o of rm.cov)s[o.r*COLS+o.c]=2;if(rm.ped)s[rm.ped.r*COLS+rm.ped.c]=s[rm.ped.r*COLS+rm.ped.c+1]=2;if(rm.type==='shop'){for(let c=11;c<=18;c++)s[7*COLS+c]=1;for(let c=8;c<=21;c++)s[6*COLS+c]=1;}return s;}
+// The Ex-Agent's room is smaller than the others: 20x10 cells instead of 28x12, with a short passage to each real door
+const SHOPR={c0:5,c1:24,r0:3,r1:12};
+function shopSolid(rm,s){const Z=SHOPR;for(let q=2;q<ROWS-1;q++)for(let c=1;c<COLS-1;c++)if(c<Z.c0||c>Z.c1||q<Z.r0||q>Z.r1)s[q*COLS+c]=1;
+  for(const d in rm.doors||{})for(const[c,q]of doorCells[d]){const[x,y]=DIRS[d];for(let i=0;i<5;i++){const X=c-x*i,Y=q-y*i;if(X>=Z.c0&&X<=Z.c1&&Y>=Z.r0&&Y<=Z.r1)break;s[Y*COLS+X]=0;}}}
+function solidGrid(rm){const s=new Uint8Array(COLS*ROWS);for(let c=0;c<COLS;c++)for(let q=0;q<ROWS;q++)if(c<1||c>COLS-2||q<2||q>ROWS-2)s[q*COLS+c]=1;if(rm.type==='shop')shopSolid(rm,s);for(const o of rm.cov)s[o.r*COLS+o.c]=2;if(rm.ped)s[rm.ped.r*COLS+rm.ped.c]=s[rm.ped.r*COLS+rm.ped.c+1]=2;if(rm.type==='shop'){for(let c=11;c<=18;c++)s[7*COLS+c]=1;for(let c=8;c<=21;c++)s[6*COLS+c]=1;}return s;}
 const connected=(rm,grid)=>inArena(rm,()=>linked(rm,grid));
 function linked(rm,grid){const s=grid||solidGrid(rm);let free=0,st=-1;for(let i=0;i<s.length;i++)if(!s[i]){free++;st=i;}
   const seen=new Uint8Array(s.length),q=[st];seen[st]=1;let n=0;while(q.length){const i=q.pop();n++;for(const d of[1,-1,COLS,-COLS]){const j=i+d;if(!s[j]&&!seen[j]){seen[j]=1;q.push(j);}}}
-  if(n!==free)return false;for(const d of['n','s','e','w'])for(const[c,r]of doorCells[d]){if(s[r*COLS+c])return false;}
+  if(n!==free)return false;for(const d of['n','s','e','w'])if(rm.type!=='shop'||rm.doors[d])for(const[c,r]of doorCells[d]){if(s[r*COLS+c])return false;}
   return true;}
 
 // Encounter tables -----------------------------------------------------------------

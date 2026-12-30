@@ -84,7 +84,7 @@ Ogni modulo ha un solo tag, riconoscibile da colore e forma, così si legge anch
 
 - **Punti:** un modulo vale 1 punto del suo tag. Valgono 1 punto anche il potere rubato corrispondente e la *Cucitura* del banco, al massimo una per tag. Il Contagio avvicina quindi alle sinergie, ma resta il suo costo in Risonanza.
 
-#### Catalogo (24 moduli)
+#### Catalogo (36 moduli, 6 per tag)
 
 | Tag | `id` | Modulo | Effetto |
 |---|---|---|---|
@@ -92,28 +92,58 @@ Ogni modulo ha un solo tag, riconoscibile da colore e forma, così si legge anch
 | Stasi | `tar` | Catrame nelle suole | aura di immobilità +30% |
 | Stasi | `kneeler` | Inginocchiatoio | i primi 0,8 s di immobilità non alzano la Risonanza |
 | Stasi | `sap` | Linfa ferma *(solo Foresta)* | la Sincronizzazione ferma la stanza per 1,2 s invece di 0,8 |
+| Stasi | `windup` | Carica a molla | ogni Sincronizzazione riempie il caricatore |
+| Stasi | `deadpoint` | Punto morto | la Sincronizzazione rallenta i nemici per tutta la finestra critica |
 | Attrito | `grit` | Polvere di mola | lo scatto infligge 3 danni a chi attraversa |
 | Attrito | `brake` | Ganascia | entro 0,6 s da uno scatto, il primo sparo fa +50% di danno |
 | Attrito | `drum` | Tamburo maggiorato | +4 colpi nel caricatore |
 | Attrito | `recoil` | Rinculo guidato *(solo Base)* | uccidere durante la finestra critica rimette 2 colpi nel caricatore |
+| Attrito | `bearing` | Cuscinetto a sfere | lo scatto si ricarica il 25% più in fretta |
+| Attrito | `flywheel` | Volano | ogni uccisione ricarica subito lo scatto e rimette 1 colpo |
 | Vetro | `shard` | Scheggia | i colpi restituiti attraversano un nemico |
 | Vetro | `cullet` | Cascame | i proiettili già in volo quando ti sincronizzi fanno +1 danno se li restituisci |
 | Vetro | `lens` | Lente incrinata | sopra 60 di Risonanza i tuoi spari fanno +40% di danno |
 | Vetro | `frostglass` | Vetro brinato *(solo Vetta)* | i colpi restituiti rallentano chi colpiscono per 2 s |
+| Vetro | `prism` | Prisma | il primo colpo restituito si divide in tre; i due in più fanno metà danno |
+| Vetro | `mirror` | Doppio specchio | si possono restituire anche i proiettili già rimbalzati, con +1 danno |
 | Protocollo | `seal` | Ceralacca | il Sospetto cresce del 35% in meno |
 | Protocollo | `carbon` | Carta carbone | il primo potere usato in ogni stanza costa metà Risonanza |
 | Protocollo | `badge` | Cartellino altrui | all'ingresso i nemici attendono 0,6 s in più prima del primo attacco |
 | Protocollo | `ledger` | Registro a ricalco *(solo Ufficio)* | stanza ripulita senza subire danni: Sospetto -6 |
+| Protocollo | `dryseal` | Timbro a secco | i nemici fermi o storditi subiscono +30% di danno |
+| Protocollo | `waiver` | Delega in bianco *(solo se si ha già un potere)* | usare un potere apre la finestra critica per 2 s |
 | Soglia | `valve` | Valvola | in scontro la Risonanza cala il 50% più in fretta |
 | Soglia | `notch` | Tacca limata | sopra 60 di Risonanza: velocità +12% |
 | Soglia | `fuse` | Fusibile | una volta per piano, a 100 la Risonanza scende a 70 e lo Sguardo non si apre |
 | Soglia | `hotplate` | Piastra rovente *(solo Deserto)* | sopra 60 di Risonanza il primo colpo del caricatore fa danno triplo |
+| Soglia | `overflow` | Troppopieno | perdere integrità abbassa la Risonanza di 25 |
+| Soglia | `redline` | Fondo scala | sopra 80 di Risonanza gli spari sono sempre critici |
 | Profondità | `plumb` | Filo a piombo | danno +10% in zona intermedia, +20% in soglia e nel Nucleo |
 | Profondità | `ballast` | Zavorra *(solo Vetta, Deserto, Fondale)* | scivolamento, calore e corrente ridotti del 40% |
 | Profondità | `lantern` | Lume di scavo | la Risonanza da `P_eff` cresce alla metà |
 | Profondità | `brasslung` | Polmone d'ottone *(solo Fondale)* | una volta per piano, entrando in soglia: +1 integrità |
+| Profondità | `samples` | Carotaggio | dalla zona intermedia in poi, ogni stanza ripulita lascia 2 monete |
+| Profondità | `sounding` | Scandaglio | +3% di danno per ogni stanza vista nel piano, fino a +30% |
 
 - **«Solo» riguarda dove si trova:** una volta preso, il modulo funziona in tutti i piani. *Zavorra* fa eccezione: agisce solo dove c'è un modificatore ambientale.
+
+#### Rarità (`rarityWeights`)
+La rarità misura quanto un modulo cambia uno scontro. Decide quanto spesso esce e quanto costa al banco. Si vede da uno, due o tre quadratini e dal nome sulle carte, al banco, nell'inventario e sul piedistallo.
+
+| Rarità | Moduli | Prezzo | Via principale | Stanza reperto | *Sopprimi* | Banco | Modulo iniziale |
+|---|---|---|---|---|---|---|---|
+| Comune | 15 | 6 | 60 | 48 | 36 | 54 | 70 |
+| Non comune | 15 | 8 | 32 | 38 | 42 | 34 | 30 |
+| Raro | 6, uno per tag | 13 | 8 | 14 | 22 | 12 | 0 |
+
+- I pesi valgono fra i moduli del tag estratto. Il peso dei rari cresce del 15% per ogni piano già passato e del 40% con *Canale riservato*.
+- **Comuni:** `tar`, `kneeler`, `brake`, `drum`, `bearing`, `cullet`, `seal`, `carbon`, `ledger`, `valve`, `notch`, `overflow`, `ballast`, `lantern`, `samples`.
+- **Rari:** `deadpoint`, `flywheel`, `mirror`, `waiver`, `redline`, `sounding`. Tutti gli altri sono non comuni. La rarità sta nel catalogo e non si salva.
+
+#### Riflessione dei colpi (`reflected`)
+- Un proiettile cambia padrone una volta sola. Il segno `reflected` lo mette chiunque lo rimandi: immobilità, Spinta, sinergie, aura dell'esecutore, dei Meditanti e dei Saggi.
+- Un colpo già rimandato dai nemici ha un anello bianco. L'immobilità lo ferma ancora, quindi resta una difesa, ma al rilascio cade a terra. Anche Spinta, *Eco ritardata* e *Secondo strato* non lo restituiscono.
+- L'unica eccezione è il modulo raro *Doppio specchio*.
 
 #### Pool per piano (`upgradePoolByFloor`)
 
@@ -127,7 +157,7 @@ Ogni modulo ha un solo tag, riconoscibile da colore e forma, così si legge anch
 | Ufficio | 1 | 1 | 1 | **4** | 2 | 1 |
 | Tre Saggi | 1 | 1 | 1 | 1 | 1 | 1 |
 
-- **Estrazione:** si estrae prima il tag in base al peso, poi un modulo di quel tag tra quelli disponibili e non ancora presi. Peso 0 vuol dire che il tag non esce. Se un tag è esaurito, il suo peso va agli altri.
+- **Estrazione:** si estrae prima il tag in base al peso, poi la rarità in base alla fonte, poi un modulo tra quelli disponibili e non ancora presi. Peso 0 vuol dire che il tag non esce. Se un tag è esaurito, il suo peso va agli altri.
 - **Scelte vere:** le opzioni proposte insieme hanno sempre tag diversi, finché ce ne sono.
 - **Spinta alla build:** dal secondo piano, se due offerte di fila non fanno avanzare nessuna sinergia iniziata, la successiva ne contiene una che lo fa.
 - **Tre Saggi:** nessun modulo esclusivo e nessun banco. L'unica stanza reperto propone, se esiste, un modulo che completa una sinergia.
@@ -152,7 +182,7 @@ Si attivano appena il requisito è soddisfatto e durano fino a fine run.
 | 12 | **Pressione** | 3 punti Profondità | in soglia e nel Nucleo la prima Sincronizzazione di ogni stanza non costa Risonanza |
 
 - **Precisazioni:** il danno triplo di *Piastra rovente* è il danno base di quel colpo, il limite di +100% vale solo per i bonus. *Polmone d'ottone* si consuma solo se manca integrità. *Eco ritardata* prende i colpi nemici ancora in volo.
-- **Misure (bot, non giocatori; 120 partite per caso):** il profilo umano che sopprime arriva in media al piano 3,9, come con il vecchio catalogo. Se ruba il potere arriva al 3,0 contro il 3,6 di prima. Chi completa la run ha quasi tutti i 24 moduli e quasi tutte le sinergie: ogni piano ne dà circa 4.
+- **Misure (bot, non giocatori; 120 partite per caso):** il profilo umano che sopprime arriva in media al piano 3,9, come con il vecchio catalogo. Se ruba il potere arriva al 3,0 contro il 3,6 di prima. Chi completa la run ha quasi tutte le sinergie: ogni piano dà circa 4 moduli. Con 36 moduli e le rarità, su 88 partite per caso, il piano medio è 3,45 contro 3,8 prima: la differenza rientra nell'incertezza della misura.
 - **Regola dei proiettili:** la Sincronizzazione continua a non toccare i proiettili in volo. *Eco ritardata* e *Secondo strato* sono le uniche deroghe, e valgono solo con la sinergia attiva.
 - **Limiti:** finestra critica mai oltre 4,5 s. Bonus al danno sommati tra loro, non moltiplicati, fino a +100% prima del critico. Nessuna sinergia abbassa la Risonanza sotto il minimo dato dal Contagio.
 - **Copertura d'ufficio** non agisce se il Sospetto arriverebbe a 100: non può chiamare la squadra da sola.
@@ -209,7 +239,7 @@ Da non confondere con l'Altare di contagio, che è il Nucleo dopo la sconfitta d
   | Tre Saggi | stele cerimoniale avorio e nero, spenta: la luce si accende solo se c'è un modulo compatibile |
 
 #### Leggibilità e stato
-- **HUD:** in basso a destra, fuori dall'arena. Una riga con le forme dei tag delle sinergie attive e un solo prossimo passo, quello più vicino (es. rombo `2/3`). Se non c'è nulla di iniziato, la riga è vuota.
+- **HUD:** sotto l'arena, a destra delle barre. Una riga con le forme dei tag delle sinergie attive e un solo prossimo passo, quello più vicino (es. rombo `2/3`). Se non c'è nulla di iniziato, la riga è vuota.
 - **Inventario (pausa):** moduli raggruppati per tag, sinergie attive con effetto, sinergie a un passo dal completarsi con il pezzo mancante. Le altre restano nascoste finché non si possiede almeno un loro modulo.
 - **Scelta:** ogni opzione mostra tag, effetto e la sinergia che farebbe avanzare.
 - **Campi in `runState`:**
@@ -229,13 +259,43 @@ Da non confondere con l'Altare di contagio, che è il Nucleo dopo la sconfitta d
   - `upgradePoolByFloor`: `{ [level]: { weights: { tag: peso }, only: [id] } }`. Tabella fissa, letta quando si crea un'offerta o il banco; non si salva.
   - `synergyResolverState`: `{ points: { tag: n }, active: [id], next: { id, have, need } | null }`. Ricalcolato solo quando cambiano moduli o poteri, poi letto da regole, HUD, skin e piedistallo; non si salva.
 
+### Comparsa dei Nemici (`spawnSafeRadius`)
+- Nessun nemico compare a meno di 112 px dall'agente, né all'ingresso né durante le ondate, né se lo chiama un boss. Uno scatto ne copre circa 46. Se non c'è posto si usa la casella più lontana.
+- Un segno a terra lo annuncia per 0,75 s (0,8 s nel Deserto). Se l'agente gli arriva entro 56 px mentre si apre, il segno si sposta altrove.
+- Chi esce resta fermo e innocuo per 0,35 s, dentro un anello che si stringe. Si può già colpire.
+- I fucili in orbita attorno al Meditante della Base escono sul lato opposto all'agente. Valori in `SPAWN`, `src/50_game.js`.
+
+### Dotazioni (Requisitions): Potenziamenti Fissi
+Si comprano con i residui, dal menu iniziale o direttamente dalla schermata di morte. Stanno nei meta-progressi (`META.shop`), mai nello snapshot della run. I livelli già comprati restano e `SAVE_VERSION` non cambia.
+
+| Dotazione | Livelli | Costo | Effetto per livello |
+|---|---|---|---|
+| Imbottitura | 2 | 30, 80 | +1 integrità iniziale |
+| Tasca interna | 2 | 20, 50 | +2 colpi nel caricatore |
+| Postura | 2 | 30, 70 | aura di immobilità +12% |
+| Magazziniere amico | 1 | 90 | una scelta in più fra i moduli |
+| Prova sottratta | 1 | 110 | si inizia con un modulo casuale, mai raro |
+| Agente di copertura | 1 | 70 | Sospetto -25% |
+| Fondo spese | 3 | 15, 35, 60 | +4 monete a inizio missione |
+| Mani ferme | 2 | 20, 50 | ricarica 12% più rapida |
+| Suole nuove | 2 | 30, 75 | scatto pronto l'8% prima |
+| Cinghia isolata | 2 | 35, 80 | poteri 15% più rapidi a ricaricarsi |
+| Profilo basso | 2 | 40, 90 | aggancio dello Sguardo 12% più lento |
+| Coperta di servizio | 1 | 60 | un riposo in più in ogni rifugio |
+| Canale riservato | 1 | 120 | moduli rari 40% più frequenti |
+| Pratica sospesa | 1 | 200 | una volta per missione si resta a 1 integrità invece di morire |
+
+- **Costo totale:** 1.460 residui contro i 278 di prima. Nelle partite simulate un bot frettoloso ne guadagna circa 17 a partita, uno di livello umano circa 130, uno esperto circa 270.
+
 ### Shop & Economia di Piano (Ex Agente)
 - **Generazione:** stanze shop opzionali agganciate come rami laterali agli anelli del grafo (con `P_eff` basso o schermato, così offrono una pausa tattica senza azzerare la contaminazione).
 - **Economia (drop non garantito):** i nemici sconfitti hanno una probabilità non deterministica di droppare **monete** (es. recuperi/crediti dell'Organizzazione); nessuna garanzia di drop a ogni kill, così il budget resta un *push-your-luck*.
 - **Catalogo:**
-  - **Moduli (3 per piano):** estratti dal pool del piano, 6–9 monete. I moduli esclusivi del piano costano 9.
+  - **Moduli (3 per piano):** estratti dal pool del piano, 6 monete se comuni, 8 se non comuni, 13 se rari.
   - **Cucitura (1 per piano, costosa):** 18 monete, aggiunge 1 punto a un tag di cui si possiede già un modulo. Serve a chiudere una sinergia quando il pezzo non esce.
   - **Servizio (1 per piano):** *Fiaschetta* (+2 integrità, 4 monete) o *Lasciapassare scaduto* (Sospetto -25, 5 monete). Consumo immediato: non sono potenziamenti e non hanno tag.
+- **Stanza:** più piccola delle altre, 20×10 caselle invece di 28×12, con un corridoio corto verso ogni porta. Muri spessi in cemento, bordo di 1 px, `0117` lasciato nella cassaforma, luce a retino sul banco.
+- **Mega zaino:** l'Ex Agente porta l'inventario sulle spalle. Lo zaino è più alto di lui (46×46 px), color tela sui grigi: si riconosce da ogni porta. Nel ritratto del banco si vede per intero.
 - **NPC — L'Ex Agente:** un ex membro anziano della tua stessa squadra di eliminazione gestisce il banco. È possibile scambiare due parole (battute brevi, secche e in tono dossier/brutalista):
   - Accenni ambigui sul tempo passato in servizio, sulle vecchie bonifiche e sul prezzo reale dell'immortalità (coerenti con il twist dei vertici immortali, senza spoilerarlo subito).
   - Reazioni contestuali in base a `suspicion`, `playerResonance` e `contagionLayers` (es. notando se hai trattenuto una connessione).
@@ -563,7 +623,7 @@ Tutte le cutscene rispettano l'estetica brutalista/editoriale: **poche battute o
   - *Intermedia / Fase 2:* *palette shift* progressivo verso il colore d'accento del bioma, ombre allungate radiali verso il centro, leggero offset/jitter di 1 px quando la risonanza sale.
   - *Soglia-Nucleo / Fase 3:* sfondi ridotti a masse piatte e dithering pesante, sprite nemici ad altissimo contrasto e animazioni a frame rate ribassato/scattoso (*limited animation*).
 - **UI/HUD diegetico:** font bitmap nitidi (stile terminale/dossier governativo), cornici da 1 px, timer di meditazione a scatti, effetto di *screen-shake* da 1 px e corruzione cromatica minima quando sale la risonanza.
-  - **Nel gioco:** integrità e caricatore in alto a sinistra; piano, `P_eff`, tasto mappa e stanze vicine in alto a destra; Risonanza e Sospetto sotto l'arena, con il valore attuale e la prossima soglia (es. 34/40). `Tab` o `M` apre la mappa ad anelli, che ferma il gioco: un anello per ogni zona, il Nucleo al centro, la via principale nel colore d'accento. Le stanze secondarie compaiono solo quando sono vicine o visitate. L'Altare di contagio non è una stanza a sé: è il Nucleo dopo la sconfitta del bersaglio. I poteri stanno in basso a sinistra, uno accanto all'altro, con le cariche sotto l'icona e una cornice su quello in mano.
+  - **Nel gioco:** integrità e caricatore in alto a sinistra (nessun grafico del respiro: il culmine si legge dall'anello attorno all'agente e dal suono); piano, `P_eff`, tasto mappa e stanze vicine in alto a destra; Risonanza e Sospetto sotto l'arena, con il valore attuale e la prossima soglia (es. 34/40). `Tab` o `M` apre la mappa ad anelli, che ferma il gioco: un anello per ogni zona, il Nucleo al centro, la via principale nel colore d'accento. Le stanze secondarie compaiono solo quando sono vicine o visitate. L'Altare di contagio non è una stanza a sé: è il Nucleo dopo la sconfitta del bersaglio. I poteri stanno in basso a sinistra, uno accanto all'altro, con le cariche sotto l'icona e una cornice su quello in mano.
   - **Opzioni:** tre schede, dal menu o dalla pausa.
     - *Video:* scala intera automatica, fissa o a schermo pieno; schermo intero; linee di scansione; tremolio e separazione colore; vibrazione 0–100%; lampi; lingua; assistenza.
     - *Audio:* Generale, Effetti, Ambiente (musica e pioggia), Respiro e tensione (respiro e Sguardo), più Muto.

@@ -9,30 +9,48 @@ const TAGS={
  depth:{c:'#4FD1C5',power:'whirl',it:'Profondità',en:'Depth',px:['..#..','.#.#.','#...#','.#.#.','..#..']}};
 const TAGK=Object.keys(TAGS);
 const MODS={
- pendulum:{tag:'stasis',price:7,it:['Pendolo fermo','La finestra critica dura 0,5 s in più.'],en:['Still pendulum','The critical window lasts 0.5 s longer.']},
- tar:{tag:'stasis',price:6,it:['Catrame nelle suole','L’aura di immobilità è più ampia del 30%.'],en:['Tarred soles','Your aura of stillness is 30% wider.']},
- kneeler:{tag:'stasis',price:6,it:['Inginocchiatoio','I primi 0,8 s di immobilità non alzano la risonanza.'],en:['Kneeler','The first 0.8 s of stillness build no resonance.']},
- sap:{tag:'stasis',price:9,only:[0],it:['Linfa ferma','La Sincronizzazione ferma la stanza per 1,2 s invece di 0,8.'],en:['Still sap','Synchrony halts the room for 1.2 s instead of 0.8.']},
- grit:{tag:'friction',price:7,it:['Polvere di mola','Lo scatto infligge 3 danni a chi attraversi.'],en:['Grinding dust','Your dash deals 3 damage to whatever you pass through.']},
- brake:{tag:'friction',price:6,it:['Ganascia','Entro 0,6 s da uno scatto, il primo sparo fa +50% di danno.'],en:['Brake shoe','Within 0.6 s of a dash, your first shot deals +50% damage.']},
- drum:{tag:'friction',price:7,it:['Tamburo maggiorato','+4 colpi nel caricatore.'],en:['Oversized drum','+4 rounds per magazine.']},
- recoil:{tag:'friction',price:9,only:[1],it:['Rinculo guidato','Uccidere nella finestra critica rimette 2 colpi nel caricatore.'],en:['Guided recoil','A kill in the critical window puts 2 rounds back.']},
- shard:{tag:'glass',price:7,it:['Scheggia','I colpi restituiti attraversano un nemico.'],en:['Splinter','Returned shots pass through one enemy.']},
- cullet:{tag:'glass',price:6,it:['Cascame','I proiettili già in volo quando ti sincronizzi fanno +1 danno, se li restituisci.'],en:['Cullet','Shots already in the air when you synchronise deal +1 damage once returned.']},
- lens:{tag:'glass',price:8,it:['Lente incrinata','Sopra 60 di risonanza i tuoi spari fanno +40% di danno.'],en:['Cracked lens','Above 60 resonance your own shots deal +40% damage.']},
- frostglass:{tag:'glass',price:9,only:[4],it:['Vetro brinato','I colpi restituiti rallentano chi colpiscono per 2 s.'],en:['Frosted glass','Returned shots slow whatever they hit for 2 s.']},
- seal:{tag:'protocol',price:7,it:['Ceralacca','Il sospetto cresce del 35% in meno.'],en:['Sealing wax','Suspicion grows 35% slower.']},
- carbon:{tag:'protocol',price:6,it:['Carta carbone','Il primo potere usato in ogni stanza costa metà risonanza.'],en:['Carbon paper','The first power used in each room costs half the resonance.']},
- badge:{tag:'protocol',price:7,it:['Cartellino altrui','I nemici di ogni stanza attendono 0,6 s prima di agire.'],en:['Someone’s badge','Enemies in every room wait 0.6 s before they act.']},
- ledger:{tag:'protocol',price:9,only:[2],it:['Registro a ricalco','Stanza ripulita senza subire danni: sospetto -6.'],en:['Duplicate ledger','Clear a room without taking damage: suspicion -6.']},
- valve:{tag:'threshold',price:7,it:['Valvola','Negli scontri la risonanza cala il 50% più in fretta.'],en:['Valve','In a fight resonance fades 50% faster.']},
- notch:{tag:'threshold',price:6,it:['Tacca limata','Sopra 60 di risonanza: velocità +12%.'],en:['Filed notch','Above 60 resonance: +12% speed.']},
- fuse:{tag:'threshold',price:8,it:['Fusibile','Una volta per piano: a 100 la risonanza scende a 70 e lo Sguardo non si apre.'],en:['Fuse','Once per floor: at 100, resonance drops to 70 and the Gaze stays shut.']},
- hotplate:{tag:'threshold',price:9,only:[5],it:['Piastra rovente','Sopra 60 di risonanza il primo colpo del caricatore fa danno triplo.'],en:['Hot plate','Above 60 resonance the first round of a magazine deals triple damage.']},
- plumb:{tag:'depth',price:8,it:['Filo a piombo','Danno +10% in zona intermedia, +20% in soglia e nel Nucleo.'],en:['Plumb line','+10% damage in the middle zone, +20% at the threshold and in the Nucleus.']},
- ballast:{tag:'depth',price:6,only:[4,5,6],it:['Zavorra','Ghiaccio, calore e corrente pesano il 40% in meno.'],en:['Ballast','Ice, heat and current weigh on you 40% less.']},
- lantern:{tag:'depth',price:6,it:['Lume di scavo','La risonanza che viene dal Nucleo cresce alla metà.'],en:['Mining lamp','The resonance drawn from the Nucleus grows at half speed.']},
- brasslung:{tag:'depth',price:9,only:[6],it:['Polmone d’ottone','Una volta per piano, entrando ferito in soglia: +1 integrità.'],en:['Brass lung','Once per floor, entering the threshold wounded: +1 integrity.']}};
+ pendulum:{tag:'stasis',rarity:'uncommon',it:['Pendolo fermo','La finestra critica dura 0,5 s in più.'],en:['Still pendulum','The critical window lasts 0.5 s longer.']},
+ tar:{tag:'stasis',rarity:'common',it:['Catrame nelle suole','L’aura di immobilità è più ampia del 30%.'],en:['Tarred soles','Your aura of stillness is 30% wider.']},
+ kneeler:{tag:'stasis',rarity:'common',it:['Inginocchiatoio','I primi 0,8 s di immobilità non alzano la risonanza.'],en:['Kneeler','The first 0.8 s of stillness build no resonance.']},
+ sap:{tag:'stasis',rarity:'uncommon',only:[0],it:['Linfa ferma','La Sincronizzazione ferma la stanza per 1,2 s invece di 0,8.'],en:['Still sap','Synchrony halts the room for 1.2 s instead of 0.8.']},
+ windup:{tag:'stasis',rarity:'uncommon',it:['Carica a molla','Ogni Sincronizzazione riempie il caricatore.'],en:['Wound spring','Every Synchrony fills the magazine.']},
+ deadpoint:{tag:'stasis',rarity:'rare',it:['Punto morto','Sincronizzarsi rallenta i nemici per tutta la finestra critica.'],en:['Dead point','A Synchrony slows enemies for the whole critical window.']},
+ grit:{tag:'friction',rarity:'uncommon',it:['Polvere di mola','Lo scatto infligge 3 danni a chi attraversi.'],en:['Grinding dust','Your dash deals 3 damage to whatever you pass through.']},
+ brake:{tag:'friction',rarity:'common',it:['Ganascia','Entro 0,6 s da uno scatto, il primo sparo fa +50% di danno.'],en:['Brake shoe','Within 0.6 s of a dash, your first shot deals +50% damage.']},
+ drum:{tag:'friction',rarity:'common',it:['Tamburo maggiorato','+4 colpi nel caricatore.'],en:['Oversized drum','+4 rounds per magazine.']},
+ recoil:{tag:'friction',rarity:'uncommon',only:[1],it:['Rinculo guidato','Uccidere nella finestra critica rimette 2 colpi nel caricatore.'],en:['Guided recoil','A kill in the critical window puts 2 rounds back.']},
+ bearing:{tag:'friction',rarity:'common',it:['Cuscinetto a sfere','Lo scatto si ricarica il 25% più in fretta.'],en:['Ball bearing','Your dash is ready 25% sooner.']},
+ flywheel:{tag:'friction',rarity:'rare',it:['Volano','Ogni uccisione ricarica subito lo scatto e rimette 1 colpo nel caricatore.'],en:['Flywheel','Every kill readies your dash at once and puts 1 round back.']},
+ shard:{tag:'glass',rarity:'uncommon',it:['Scheggia','I colpi restituiti attraversano un nemico.'],en:['Splinter','Returned shots pass through one enemy.']},
+ cullet:{tag:'glass',rarity:'common',it:['Cascame','I proiettili già in volo quando ti sincronizzi fanno +1 danno, se li restituisci.'],en:['Cullet','Shots already in the air when you synchronise deal +1 damage once returned.']},
+ lens:{tag:'glass',rarity:'uncommon',it:['Lente incrinata','Sopra 60 di risonanza i tuoi spari fanno +40% di danno.'],en:['Cracked lens','Above 60 resonance your own shots deal +40% damage.']},
+ frostglass:{tag:'glass',rarity:'uncommon',only:[4],it:['Vetro brinato','I colpi restituiti rallentano chi colpiscono per 2 s.'],en:['Frosted glass','Returned shots slow whatever they hit for 2 s.']},
+ prism:{tag:'glass',rarity:'uncommon',it:['Prisma','Il primo colpo che restituisci si divide in tre: i due in più fanno metà danno.'],en:['Prism','The first shot you return splits in three: the two extra ones deal half damage.']},
+ mirror:{tag:'glass',rarity:'rare',it:['Doppio specchio','Restituisci anche i proiettili già rimbalzati, con +1 danno.'],en:['Double mirror','You also return shots that have already bounced, for +1 damage.']},
+ seal:{tag:'protocol',rarity:'common',it:['Ceralacca','Il sospetto cresce del 35% in meno.'],en:['Sealing wax','Suspicion grows 35% slower.']},
+ carbon:{tag:'protocol',rarity:'common',it:['Carta carbone','Il primo potere usato in ogni stanza costa metà risonanza.'],en:['Carbon paper','The first power used in each room costs half the resonance.']},
+ badge:{tag:'protocol',rarity:'uncommon',it:['Cartellino altrui','I nemici di ogni stanza attendono 0,6 s prima di agire.'],en:['Someone’s badge','Enemies in every room wait 0.6 s before they act.']},
+ ledger:{tag:'protocol',rarity:'common',only:[2],it:['Registro a ricalco','Stanza ripulita senza subire danni: sospetto -6.'],en:['Duplicate ledger','Clear a room without taking damage: suspicion -6.']},
+ dryseal:{tag:'protocol',rarity:'uncommon',it:['Timbro a secco','I nemici fermi o storditi subiscono il 30% di danno in più.'],en:['Embossing stamp','Halted or stunned enemies take 30% more damage.']},
+ waiver:{tag:'protocol',rarity:'rare',when:r=>r.acquiredPowers.length>0,it:['Delega in bianco','Usare un potere apre la finestra critica per 2 s.'],en:['Blank mandate','Using a power opens the critical window for 2 s.']},
+ valve:{tag:'threshold',rarity:'common',it:['Valvola','Negli scontri la risonanza cala il 50% più in fretta.'],en:['Valve','In a fight resonance fades 50% faster.']},
+ notch:{tag:'threshold',rarity:'common',it:['Tacca limata','Sopra 60 di risonanza: velocità +12%.'],en:['Filed notch','Above 60 resonance: +12% speed.']},
+ fuse:{tag:'threshold',rarity:'uncommon',it:['Fusibile','Una volta per piano: a 100 la risonanza scende a 70 e lo Sguardo non si apre.'],en:['Fuse','Once per floor: at 100, resonance drops to 70 and the Gaze stays shut.']},
+ hotplate:{tag:'threshold',rarity:'uncommon',only:[5],it:['Piastra rovente','Sopra 60 di risonanza il primo colpo del caricatore fa danno triplo.'],en:['Hot plate','Above 60 resonance the first round of a magazine deals triple damage.']},
+ overflow:{tag:'threshold',rarity:'common',it:['Troppopieno','Quando perdi integrità, la risonanza scende di 25.'],en:['Overflow','When you lose integrity, resonance drops by 25.']},
+ redline:{tag:'threshold',rarity:'rare',it:['Fondo scala','Sopra 80 di risonanza i tuoi spari sono sempre critici.'],en:['Full scale','Above 80 resonance your own shots are always critical.']},
+ plumb:{tag:'depth',rarity:'uncommon',it:['Filo a piombo','Danno +10% in zona intermedia, +20% in soglia e nel Nucleo.'],en:['Plumb line','+10% damage in the middle zone, +20% at the threshold and in the Nucleus.']},
+ ballast:{tag:'depth',rarity:'common',only:[4,5,6],it:['Zavorra','Ghiaccio, calore e corrente pesano il 40% in meno.'],en:['Ballast','Ice, heat and current weigh on you 40% less.']},
+ lantern:{tag:'depth',rarity:'common',it:['Lume di scavo','La risonanza che viene dal Nucleo cresce alla metà.'],en:['Mining lamp','The resonance drawn from the Nucleus grows at half speed.']},
+ brasslung:{tag:'depth',rarity:'uncommon',only:[6],it:['Polmone d’ottone','Una volta per piano, entrando ferito in soglia: +1 integrità.'],en:['Brass lung','Once per floor, entering the threshold wounded: +1 integrity.']},
+ samples:{tag:'depth',rarity:'common',it:['Carotaggio','Dalla zona intermedia in poi, ogni stanza ripulita lascia 2 monete.'],en:['Core sample','From the middle zone on, every cleared room leaves 2 coins.']},
+ sounding:{tag:'depth',rarity:'rare',it:['Scandaglio','+3% di danno per ogni stanza vista in questo piano, fino a +30%.'],en:['Sounding line','+3% damage for each room seen on this floor, up to +30%.']}};
+// ---- Rarity: how much a module changes a fight, and so how often it turns up and what it costs
+const RARITY={common:{n:1,price:6,c:P.G,it:'Comune',en:'Common'},uncommon:{n:2,price:8,c:P.W,it:'Non comune',en:'Uncommon'},rare:{n:3,price:13,c:'#D99B26',it:'Raro',en:'Rare'}};
+const RARK=Object.keys(RARITY);for(const k in MODS)MODS[k].price=RARITY[MODS[k].rarity].price;
+// by source, in the order common, uncommon, rare: the pedestal on the way, the guarded room, the order carried out, the counter, the module one starts with
+const rarityWeights={path:[60,32,8],relic:[48,38,14],order:[36,42,22],shop:[54,34,12],start:[70,30,0]};
+const rarityAt=(src,lv)=>rarityWeights[src].map((w,i)=>i<2?w:w*(1+.15*posOf(lv))*(1+.4*shop('rare')));
 // Floor ids as in run.level. Tag weights; `only` marks what a floor alone can offer. The last floor has nothing of its own.
 const upgradePoolByFloor=(()=>{const w=(...a)=>Object.fromEntries(TAGK.map((k,i)=>[k,a[i]])),o={0:w(4,2,1,0,2,1),4:w(2,1,4,0,2,1),5:w(1,2,1,0,4,2),6:w(1,1,2,1,1,4),1:w(1,4,2,2,1,0),2:w(1,1,1,4,2,1),3:w(1,1,1,1,1,1)};
  return Object.fromEntries(Object.keys(o).map(k=>[k,{weights:o[k],only:Object.keys(MODS).filter(m=>MODS[m].only&&MODS[m].only.includes(+k))}]));})();
@@ -74,18 +92,19 @@ const withMod=(id)=>({acquiredUpgrades:run.acquiredUpgrades.concat({id}),acquire
 function helps(id){const r=withMod(id),p0=synergyResolverState.points,p1=tagPoints(r);let b=null;for(const s of SYN){if(syn(s.id))continue;const h0=synHave(run,s,p0),h1=synHave(r,s,p1),need=synNeed(s);if(h1<=h0)continue;const q={id:s.id,have:h1,need,done:h1>=need,begun:h0>0};if(!b||q.done>b.done||q.done===b.done&&(q.begun>b.begun||q.begun===b.begun&&need-h1<b.need-b.have))b=q;}return b;}
 
 // ---- Offers ---------------------------------------------------------------------------------------
-const poolAt=lv=>Object.keys(MODS).filter(k=>!owned(run,k)&&(!MODS[k].only||MODS[k].only.includes(lv)));
-function pickMods(r,lv,n,first){const out=[],W=upgradePoolByFloor[lv].weights;let pool=poolAt(lv);
-  const take=l=>{if(!l.length)return false;const ts=TAGK.filter(t=>l.some(k=>MODS[k].tag===t)),sum=ts.reduce((s,t)=>s+(W[t]||.001),0);let x=r()*sum,t=ts[ts.length-1];for(const q of ts){x-=W[q]||.001;if(x<0){t=q;break;}}const k=r.pick(l.filter(q=>MODS[q].tag===t));out.push(k);pool=pool.filter(q=>q!==k);return true;};
+const poolAt=lv=>Object.keys(MODS).filter(k=>!owned(run,k)&&(!MODS[k].only||MODS[k].only.includes(lv))&&(!MODS[k].when||MODS[k].when(run)));
+// the floor decides the tag, the source decides the rarity among the modules of that tag still to be had
+function pickMods(r,lv,n,first,src='path'){const out=[],Q=rarityAt(src,lv),W=upgradePoolByFloor[lv].weights;let pool=poolAt(lv);
+  const take=l=>{if(!l.length)return false;const ts=TAGK.filter(t=>l.some(k=>MODS[k].tag===t)),sum=ts.reduce((s,t)=>s+(W[t]||.001),0);let x=r()*sum,t=ts[ts.length-1];for(const q of ts){x-=W[q]||.001;if(x<0){t=q;break;}}const c=l.filter(q=>MODS[q].tag===t),rs=RARK.filter((q,i)=>Q[i]>0&&c.some(m=>MODS[m].rarity===q));let z=r()*rs.reduce((s,q)=>s+Q[RARK.indexOf(q)],0),v=rs[rs.length-1];for(const q of rs){z-=Q[RARK.indexOf(q)];if(z<0){v=q;break;}}const k=r.pick(v?c.filter(q=>MODS[q].rarity===v):c);out.push(k);pool=pool.filter(q=>q!==k);return true;};
   if(first)take(pool.filter(k=>first(k)&&(W[MODS[k].tag]>0)));
   while(out.length<n){const used=out.map(k=>MODS[k].tag),live=pool.filter(k=>W[MODS[k].tag]>0);if(!take(live.filter(k=>!used.includes(MODS[k].tag)))&&!take(live)&&!take(pool))break;}
   return out;}
 // two offers in a row that move no synergy along, from the second floor on: the third one does. The last floor looks for what completes one.
-function offerMods(key,n,quiet){const r=RNG(run.seed+'mod'+key),lv=run.level,moves=k=>{const h=helps(k);return!!h&&h.begun;};
-  const o=pickMods(r,lv,n,lv===LAST?k=>{const h=helps(k);return!!h&&h.done;}:posOf(lv)>0&&run.upgradeMiss>=2?moves:null);
+function offerMods(key,n,quiet,src){const r=RNG(run.seed+'mod'+key),lv=run.level,moves=k=>{const h=helps(k);return!!h&&h.begun;};
+  const o=pickMods(r,lv,n,lv===LAST?k=>{const h=helps(k);return!!h&&h.done;}:posOf(lv)>0&&run.upgradeMiss>=2?moves:null,src);
   if(!quiet)run.upgradeMiss=o.some(moves)?0:run.upgradeMiss+1;return r.shuffle(o);}
 const offerSize=()=>2+shop('choice');
-function pedOffer(q){if(q.done)return[];const n=q.opts?q.opts.length:0,left=(q.opts||[]).filter(k=>MODS[k]&&!has(k));if(!n||left.length<n){const more=offerMods(run.level+'|'+L.cur+(n?'+'+run.acquiredUpgrades.length:''),Math.max(n,offerSize()),n>0);q.opts=left.concat(more.filter(k=>!left.includes(k)&&!left.some(j=>MODS[j].tag===MODS[k].tag))).slice(0,Math.max(n,offerSize()));if(!q.opts.length)q.opts=left.concat(more).slice(0,1);if(!q.opts.length)q.done=true;}return q.opts;}
+function pedOffer(q){if(q.done)return[];const n=q.opts?q.opts.length:0,left=(q.opts||[]).filter(k=>MODS[k]&&!has(k));if(!n||left.length<n){const more=offerMods(run.level+'|'+L.cur+(n?'+'+run.acquiredUpgrades.length:''),Math.max(n,offerSize()),n>0,rm.type==='relic'?'relic':'path');q.opts=left.concat(more.filter(k=>!left.includes(k)&&!left.some(j=>MODS[j].tag===MODS[k].tag))).slice(0,Math.max(n,offerSize()));if(!q.opts.length)q.opts=left.concat(more).slice(0,1);if(!q.opts.length)q.done=true;}return q.opts;}
 // the first module of each floor also widens the coat: +1 maximum integrity, 2 recovered
 function gainUpgrade(id,tag){if(MODS[id]&&!run.acquiredUpgrades.some(q=>MODS[q.id]&&q.floor===run.level)){run.max++;run.hp=Math.min(run.max,run.hp+2);if(pl)float('+1',pl.x,pl.y-28,P.W);}run.acquiredUpgrades.push(id==='stitch'?{id,tag,floor:run.level}:{id,floor:run.level});AU.play('relic');if(id==='drum'&&pl)pl.ammo=Math.min(magSize(),pl.ammo+4);refreshSynergies(true);}
 // the tag a stitch would go to: owned, not stitched yet, and the closest to three points
@@ -96,7 +115,9 @@ const HOT=60; // the notch several modules wait for
 const critTime=()=>Math.min(4.5,SYNC.crit+(has('pendulum')?.5:0)+(syn('frame')?1:0));
 // bonuses add up and stop at +100%; the critical and the triple shot come after
 const depthBonus=()=>has('plumb')?rm.zone>=2?.2:rm.zone>=1?.1:0:0;
-const dmgBonus=b=>1+Math.min(1,b+depthBonus());
+const seenBonus=()=>has('sounding')?Math.min(.3,.03*Object.values(L.rooms).filter(r=>r.seen).length):0;
+const dmgBonus=b=>1+Math.min(1,b+depthBonus()+seenBonus());
+const critNow=()=>pl.syncCritTimer>0||has('redline')&&pl.res>=80;
 const ballast=()=>has('ballast')?.6:1;
 function loseSight(){const p=pl;if(!syn('absent'))return;GS.lost={x:p.x,y:p.y,vx:0,vy:0,still:false,stillT:0,moving:false,dash:0,held:0,t:0};float(UP('lost'),p.x,p.y-38,TAGS.threshold.c);}
 function blowFuse(){const p=pl;if(!has('fuse')||!p.fuse)return false;p.fuse=false;p.res=70;AU.play('stamp');float(UP('fuse'),p.x,p.y-30,TAGS.threshold.c);spark(p.x,p.y-9,12,[TAGS.threshold.c,P.W],90,.4);loseSight();return true;}
@@ -104,10 +125,10 @@ function blowFuse(){const p=pl;if(!has('fuse')||!p.fuse)return false;p.fuse=fals
 function dashThrough(){const p=pl,cut=has('grit'),eng=syn('engine'),st=syn('static')&&p.syncCritTimer>0;if(!cut&&!eng&&!st)return;
   for(const e of ents)if(!e.under&&!e.wired&&dist(e.x,e.y-6,p.x,p.y-6)<16){e.wired=.4;if(cut)hitEnemy(e,3*dmgBonus(0),'d');if(eng)loseRes(8);if(st&&p.dashCd>0){p.dashCd=0;spark(p.x,p.y-4,6,[TAGS.friction.c,P.W],70,.25);}}}
 // the end of the critical window: a few shots still in the air stop, then go home
-function delayEcho(){const p=pl;if(!syn('delay'))return;bul.filter(b=>b.o==='e'&&!b.h&&!b.dead&&dist(b.x,b.y,p.x,p.y-9)<90).sort((a,b)=>dist(a.x,a.y,p.x,p.y-9)-dist(b.x,b.y,p.x,p.y-9)).slice(0,4).forEach(b=>{b.o='r';b.wait=.5;b.d=b.resid&&has('cullet')?3:2;b.r=Math.max(b.r,3);b.tk=0;b.hom=0;b.hs=null;b.crit=false;b.d*=dmgBonus(0);pierceOf(b);AU.play('freeze');});}
+function delayEcho(){const p=pl;if(!syn('delay'))return;bul.filter(b=>b.o==='e'&&!b.h&&!b.dead&&canReflect(b)&&dist(b.x,b.y,p.x,p.y-9)<90).sort((a,b)=>dist(a.x,a.y,p.x,p.y-9)-dist(b.x,b.y,p.x,p.y-9)).slice(0,4).forEach(b=>{b.o='r';b.reflected=true;b.wait=.5;b.d=b.resid&&has('cullet')?3:2;b.r=Math.max(b.r,3);b.tk=0;b.hom=0;b.hs=null;b.crit=false;b.d*=dmgBonus(0);pierceOf(b);AU.play('freeze');});}
 function pierceOf(b){b.pierce=syn('slope')?3:has('shard')?1:0;b.up=syn('slope')?3:0;b.skip=null;}
 function homeward(b){let t=null,m=1e9;for(const e of ents.concat(bosses)){if(e.dead||e.under)continue;const d=dist(e.x,e.y-9,b.x,b.y);if(d<m){m=d;t=e;}}const a=t?Math.atan2(t.y-(t.ch||9)-b.y,t.x-b.x):Math.atan2(b.y-pl.y+9,b.x-pl.x);b.vx=Math.cos(a)*285;b.vy=Math.sin(a)*285;b.t=0;}
-function graze(b){const p=pl;if(!syn('layer')||p.syncCritTimer<=0||p.grazed>=3||p.still||dist(b.x,b.y,p.x,p.y-9)>=14)return false;p.grazed++;const a=Math.atan2(p.ay-b.y,p.ax-b.x);b.o='r';b.vx=Math.cos(a)*285;b.vy=Math.sin(a)*285;b.crit=true;b.d=(b.resid&&has('cullet')?3:2)*SYNC.mul*dmgBonus(0);pierceOf(b);b.t=0;b.tk=0;b.hom=0;b.hs=null;b.slow=0;b.r=Math.max(b.r,3);AU.play('freeze');spark(b.x,b.y,5,[TAGS.glass.c,P.W],50,.25);return true;}
+function graze(b){const p=pl;if(!syn('layer')||p.syncCritTimer<=0||p.grazed>=3||p.still||!canReflect(b)||dist(b.x,b.y,p.x,p.y-9)>=14)return false;p.grazed++;const a=Math.atan2(p.ay-b.y,p.ax-b.x);b.o='r';b.reflected=true;b.vx=Math.cos(a)*285;b.vy=Math.sin(a)*285;b.crit=true;b.d=(b.resid&&has('cullet')?3:2)*SYNC.mul*dmgBonus(0);pierceOf(b);b.t=0;b.tk=0;b.hom=0;b.hs=null;b.slow=0;b.r=Math.max(b.r,3);AU.play('freeze');spark(b.x,b.y,5,[TAGS.glass.c,P.W],50,.25);return true;}
 function splinters(b,skip){for(let i=0;i<4;i++){const a=i*TAU/4+rnd(1);bul.push({x:b.x,y:b.y,vx:Math.cos(a)*240,vy:Math.sin(a)*240,o:'r',d:2,r:3,t:0,k:'orb',skip});}}
 function earth(){const p=pl;if(!syn('ground')||p.res<HOT||!GS.fight)return;p.res=Math.max(resFloor(),p.res-20);hz.push({sh:'ring',x:p.x,y:p.y-6,t:0,l:.25,R:48});AU.play('boom');shake(1);
   for(const e of ents){const d=dist(e.x,e.y,p.x,p.y)||1;if(d<48&&!e.stat&&!e.orb){e.kx=(e.x-p.x)/d*190;e.ky=(e.y-p.y)/d*190;}}

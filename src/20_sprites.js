@@ -219,6 +219,7 @@ function bakeRoom(rm,bi,phase){if(rm.big)return bakeHall(rm);
   q(0,0,16,RH,cap);q(464,0,16,RH,cap);q(0,224,W,16,cap);q(15,32,1,192,P.D4);q(464,32,1,192,P.D4);q(16,224,448,1,P.D4);
   for(let i=0;i<60;i++)q(r.int(0,29)*16,r.int(14,14)*16+r.int(4,13),r.int(2,9),1,P.D2);
   x.fillStyle=P.K;for(let X=16;X<464;X++)for(let k=0;k<6;k++)if(BAYER[(k&3)*4+(X&3)]<12-k*2)x.fillRect(X,32+k,1,1);
+  if(rm.type==='shop')shopWalls(rm,x,q,cap);
   // doors
   for(const s of['n','s','w','e'])if(rm.doors[s]){const D=DOOR[s];
     if(s==='n'){q(222,0,36,32,P.D4);q(222,0,36,2,P.S);q(224,2,32,30,P.K);}

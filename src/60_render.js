@@ -31,6 +31,7 @@ function drawEnemy(e,B){
      if(e.aura>0){dDisc(x,y-8,28,'#C53030',3);pxRing(x,y-8,28,'#C53030',2);}dS(s[sd][fr],x,y+1,sd===1&&Math.cos(a)<0,hot);if(e.type==='exec'&&!e.aura)agentGun(x,y-9,a,P.S);break;}
   }
   if(e.again>0||e.rush>0)pxRing(x,y-e.ch,e.r+2+(e.again||0)*16,P.W,2);
+  if(e.wake>0)pxRing(x,y-e.ch,e.r+2+e.wake*26,B.hi,2);
   if(e.stun>0&&F(GS.t*8)%2)pxRing(x,y-e.ch,e.r+3,P.S,3);
   if(e.hp<e.max&&e.max>3&&!e.under){const n=16,q=Math.ceil(e.hp/e.max*n);g.fillStyle=P.K;g.fillRect(R(x-n/2)-1,R(y+3),n+2,3);g.fillStyle=B.hi;g.fillRect(R(x-n/2),R(y+4),q,1);}
 }
@@ -43,6 +44,7 @@ function drawBullet(b,B){let x=b.x,y=b.y;const held=!!b.h;if(held){x+=F(GS.t*22+
   else if(b.k==='paper'){bx(-5,-4,9,8,P.K);bx(-4,-3,7,6,c);if(!mine&&!held)bx(-3,-2,5,1,P.W);bx(-3,0,4,1,mine||held?P.G:P.W);}
   else if(b.k==='slug'){const ca=Math.cos(a),sa=Math.sin(a);for(let i=-3;i<=3;i++)bx(R(ca*i)-2,R(sa*i)-2,4,4,P.K);for(let i=-3;i<=2;i++)bx(R(ca*i)-1,R(sa*i)-1,2,2,c);bx(R(ca*2)-1,R(sa*2)-1,2,2,P.W);}
   else{const r=b.k==='shell'||b.k==='gold'||b.k==='tk'?4:3;bx(-r,-r+1,r*2,r*2-2,P.K);bx(-r+1,-r,r*2-2,r*2,P.K);bx(-r+1,-r+2,r*2-2,r*2-4,c);bx(-r+2,-r+1,r*2-4,r*2-2,c);bx(-1,-1,2,2,mine||held?P.K:P.W);}
+  if(b.o==='e'&&b.reflected){pxRing(x,y,7,P.K,1);pxRing(x,y,6,P.W,3);} // already turned once: stillness stops it but does not send it back
   if(b.hs)pxRing(x,y,7-b.hs.t*6,P.W,2);if(b.und>0)pxRing(x,y,3+b.und*9,P.W,1);
 }
 function drawHz(h,B0){const B={hi:h.c||B0.hi,lo:B0.lo};if(h.sh==='pulse')return drawPulse(h,B);if(h.sh==='bar')return drawBar(h,B);

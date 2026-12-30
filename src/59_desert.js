@@ -21,7 +21,7 @@ function heatRes(p,dt){const cap=HEAT.cap*RM()*ballast();if(p.sun&&!GS.gaze&&p.r
 // ---- Floor -----------------------------------------------------------------------------------
 function carveDesert(rm,r,put,sym){ // wide rooms, few covers: each one is a place to cool down
   if(rm.type==='core'){sym(8,4);return;}
-  if(rm.type==='shop'){sym(4,4);return;}
+  if(rm.type==='shop'){sym(6,4);return;}
   if(rm.type==='entry'||rm.type==='rest'||rm.type==='archive'){sym(r.int(5,8),r.int(4,5));return;}
   const k=r.int(0,4);if(k===0)sym(8,5);else if(k===1){sym(5,4);put(12,7);put(17,8);}else if(k===2){sym(r.int(5,7),4);sym(12,5);}else if(k===3){put(7,7);put(22,8);put(14,4);put(15,11);}else for(let i=0;i<6;i++)put(r.int(4,25),r.int(4,11));}
 function desertFloor(rm,q,r,flat){const B=BIOMES[5];
@@ -35,7 +35,7 @@ function quadFill(a,col){let y0=1e9,y1=-1e9;for(const p of a){y0=Math.min(y0,p[1
   for(let y=Math.max(32,Math.ceil(y0));y<=Math.min(223,y1);y++){let l=1e9,h=-1e9;for(let i=0;i<4;i++){const p=a[i],q=a[(i+1)&3];if((p[1]<=y)===(q[1]<=y))continue;const x=p[0]+(y-p[1])/(q[1]-p[1])*(q[0]-p[0]);l=Math.min(l,x);h=Math.max(h,x);}l=Math.max(16,R(l));h=Math.min(464,R(h));if(h>l)g.fillRect(l,y,h-l,1);}}
 function shadeQuad(o,a){const[bx,by]=shadeAt(o),c=Math.cos(a),s=Math.sin(a),l=shadeL();return[[-8,-SHADE.w],[l,-SHADE.w],[l,SHADE.w],[-8,SHADE.w]].map(([t,u])=>[bx+t*c-u*s,by+(t*s+u*c)*SHADE.sq]);}
 function quadLine(q,col,on,off,ph){for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)&3];pxLine(clamp(a[0],16,463),clamp(a[1],32,223),clamp(b[0],16,463),clamp(b[1],32,223),col,on,off,ph);}}
-function drawShade(){if(!onDesert())return;if(roofed()){dRect(16,32,448,192,P.K,6);return;}
+function drawShade(){if(!onDesert())return;if(roofed()){if(rm.type==='shop')dRect(80,48,320,160,P.K,4);else dRect(16,32,448,192,P.K,6);return;}
   const a=sunA(),q=covers.map(o=>shadeQuad(o,a));for(const s of q)quadLine(s,'#2A1712');for(const s of q)quadFill(s,dith(P.K,10));
   if(BR.t>.28&&BR.t<.62)for(const o of covers)quadLine(shadeQuad(o,sunA(1)),'#C98A56',2,3,0);} // where it is about to go
 
