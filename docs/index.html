@@ -4,7 +4,7 @@
 <style>html,body{margin:0;height:100%;background:#0A0A0C;overflow:hidden;cursor:none}body{display:flex;align-items:center;justify-content:center}canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;touch-action:none;outline:none}</style></head>
 <body><canvas id="c" width="480" height="270" tabindex="0"></canvas>
 <script>
-(()=>{'use strict';const VERSION='0.1.9';
+(()=>{'use strict';const VERSION='0.1.10';
 // MEDITATIO — core: canvas, palette, dithering, bitmap font, input, rng
 const W=480,H=270,RH=240,TS=16;
 let COLS=30,ROWS=15,AW=480,AH=240; // the room in play: one screen, except the Sages' hall (setArena)
@@ -667,7 +667,7 @@ function carve(rm,bi){
     const sym=(c,q)=>{put(c,q);put(29-c,q);put(c,15-q);put(29-c,15-q);};
     if(bi===5)carveDesert(rm,r,put,sym);
     else if(rm.type==='core'){if(bi!==3){sym(5,4);sym(9,3);}else{sym(3,4);for(const o of cov)o.v=0;}}
-    else if(rm.type==='shop')sym(6,4);
+    else if(rm.type==='shop'); // empty but for him
     else if(rm.type==='entry'||rm.type==='rest'||rm.type==='archive'){sym(r.int(4,7),r.int(4,5));}
     else{const kind=r.int(0,6);
       if(kind===0){sym(6,5);sym(11,5);}
@@ -688,7 +688,7 @@ function placePed(rm){const s=solidGrid(rm),at=[];for(let r=5;r<=10;r++)for(let 
 const SHOPR={c0:5,c1:24,r0:3,r1:12};
 function shopSolid(rm,s){const Z=SHOPR;for(let q=2;q<ROWS-1;q++)for(let c=1;c<COLS-1;c++)if(c<Z.c0||c>Z.c1||q<Z.r0||q>Z.r1)s[q*COLS+c]=1;
   for(const d in rm.doors||{})for(const[c,q]of doorCells[d]){const[x,y]=DIRS[d];for(let i=0;i<5;i++){const X=c-x*i,Y=q-y*i;if(X>=Z.c0&&X<=Z.c1&&Y>=Z.r0&&Y<=Z.r1)break;s[Y*COLS+X]=0;}}}
-function solidGrid(rm){const s=new Uint8Array(COLS*ROWS);for(let c=0;c<COLS;c++)for(let q=0;q<ROWS;q++)if(c<1||c>COLS-2||q<2||q>ROWS-2)s[q*COLS+c]=1;if(rm.type==='shop')shopSolid(rm,s);for(const o of rm.cov)s[o.r*COLS+o.c]=2;if(rm.ped)s[rm.ped.r*COLS+rm.ped.c]=s[rm.ped.r*COLS+rm.ped.c+1]=2;if(rm.type==='shop'){for(let c=11;c<=18;c++)s[7*COLS+c]=1;for(let c=8;c<=21;c++)s[6*COLS+c]=1;}return s;}
+function solidGrid(rm){const s=new Uint8Array(COLS*ROWS);for(let c=0;c<COLS;c++)for(let q=0;q<ROWS;q++)if(c<1||c>COLS-2||q<2||q>ROWS-2)s[q*COLS+c]=1;if(rm.type==='shop')shopSolid(rm,s);for(const o of rm.cov)s[o.r*COLS+o.c]=2;if(rm.ped)s[rm.ped.r*COLS+rm.ped.c]=s[rm.ped.r*COLS+rm.ped.c+1]=2;if(rm.type==='shop')s[8*COLS+14]=s[8*COLS+15]=1;return s;}
 const connected=(rm,grid)=>inArena(rm,()=>linked(rm,grid));
 function linked(rm,grid){const s=grid||solidGrid(rm);let free=0,st=-1;for(let i=0;i<s.length;i++)if(!s[i]){free++;st=i;}
   const seen=new Uint8Array(s.length),q=[st];seen[st]=1;let n=0;while(q.length){const i=q.pop();n++;for(const d of[1,-1,COLS,-COLS]){const j=i+d;if(!s[j]&&!seen[j]){seen[j]=1;q.push(j);}}}
@@ -1251,7 +1251,7 @@ function updatePlay(dt){
 function startThrone(again){if(!again)autosave();GS.over=null;GS.fight=false;GS.thr={t:0,still:0};bosses.forEach(b=>b.gone=true);run.floorCleared=run.extractionUnlocked=true;rm.way=rm.way||(rm.doors.s?'n':'s');rm.doors[rm.way]='exit';GS.bg=bakeRoom(rm,3,1);AU.play('open');for(const c of covers)rm.sg[c.r*COLS+c.c]=0;covers.length=0;GS.gaze=null;pl.res=0;if(!again){run.st.res+=20;META.residue+=20;saveMeta();snapshot();}}
 function updateThrone(dt){const t=GS.thr;t.t+=dt;if(pl.still){t.still+=dt;if(t.still>7){t.still=0;return askLeave(()=>{GS.thr=null;finish('B');},true);}}else t.still=Math.max(0,t.still-dt*2);}
 
-// The Ex-Agent's counter: run-only coins, a seeded stock per floor, a few dry words.
+// The Ex-Agent: run-only coins, a seeded stock per floor, a few dry words.
 // run.wallet {coins,n}: n counts drop rolls, so a resumed floor repeats the same luck. run.shopState {level,stock,talk}.
 const COIN='#E2C799';
 const KIT={ // served at the counter and used up at once: not modules, no tag
@@ -1259,12 +1259,12 @@ const KIT={ // served at the counter and used up at once: not modules, no tag
  pass:{price:5,it:['Lasciapassare scaduto','Subito: sospetto -25.'],en:['Expired pass','Right now: suspicion -25.']}
 };
 const STITCH=18;
-const SHT={it:{name:'EX AGENTE 0117',off:'FUORI SERVIZIO',coins:'MONETE',talk:'DUE PAROLE',leave:'ESCI',sold:'VENDUTO',see:'Il banco dell’Ex Agente',serv:'SERVIZIO',
+const SHT={it:{name:'EX AGENTE 0117',off:'FUORI SERVIZIO',coins:'MONETE',talk:'DUE PAROLE',leave:'ESCI',sold:'VENDUTO',see:'Parla con l’Ex Agente',serv:'SERVIZIO',
   talkD:'Risponde poco. Non ripete.',leaveD:'Il soggetto non aspetta.',
   poor:'Non è un ente benefico. Torna con le monete.',full:'Sei intero. Tienila per quando non lo sarai.',clean:'Il tuo fascicolo è pulito. Per ora.',
   buy:['Firmato. Niente resi.','Era in dotazione a uno più bravo di te.','Prendilo prima che cambi idea sul prezzo.','L’inventario dirà che è andato distrutto.'],
   end:'Basta parole. Costano anche quelle.'},
- en:{name:'EX-AGENT 0117',off:'OUT OF SERVICE',coins:'COINS',talk:'A FEW WORDS',leave:'LEAVE',sold:'SOLD',see:'The Ex-Agent’s counter',serv:'SERVICE',
+ en:{name:'EX-AGENT 0117',off:'OUT OF SERVICE',coins:'COINS',talk:'A FEW WORDS',leave:'LEAVE',sold:'SOLD',see:'Talk to the Ex-Agent',serv:'SERVICE',
   talkD:'Few answers. No repeats.',leaveD:'The subject will not wait.',
   poor:'This is not a charity. Come back with coins.',full:'You are in one piece. Keep it for when you are not.',clean:'Your file is clean. For now.',
   buy:['Signed. No returns.','It was issued to someone better than you.','Take it before I change my mind about the price.','The inventory will say it was destroyed.'],
@@ -1276,7 +1276,7 @@ const SAY=[
  ['leaf',()=>run.leaf&&!run.shell,'Hai una foglia sul colletto. È ancora verde. Coprila, prima che la veda qualcuno.','There is a leaf on your collar. Still green. Cover it before someone sees.'],
  ['sus',()=>run.sus>=60,'Fanno domande su di te. Usano già il passato.','They are asking about you. Already in the past tense.'],
  ['res',()=>pl.res>=55,'Respira meno forte. Ti si sente da qui, e io ci sento poco.','Breathe quieter. I can hear you from here, and I am half deaf.'],
- ['hurt',()=>run.hp<=2,'Sanguini sul mio banco. La fiaschetta non è in omaggio.','You are bleeding on my counter. The flask is not free.'],
+ ['hurt',()=>run.hp<=2,'Sanguini sulla mia roba. La fiaschetta non è in omaggio.','You are bleeding on my things. The flask is not free.'],
  ['spared',()=>run.sparedBossIds.length>0,'Qualcuno respira ancora, là sotto. Non è una critica.','Someone is still breathing back there. That is not a criticism.'],
  ['l0',()=>run.level===0,'Stessa squadra, altro secolo. Guarda pure. Non toccare.','Same squad, another age. Look all you like. Do not touch.'],
  ['l1',()=>run.level===1,'Questa base l’ho bonificata io. Due volte. La seconda non c’era nessuno.','I cleared this base myself. Twice. The second time it was empty.'],
@@ -1314,31 +1314,25 @@ function shopLine(first){const s=run.shopState.talk,ix=OPT.lang==='it'?0:1,c=SAY
 
 // ---- Art: base palette plus one accent, the coin's pale gold --------------------------------
 SP.coin=[0,1].map(f=>mk(5,6,p=>{if(f)p(2,0,1,6,COIN);else{p(1,0,3,6,COIN);p(0,1,5,4,COIN);p(2,2,1,2,P.D3);p(1,1,1,2,P.W);}}));
-// He carries the whole counter on his back: a pack taller than he is, tan against the greys, so he reads as the shop from any door. 46x46, feet at the bottom centre
-const PK=['#8C7A58','#5E523C','#3A3328'];
-SP.exag=[0,1].map(f=>mk(46,46,(p,x)=>{const d=(X,Y,w,h,c,l)=>{x.fillStyle=c;for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(BAYER[((Y+j)&3)*4+((X+i)&3)]<l)x.fillRect(X+i,Y+j,1,1);};
+// He is the shop: nothing else stands in the room. A pack taller than the man, greys of the base palette, buckles in the accent of the floor. 46x46, feet at the bottom centre
+const exagArt=(c,f)=>mk(46,46,(p,x)=>{const d=(X,Y,w,h,col,l)=>{x.fillStyle=col;for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(BAYER[((Y+j)&3)*4+((X+i)&3)]<(typeof l==='function'?l(i,j):l))x.fillRect(X+i,Y+j,1,1);};
   // bedroll across the top, strapped down
-  p(6,1,34,7,PK[1]);p(6,1,34,1,COIN);d(6,2,34,3,PK[0],9);p(4,2,2,5,PK[2]);p(40,2,2,5,PK[2]);p(5,3,1,3,COIN);p(40,3,1,3,COIN);for(const X of[13,31]){p(X,0,3,9,P.D1);p(X,4,3,2,COIN);}
-  // body: a slab with one cut corner
-  p(7,8,34,31,PK[0]);p(5,12,36,26,PK[0]);p(7,8,34,1,COIN);p(5,12,1,24,COIN);d(6,9,16,12,COIN,3);d(22,9,19,30,PK[1],8);d(5,29,36,10,PK[2],7);p(37,8,4,4,P.D2);p(38,9,3,3,PK[1]);p(40,12,1,26,PK[2]);p(7,38,32,1,PK[2]);
-  // flap, side pockets, things hung outside
-  p(5,18,36,1,PK[2]);p(5,19,36,1,PK[1]);
-  p(1,22,8,14,PK[1]);p(1,22,8,1,COIN);p(1,26,8,1,PK[2]);p(4,25,2,3,COIN);p(1,35,8,1,PK[2]);p(37,22,8,14,PK[1]);p(37,22,8,1,PK[0]);p(37,26,8,1,PK[2]);p(40,25,2,3,COIN);p(37,35,8,1,PK[2]);
-  p(9,11,5,6,P.S);p(9,11,5,1,P.W);p(10,13,3,1,P.D3);p(10,15,2,1,P.D3); // an old tag, still pinned on
-  p(34,10,1,9,P.S);p(32,9,5,2,P.W); // a stamp
-  // the man: same coat, unbelted and grey; no mask on the face, one hanging from the lapel
-  const X=15,Y=23;x.save();x.translate(X,Y);p(4,-1,8,1,P.K);p(3,0,10,9,P.K);p(1,9,14,14,P.K);
-  p(3,10,10,2,P.G);p(2,11,12,9,P.G);p(3,20,10,3,P.G);p(3,10,4,1,P.S);p(2,11,1,7,P.S);p(8,11,1,12,P.D3);p(6,10,2,4,P.D2);p(9,10,1,3,P.D2);p(12,18,2,1,P.S);p(2,18,2,1,P.S);
-  p(4,10,2,9,PK[1]);p(4,10,1,9,COIN);p(11,10,2,3,PK[1]);p(4,14,2,1,P.K); // the straps
+  p(5,1,36,7,P.G);p(5,1,36,1,P.W);d(5,2,36,2,P.S,7);d(5,5,36,3,P.K,7);p(3,2,2,5,P.S);p(41,2,2,5,P.S);p(3,4,2,1,P.K);p(41,4,2,1,P.K);for(const X of[12,31]){p(X,0,3,9,P.K);p(X,3,3,2,c);}
+  // body: one slab, a corner cut away, lit from the upper left
+  p(8,9,33,2,P.G);p(6,11,34,27,P.G);p(8,9,29,1,P.W);p(6,11,1,26,P.S);d(7,10,17,14,P.S,(i,j)=>9-(i+j)*.42);d(14,11,26,27,P.K,(i,j)=>(i+j)*.24-2);p(37,9,4,4,P.K);p(39,13,1,25,P.K);
+  // seam under the flap, two closures
+  p(6,19,34,1,P.K);p(7,20,32,1,P.S);for(const X of[11,33]){p(X,16,2,7,P.K);p(X,18,2,2,c);}
+  // side pockets
+  for(const X of[0,38]){p(X,22,8,14,P.G);p(X,22,8,1,P.W);p(X,22,1,14,P.S);d(X+1,28,7,8,P.K,X?9:6);p(X,26,8,1,P.K);p(X+3,25,2,3,c);p(X,36,8,1,P.K);p(X?37:8,22,1,14,P.K);}
+  p(21,11,8,5,P.W);p(22,12,4,1,P.K);p(22,14,6,1,P.G); // an old tag, still pinned on
+  // the man: black coat, cut out of the pack by his own outline; no mask on the face, one hanging from the lapel
+  x.save();x.translate(15,23);p(4,-1,8,1,P.K);p(3,0,10,9,P.K);p(1,9,14,14,P.K);
+  p(2,11,1,9,P.G);p(3,10,2,1,P.S);p(13,12,1,8,P.G);p(8,14,1,6,P.G);p(3,19,4,1,P.G);p(9,19,4,1,P.G);p(6,10,1,3,P.S);p(9,10,1,2,P.S);
+  p(4,11,1,8,c);p(11,11,1,2,c);p(2,19,1,2,P.S);p(13,19,1,2,P.S);p(4,21,3,2,P.G);p(9,21,3,2,P.G); // straps, hands, shoes
   p(10,13,3,4,P.W);p(10,14,1,1,P.K);p(12,14,1,1,P.K);
-  p(5,0,6,1,P.W);p(4,1,8,2,P.W);p(4,3,1,4,P.W);p(11,3,1,4,P.W);p(5,2,6,6,P.S);p(6,8,4,2,P.G);p(5,2,3,1,P.W);
-  p(6,4,1,f?1:2,f?P.G:P.K);p(9,4,1,f?1:2,f?P.G:P.K);p(5,3,2,1,P.G);p(9,3,2,1,P.G);p(9,5,1,3,P.G);p(6,7,4,1,P.D4);x.restore();}));
-// one block of concrete, a corner missing, a slit that lets the light out
-SP.counter=mk(136,24,(p,x)=>{p(0,0,136,9,P.S);p(0,0,136,1,P.W);p(0,8,136,1,P.G);p(2,9,132,15,P.D3);p(2,9,132,1,P.K);x.fillStyle=P.D4;for(let j=10;j<24;j++)for(let i=2;i<134;i++)if(BAYER[(j&3)*4+(i&3)]<(i<60?9-(j-10)*.6:2))x.fillRect(i,j,1,1);
-  for(const X of[35,68,101])p(X,10,1,14,P.D1);for(const X of[8,29,41,62,74,95,107,128])p(X,12,1,1,P.K);p(46,17,44,2,P.K);p(47,17,42,1,COIN);x.clearRect(128,16,8,8);p(127,16,1,8,P.D1);p(127,15,7,1,P.D1);});
-// two monoliths instead of shelves: what he keeps is walled in
-SP.rack=mk(24,52,(p,x)=>{p(0,0,24,52,P.D4);p(0,0,24,1,P.S);p(0,0,1,52,P.S);p(23,1,1,51,P.D2);x.fillStyle=P.D2;for(let j=0;j<52;j++)for(let i=1;i<23;i++)if(BAYER[(j&3)*4+(i&3)]<j*.22)x.fillRect(i,j,1,1);
-  for(const y of[7,22,37]){p(4,y,16,11,P.K);p(4,y+10,16,1,P.G);}p(6,12,4,5,P.S);p(12,10,5,7,PK[1]);p(12,10,5,1,COIN);p(7,27,9,5,P.G);p(7,27,9,1,P.S);p(5,44,3,3,P.S);p(10,42,3,5,P.G);p(15,40,3,7,P.S);});
+  p(5,0,6,1,P.W);p(4,1,8,2,P.W);p(4,3,1,4,P.W);p(11,3,1,4,P.W);p(5,2,6,6,P.S);p(6,8,4,1,P.G);p(5,2,3,1,P.W);
+  p(6,4,1,f?1:2,f?P.G:P.K);p(9,4,1,f?1:2,f?P.G:P.K);p(5,3,2,1,P.G);p(9,3,2,1,P.G);p(9,5,1,3,P.G);p(6,7,4,1,P.G);x.restore();});
+const exC={},exag=f=>{const k=run.level*2+f;return exC[k]||(exC[k]=exagArt(BM().hi,f));};
 // the room: thick poured walls, a lintel, his number left in the formwork
 function shopWalls(rm,x,q,cap){const Z=SHOPR,X0=Z.c0*16,X1=(Z.c1+1)*16,Y0=Z.r0*16,Y1=(Z.r1+1)*16,d=(X,Y,w,h,c,l)=>{for(let j=Y;j<Y+h;j++)for(let i=X;i<X+w;i++)if(BAYER[(j&3)*4+(i&3)]<(typeof l==='function'?l(i,j):l)){x.fillStyle=c;x.fillRect(i,j,1,1);}};
   // floor: one slab, dark towards the walls
@@ -1357,19 +1351,17 @@ function shopWalls(rm,x,q,cap){const Z=SHOPR,X0=Z.c0*16,X1=(Z.c1+1)*16,Y0=Z.r0*1
 const ki=(k,fn)=>RI[k]=mk(14,14,fn);
 ki('flask',p=>{p(5,0,4,2,P.D4);p(3,2,8,11,P.G);p(3,2,2,10,P.S);p(5,6,5,4,COIN);});
 ki('pass',p=>{p(1,2,12,10,P.S);p(1,2,12,2,P.G);p(3,5,4,5,P.D3);p(4,6,2,2,P.W);p(8,6,4,1,P.D4);p(8,8,3,1,P.D4);p(7,10,5,1,COIN);});
-const SHX=[-56,-38,-20,22,42]; // modules to the left of him, stitch and service to the right
-function shopFloor(){dDisc(240,124,96,P.S,1.6,58);dDisc(240,122,64,COIN,1.4,38);}
-function shopList(list){const f=F(GS.t*1.1)%5===0&&GS.t*1.1%1<.12?1:0;const back=X=>Math.abs(pl.x-X)<(X===240?28:17)&&pl.y<111&&pl.y>(X===240?66:58);
-  list.push([110,()=>{shadow(240,111,20);const s=SP.exag[f];dS(back(240)?sieve(s):s,240,114);}]);for(const X of[142,338])list.push([111,()=>dS(back(X)?sieve(SP.rack):SP.rack,X,113)]);
-  list.push([128,()=>{dS(SP.counter,240,130);shopStock().forEach((q,i)=>{const x=240+SHX[i];if(gone(q)){g.fillStyle=P.D4;g.fillRect(x-5,108,10,1);}else{dS(RI[q.id],x,113);if(coins()>=q.price){g.fillStyle=COIN;g.fillRect(x-1,115,2,1);}}});}]);}
+const EXA={x:240,y:142,r:36}; // his feet, and how near you must be, from any side
+function shopList(list){const f=F(GS.t*1.1)%5===0&&GS.t*1.1%1<.12?1:0,hid=Math.abs(pl.x-EXA.x)<28&&pl.y<EXA.y-1&&pl.y>EXA.y-48;
+  list.push([EXA.y-1,()=>{shadow(EXA.x,EXA.y-1,19);dS(hid?sieve(exag(f)):exag(f),EXA.x,EXA.y+1);}]);}
 function drawCoins(){if(run.level===LAST||!run.wallet||(!coins()&&rm.type!=='shop'))return;const s=String(coins()),w=tw(s)+16;box(365-w,4,w,13,P.K,P.D4);dC(SP.coin[0],373-w,10.5);txt(s,361,7,COIN,2);}
-const shopNear=()=>rm.type==='shop'&&Math.abs(pl.x-240)<74&&pl.y>126&&pl.y<158;
+const shopNear=()=>rm.type==='shop'&&dist(pl.x,pl.y,EXA.x,EXA.y-4)<EXA.r;
 function shopTag(q){const t=q.id==='stitch'?stitchTag():MODS[q.id]&&MODS[q.id].tag;if(!t){txt(q.id==='stitch'?UP('stitch')[0].toUpperCase():ST('serv'),166,196,COIN);return;}tagMark(t,166,197,TAGS[t].c);const n=tagName(t).toUpperCase();txt(n,174,196,P.S);if(MODS[q.id])rarMark(q.id,182+tw(n),196);const h=MODS[q.id]&&!gone(q)?helps(q.id):null;if(h)synHint(h,440,196,2);}
 function openShop(){const stock=shopStock();let line=shopLine(true),key='sh'+UT;const say=s=>{if(s){line=s;key='sh'+UT;}};AU.hold(true);
   const close=()=>{AU.hold(false);pop();};
   const m=new Menu(stock.map(q=>({q,s:()=>itemText(q)[0],go(){say(shopBuy(q));}})).concat([{s:()=>ST('talk'),d:()=>ST('talkD'),go(){say(shopLine(false));}},{s:()=>ST('leave'),d:()=>ST('leaveD'),go:close}]));
   push({shop:m,update(){if(inp.hit('back')){close();return;}m.update();},draw(){frame(30,18,420,234,ST('name')+' — '+ST('off'),P.S);
-    box(40,40,112,96,P.D1,P.D4);dDisc(96,92,46,P.G,3,40);const s=SP.exag[UT%4<.14?1:0];g.save();g.beginPath();g.rect(41,41,110,94);g.clip();g.drawImage(s,0,0,s.width,s.height,96-s.width,43,s.width*2,s.height*2);g.restore();
+    box(40,40,112,96,P.D1,P.D4);dDisc(96,92,46,P.G,2,40);const s=exag(UT%4<.14?1:0);g.save();g.beginPath();g.rect(41,41,110,94);g.clip();g.drawImage(s,0,0,s.width,s.height,96-s.width,43,s.width*2,s.height*2);g.restore();
     para(typed(line,key,70),40,144,116,P.W,11);
     dC(SP.coin[0],408,38);txt(String(coins()),440,35,COIN,2);txt(ST('coins'),398,35,P.G,2);
     m.items.forEach((it,i)=>{const sel=i===m.i,y=i<5&&it.q?50+i*20:158+(i-stock.length)*14;if(!it.q){it.r=[166,y-3,136,13];if(sel){g.fillStyle=P.W;g.fillRect(166,y-3,136,13);}txt(it.s(),172,y,sel?P.K:P.S);return;}
@@ -2025,7 +2017,7 @@ function heatRes(p,dt){const cap=HEAT.cap*RM()*ballast();if(p.sun&&!GS.gaze&&p.r
 // ---- Floor -----------------------------------------------------------------------------------
 function carveDesert(rm,r,put,sym){ // wide rooms, few covers: each one is a place to cool down
   if(rm.type==='core'){sym(8,4);return;}
-  if(rm.type==='shop'){sym(6,4);return;}
+  if(rm.type==='shop')return;
   if(rm.type==='entry'||rm.type==='rest'||rm.type==='archive'){sym(r.int(5,8),r.int(4,5));return;}
   const k=r.int(0,4);if(k===0)sym(8,5);else if(k===1){sym(5,4);put(12,7);put(17,8);}else if(k===2){sym(r.int(5,7),4);sym(12,5);}else if(k===3){put(7,7);put(22,8);put(14,4);put(15,11);}else for(let i=0;i<6;i++)put(r.int(4,25),r.int(4,11));}
 function desertFloor(rm,q,r,flat){const B=BIOMES[5];
@@ -2210,7 +2202,7 @@ function drawPlay(){if(GS.cs)return drawCS();
   for(const h of hz)if(!h.done||h.sh)if(!(h.done&&(h.k==='root'||h.k==='light'||h.k==='gaze')))drawHz(h,B);
   const V=rm.toCore?DIRS[rm.toCore]:null;for(const o of covers){longShadow(o,V);}
   for(const m of marks){const q=m.t/m.d;if(onDesert()&&m.type!=='exec'){churn(m.x,m.y,q);continue;}pxRing(m.x,m.y,14*(1-q)+3,B.hi,2,(14*(1-q)+3)*.6);dDisc(m.x,m.y,9*q,P.K,8,5*q);}
-  if(rm.type==='shop')shopFloor();
+
   if(rm.type==='rest'){dS(SP.mat,240,140);if(rm.rest>0)pxRing(240,133,20+Math.sin(GS.t*2)*2,P.S,3,11);}
   for(const q of picks)if(q.k==='orb')dC(SP.orb[F(GS.t*5)%2],q.x,q.y-2);else if(q.k==='coin')dC(SP.coin[F(GS.t*4+q.x)%2],q.x,q.y-3);
   // player's breath ring: it closes on the body exactly at the peak

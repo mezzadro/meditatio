@@ -294,12 +294,13 @@ Si comprano con i residui, dal menu iniziale o direttamente dalla schermata di m
   - **Moduli (3 per piano):** estratti dal pool del piano, 6 monete se comuni, 8 se non comuni, 13 se rari.
   - **Cucitura (1 per piano, costosa):** 18 monete, aggiunge 1 punto a un tag di cui si possiede già un modulo. Serve a chiudere una sinergia quando il pezzo non esce.
   - **Servizio (1 per piano):** *Fiaschetta* (+2 integrità, 4 monete) o *Lasciapassare scaduto* (Sospetto -25, 5 monete). Consumo immediato: non sono potenziamenti e non hanno tag.
-- **Stanza:** più piccola delle altre, 20×10 caselle invece di 28×12, con un corridoio corto verso ogni porta. Muri spessi in cemento, bordo di 1 px, `0117` lasciato nella cassaforma, luce a retino sul banco.
-- **Mega zaino:** l'Ex Agente porta l'inventario sulle spalle. Lo zaino è più alto di lui (46×46 px), color tela sui grigi: si riconosce da ogni porta. Nel ritratto del banco si vede per intero.
-- **NPC — L'Ex Agente:** un ex membro anziano della tua stessa squadra di eliminazione gestisce il banco. È possibile scambiare due parole (battute brevi, secche e in tono dossier/brutalista):
+- **Stanza:** più piccola delle altre, 20×10 caselle invece di 28×12, con un corridoio corto verso ogni porta. Muri spessi in cemento, bordo di 1 px, `0117` lasciato nella cassaforma. È vuota: nessun banco, teca, cassa o copertura. C'è solo l'Ex Agente, al centro.
+- **Interazione:** `E` accanto all'Ex Agente, da qualunque lato, apre il catalogo. Solo lui è solido; chi gli passa dietro resta visibile a retino. Nel resto di questo documento «banco» indica il suo catalogo.
+- **Mega zaino:** l'Ex Agente porta l'inventario sulle spalle. Lo zaino è più alto di lui (46×46 px), nei grigi della palette base con ombre a retino *Bayer*; cinghie e fibbie prendono l'accento del piano. Nel ritratto del catalogo si vede per intero.
+- **NPC — L'Ex Agente:** un ex membro anziano della tua stessa squadra di eliminazione vende ciò che porta nello zaino. È possibile scambiare due parole (battute brevi, secche e in tono dossier/brutalista):
   - Accenni ambigui sul tempo passato in servizio, sulle vecchie bonifiche e sul prezzo reale dell'immortalità (coerenti con il twist dei vertici immortali, senza spoilerarlo subito).
   - Reazioni contestuali in base a `suspicion`, `playerResonance` e `contagionLayers` (es. notando se hai trattenuto una connessione).
-- **Coerenza visiva/audio (JS/Canvas + Web Audio):** banco e NPC in pixel art coerente con la palette base (`#0A0A0C`, `#80767B`, `#C4C9CD`, `#F2F2F0`) più un solo accento d'inventario; *ducking* leggero del bus di tensione durante il dialogo e *one-shot* secchi per transazioni.
+- **Coerenza visiva/audio (JS/Canvas + Web Audio):** NPC in pixel art coerente con la palette base (`#0A0A0C`, `#80767B`, `#C4C9CD`, `#F2F2F0`) più l'accento del piano; *ducking* leggero del bus di tensione durante il dialogo e *one-shot* secchi per transazioni.
 - **Nel gioco:** un solo banco per piano; il livello dei Tre Saggi non ne ha. Le monete valgono solo per la run e si perdono alla sua fine. Prezzi e probabilità di drop stanno in `src/55_shop.js`. Il prezzo del servizio sale di 1 moneta per ogni piano già passato.
 
 ### Intro di Apertura (Contesto Visivo)

@@ -39,7 +39,7 @@ window.BOT={
   this.set('fire',false);this.set('still',false);this.set('dash',false);
   if(GS.gaze){gv?this.move(...gv):this.move(Math.cos(t*2),Math.sin(t*2));return;}
   const it=picks.find(q=>q.k==='relic'||q.k==='file'||(q.k==='med'&&run.hp<run.max));if(it){if(dist(it.x,it.y,p.x,p.y)<(it.k==='relic'?26:20)){this.move(0,0);if(F(t*10)%3===0)this.set('use',true);else this.set('use',false);if(it.k==='med')this.move(it.x-p.x,it.y-p.y);}else this.move(...this.nav(it.x,it.y));return;}
-  if(rm.type==='shop'&&!rm.botDone){if(shopNear()){this.move(0,0);this.set('use',F(t*10)%3===0);}else this.move(...this.nav(240,140));return;}
+  if(rm.type==='shop'&&!rm.botDone){if(shopNear()){this.move(0,0);this.set('use',F(t*10)%3===0);}else this.move(...this.nav(240,160));return;}
   if(rm.type==='rest'&&rm.rest>0&&run.hp<run.max){if(dist(p.x,p.y,240,132)<14){this.move(0,0);this.set('still',p.res<95&&!GS.gazeLock);}else this.move(...this.nav(240,132));return;}
   // explore: unseen side rooms first when the policy likes them, else follow the core
   let go=null;if(pol.explore){for(const d in rm.doors){const q=L.rooms[rm.doors[d]];if(!q.seen&&d!==rm.toCore)go=d;}}go=go||rm.toCore;if(!go&&rm.exit){const e=rm.exit;if(dist(e.x,e.y,p.x,p.y)<22){this.move(0,0);this.set('use',F(t*10)%3===0);}else this.move(...this.nav(e.x,e.y));return;}if(!go)return;

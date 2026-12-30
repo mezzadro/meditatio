@@ -21,7 +21,7 @@ function heatRes(p,dt){const cap=HEAT.cap*RM()*ballast();if(p.sun&&!GS.gaze&&p.r
 // ---- Floor -----------------------------------------------------------------------------------
 function carveDesert(rm,r,put,sym){ // wide rooms, few covers: each one is a place to cool down
   if(rm.type==='core'){sym(8,4);return;}
-  if(rm.type==='shop'){sym(6,4);return;}
+  if(rm.type==='shop')return;
   if(rm.type==='entry'||rm.type==='rest'||rm.type==='archive'){sym(r.int(5,8),r.int(4,5));return;}
   const k=r.int(0,4);if(k===0)sym(8,5);else if(k===1){sym(5,4);put(12,7);put(17,8);}else if(k===2){sym(r.int(5,7),4);sym(12,5);}else if(k===3){put(7,7);put(22,8);put(14,4);put(15,11);}else for(let i=0;i<6;i++)put(r.int(4,25),r.int(4,11));}
 function desertFloor(rm,q,r,flat){const B=BIOMES[5];
