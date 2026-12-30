@@ -55,7 +55,7 @@ function shopBuy(q){if(gone(q))return null;if(coins()<q.price){AU.play('empty');
   if(q.id==='flask'&&run.hp>=run.max){AU.play('empty');return ST('full');}if(q.id==='pass'&&run.sus<=0){AU.play('empty');return ST('clean');}if(q.id==='stitch'&&!tag){AU.play('empty');return UP('noStitch');}
   run.wallet.coins-=q.price;q.sold=true;
   if(q.id==='flask')run.hp=Math.min(run.max,run.hp+2);else if(q.id==='pass')run.sus=Math.max(0,run.sus-25);else gainUpgrade(q.id,tag);
-  AU.play('sold');const b=ST('buy');return b[(run.acquiredUpgrades.length+coins())%b.length];}
+  tro('buy');AU.play('sold');const b=ST('buy');return b[(run.acquiredUpgrades.length+coins())%b.length];}
 function shopLine(first){const s=run.shopState.talk,ix=OPT.lang==='it'?0:1,c=SAY.find(q=>!s.includes(q[0])&&q[1]());if(c){s.push(c[0]);return c[2+ix];}
   if(first)return ST('talkD');const w=WORDS.filter(q=>!s.includes(q[0]));if(!w.length)return ST('end');const q=RNG(run.seed+'w'+s.length).pick(w);s.push(q[0]);return q[1+ix];}
 

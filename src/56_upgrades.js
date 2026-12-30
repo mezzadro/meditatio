@@ -85,7 +85,7 @@ function skinOf(active){const taken={},acc=[],mods=[];for(const id of active){co
   return mods;}
 let synergyResolverState={points:{},active:[],next:null};
 const syn=k=>synergyResolverState.active.includes(k);
-function refreshSynergies(announce){const was=synergyResolverState.active;synergyResolverState=run?resolveSynergies(run):{points:{},active:[],next:null};if(run){run.activeSynergies=synergyResolverState.active.slice();run.skinModifiers=skinOf(run.activeSynergies);if(announce)for(const k of run.activeSynergies)if(!was.includes(k))GS.synQ.push(k);}
+function refreshSynergies(announce){const was=synergyResolverState.active;synergyResolverState=run?resolveSynergies(run):{points:{},active:[],next:null};if(run){run.activeSynergies=synergyResolverState.active.slice();run.skinModifiers=skinOf(run.activeSynergies);if(announce)for(const k of run.activeSynergies)if(!was.includes(k)){GS.synQ.push(k);troSyn(k);}}
   if(!announce)GS.synQ=[];dressAgent(run?run.skinModifiers:[]);}
 const withMod=(id)=>({acquiredUpgrades:run.acquiredUpgrades.concat({id}),acquiredPowers:run.acquiredPowers});
 // what a module would do for the build: the synergy it completes, else the nearest one already begun that it moves on
@@ -106,7 +106,7 @@ function offerMods(key,n,quiet,src){const r=RNG(run.seed+'mod'+key),lv=run.level
 const offerSize=()=>2+shop('choice');
 function pedOffer(q){if(q.done)return[];const n=q.opts?q.opts.length:0,left=(q.opts||[]).filter(k=>MODS[k]&&!has(k));if(!n||left.length<n){const more=offerMods(run.level+'|'+L.cur+(n?'+'+run.acquiredUpgrades.length:''),Math.max(n,offerSize()),n>0,rm.type==='relic'?'relic':'path');q.opts=left.concat(more.filter(k=>!left.includes(k)&&!left.some(j=>MODS[j].tag===MODS[k].tag))).slice(0,Math.max(n,offerSize()));if(!q.opts.length)q.opts=left.concat(more).slice(0,1);if(!q.opts.length)q.done=true;}return q.opts;}
 // the first module of each floor also widens the coat: +1 maximum integrity, 2 recovered
-function gainUpgrade(id,tag){if(MODS[id]&&!run.acquiredUpgrades.some(q=>MODS[q.id]&&q.floor===run.level)){run.max++;run.hp=Math.min(run.max,run.hp+2);if(pl)float('+1',pl.x,pl.y-28,P.W);}run.acquiredUpgrades.push(id==='stitch'?{id,tag,floor:run.level}:{id,floor:run.level});AU.play('relic');if(id==='drum'&&pl)pl.ammo=Math.min(magSize(),pl.ammo+4);refreshSynergies(true);}
+function gainUpgrade(id,tag){if(MODS[id]&&!run.acquiredUpgrades.some(q=>MODS[q.id]&&q.floor===run.level)){run.max++;run.hp=Math.min(run.max,run.hp+2);if(pl)float('+1',pl.x,pl.y-28,P.W);}run.acquiredUpgrades.push(id==='stitch'?{id,tag,floor:run.level}:{id,floor:run.level});AU.play('relic');troMax('coat',run.acquiredUpgrades.filter(q=>MODS[q.id]&&q.floor>=0).length);if(id==='drum'&&pl)pl.ammo=Math.min(magSize(),pl.ammo+4);refreshSynergies(true);}
 // the tag a stitch would go to: owned, not stitched yet, and the closest to three points
 function stitchTag(){const p=synergyResolverState.points;return TAGK.filter(t=>p[t]<3&&run.acquiredUpgrades.some(q=>MODS[q.id]&&MODS[q.id].tag===t)&&!run.acquiredUpgrades.some(q=>q.id==='stitch'&&q.tag===t)).sort((a,b)=>p[b]-p[a])[0]||null;}
 

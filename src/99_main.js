@@ -6,6 +6,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){onBlur();i
 function update(dt){UT+=dt;
   if(stepFade(dt))return;
   if(!booted){if(inp.h.Mouse0||inp.hit('ok'))fadeTo(leaveStart);return;}
+  stepTrophies(dt);
   if(typeof debugKeys==='function'&&debugKeys())return; // temporary, src/91_debug.js
   if(inp.hit('mute')&&!inp.grab){OPT.mute=!OPT.mute;saveOpt();AU.vol();}
   if(panels.length){panels[panels.length-1].update();if(screen!=='play')stepBreath(dt);}
@@ -24,6 +25,7 @@ function drawScreen(){g.setTransform(1,0,0,1,0,0);
   if(screen==='title')drawTitle();else if(screen==='play')drawPlay();else{g.fillStyle=P.K;g.fillRect(0,0,W,H);}
   if(typeof drawDebugTag==='function')drawDebugTag(); // temporary, src/91_debug.js
   for(const p of panels)p.draw();
+  drawTrophyBanner();
   if(OPT.scan)scanlines();
   if((panels.length||screen!=='play')&&!inp.usePad){const x=R(inp.mx),y=R(inp.my);g.fillStyle=P.K;for(let i=0;i<8;i++)g.fillRect(x-1,y-1+i,i<7?i+3:4,1);g.fillStyle=P.W;for(let i=0;i<6;i++)g.fillRect(x,y+i,i+1,1);}
 }

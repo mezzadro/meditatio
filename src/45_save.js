@@ -1,6 +1,7 @@
-// Saves. Two separate keys, each stamped with saveVersion:
+// Saves. Three separate keys, each stamped with saveVersion:
 //   meditatio.meta  what outlives a run (dossiers, unlocks, what was already seen)
 //   meditatio.run   the run in progress (sheet, wallet, and `floor`: where on the floor it stopped)
+//   meditatio.trophiesState   trophies (src/78_trophies.js). Neither a lost run nor erasing progress touches them
 // Adding a field? Give it a default below: older saves receive it on load, no migration needed.
 // Renaming, moving or changing a field's meaning? Raise SAVE_VERSION and add one step to MIGRATIONS. Never delete old steps.
 const SAVE_VERSION=9;
@@ -10,9 +11,10 @@ const DEFAULT_SAVE_STATE={
  meta:{saveVersion:SAVE_VERSION,agent:431,residue:0,files:[],shop:{},tut:false,best:0,runs:0,ends:[],alertMax:0,alert:0,
   cs:[],seenIntroBriefing:false,introKnown:0,trace:{sus:0,mark:0},rev:CONTENT_REV},
  run:{saveVersion:SAVE_VERSION,seed:'',level:0,agent:431,hp:5,max:5,assist:false,al:0,introVariant:0,
-  acquiredUpgrades:[],activeSynergies:[],skinModifiers:[],upgradeMiss:0,acquiredPowers:[],activePowerIndex:0,sagesEncounterState:{phase:'sealed',hp:[]},preBossAttritionSnapshot:null,sus:0,sparedBossIds:[],killedBossIds:[],org:0,conn:0,leaf:false,shell:false,sheet:false,rime:false,dune:false,tide:false,carry:0,resCarry:0,floorCleared:false,extractionUnlocked:false,lastUsed:false,
+  acquiredUpgrades:[],activeSynergies:[],skinModifiers:[],upgradeMiss:0,acquiredPowers:[],activePowerIndex:0,sagesEncounterState:{phase:'sealed',hp:[]},preBossAttritionSnapshot:null,sus:0,sparedBossIds:[],killedBossIds:[],org:0,conn:0,leaf:false,shell:false,sheet:false,rime:false,dune:false,tide:false,carry:0,resCarry:0,floorCleared:false,extractionUnlocked:false,lastUsed:false,tro:{hurt:false,hot:0,full:[]},
   st:{time:0,kills:0,ret:0,rooms:0,res:0},wallet:{coins:0,n:0},shopState:{level:-1,stock:[],talk:[]},
-  floor:null} // floorCleared: the Sitter of this floor is settled; extractionUnlocked: its way out works. acquiredPowers: [{id,ch:charges left,cd:seconds to the next one}]; floor: {level,print,currentRoom,from,clock,player:{x,y,res,ammo,fuse,lung},thermalExposure,mounted,torchActive,enemyStates:{room:'cleared'},rooms:{room:{seen,near,rest,cov,items}}}
+  floor:null}, // floorCleared: the Sitter of this floor is settled; extractionUnlocked: its way out works. acquiredPowers: [{id,ch:charges left,cd:seconds to the next one}]; floor: {level,print,currentRoom,from,clock,player:{x,y,res,ammo,fuse,lung},thermalExposure,mounted,torchActive,enemyStates:{room:'cleared'},rooms:{room:{seen,near,rest,cov,items}}}; tro: what the run's own trophies count (integrity lost on this floor, rooms cleared hot, floors left empty)
+ trophiesState:{saveVersion:SAVE_VERSION,unlockedIds:[],unlockedAt:{},progressById:{},platinumUnlockedAt:null} // unlockedAt: {id:{at,run,agent}}; progressById: a number, or the list of distinct things seen
 };
 const BOSS_IDS=ORDER.slice(0,-1).map(l=>BIOMES[l].boss);
 const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),clone=o=>o===undefined?o:JSON.parse(JSON.stringify(o));
@@ -52,32 +54,38 @@ const MIGRATIONS={
 function migrateSave(data,part='meta'){
   if(!isObj(data))throw new Error('not a save');
   let d=clone(data),v=saveVer(d);
-  while(v<SAVE_VERSION){d=MIGRATIONS[v][part](d);d.saveVersion=++v;}
+  while(v<SAVE_VERSION){const f=MIGRATIONS[v][part];if(f)d=f(d);d.saveVersion=++v;}
   return d;}
 const CHECK={
  meta(m){const n=(k,lo,hi)=>m[k]=clamp(F(m[k]),lo,hi);n('agent',1,1e6);n('residue',0,1e9);n('alertMax',0,5);n('alert',0,m.alertMax);
   m.files=[...new Set(m.files)].filter(i=>Number.isInteger(i)&&i>=0&&i<FILES.length);m.ends=m.ends.filter(k=>'ABC'.includes(k));
   for(const o of SHOP)if(m.shop[o.id]!==undefined)m.shop[o.id]=clamp(F(+m.shop[o.id]||0),0,o.max);
   if(m.rev.intro<CONTENT_REV.intro)m.seenIntroBriefing=false;if(m.rev.cs<CONTENT_REV.cs)m.cs=[];for(const k in CONTENT_REV)m.rev[k]=Math.max(m.rev[k],CONTENT_REV[k]);return m;},
+ // ids this build does not know are kept: they belong to a newer or older catalogue
+ trophiesState(t){t.unlockedIds=[...new Set(t.unlockedIds.filter(k=>typeof k==='string'&&k))];const at={},pr={};
+  for(const k of t.unlockedIds){const q=t.unlockedAt[k];if(isObj(q)&&Number.isFinite(q.at))at[k]=q;}t.unlockedAt=at;
+  for(const k in t.progressById){const v=t.progressById[k];if(Array.isArray(v))pr[k]=[...new Set(v.filter(q=>typeof q==='string'))];else if(Number.isFinite(v))pr[k]=Math.max(0,v);}t.progressById=pr;
+  if(!Number.isFinite(t.platinumUnlockedAt))t.platinumUnlockedAt=at.platinum?at.platinum.at:null;return t;},
  run(r){if(!r.seed||!Number.isInteger(r.level)||!BIOMES[r.level]||!(r.hp>0)||!(r.max>0))throw new Error('run cannot be resumed');
   {const got=new Set();r.acquiredUpgrades=r.acquiredUpgrades.filter(q=>{if(!isObj(q))return false;const k=q.id==='stitch'?'stitch:'+q.tag:q.id;return(q.id==='stitch'?!!TAGS[q.tag]:!!MODS[q.id])&&!got.has(k)&&got.add(k);});} // content removed by an update
   const powers=l=>{const got=new Set();return l.filter(q=>isObj(q)&&POWERS[q.id]&&PWR[q.id]&&!got.has(q.id)&&got.add(q.id)).map(q=>{const w=PWR[q.id],ch=Number.isInteger(q.ch)?clamp(q.ch,0,w.max):w.max;return{id:q.id,ch,cd:ch<w.max?clamp(+q.cd||w.cd,0,w.cd):0};});};r.acquiredPowers=powers(r.acquiredPowers);checkSages(r,powers);
   {const got=new Set(),ids=l=>l.filter(k=>BOSS_IDS.includes(k)&&!got.has(k)&&got.add(k));r.killedBossIds=ids(r.killedBossIds);r.sparedBossIds=ids(r.sparedBossIds);}
   {const id=BIOMES[r.level].boss;r.floorCleared=r.extractionUnlocked=r.floorCleared&&(r.level===LAST?r.sagesEncounterState.phase==='done':r.killedBossIds.includes(id)||r.sparedBossIds.includes(id));} // never a way out with the Sitter still there, nor the opposite
+  r.tro.hot=Math.max(0,F(r.tro.hot));r.tro.full=[...new Set(r.tro.full)].filter(l=>l!==LAST&&ORDER.includes(l));
   r.activePowerIndex=clamp(F(r.activePowerIndex),0,Math.max(0,r.acquiredPowers.length-1));
   r.shopState.stock=r.shopState.stock.filter(q=>q&&(MODS[q.id]||KIT[q.id]||q.id==='stitch'));r.upgradeMiss=Math.max(0,F(r.upgradeMiss));r.wallet.coins=Math.max(0,F(r.wallet.coins));r.hp=Math.min(r.hp,r.max);{const s=resolveSynergies(r);r.activeSynergies=s.active;r.skinModifiers=skinOf(s.active);}return r;}};
 let saveNote=''; // key of the line shown on the title when something could not be used
 function loadPart(part){
-  const raw=Store.raw(part);if(raw===null)return part==='meta'?clone(DEFAULT_SAVE_STATE.meta):null;
+  const raw=Store.raw(part);if(raw===null)return part==='run'?null:clone(DEFAULT_SAVE_STATE[part]);
   try{
     const data=JSON.parse(raw);
     if(isObj(data)&&saveVer(data)>SAVE_VERSION){ // written by a newer build: never downgrade it
-      Store.backup(part,raw);saveNote='saveNew';if(part==='run')return null;return CHECK.meta(mergeDefaults(DEFAULT_SAVE_STATE.meta,data));}
+      Store.backup(part,raw);saveNote='saveNew';if(part==='run')return null;return CHECK[part](mergeDefaults(DEFAULT_SAVE_STATE[part],data));}
     return CHECK[part](mergeDefaults(DEFAULT_SAVE_STATE[part],migrateSave(data,part)));
   }catch(e){
     const kept=Store.backup(part,raw);console.warn('Meditatio: '+part+' save not usable, '+(kept?'copy kept in meditatio.backup.'+part:'no room for a copy')+'. '+e.message);
     if(part==='run'){saveNote=saveNote==='saveBad'?saveNote:'saveRun';if(kept)Store.del('run');return null;}
-    saveNote='saveBad';return clone(DEFAULT_SAVE_STATE.meta);}}
+    if(part==='meta')saveNote='saveBad';else saveNote=saveNote||'saveTro';return clone(DEFAULT_SAVE_STATE[part]);}}
 
 // ---- The floor of a run -----------------------------------------------------------------------
 // The seed rebuilds the floor; the save only says what changed. If an update changes how floors are built, the print

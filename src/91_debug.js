@@ -24,7 +24,7 @@ function debugClean(){const c=GS.clock;panels=[];pl=mkPlayer();pl.res=resFloor()
   CS.pv=null;Object.assign(BR,{t:0,i:0,peak:false,start:false});inp.release();AU.muffle(false);AU.hush(false);AU.rain(0);run.sagesEncounterState=clone(DEFAULT_SAVE_STATE.run.sagesEncounterState);run.preBossAttritionSnapshot=null;run.floorCleared=run.extractionUnlocked=false;}
 function debugEnter(k){const f=genLevel(run.seed,run.level);L.rooms[k]=f.rooms[k];debugClean();screen='play';refreshSynergies(false);GS.phase=phaseOf();enterRoom(k,debugDoor(L,k));unstickP();stepCam(0);autosave();GS.trans={t:0,k:null,d:.25,half:true};}
 function debugJump(lv,k){const live=debugLive(lv);debugStart();
-  run=run?clone(run):mergeDefaults(DEFAULT_SAVE_STATE.run,{seed:DBG.seed,level:lv,agent:META.agent,hp:5+shop('hp'),max:5+shop('hp')});if(!(run.hp>0))run.hp=run.max;
+  run=run?clone(run):mergeDefaults(DEFAULT_SAVE_STATE.run,{seed:DBG.seed,level:lv,agent:META.agent,hp:5+shop('hp'),max:5+shop('hp')});if(!(run.hp>0))run.hp=run.max;run.debug=true; // trophies show but are not kept, even if this run is saved and resumed
   if(!live){Object.assign(run,{seed:DBG.seed,level:lv,floor:null,carry:0,resCarry:0});run.shopState.level=-1;resuming=false;panels=[];screen='play';startLevel();} // the game's own way in: palette, clock, weather, heat, depth and pool of the floor
   DBG.arr={run:clone(run),k,clock:GS.clock};debugEnter(k);AU.play('door');}
 function debugReset(){const a=DBG.arr;if(!DBG.on||!a)return;run=clone(a.run);

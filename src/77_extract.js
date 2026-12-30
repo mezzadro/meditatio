@@ -22,7 +22,7 @@ function askLeave(go,end){const b=leftBehind();if(!b.unseen&&!b.loot.length){go(
     if(b.unseen){icon('entry',134,y-2,P.W);txt(XT('unseen'),152,y,P.S);txt(String(b.unseen),346,y,P.W,2);y+=17;}
     if(b.loot.length){txt(XT('left')+':',134,y,P.G);y+=13;b.loot.forEach(([k,n],i)=>{const x=134+(i&1)*108,Y=y+(i>>1)*15;icon(k==='med'?'rest':k,x,Y-2,k==='med'?P.S:kindCol(k));txt(XT('k')[k]+(n>1?' ×'+n:''),x+16,Y,P.S);});}
     txt(XT('no'),134,144,P.G);m.items.forEach((q,i)=>mrow(q,130,160+i*14,220,i===m.i));}});}
-function useExit(){if(!run.extractionUnlocked)return;askLeave(()=>{const next=ORDER[posOf(run.level)+1];if(next===LAST)openLift();else fadeTo(()=>nextFloor(next));});}
+function useExit(){if(!run.extractionUnlocked)return;troLeave();askLeave(()=>{const next=ORDER[posOf(run.level)+1];if(next===LAST)openLift();else fadeTo(()=>nextFloor(next));});}
 function nextFloor(lv){run.carry=0;run.level=lv;run.floorCleared=run.extractionUnlocked=false;snapshot();openBrief();}
 // a slab with steps going down, two posts, and a column of light that breathes with the floor
 function drawExit(B){const e=rm.exit;if(!e)return;const x=e.x,y=e.y,on=dist(x,y,pl.x,pl.y)<30,b=.5-.5*Math.cos(BR.t*TAU);dDisc(x,y,34+b*8,B.hi,2,22+b*5);

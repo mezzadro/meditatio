@@ -23,6 +23,7 @@ function saveNow(){if(run&&L&&screen==='play'&&!CS.pv&&!GS.fight&&!GS.over&&!GS.
 function startLevel(){const back=resuming?run.floor:null;resuming=false;GS.cs=null;GS.banner=null;pl=pl||mkPlayer();shopInit();{const q=GS.synQ;refreshSynergies(false);GS.synQ=q;}snapshot();L=genLevel(run.seed,run.level);L.print=floorPrint(L);GS.met={};[PH2,PH3]=PHT[run.level];GS.clock=run.carry||0;run.carry=0;GS.phase=phaseOf();pl=mkPlayer();pl.res=resFloor();pl.fuse=pl.lung=true;GS.trail=GS.steps=null;GS.gaze=null;GS.over=null;GS.deadT=0;GS.thr=null;GS.trans=null;GS.cause='';GS.stop=0;GS.gazeLock=false;GS.storm=null;GS.heatSaid=GS.mounted=GS.torchSaid=false;GS.seen=GS.dk=GS.dq=GS.dqN=null;BR.t=0;BR.i=0;
   GS.tut=(run.level===0&&!META.tut)?1:0;
   const ok=back&&restoreFloor(back),q=ok?back.player||{}:0;if(ok){GS.clock=back.clock;GS.phase=phaseOf();if(Number.isFinite(q.res))pl.res=clamp(q.res,resFloor(),RM()*.95);if(q.ammo>0)pl.ammo=Math.min(magSize(),F(q.ammo));pl.fuse=q.fuse!==false;pl.lung=q.lung!==false;}
+  if(!ok)run.tro.hurt=false;
   if(!ok&&!run.floorCleared){pl.res+=run.resCarry||0;run.resCarry=0;} // what was drawn from the Sitter is felt on the next floor
   if(run.floorCleared&&run.level!==LAST)L.rooms[L.core].cleared=true;
   if(!run.floorCleared&&(!ok||back.currentRoom!==L.core)){run.sagesEncounterState=clone(DEFAULT_SAVE_STATE.run.sagesEncounterState);run.preBossAttritionSnapshot=null;}
@@ -62,7 +63,7 @@ function enterRoom(k,from){
 }
 const doorsOpen=()=>!GS.fight&&!GS.over;
 function clearRoom(){
-  GS.fight=false;rm.cleared=true;run.st.rooms++;AU.play('open');GS.belt=null;GS.black=0;
+  GS.fight=false;rm.cleared=true;run.st.rooms++;troRoom();AU.play('open');GS.belt=null;GS.black=0;
   for(const b of bul)spark(b.x,b.y,2,[P.G,P.S],30,.3);bul=[];hz=hz.filter(h=>h.sh==='cloud');
   const r=RNG(rm.seed+'loot');
   if(rm.ped){const q={k:'relic',x:(rm.ped.c+1)*16,y:rm.ped.r*16+16};pedOffer(q);if(!q.done)picks.push(q);}
@@ -162,7 +163,7 @@ function updatePlayer(dt){
   if(p.rel>0){p.rel-=dt*(p.still?1.8:1)*(1+.12*shop('reload'));if(p.rel<=0){p.ammo=magSize();p.rel=0;AU.play('pick');}}
   if(inp.hit('reload')&&p.rel<=0&&p.ammo<magSize()){p.rel=.85;AU.play('reload');}
   if(inp.down('fire')&&!p.still&&p.dash<=0&&p.fireT<=0&&p.rel<=0&&!GS.over&&!GS.noFire&&!GS.mounted){
-    if(p.ammo>0){const hot=p.res>=HOT,one=hot&&has('hotplate')&&p.ammo===magSize(),br=has('brake')&&p.brakeT>0,heavy=one||br,crit=critNow(),d=(one?3:1)*dmgBonus((hot&&has('lens')?.4:0)+(br?.5:0));p.ammo--;p.fireT=.17;p.gun=.08;p.brakeT=0;
+    if(p.ammo>0){const hot=p.res>=HOT,one=hot&&has('hotplate')&&p.ammo===magSize(),br=has('brake')&&p.brakeT>0,heavy=one||br,crit=critNow(),d=(one?3:1)*dmgBonus((hot&&has('lens')?.4:0)+(br?.5:0));p.ammo--;GS.bossShots++;p.fireT=.17;p.gun=.08;p.brakeT=0;
       const a=aimA+rnd(-.025,.025);bul.push({x:p.x+Math.cos(a)*9,y:p.y-9+Math.sin(a)*9,vx:Math.cos(a)*330,vy:Math.sin(a)*330,o:'p',d:d*(crit?SYNC.mul:1),crit,frag:crit&&p.ammo===0&&syn('workshop'),r:heavy?3:2,t:0,k:heavy?'heavy':'shot'});
       parts.push({x:p.x-Math.cos(a)*2,y:p.y-10,vx:-Math.cos(a)*30+rnd(-20,20),vy:-50,grav:260,t:0,l:.4,c:'#D99B26',s:1});AU.play('shot');p.vx-=Math.cos(a)*14;p.vy-=Math.sin(a)*14;
       if(p.ammo===0){p.rel=.95;AU.play('reload');}
@@ -180,26 +181,26 @@ function unstickP(){const p=pl;if(bodyHit(p.x,p.y-3,3,2,true))unstick(p);}
 const SYNC={crit:3,mul:2,stun:.8};
 function resetAction(e){if(e.aura>0){e.aura=0;relHeld(e);}e.st=0;e.n=0;e.burst=0;e.bt=0;e.dsh=0;e.mv=0;e.cool=Math.max(e.cool,rnd(.7,1.1));}
 function enterStill(){const p=pl;p.still=true;p.stillT=0;p.held=0;p.free=has('kneeler')?.8:.12;AU.play('still');
-  const q=toPeak();if(Math.abs(q)<.2&&(GS.fight||GS.tut)&&p.syncBar!==GS.bar){p.syncRun=GS.bar-p.syncBar===1?p.syncRun+1:1;p.syncBar=GS.bar;p.syncCritTimer=p.critMax=critTime();p.grazed=0;if(syn('press')&&p.press&&rm.zone>=2)p.press=false;else addRes(resonanceGainSources.sync*p.syncRun);for(const b of bul)if(b.o==='e')b.resid=true;if(has('windup')){p.ammo=magSize();p.rel=0;}if(has('deadpoint'))for(const e of ents)e.cold=Math.max(e.cold||0,critTime());AU.play('sync');float(T('sync')+(p.syncRun>1?' x'+p.syncRun:''),p.x,p.y-30,p.syncRun>1?'#D99B26':P.W);hz.push({sh:'ring',x:p.x,y:p.y-6,t:0,l:.5,R:300});for(const e of ents)if(!e.tut){e.stun=Math.max(e.stun||0,has('sap')?1.2:SYNC.stun);resetAction(e);}}}
+  const q=toPeak();if(Math.abs(q)<.2&&(GS.fight||GS.tut)&&p.syncBar!==GS.bar){p.syncRun=GS.bar-p.syncBar===1?p.syncRun+1:1;p.syncBar=GS.bar;troMax('sync3',p.syncRun);p.syncCritTimer=p.critMax=critTime();p.grazed=0;if(syn('press')&&p.press&&rm.zone>=2)p.press=false;else addRes(resonanceGainSources.sync*p.syncRun);for(const b of bul)if(b.o==='e')b.resid=true;if(has('windup')){p.ammo=magSize();p.rel=0;}if(has('deadpoint'))for(const e of ents)e.cold=Math.max(e.cold||0,critTime());AU.play('sync');float(T('sync')+(p.syncRun>1?' x'+p.syncRun:''),p.x,p.y-30,p.syncRun>1?'#D99B26':P.W);hz.push({sh:'ring',x:p.x,y:p.y-6,t:0,l:.5,R:300});for(const e of ents)if(!e.tut){e.stun=Math.max(e.stun||0,has('sap')?1.2:SYNC.stun);resetAction(e);}}}
 // A shot turns back once. `reflected` is set by whoever turns it, agent or enemy; from then on stillness still stops it, but it falls instead of leaving again.
 // Only the rare module `mirror` returns it a second time, for +1 damage.
 const canReflect=b=>!b.reflected||has('mirror');
 function dropShot(b){b.dead=true;b.h=null;spark(b.x,b.y,4,[P.G,P.D4],35,.35);}
 function leaveStill(silent){const p=pl;p.still=false;p.cd=.16;let n=0,first=null;
-  for(const b of bul)if(b.h==='p'){if(silent){b.dead=true;continue;}if(!canReflect(b)){dropShot(b);continue;}n++;let dx=p.ax-b.x,dy=p.ay-b.y,m=Math.hypot(dx,dy);if(m<14){dx=Math.cos(p.aim);dy=Math.sin(p.aim);m=1;}b.h=null;b.o='r';b.vx=dx/m*285;b.vy=dy/m*285;b.crit=p.syncCritTimer>0;b.d=((b.resid&&has('cullet')?3:2)+(b.reflected?1:0))*dmgBonus(0)*(b.crit?SYNC.mul:1);b.reflected=true;first=first||b;b.t=0;b.tk=0;b.hom=0;b.r=Math.max(b.r,3);pierceOf(b);b.hs=null;}
+  for(const b of bul)if(b.h==='p'){if(silent){b.dead=true;continue;}if(!canReflect(b)){dropShot(b);continue;}n++;let dx=p.ax-b.x,dy=p.ay-b.y,m=Math.hypot(dx,dy);if(m<14){dx=Math.cos(p.aim);dy=Math.sin(p.aim);m=1;}b.h=null;b.o='r';b.vx=dx/m*285;b.vy=dy/m*285;b.crit=p.syncCritTimer>0;b.d=((b.resid&&has('cullet')?3:2)+(b.reflected?1:0))*dmgBonus(0)*(b.crit?SYNC.mul:1);if(b.reflected)tro('mirror');b.reflected=true;first=first||b;b.t=0;b.tk=0;b.hom=0;b.r=Math.max(b.r,3);pierceOf(b);b.hs=null;}
   if(first&&has('prism'))for(const s of[-.2,.2]){const c=Math.cos(s),q=Math.sin(s);bul.push(Object.assign({},first,{vx:first.vx*c-first.vy*q,vy:first.vx*q+first.vy*c,d:first.d/2}));}
   if(n&&!silent){run.st.ret+=n;AU.play('release');shake(1);hz.push({sh:'ring',x:p.x,y:p.y-6,t:0,l:.2,R:auraR()+14});}p.held=0;if(!silent)earth();}
 // Powers taken from the Sitters live side by side: each has its own charges and its own clock. Using one costs resonance as well.
 const PWR={roots:{max:2,cd:5},kinetic:{max:1,cd:6},protocol:{max:1,cd:9},frost:{max:1,cd:7},mirage:{max:1,cd:8},whirl:{max:1,cd:9}};
 const hasPower=id=>run.acquiredPowers.some(q=>q.id===id);
-function gainPower(id){if(!hasPower(id))run.acquiredPowers.push({id,ch:PWR[id].max,cd:0});run.activePowerIndex=run.acquiredPowers.findIndex(q=>q.id===id);refreshSynergies(true);}
+function gainPower(id){if(!hasPower(id))run.acquiredPowers.push({id,ch:PWR[id].max,cd:0});run.activePowerIndex=run.acquiredPowers.findIndex(q=>q.id===id);tro('steal1');troMax('multi3',run.acquiredPowers.length);troMax('multi6',run.acquiredPowers.length);refreshSynergies(true);}
 function stepPowers(dt){for(const q of run.acquiredPowers){const w=PWR[q.id];if(q.ch>=w.max)continue;q.cd-=dt*(1+.15*shop('power'));if(q.cd<=0){q.ch++;q.cd=q.ch<w.max?w.cd:0;if(q.ch===1)AU.play('pick');}}}
 function cyclePower(d){const a=run.acquiredPowers,n=a.length;if(n<2)return;run.activePowerIndex=(run.activePowerIndex+d+n)%n;AU.play('ui');texts=texts.filter(q=>!q.pw);float(L2(POWERS[a[run.activePowerIndex].id])[0],pl.x,pl.y-30,P.W);texts[texts.length-1].pw=1;}
 function usePower(i){const p=pl,q=run.acquiredPowers[i];if(!q)return;run.activePowerIndex=i;const id=q.id,c=resonanceGainSources.power[id]*(has('carbon')&&p.carbon?.5:1);
   if(q.ch<1||p.res+c>=RM()){AU.play('empty');float(q.ch<1?T('recharge')+' '+Math.ceil(q.cd):T('locked'),p.x,p.y-28,P.G);return;}
   if(q.ch===PWR[id].max)q.cd=PWR[id].cd;q.ch--;p.carbon=false;addRes(c);if(has('waiver')&&!GS.gaze&&p.syncCritTimer<2)p.syncCritTimer=p.critMax=2;AU.play('release');shake(1);
   if(id==='roots'){for(let i=0;i<7;i++){const a=i/6*TAU,x=p.ax+(i?Math.cos(a)*26:0),y=p.ay+6+(i?Math.sin(a)*18:0);hz.push({sh:'c',x,y,r:15,t:0,warn:.12+i*.02,k:'root',ally:true,d:5});}for(const e of ents)if(dist(e.x,e.y,p.ax,p.ay)<54)e.stun=1.6;}
-  if(id==='kinetic'){hz.push({sh:'ring',x:p.x,y:p.y-6,t:0,l:.5,R:260});for(const b of bul)if(b.o==='e'){if(!canReflect(b)){dropShot(b);continue;}b.reflected=true;const d=dist(b.x,b.y,p.x,p.y-9)||1;b.o='r';b.h=null;b.hs=null;b.d=2;b.vx=(b.x-p.x)/d*280;b.vy=(b.y-p.y+9)/d*280;b.r=Math.max(b.r,3);b.tk=0;b.hom=0;}for(const e of ents)if(!e.stat&&dist(e.x,e.y,p.x,p.y)<90){e.kx=(e.x-p.x)*4;e.ky=(e.y-p.y)*4;e.stun=.6;}}
+  if(id==='kinetic'){hz.push({sh:'ring',x:p.x,y:p.y-6,t:0,l:.5,R:260});for(const b of bul)if(b.o==='e'){if(!canReflect(b)){dropShot(b);continue;}if(b.reflected)tro('mirror');b.reflected=true;const d=dist(b.x,b.y,p.x,p.y-9)||1;b.o='r';b.h=null;b.hs=null;b.d=2;b.vx=(b.x-p.x)/d*280;b.vy=(b.y-p.y+9)/d*280;b.r=Math.max(b.r,3);b.tk=0;b.hom=0;}for(const e of ents)if(!e.stat&&dist(e.x,e.y,p.x,p.y)<90){e.kx=(e.x-p.x)*4;e.ky=(e.y-p.y)*4;e.stun=.6;}}
   if(id==='protocol'){hz.push({sh:'ring',x:p.x,y:p.y-6,t:0,l:.6,R:300});for(const e of ents)e.stun=2.5;}
   if(id==='frost')castSlab();
   if(id==='mirage')castMirage();
@@ -211,7 +212,7 @@ function usePower(i){const p=pl,q=run.acquiredPowers[i];if(!q)return;run.activeP
 // A finished lock freezes the frame for `aim` seconds, then strikes it. Opening ends the critical window and forbids stillness. Left open too long it calls the squad.
 const GAZE={min:6,open:.45,lock:1.15,aim:.42,rest:.55,lead:.42,w:52,h:40,sus:2,susUp:.35,susMax:5,wave:[14,8,2],get ex(){return CAM.x+240;},get ey(){return CAM.y+30;}}; // the eye hangs above the view, wherever the view is
 function openGaze(){const p=pl;GS.gaze={t:0,st:'open',n:0,x:p.x,y:p.y,lock:0,los:true,px:0,py:0,pt:0,k:L.cur,waves:0};GS.gazeLock=true;p.syncCritTimer=0;if(p.still)leaveStill();AU.play('gaze');banner(T('gaze'),'#C53030',T('gazeHint'));GS.banner.low=true;shake(2);}
-function closeGaze(){GS.gaze=null;GS.gazeLock=false;AU.play('shutter');float(T('gazeOff'),pl.x,pl.y-30,P.W);loseSight();}
+function closeGaze(){troGaze(GS.gaze);GS.gaze=null;GS.gazeLock=false;AU.play('shutter');float(T('gazeOff'),pl.x,pl.y-30,P.W);loseSight();}
 const inFrame=(z,p)=>Math.abs(p.x-z.x)<GAZE.w/2-2&&Math.abs(p.y-1-z.y)<GAZE.h/2-2;
 // where the eye's line stops: the first cover on the way, or the agent
 function gazeLine(z){const x1=pl.x,y1=pl.y-8,n=Math.ceil(dist(GAZE.ex,GAZE.ey,x1,y1)/4);for(let i=1;i<n;i++){const x=lerp(GAZE.ex,x1,i/n),y=lerp(GAZE.ey,y1,i/n);if(y>GAZE.ey+4&&solid(x,y))return[x,y,false];}return[x1,y1,true];}
@@ -230,7 +231,7 @@ function updateGaze(dt){const z=GS.gaze,p=pl,D=resonanceDecayRate.gaze;if(!z)ret
 function snapshotLast(){const s=CS.pv?null:Store.get('run');if(s){s.lastUsed=true;Store.set('run',s);}} // spent at once, even if the fight is then left halfway
 function hurt(cause){const p=pl;if(p.inv>0||p.dash>0||GS.over||GS.thr||GS.deadT)return false;
   if(officeCover())return true;
-  p.clean=false;run.hp--;p.inv=1.15;p.hitF=.25;GS.stop=.09;shake(3);if(OPT.flash)GS.flash=.07;AU.play('hurt');spark(p.x,p.y-9,14,[P.W,'#C53030',P.K],90);
+  troHurt();p.clean=false;run.hp--;p.inv=1.15;p.hitF=.25;GS.stop=.09;shake(3);if(OPT.flash)GS.flash=.07;AU.play('hurt');spark(p.x,p.y-9,14,[P.W,'#C53030',P.K],90);
   if(p.still)leaveStill(true);for(const b of bul)if(b.o==='e'&&dist(b.x,b.y,p.x,p.y-9)<34)b.dead=true;
   if(has('overflow'))loseRes(25);
   if(run.hp<=0&&shop('last')&&!run.lastUsed){run.lastUsed=true;run.hp=1;p.inv=2.2;AU.play('stamp');banner(T('lastS')[0],P.W,T('lastS')[1]);snapshotLast();}
@@ -305,7 +306,7 @@ function updateEnemies(dt){
 function relHeld(e){e.held=false;for(const b of bul)if(b.h===e){const a=Math.atan2(pl.y-9-b.y,pl.x-b.x);b.h=null;b.o='e';b.reflected=true;b.vx=Math.cos(a)*170;b.vy=Math.sin(a)*170;b.d=1;b.k='slug';b.r=3;b.src='exec';b.t=0;}}
 
 // ---- Bosses: the level itself. The body never moves. ----------------------------------------------
-function setupBoss(){GS.fight=true;AU.play('door');const id=BM().boss;const hp=[110,170,215,0,140,155,165][run.level]*(1+.1*(run.al||0));
+function setupBoss(){GS.fight=true;GS.bossHurt=false;GS.bossShots=0;AU.play('door');const id=BM().boss;const hp=[110,170,215,0,140,155,165][run.level]*(1+.1*(run.al||0));
   if(id==='founders')setupSages();
   else bosses=[{id,i:0,x:240,y:140,hp,max:hp,off:0,r:14,ch:16,fl:0,n:0}];
   if(id!=='founders')for(const b of bosses){for(const[c,r]of[[F((b.x-8)/16),F((b.y-4)/16)],[F((b.x+7)/16),F((b.y-4)/16)]])rm.sg[r*COLS+c]=3;}
@@ -313,7 +314,7 @@ function setupBoss(){GS.fight=true;AU.play('door');const id=BM().boss;const hp=[
 const bT=b=>(BR.t+b.off)%1, bOpen=b=>b.frz>0||(isFar(b)?farOpen(b):bT(b)>=.5);
 function hitBoss(b,d,src,crit,resid){if(b.dead)return;if(sealed()){AU.play('empty');return;}if(isFar(b))d=farHurt(b,d,src,crit,resid);b.hp-=d;b.fl=.08;AU.play('hit');spark(b.x,b.y-14,5,[P.W,BM().hi],90,.35);
   if(b.hp<=0){b.dead=true;b.hp=0;shake(4);GS.stop=.18;AU.play('break');spark(b.x,b.y-14,50,[P.W,BM().hi,BM().lo],170,1);for(const q of bul)if(q.h===b)q.dead=true;if(b.id==='founders')sageFalls(b);
-    if(bosses.every(q=>q.dead)){ents.forEach(e=>{spark(e.x,e.y-8,8,[BM().hi,P.K],80);});ents=[];marks=[];bul=[];hz=[];GS.trunks=[];GS.belt=null;GS.black=0;GS.gaze=null;GS.over='boss';if(b.id==='founders')sagesPhase('done');GS.choiceT=1.9;pl.res=Math.min(pl.res,40);run.st.rooms++;if(pl.still)leaveStill(true);}}}
+    if(bosses.every(q=>q.dead)){ents.forEach(e=>{spark(e.x,e.y-8,8,[BM().hi,P.K],80);});ents=[];marks=[];bul=[];hz=[];GS.trunks=[];GS.belt=null;GS.black=0;GS.gaze=null;GS.over='boss';if(b.id==='founders'){sagesPhase('done');if(GS.bossHurt===false)tro('nohitSages');}GS.choiceT=1.9;pl.res=Math.min(pl.res,40);run.st.rooms++;if(pl.still)leaveStill(true);}}}
 function add(type,x,y,o){if(!(o&&o.orb)&&dist(x,y,pl.x,pl.y)<SPAWN.spawnSafeRadius)[x,y]=spawnPos(RNG(rm.seed+'add'+R(GS.t*60)+marks.length),0,ED[type].stat);marks.push({t:0,d:SPAWN.tele,x,y,type,o});}
 function updateBosses(dt){
   const p=pl,alive=bosses.filter(b=>!b.dead);if(!alive.length||GS.over)return;if(alive[0].id==='founders')return updateSages(dt,alive);const tot=alive.reduce((s,b)=>s+b.hp,0)/bosses.reduce((s,b)=>s+b.max,0);

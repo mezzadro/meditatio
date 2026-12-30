@@ -60,7 +60,7 @@ const sagePull=()=>sealed()?0:SAGES.pull[SG.sagesAliveCount]/100*RM();
 const sageMight=()=>1+.25*(1-SG.interferenceFactor);
 function countSages(){const n=bosses.filter(b=>!b.dead).length;SG.sagesAliveCount=n;SG.interferenceFactor=Math.max(0,n-1)/2;}
 // the choice made after each Sitter: a siphoned one is gone as well, so it counts among the killed
-function settleBoss(side,id){for(const k of['sparedBossIds','killedBossIds'])run[k]=run[k].filter(q=>q!==id);run[side+'BossIds'].push(id);}
+function settleBoss(side,id){for(const k of['sparedBossIds','killedBossIds'])run[k]=run[k].filter(q=>q!==id);run[side+'BossIds'].push(id);troBoss(side,id);}
 // what the floor has cost: written once, crossing the last door, and read back only when a run is resumed there
 function readAttrition(){return{hp:run.hp,ammo:pl.ammo,resonance:pl.res,suspicion:run.sus,powers:clone(run.acquiredPowers)};}
 function applyAttrition(q){run.hp=clamp(q.hp,1,run.max);pl.ammo=clamp(q.ammo,0,magSize());pl.res=clamp(q.resonance,0,RM()*.95);run.sus=clamp(q.suspicion,0,100);run.acquiredPowers=clone(q.powers);}

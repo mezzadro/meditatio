@@ -325,6 +325,22 @@ Si comprano con i residui, dal menu iniziale o direttamente dalla schermata di m
 - **Audio:** musica, ambiente e respiro scendono insieme al 10% e risalgono con l'immagine; gli effetti restano.
 - **Input:** mentre dura, clic e tasti non hanno effetto e il gioco aspetta fermo sul primo frame. `Esc` la taglia; se si apre sull'intro, salta l'intro.
 
+### Trofei (`trophiesState`)
+*Stato: realizzati (`src/78_trophies.js`).*
+
+Trentasei trofei in tre gruppi da 12, più il Platino. Tutti si possono ottenere sullo stesso salvataggio, anche con le dotazioni al massimo e con l'aiuto attivo.
+
+- **Fasce:** 13 Bronzo (`#B8693D`), 14 Argento (`#C4C9CD`), 9 Oro (`#E0A92E`), 1 Platino (`#BFE3F0`). La fascia si legge anche senza colore: da uno a quattro punti sotto l'icona.
+- **Percorso:** i sei boss dei piani (bronzo), *Ancora in vita* (risparmiarne uno, bronzo), *Ordini eseguiti* (ucciderli tutti in un incarico, argento), *Ordini rifiutati* (risparmiarli tutti, oro), *Promosso* (argento), *Il quarto seggio* e *Uscita* (oro, segreti).
+- **Contagio:** *Primo contagio* (bronzo), *Più di una voce* (3 poteri, argento), *Coro completo* (6 poteri, oro), *Cambio di pelle* (prima sinergia, bronzo), *Fuori ordinanza* (8 sinergie insieme, argento), *Guardaroba* (tutte e 12, anche in incarichi diversi, argento), *Tasche piene* (20 moduli in un incarico, argento), *Andata e ritorno* (rimandare un colpo già riflesso con *Doppio specchio*, argento), *Tra colleghi* (primo acquisto, bronzo), *Firma qui* (prima dotazione, bronzo), *Magazzino vuoto* (tutte le dotazioni al massimo, oro), *Senza omissis* (12 dossier, argento).
+- **Disciplina:** *A tempo* (3 respiri sincronizzati di fila, bronzo), *Mai stato qui* (chiudere lo Sguardo senza perdere integrità, argento), *Chi fissa chi* (25 s sotto lo Sguardo e poi chiuderlo, argento, segreto), *Febbre* (8 stanze liberate con risonanza a 60 o più in un incarico, argento), *Giro di ronda* (uscire da un piano senza lasciare nulla, bronzo), *Nulla da dichiarare* (tutti e sei i piani così, oro), *Distanza giusta* (boss senza perdere integrità, argento), *Divisa pulita* (piano intero senza perdere integrità, oro), *Respiro intatto* (Tre Saggi senza perdere integrità, oro), *Mani in tasca* (boss senza sparare, argento, segreto), *Senza modifiche* (boss del Deserto o successivo senza moduli raccolti, argento), *Allerta rossa* (concludere con allerta 3 o più, oro).
+- **Platino — *Archivio completo*:** arriva da solo con l'ultimo degli altri 36.
+- **Avviso:** riquadro di 91×24 px all'estremità destra della striscia sotto l'arena, l'unico tratto che l'HUD non usa. Prima la fascia, poi il nome; 3,9 s in tutto. Due note leggere sul bus degli effetti, musica al 55% per 0,8 s. Se ne arrivano più d'uno si mettono in fila; durante cutscene e intro aspettano.
+- **Schermata:** voce *TROFEI X/37* nel menu del titolo. Griglia, conteggio per gruppo e per fascia, e per ogni trofeo descrizione, progresso, data, numero dell'incarico e agente. I segreti mostrano `?` e un indizio.
+- **Salvataggio:** chiave propria, `{unlockedIds, unlockedAt, progressById, platinumUnlockedAt}`, letta da `migrateSave`. *Cancella progressi* non la tocca. Un id sconosciuto resta nel salvataggio.
+- **Progressi già fatti:** al titolo si accreditano i trofei che i salvataggi precedenti provano da soli (boss, finali, dossier, dotazioni), con un solo avviso.
+- **Vincoli onesti:** un colpo subìto vale anche se si chiude il gioco a metà scontro. La *Copertura d'ufficio* non conta come colpo, perché non toglie integrità. Anteprima delle cutscene e salti di debug non sbloccano nulla: dopo un salto l'avviso compare con *NON SALVATO*.
+
 ## 4. Progressione dei Livelli / Boss (Natura → Controllo → Automazione)
 1. **Livello 1 — La Foresta (L'Eremita):** controllo biologico e istintivo.
    - *Periferia/Fase 1:* rami mobili, fauna ostile ma leggibile.

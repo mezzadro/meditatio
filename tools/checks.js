@@ -8,7 +8,7 @@ window.CHECKS=part=>{const out=[],ok=(n,c,x)=>out.push((c?'ok   ':'FAIL ')+n+(x!
  if(part!==2)ok('3500 floors: reachable, linked, complete',bad===0,bad);ok('same seed, same floor',hashA===hashB);
  for(const k of['it','en'])for(const q in TX.it)if(JSON.stringify(Object.keys(TX.it[q]))!==JSON.stringify(Object.keys(TX.en[q]||'')))if(typeof TX.it[q]==='object')ok('text '+q,false);
  ok('translations complete',Object.keys(TX.it).sort().join()===Object.keys(TX.en).sort().join(),Object.keys(TX.it).filter(k=>TX.en[k]===undefined)+'|'+Object.keys(TX.en).filter(k=>TX.it[k]===undefined));
- let miss=new Set();const scan=o=>{if(typeof o==='string'){for(const c of o)if(!GL[c]&&c!=='\n')miss.add(c);}else if(o)Object.values(o).forEach(scan);};[TX,MODS,TAGS,SYN,UPT,POWERS,SHOP,FILES,KIT,SHT,SAY,WORDS,IN].forEach(scan);ok('every glyph exists',!miss.size,[...miss].join(' '));
+ let miss=new Set();const scan=o=>{if(typeof o==='string'){for(const c of o)if(!GL[c]&&c!=='\n')miss.add(c);}else if(o)Object.values(o).forEach(scan);};[TX,MODS,TAGS,SYN,UPT,POWERS,SHOP,FILES,KIT,SHT,SAY,WORDS,IN,TROPHIES,TRT,TIER,TGROUP].forEach(scan);ok('every glyph exists',!miss.size,[...miss].join(' '));
  ok('icons for all modules',[...Object.keys(MODS),'stitch',...Object.keys(POWERS),...Object.keys(KIT)].every(k=>RI[k]));
  // Gaze, squad, powers, save and both endings, driven from fixtures
  const step=(n,f)=>{for(let i=0;i<n;i++){f&&f(i);update(STEP);inp.h={};if(i%10===0)draw();}};
@@ -36,6 +36,63 @@ window.CHECKS=part=>{const out=[],ok=(n,c,x)=>out.push((c?'ok   ':'FAIL ')+n+(x!
    Store.set('run',{...base,saveVersion:9,spared:undefined,sparedBossIds:['diver','x','diver',3],killedBossIds:['diver','hermit','founders']});l=loadPart('run');ok('save: unknown, double and contradictory names go',!!l&&l.killedBossIds.join()==='diver,hermit'&&l.sparedBossIds.length===0);}
  }
  if(part===3)return out.join('\n');
+ // trophies: the table, every trigger through the game's own functions, the save, the banner and the screen
+ if(part===undefined||part===6){const keep=JSON.stringify(TRO),keepM=JSON.stringify(META),lang=OPT.lang,LS=localStorage,K='meditatio.trophiesState',warn=console.warn;console.warn=()=>{};
+  const wipe=()=>{Object.assign(TRO,clone(DEFAULT_SAVE_STATE.trophiesState));troQ.length=0;troB=null;troTried.clear();LS.removeItem(K);},has1=id=>troHas(id)&&(Store.get('trophiesState')||{unlockedIds:[]}).unlockedIds.includes(id);
+  const boss=(lv,o)=>{fresh(lv);run.killedBossIds=[];run.sparedBossIds=[];o&&o.pre&&o.pre();enterRoom(L.core,Object.keys(L.rooms[L.core].doors)[0]);GS.trans=null;GS.cs=null;},done=[],T1=(id,f)=>{wipe();let e='';const b=troHas(id);try{f();}catch(x){e=x.message;}panels=[];fade=null;const g=!b&&has1(id);if(g)done.push(id);ok('trophy '+id+': earned in play and stored',g,e);},no=(id,n,f)=>{wipe();f();panels=[];fade=null;ok('trophy '+id+': not '+n,!troHas(id));};
+  ok('trophies: 36 in three groups, one platinum',TROPHIES.length===37&&new Set(TROPHIES.map(t=>t.id)).size===37&&TGROUP.every(q=>TROPHIES.filter(t=>t.g===q.id).length===12)&&TROPHIES.filter(t=>t.tier==='platinum').length===1);
+  ok('trophies: an icon each, all different',TROPHIES.every(t=>RI['t_'+t.id])&&new Set(TROPHIES.map(t=>RI['t_'+t.id].toDataURL())).size===37);
+  {const bad=[];for(const l of['it','en']){OPT.lang=l;for(const t of TROPHIES){const q=t[l],w=wrap(q[0],TB.w-26);if(w.length>2||w.some(s=>tw(s)>TB.w-26))bad.push(l+' '+t.id+' name');if(wrap(q[1],360).length>3||!!t.secret!==!!q[2])bad.push(l+' '+t.id+' text');if(q[2]&&wrap(q[2],360).length>3)bad.push(t.id+' hint');}for(const s of[TR('one'),TR('dry'),TR('back'),...Object.values(TIER).map(q=>q[l])])if(tw(s)>TB.w-26)bad.push(l+' '+s);}OPT.lang=lang;ok('trophies: every line fits, secrets have a hint',!bad.length,bad.join());}
+  // road
+  for(const[lv,id]of[[0,'forest'],[4,'summit'],[5,'desert'],[6,'deep'],[1,'base'],[2,'office']])T1(id,()=>{boss(lv);hitBoss(bosses[0],9999,'r');settleBoss('killed',BM().boss);});
+  T1('spare1',()=>{boss(0);settleBoss('spared','hermit');});no('spare1','for a kill',()=>{boss(0);settleBoss('killed','hermit');});
+  T1('purge',()=>{fresh(2);BOSS_IDS.forEach(b=>settleBoss('killed',b));});T1('mercy',()=>{fresh(2);BOSS_IDS.forEach(b=>settleBoss('spared',b));});no('mercy','with one killed',()=>{fresh(2);BOSS_IDS.forEach((b,i)=>settleBoss(i?'spared':'killed',b));});
+  for(const k of'ABC')T1('end'+k,()=>{fresh(3);finish(k);});T1('alert3',()=>{fresh(3);run.al=3;finish('A');});no('alert3','at alert 2',()=>{fresh(3);run.al=2;finish('A');});
+  // build
+  T1('steal1',()=>{fresh(0);gainPower('roots');});T1('multi3',()=>{fresh(0);['roots','frost','whirl'].forEach(gainPower);});T1('multi6',()=>{fresh(0);Object.keys(PWR).forEach(gainPower);});no('multi6','with five',()=>{fresh(0);Object.keys(PWR).slice(1).forEach(gainPower);});
+  T1('syn1',()=>{fresh(1);['pendulum','cullet'].forEach(k=>gainUpgrade(k));});T1('syn8',()=>{fresh(1);Object.keys(MODS).forEach(k=>gainUpgrade(k));});T1('synAll',()=>{for(const s of SYN){fresh(1);(Array.isArray(s.need)?s.need:Object.keys(MODS).filter(k=>MODS[k].tag===s.need)).forEach(k=>gainUpgrade(k));}});
+  T1('coat',()=>{fresh(1);Object.keys(MODS).slice(0,20).forEach(k=>gainUpgrade(k));});no('coat','with 19',()=>{fresh(1);Object.keys(MODS).slice(0,19).forEach(k=>gainUpgrade(k));});
+  const bounce=m=>{fresh(1);if(m)gainUpgrade('mirror');pl.still=true;bul=[{x:pl.x+9,y:pl.y-9,vx:0,vy:0,o:'e',h:'p',d:1,r:3,t:0,reflected:true}];leaveStill();};T1('mirror',()=>bounce(1));no('mirror','without the module',()=>bounce(0));
+  T1('buy',()=>{fresh(0);run.wallet.coins=999;run.hp=1;shopBuy({id:'flask',price:1});});no('buy','when too poor',()=>{fresh(0);run.wallet.coins=0;shopBuy({id:'flask',price:9});});
+  const dep=all=>{META.shop={};META.residue=99999;const m=depotPanel().depot;for(const q of m.items)if(q.o)for(let i=0;i<(all?q.o.max:1);i++)if(all||q===m.items[0])q.go();};T1('req1',()=>dep(0));T1('reqAll',()=>dep(1));no('reqAll','with one level missing',()=>{dep(0);});
+  T1('files',()=>{fresh(0);META.files=[];for(let i=0;i<12;i++){openFile();panels=[];}});
+  // mastery
+  T1('sync3',()=>{fresh(0);GS.fight=true;pl.syncRun=2;pl.syncBar=GS.bar-1;pl.res=0;for(let i=0;i<999&&Math.abs(toPeak())>.1;i++){stepBreath(STEP);pl.syncBar=GS.bar-1;}enterStill();});
+  const gz=(t,hit)=>{fresh(0);pl.res=RM();openGaze();GS.gaze.t=t;if(hit){pl.inv=0;hurt('gaze');}pl.res=0;for(let i=0;i<9&&GS.gaze;i++){pl.res=0;updateGaze(STEP);}};T1('gazeClean',()=>gz(7));no('gazeClean','after a hit',()=>gz(7,1));T1('stare',()=>gz(25));no('stare','at 20 s',()=>gz(20));
+  const hot=(n,r)=>{fresh(0);for(let i=0;i<n;i++){pl.res=r;clearRoom();}};T1('hot',()=>hot(8,60));no('hot','under the notch',()=>hot(9,59));no('hot','with seven rooms',()=>hot(7,80));ok('trophies: the best run so far is kept',TRO.progressById.hot===7);
+  const out1=(n,left)=>{fresh(0);for(const lv of ORDER.slice(0,n)){run.level=lv;run.floorCleared=false;startLevel();run.floorCleared=run.extractionUnlocked=true;if(!left)seenAll();useExit();panels=[];fade=null;}};T1('explore',()=>out1(1));no('explore','with rooms unseen',()=>out1(1,1));T1('exploreAll',()=>out1(6));no('exploreAll','with five floors',()=>out1(5));
+  const nb=(lv,f)=>{boss(lv);f&&f();hitBoss(bosses[0],9999,'r');settleBoss('killed',BM().boss);},ow=()=>{pl.inv=0;pl.dash=0;hurt('bullet');};
+  T1('nohitBoss',()=>nb(0));no('nohitBoss','after a hit',()=>nb(0,ow));T1('nohitFloor',()=>nb(0));no('nohitFloor','when hit before the boss',()=>{boss(0,{pre:ow});hitBoss(bosses[0],9999,'r');settleBoss('killed','hermit');});
+  const sg=f=>{boss(3);for(let i=0;i<900&&sealed();i++){pl.inv=9;step(1);}f&&f();for(const b of bosses.slice())for(let i=0;i<9&&!b.dead;i++)hitBoss(b,99999,'r');};T1('nohitSages',()=>sg());no('nohitSages','after a hit',()=>sg(ow));
+  const fire=()=>{pl.inv=9;inp.k={};inp.k[BIND.fire[0]]=true;pl.ammo=8;pl.rel=0;pl.fireT=0;pl.still=false;updatePlayer(STEP);inp.k={};};T1('unarmed',()=>nb(0));no('unarmed','after one shot',()=>nb(0,fire));
+  T1('nomod',()=>{fresh(5);run.acquiredUpgrades=[{id:'tar',floor:-1}];settleBoss('spared','nomad');});no('nomod','with a module taken',()=>{fresh(5);gainUpgrade('tar');settleBoss('spared','nomad');});no('nomod','in the Forest',()=>{fresh(0);settleBoss('spared','hermit');});
+  ok('trophies: a check for every one',TROALL.every(k=>done.includes(k)),TROALL.filter(k=>!done.includes(k)).join());
+  // platinum, date and run
+  wipe();fresh(0);TROALL.slice(1).forEach(tro);const p0=troHas('platinum');tro(TROALL[0]);const s1=Store.get('trophiesState');ok('platinum: with the last one, not before',!p0&&troHas('platinum')&&Number.isFinite(s1.platinumUnlockedAt)&&s1.unlockedIds.length===37);
+  ok('trophies: date, run and agent are kept',Math.abs(s1.unlockedAt.forest.at-Date.now())<9e4&&s1.unlockedAt.forest.run===META.runs&&s1.unlockedAt.forest.agent===run.agent);const n0=troQ.length;tro('forest');ok('trophies: earned once',troQ.length===n0&&TRO.unlockedIds.length===37);
+  // the key: apart from runs, migrated, repaired
+  ok('trophies: reload gives the same state',JSON.stringify(loadPart('trophiesState'))===JSON.stringify(TRO));Store.del('run');ok('trophies: a run lost is not a trophy lost',loadPart('trophiesState').unlockedIds.length===37);
+  const put=v=>LS.setItem(K,typeof v==='string'?v:JSON.stringify(v));for(const v of[1,5,8]){put({saveVersion:v,unlockedIds:['forest','retired'],unlockedAt:{forest:{at:5}},progressById:{synAll:['static'],hot:4},platinumUnlockedAt:null});const l=loadPart('trophiesState');ok('trophies: v'+v+' goes through migrateSave whole',l.saveVersion===SAVE_VERSION&&l.unlockedIds.join()==='forest,retired'&&l.progressById.hot===4&&l.progressById.synAll.length===1&&l.unlockedAt.forest.at===5);}
+  put({saveVersion:9,unlockedIds:['forest','forest',3,null,'']  ,unlockedAt:{forest:'x',syn1:{at:1}},progressById:{hot:'a',synAll:['static',4,'static'],coat:-3},platinumUnlockedAt:'soon'});{const l=loadPart('trophiesState');ok('trophies: damaged fields are cleaned one by one',l.unlockedIds.join()==='forest'&&!Object.keys(l.unlockedAt).length&&l.progressById.hot===undefined&&l.progressById.synAll.join()==='static'&&l.progressById.coat===0&&l.platinumUnlockedAt===null);}
+  {const m0=LS.getItem('meditatio.meta');saveNote='';put('{"saveVersion":9,"unl');const l=loadPart('trophiesState');ok('trophies: an unreadable key is copied, the rest is untouched',!l.unlockedIds.length&&LS.getItem('meditatio.backup.trophiesState')==='{"saveVersion":9,"unl'&&saveNote==='saveTro'&&LS.getItem('meditatio.meta')===m0);saveNote='';}
+  put({saveVersion:99,unlockedIds:['forest','fromTheFuture'],later:1});{const l=loadPart('trophiesState');ok('trophies: a newer key is not downgraded',l.saveVersion===99&&l.later===1&&l.unlockedIds.length===2);}saveNote='';
+  // a hit in a fight left halfway still counts against the clean floor
+  wipe();fresh(0);autosave();pl.inv=0;hurt('bullet');run=loadPart('run');ok('no-hit: closing the game does not wash the floor',run.tro.hurt===true);resuming=true;startLevel();ok('no-hit: nor does resuming',run.tro.hurt===true);run.level=4;startLevel();ok('no-hit: the next floor starts clean',run.tro.hurt===false);
+  // previews and debug
+  wipe();fresh(0);CS.pv={};tro('forest');troSee('synAll','static');CS.pv=null;ok('trophies: a cutscene preview gives none',!troHas('forest')&&!troQ.length&&!troProg('synAll'));
+  run.debug=true;tro('forest');tro('forest');troMax('hot',5);ok('trophies: after a debug jump they show once and are not kept',!troHas('forest')&&troQ.length===1&&troQ[0].dry&&!troProg('hot')&&LS.getItem(K)===null);snapshot();ok('trophies: a debug run stays one when resumed',loadPart('run').debug===true);
+  // what older progress proves
+  wipe();run=null;Object.assign(META,{files:[0,1,2],ends:[],best:2,shop:{hp:1},cs:['pre0','post0obey','post4spare']});troRetro();ok('trophies: earlier progress is credited, no more than it proves',TRO.unlockedIds.slice().sort().join()==='forest,req1,spare1,summit'&&troProg('files')===3&&troQ.length===1&&troQ[0].n===4,TRO.unlockedIds.join());const u=TRO.unlockedIds.length;troRetro();ok('trophies: credited once',TRO.unlockedIds.length===u&&troQ.length===1);
+  // erasing progress
+  {wipe();tro('forest');META.residue=77;toTitle();push(optionsPanel());draw();step(9);for(const k of['ArrowUp','ArrowUp','ArrowUp','KeyE','KeyE']){inp.h={[k]:true};update(STEP);inp.h={};}panels=[];ok('trophies: outlive erased progress',META.residue===0&&troHas('forest')&&loadPart('trophiesState').unlockedIds.includes('forest'),META.residue);}
+  // the banner: its corner, its time, never over a scene
+  wipe();fresh(0);enterRoom(L.path[1],null);GS.trans=null;tro('exploreAll');tro('syn1');step(1);const b0=troB;ok('banner: right end of the strip, clear of arena and meters',!!b0&&TB.x>=386&&TB.x+TB.w<=W&&TB.y>RH&&TB.y+TB.h<=H);GS.cs={};const t0=b0.t;stepTrophies(1);ok('banner: waits while a scene plays',troB===b0&&b0.t===t0);GS.cs=null;for(let i=0;i<60*9;i++)stepTrophies(STEP);ok('banner: one after the other, then gone',!troB&&!troQ.length);
+  // the screen
+  {wipe();toTitle();const i=titleM.items.findIndex(q=>q.s().startsWith(TR('t')));ok('title: trophies with their count',i>=0&&titleM.items[i].s().endsWith('/37'));titleM.items[i].go();const q=panels[0],seen=new Set(),kk=k=>{inp.clear();inp.h={[k]:true};q.update();inp.h={};seen.add(q.cur());};
+   for(let r=0;r<2;r++){for(let j=0;j<18;j++)kk('ArrowRight');kk('ArrowDown');}ok('screen: the arrows reach every trophy',seen.size===37,seen.size);for(let j=0;j<37;j++){q.go(j);draw();}kk('Escape');ok('screen: leaves with the back key',!panels.length);}
+  Object.assign(TRO,JSON.parse(keep));for(const k in META)delete META[k];Object.assign(META,JSON.parse(keepM));troQ.length=0;troB=null;troSave();saveMeta();OPT.lang=lang;console.warn=warn;LS.removeItem('meditatio.backup.trophiesState');panels=[];
+ }
+ if(part===6)return out.join('\n');
  // after the Sitter: the floor stays open, survives a resume, and is left only by the way out. Then the dissolves
  if(part===4||part===5){
 {booted=true;META.tut=true;META.seenIntroBriefing=true;const st=step,key=k=>{inp.h={[k]:true};update(STEP);inp.h={};};

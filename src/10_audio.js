@@ -100,6 +100,7 @@ const AU={ctx:null,init(){
    case'ram':N(.05,{f:2600,to:900,v:.28});T(320,.07,{to:90,v:.16});break;
    case'bell':T(1568,.9,{v:.12,w:'sine'});T(2349,.6,{v:.05,w:'sine'});break;
    case'hum':N(2.2,{f:140,to:110,v:.3,a:.3,ft:'lowpass'});break;
+   case'trophy':T(1175,.5,{v:.07,w:'sine',a:.01});T(1760,.9,{v:.06,w:'sine',a:.01,d:.11});T(294,.5,{v:.04,w:'triangle',d:.11});break;
    case'ding':T(1319,1.1,{v:.13,w:'sine'});T(1047,1.3,{v:.1,w:'sine',d:.22});break;
    case'slide':N(.85,{f:260,to:900,v:.2,a:.15});T(70,.7,{to:52,v:.12,w:'sawtooth',a:.1});break;
    case'key':N(.018,{f:2500,v:.24});break;
@@ -134,6 +135,7 @@ const AU={ctx:null,init(){
  // resonance notches close the music filter; warnings live on the effects bus and stay clear
  k:0,muf:false,base(){return[9000,3200,1500,650,650][this.k];},
  res(k){if(k===this.k)return;this.k=k;if(this.ctx&&!this.muf)this.lp.frequency.setTargetAtTime(this.base(),this.ctx.currentTime,.25);},
- hold(v){this.muf=!!v;if(!this.ctx)return;const t=this.ctx.currentTime;this.lp.frequency.setTargetAtTime(v?1500:this.base(),t,.1);this.mus.gain.setTargetAtTime(this.lev('amb')*(v?.55:1),t,.12);}, // a light duck while he talks
+ hd:false,nudge(v){if(this.ctx)this.mus.gain.setTargetAtTime(this.lev('amb')*(v||this.hd?.55:1),this.ctx.currentTime,v?.04:.25);}, // the music steps back under a trophy
+ hold(v){this.muf=this.hd=!!v;if(!this.ctx)return;const t=this.ctx.currentTime;this.lp.frequency.setTargetAtTime(v?1500:this.base(),t,.1);this.mus.gain.setTargetAtTime(this.lev('amb')*(v?.55:1),t,.12);}, // a light duck while he talks
  muffle(v){this.muf=!!v;this.hush(false);if(v)this.rain(0);if(this.ctx)this.lp.frequency.setTargetAtTime(v?420:this.base(),this.ctx.currentTime,.08);}
 };
