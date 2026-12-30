@@ -7,12 +7,13 @@ const MI={ // 11x11 room icons, one silhouette each
  shop:['...#####...','...#####...','.#########.','...#...#...','...#.#.#...','....###....','..##.#.##..','.#.#.#.#.#.','.#..###..#.','.#...#...#.','.#########.'],
  altar:['.....#.....','....###....','...#####...','...##.##...','....###....','...........','###########','.#########.','...#...#...','...#...#...','.#########.'],
  rest:['.....#.....','....#.#....','...#...#...','..#..#..#..','.#...#...#.','#..#####..#','##...#...##','.#...#...#.','.#.......#.','.#.......#.','.#########.'],
+ exit:['########...','#......#...','#.....#....','#.....##...','#.########.','#.#########','#.########.','#.....##...','#.....#....','#......#...','########...'],
  thr:['..#######..','.#.......#.','#..#####..#','#.#.....#.#','#.#..#..#.#','#.#.###.#.#','#.#..#..#.#','#.#..#..#.#','#.#..#..#.#','#.#.....#.#','###.....###'],
  core:['....###....','....###....','....###....','.....#.....','..#######..','.##.###.##.','.#..###..#.','.##.###.##.','..#######..','###########','####...####']};
 function icon(k,x,y,c){g.fillStyle=c;MI[k].forEach((s,j)=>{for(let i=0;i<11;i++)if(s[i]==='#')g.fillRect(x+i,y+j,1,1);});}
-const roomKind=r=>r.type==='core'?(run.level!==LAST&&r.k===L.cur&&GS.over?'altar':'core'):r.type==='fight'&&r.k===L.path[L.path.length-2]?'thr':r.type;
+const roomKind=r=>r.type==='core'?(run.level!==LAST&&r.k===L.cur&&GS.over?'altar':run.floorCleared?'exit':'core'):r.type==='fight'&&r.k===L.path[L.path.length-2]?'thr':r.type;
 const roomLoot=r=>r.type==='shop'||r.rest>0||!r.cleared&&['relic','archive','rest'].includes(r.type)||(r.items||[]).some(i=>i.k!=='orb'&&i.k!=='coin');
-const kindCol=k=>({relic:'#D99B26',archive:'#C53030',shop:COIN,altar:BM().hi,core:BM().hi,thr:BM().hi}[k]||P.S);
+const kindCol=k=>({relic:'#D99B26',archive:'#C53030',shop:COIN,altar:BM().hi,core:BM().hi,exit:BM().hi,thr:BM().hi}[k]||P.S);
 
 // a panel on the back wall; it thins out when the agent walks behind it
 function hudBox(x,y,w,h,line){const n=pl.y-CAM.y<60&&pl.x-CAM.x>x-12&&pl.x-CAM.x<x+w+12;if(n)dRect(x,y,w,h,P.K,7);box(x,y,w,h,n?null:P.K,line);}
@@ -97,7 +98,7 @@ function mapPanel(){const pos=mapLayout(L),close=()=>{pop();AU.muffle(false);AU.
     const X=304;g.fillStyle=P.D4;g.fillRect(X-10,28,1,228);txt(T('here'),X,29,P.G);icon(roomKind(c),X,41,P.W);txt(N[roomKind(c)],X+17,43,P.W);
     let y=58;for(const d of['n','e','s','w'])if(c.doors[d]&&L.rooms[c.doors[d]]){const o=L.rooms[c.doors[d]],m=c.toCore===d;arrow(d,X+2,y,m?B.hi:P.S);txt(N[roomKind(o)],X+17,y,m?B.hi:P.S);y+=11;}
     g.fillStyle=P.D4;g.fillRect(X,104,150,1);
-    const G=run.level===3?['entry','fight','rest','relic','thr','core']:['entry','fight','archive','relic','shop','rest','thr','core','altar'];G.forEach((k,i)=>{icon(k,X,108+i*13,kindCol(k));txt(N[k],X+17,110+i*13,P.S);});
+    const G=run.level===3?['entry','fight','rest','relic','thr','core']:['entry','fight','archive','relic','shop','rest','thr','core','altar'];(run.floorCleared?G.filter(k=>k!=='altar').map(k=>k==='core'?'exit':k):G).forEach((k,i)=>{icon(k,X,108+i*13,kindCol(k));txt(N[k],X+17,110+i*13,P.S);});
     const ly=227;g.fillStyle=P.D4;g.fillRect(X,ly,150,1);box(X,ly+5,9,9,P.D3,P.S);txt(T('mSeen'),X+13,ly+6,P.S);box(X+76,ly+5,9,9,P.K,P.D4);txt(T('mNew'),X+89,ly+6,P.S);
     box(X+2,ly+19,6,6,'#D99B26',P.K);txt(T('mLoot'),X+13,ly+18,P.S);
   }};}

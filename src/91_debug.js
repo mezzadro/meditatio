@@ -21,7 +21,7 @@ const debugRooms=l=>l.path.concat(Object.keys(l.rooms).filter(k=>!l.path.include
 function debugDoor(l,k){const i=l.path.indexOf(k);return i===0?null:i>0?OPP[l.rooms[l.path[i-1]].toCore]:l.rooms[k].toCore;}
 // everything that could outlive the room it belonged to
 function debugClean(){const c=GS.clock;panels=[];pl=mkPlayer();pl.res=resFloor();Object.assign(GS,{cs:null,over:null,thr:null,gaze:null,gazeLock:false,deadT:0,stop:0,shake:0,flash:0,black:0,banner:null,trans:null,near:null,syn:null,synQ:[],lost:null,mir:null,trail:null,steps:null,clockHold:0,choiceT:0,cause:'',tut:0,mounted:false,storm:null,trunks:[],clock:c});
-  CS.pv=null;Object.assign(BR,{t:0,i:0,peak:false,start:false});inp.release();AU.muffle(false);AU.hush(false);AU.rain(0);run.sagesEncounterState=clone(DEFAULT_SAVE_STATE.run.sagesEncounterState);run.preBossAttritionSnapshot=null;}
+  CS.pv=null;Object.assign(BR,{t:0,i:0,peak:false,start:false});inp.release();AU.muffle(false);AU.hush(false);AU.rain(0);run.sagesEncounterState=clone(DEFAULT_SAVE_STATE.run.sagesEncounterState);run.preBossAttritionSnapshot=null;run.floorCleared=run.extractionUnlocked=false;}
 function debugEnter(k){const f=genLevel(run.seed,run.level);L.rooms[k]=f.rooms[k];debugClean();screen='play';refreshSynergies(false);GS.phase=phaseOf();enterRoom(k,debugDoor(L,k));unstickP();stepCam(0);autosave();GS.trans={t:0,k:null,d:.25,half:true};}
 function debugJump(lv,k){const live=debugLive(lv);debugStart();
   run=run?clone(run):mergeDefaults(DEFAULT_SAVE_STATE.run,{seed:DBG.seed,level:lv,agent:META.agent,hp:5+shop('hp'),max:5+shop('hp')});if(!(run.hp>0))run.hp=run.max;

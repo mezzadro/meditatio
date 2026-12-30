@@ -60,11 +60,11 @@ function drawHz(h,B0){const B={hi:h.c||B0.hi,lo:B0.lo};if(h.sh==='pulse')return 
     else if(h.k==='stamp'){dRect(h.x,h.y,h.w,h.h,u<.35?P.W:B.hi,h.soft?9*(1-u):15*(1-u));}
     else{dDisc(h.x,h.y-3,h.r*(.7+u*.4),u<.3?P.W:B.hi,15*(1-u),h.r*.8);pxRing(h.x,h.y-2,h.r*(1+u*.4),P.W,2);}}
 }
-function drawBoss(b,B){const s=b.id==='founders'?SP.founders[b.i]:b.id==='hermit'?SP.hermitM:SP[b.id],open=bOpen(b),x=b.x,y=b.y+6;
+function drawBoss(b,B){const s=b.id==='founders'?SP.founders[b.i]:b.id==='hermit'?SP.hermitM:SP[b.id],open=!b.calm&&bOpen(b),x=b.x,y=b.y+6;
   if(b.id==='hermit')hermitSeat(x,y);else if(b.id==='soldier')crateSeat(x,y);else if(b.id==='manager')altarSeat(x,y);else if(b.id==='climber')iceSeat(x,y);else if(b.id==='nomad')sandSeat(x,y);else if(b.id==='diver')reefSeat(x,y);else{g.fillStyle=P.K;g.fillRect(x-22,y-4,44,12);g.fillStyle=P.D4;g.fillRect(x-21,y-3,42,4);g.fillStyle=P.G;g.fillRect(x-21,y-3,42,1);g.fillStyle=P.D3;g.fillRect(x-21,y+1,42,6);g.fillStyle=B.hi;g.fillRect(x-21,y+1,42,1);}
   if(b.gone)return;const f=GS.over||b.dead?0:(bT(b)<.5?0:1);if(b.dead){dS(s[1],x,y,false,P.D2);return;}
   dS(s[f],x,y,false,b.fl>0?P.W:null);
-  if(!GS.over){if(!open){const q=Math.min(1,bT(b)/openAt(b));pxRing(x,y-19,38,P.W,2);pxRing(x,y-19,38-q*4,B.hi,4);}else pxRing(x,y-19,26+openK(b)*16,B.hi,5);farCue(b);}
+  if(!GS.over&&!b.calm){if(!open){const q=Math.min(1,bT(b)/openAt(b));pxRing(x,y-19,38,P.W,2);pxRing(x,y-19,38-q*4,B.hi,4);}else pxRing(x,y-19,26+openK(b)*16,B.hi,5);farCue(b);}
   if(bosses.length>1){const q=Math.ceil(b.hp/b.max*30);box(x-16,y+9,32,4,P.K,P.D4);g.fillStyle=B.hi;g.fillRect(x-15,y+10,q,2);}
 }
 function drawPlay(){if(GS.cs)return drawCS();
@@ -77,7 +77,7 @@ function drawPlay(){if(GS.cs)return drawCS();
   drawShade();drawTrails();drawSages(B);drawSummitArena(B);drawWater();drawDeepArena(B);
   if(rm.type==='core'&&!GS.thr&&run.level!==LAST){const t=BR.t<.5?BR.t*2:2-BR.t*2;for(const b of bosses)if(!b.dead){dDisc(b.x,b.y,50+t*50+GS.bp*10,B.lo,3+GS.bp,(50+t*50+GS.bp*10)*.75);dDisc(b.x,b.y,30+t*24,B.hi,1+GS.bp,(30+t*24)*.75);}}
   if(GS.belt){const[dx,dy]=GS.belt,o=(GS.t*30)%32;g.fillStyle=B.lo;for(let y=48;y<224;y+=32)for(let x=16;x<464;x+=32){let X=x+(dx?Math.sign(dx)*o:0),Y=y+(dy?Math.sign(dy)*o:0);X=16+((X-16)%448+448)%448;Y=32+((Y-32)%192+192)%192;for(let i=0;i<4;i++){if(dx){g.fillRect(R(X+(dx>0?i:-i)),R(Y+i),2,1);g.fillRect(R(X+(dx>0?i:-i)),R(Y+7-i),2,1);}else{g.fillRect(R(X+i),R(Y+(dy>0?i:-i)),1,2);g.fillRect(R(X+7-i),R(Y+(dy>0?i:-i)),1,2);}}}}
-  drawDoors(B);
+  drawDoors(B);drawExit(B);
   for(const h of hz)if(!h.done||h.sh)if(!(h.done&&(h.k==='root'||h.k==='light'||h.k==='gaze')))drawHz(h,B);
   const V=rm.toCore?DIRS[rm.toCore]:null;for(const o of covers){longShadow(o,V);}
   for(const m of marks){const q=m.t/m.d;if(onDesert()&&m.type!=='exec'){churn(m.x,m.y,q);continue;}pxRing(m.x,m.y,14*(1-q)+3,B.hi,2,(14*(1-q)+3)*.6);dDisc(m.x,m.y,9*q,P.K,8,5*q);}
@@ -90,7 +90,7 @@ function drawPlay(){if(GS.cs)return drawCS();
   if(p.still){const r=auraR();dDisc(p.x,p.y-8,r,P.W,resK()>1?3:2);pxRing(p.x,p.y-8,r,P.W,2);if(p.free<=0)pxRing(p.x,p.y-8,r-3,resK()>1?'#C53030':P.G,5);}
   const list=[];for(const o of covers)list.push([o.r*16+14-(o.dy||0)*16*(o.an||0),()=>drawCover(o,B)]);
   for(const e of ents){list.push([e.y+(e.fly?14:0),()=>drawEnemy(e,B)]);}
-  for(const b of bosses)list.push([b.y+4,()=>drawBoss(b,B)]);
+  for(const b of bosses)list.push([b.y+4,()=>drawBoss(b,B)]);if(rm.sat)list.push([rm.sat.y+4,()=>drawBoss(rm.sat,B)]);
   if(rm.type==='shop')shopList(list);if(rm.big)sageList(list,B);
   for(const q of picks)if(q.k!=='orb'&&q.k!=='coin')if(q.k!=='relic')list.push([q.y,()=>{const bob=Math.sin(GS.t*3)*1.5;shadow(q.x,q.y,7);dS(q.k==='file'?SP.file:SP.medkit,q.x,q.y-2+bob);}]);if(rm.ped){pedGlow();list.push([rm.ped.r*16+14,drawPed]);}
   for(const h of hz)if(h.done&&(h.k==='root'||h.k==='light'||h.k==='gaze'))list.push([h.y,()=>drawHz(h,B)]);
@@ -102,7 +102,7 @@ function drawPlay(){if(GS.cs)return drawCS();
   list.sort((a,b)=>a[0]-b[0]);for(const q of list)q[1]();
   for(const q of parts){if(q.ghost){if(F(q.t*60)%2)dS(q.ghost,q.x,q.y+1,q.fl,P.D4);}else{g.fillStyle=q.c;g.fillRect(R(q.x),R(q.y),q.s,q.s);}}
   if(GS.black>0){const l=F(GS.black*13);if(l>0){g.fillStyle=dith(P.K,l);const r=62,cy=R(p.y-8),cx=R(p.x);for(let y=0;y<RH;y++){const d=y-cy;if(Math.abs(d)>=r)g.fillRect(0,y,W,1);else{const w=F(Math.sqrt(r*r-d*d));g.fillRect(0,y,cx-w,1);g.fillRect(cx+w,y,W-cx-w,1);}}for(const e of ents){g.fillStyle=B.hi;g.fillRect(R(e.x)-3,R(e.y-e.ch),2,2);g.fillRect(R(e.x)+2,R(e.y-e.ch),2,2);}}}
-  drawSnow();drawStorm(B);drawDark(B);
+  drawSnow();drawStorm(B);drawDark(B);drawExitLamps(B);
   for(const b of bul)drawBullet(b,B);
   drawEliteCues();drawFrostCues();drawSandCues();drawDeepCues();drawSageLabels(B);
   if(GS.gaze)drawGaze(GS.gaze,B);
@@ -128,6 +128,6 @@ function prompt(s,x,y,c){const w=tw(s);x=clamp(x,w/2+6,W-w/2-6);box(x-w/2-4,y-3,
 function drawHints(B){const K=KEYN();if(GS.over||GS.deadT)return;
   if(GS.tut){const s=GS.tut===5?T('tut5'):GS.tut===4?T('tut4'):GS.tut===3?T('tut3'):T('tut2');const t=s.replace('STILL',K.still);prompt(t,240,206,GS.tut===3||GS.tut===4?P.W:P.D4);if(GS.tut<5){const k=[[K.move,T('t_move')],[K.still,T('t_still')],[K.fire,T('t_fire')],[K.dash,T('t_dash')]];let x=30;k.forEach(([a,b])=>{const w=tw(a)+6;box(x,42,w,13,P.K,P.S);txt(a,x+3,45,P.W);txt(b,x+w+4,45,P.S);x+=w+tw(b)+16;});}}
   else if(run.level===0&&rm.type==='entry'&&!GS.fight&&run.st.rooms===0)prompt(T('tut1'),240,206);
-  if(GS.near){const q=GS.near;prompt('['+K.use+'] '+(q.k==='file'?T('file'):q.k==='shop'?ST('see'):q.k==='camel'?T('ride'):T('pick')),q.x-CAM.x,q.y-CAM.y-(q.k==='relic'?54:42),B.hi);}
+  if(GS.near){const q=GS.near;prompt('['+K.use+'] '+(q.k==='file'?T('file'):q.k==='shop'?ST('see'):q.k==='exit'?XT(ORDER[posOf(run.level)+1]===LAST?'lift':'near'):q.k==='camel'?T('ride'):T('pick')),q.x-CAM.x,q.y-CAM.y-(q.k==='relic'?54:42),B.hi);}
   if(rm.type==='rest'&&dist(pl.x,pl.y,240,132)<70)prompt(rm.rest>0?T('rest')+' ['+K.still+']':T('restUsed'),240,164);
   if(GS.thr){prompt(T('throne1'),240,46,B.hi);prompt(T('throne2'),240,62);if(GS.thr.still>0){box(200,80,80,5,P.K,P.G);g.fillStyle=B.hi;g.fillRect(201,81,R(78*Math.min(1,GS.thr.still/7)),3);}}}

@@ -12,6 +12,8 @@ window.CHECKS=part=>{const out=[],ok=(n,c,x)=>out.push((c?'ok   ':'FAIL ')+n+(x!
  ok('icons for all modules',[...Object.keys(MODS),'stitch',...Object.keys(POWERS),...Object.keys(KIT)].every(k=>RI[k]));
  // Gaze, squad, powers, save and both endings, driven from fixtures
  const step=(n,f)=>{for(let i=0;i<n;i++){f&&f(i);update(STEP);inp.h={};if(i%10===0)draw();}};
+ // a dissolve runs to its end; the way out is taken, whatever is left on the floor
+ const melt=()=>{let n=0;while(fade&&n++<99){update(STEP);inp.h={};}},seenAll=()=>{for(const q of Object.values(L.rooms)){q.seen=true;q.rest=0;q.items=[];}},leave=()=>{melt();seenAll();useExit();melt();};
  window.__manual=true;booted=true;panels=[];META.tut=true;const fresh=(lv)=>{panels=[];newRun('CHK');run.level=lv;screen='play';startLevel();run.hp=run.max=50;inp.k={};step(30);};
  if(part===undefined||part===3){
   // the hall, what each side brings into it, and who absorbs whom
@@ -34,6 +36,39 @@ window.CHECKS=part=>{const out=[],ok=(n,c,x)=>out.push((c?'ok   ':'FAIL ')+n+(x!
    Store.set('run',{...base,saveVersion:9,spared:undefined,sparedBossIds:['diver','x','diver',3],killedBossIds:['diver','hermit','founders']});l=loadPart('run');ok('save: unknown, double and contradictory names go',!!l&&l.killedBossIds.join()==='diver,hermit'&&l.sparedBossIds.length===0);}
  }
  if(part===3)return out.join('\n');
+ // after the Sitter: the floor stays open, survives a resume, and is left only by the way out. Then the dissolves
+ if(part===4||part===5){
+{booted=true;META.tut=true;META.seenIntroBriefing=true;const st=step,key=k=>{inp.h={[k]:true};update(STEP);inp.h={};};
+const core=lv=>{panels=[];fade=null;newRun('POST'+lv);run.level=lv;screen='play';startLevel();enterRoom(L.core,Object.keys(L.rooms[L.core].doors)[0]);GS.trans=null;};
+for(const lv of part===4?[0,4,5]:[6,1,2])for(const[i,k]of['obey','steal','spare'].entries()){const N='L'+lv+' '+k+': ';core(lv);let n=0;while(GS.cs&&n++<3000)st(1);hitBoss(bosses[0],9999,'r');st(160);for(let q=0;q<i;q++)key('ArrowRight');st(10);key('KeyE');
+ n=0;while(!run.floorCleared&&n++<4000){st(1);if(panels.length&&n%30===0)key('KeyE');}st(30);
+ ok(N+'back in the arena, floor open',run.floorCleared&&run.extractionUnlocked&&screen==='play'&&!panels.length&&!GS.cs&&!GS.over&&!GS.fight&&run.level===lv&&rm.cleared&&doorsOpen()&&!fade,[screen,panels.length,!!GS.cs,GS.over]);
+ ok(N+'way out reachable',!bodyHit(rm.exit.x,rm.exit.y-3,4,3)&&connected(rm,rm.sg)||k==='spare'&&!bodyHit(rm.exit.x,rm.exit.y-3,4,3),[rm.exit.x,rm.exit.y]);
+ const q=Store.get('run');ok(N+'saved',q.floorCleared&&q.extractionUnlocked&&q.floor.enemyStates[L.core]==='cleared');
+ // out by the door and back in
+ const d=Object.keys(rm.doors)[0],D=DOOR[d];pl.x=D.x;pl.y=D.y+(D.dx?4:0);inp.k={[BIND[{n:'up',s:'down',w:'left',e:'right'}[d]][0]]:true};st(60);inp.k={};ok(N+'can walk back',L.cur!==L.core);ok(N+'clock runs again',(()=>{ents=[];marks=[];const c=GS.clock;st(30);return GS.clock>c;})());
+ GS.fight=false;GS.waves=[];ents=[];marks=[];bul=[];hz=[];rm.cleared=true;enterRoom(L.core,d);st(5);ok(N+'the Sitter does not return',!bosses.length&&!GS.fight&&!!rm.exit&&!!rm.sat===(k==='spare'));
+ autosave();run=loadPart('run');resuming=true;startLevel();GS.trans=null;st(3);ok(N+'resumes in the open arena',L.cur===L.core&&run.floorCleared&&!GS.fight&&!bosses.length&&!!rm.exit);if(k==='steal')ok(N+'carried resonance survives the resume',run.resCarry>0,run.resCarry);
+ pl.x=rm.exit.x;pl.y=rm.exit.y+6;unstickP();st(3);ok(N+'near',GS.near&&GS.near.k==='exit');key('KeyE');ok(N+'asks when rooms are left',panels.length===1&&!!panels[0].leave);st(10);key('KeyE');ok(N+'stay is the default',!panels.length&&run.level===lv);
+ for(const r of Object.values(L.rooms)){r.seen=true;r.rest=0;r.items=[];}st(3);key('KeyE');
+ if(lv===2){ok(N+'lift',panels.length===1&&!!panels[0].lift);key('Escape');ok(N+'lift can be left',!panels.length&&run.level===2);st(2);key('KeyE');st(12);panels[0].lift.i=1;key('KeyE');ok(N+'up closes the run',screen==='end');}
+ else{ok(N+'no question when nothing is left',!panels.length&&!!fade);st(20);ok(N+'next floor, flags down',screen==='brief'&&run.level===ORDER[posOf(lv)+1]&&!run.floorCleared&&!run.extractionUnlocked);
+  const rc=run.resCarry;st(60);key('KeyE');st(40);key('KeyE');st(60);ok(N+'next floor starts',screen==='play'&&!run.resCarry&&!L.rooms[L.core].cleared&&(k!=='steal'||pl.res>rc*.5),[rc,pl.res|0]);}}
+// Sages
+if(part===5){const hall=()=>{core(3);for(let i=0;i<4000&&sealed();i++){pl.inv=9;run.hp=5;st(1);}for(const b of bosses.slice())for(let i=0;i<9&&!b.dead;i++){hitBoss(b,99999,'r');st(20);}for(let i=0;i<400&&!GS.thr;i++)st(1);};
+ hall();const own=Object.keys(rm.doors).filter(d=>rm.doors[d]!=='exit');ok('sages: hall keeps its door and gains one',!!GS.thr&&own.length===1&&rm.doors[rm.way]==='exit'&&run.floorCleared,JSON.stringify(rm.doors));
+ const d=own[0],D=DOOR[d];pl.x=D.x;pl.y=D.y+(D.dx?4:0);inp.k={[BIND[{n:'up',s:'down',w:'left',e:'right'}[d]][0]]:true};st(60);inp.k={};ok('sages: can go back to the rooms',L.cur!==L.core&&!GS.thr);
+ ents=[];marks=[];GS.waves=[];GS.fight=false;rm.cleared=true;autosave();run=loadPart('run');resuming=true;startLevel();GS.trans=null;ok('sages: still done after a resume elsewhere',run.floorCleared&&run.sagesEncounterState.phase==='done');
+ enterRoom(L.core,d);st(5);ok('sages: seat still empty on return',!!GS.thr&&!GS.fight&&!sagesOn());
+ const D2=DOOR[rm.way];pl.x=D2.x+D2.dx*12;pl.y=D2.y+D2.dy*12;st(2);ok('sages: the way out asks',screen==='play'&&panels.length===1&&!!panels[0].leave);panels=[];st(5);ok('sages: staying does not reopen it',!panels.length);
+ for(const r of Object.values(L.rooms)){r.seen=true;r.rest=0;r.items=[];}inp.k={Space:true};st(60*8);inp.k={};ok('sages: sitting ends the run',screen==='end',screen);
+ hall();for(const r of Object.values(L.rooms)){r.seen=true;r.rest=0;r.items=[];}const E=DOOR[rm.way];pl.x=E.x+E.dx*12;pl.y=E.y+E.dy*12;st(2);ok('sages: walking out ends the run',screen==='end');}
+// Fades
+if(part===5){panels=[];fade=null;META.seenIntroBriefing=false;booted=false;key('Mouse0');ok('fade: starts on the click',!!fade&&!booted);let up=0;for(let i=0;i<60&&fade;i++){key('Mouse0');up++;}ok('fade: clicks during it skip nothing',booted&&panels.length===1&&panels[0].intro&&panels[0].intro()===0,up+' frames');
+ st(5);key('Escape');ok('fade: ESC skips the story through a dissolve',!!fade&&!!panels.length);for(let i=0;i<60&&fade;i++)key('KeyE');ok('fade: menu reached, nothing pressed',screen==='title'&&!panels.length&&META.seenIntroBriefing);
+ META.seenIntroBriefing=false;booted=false;key('Mouse0');st(4);key('Escape');st(60);ok('fade: ESC inside the dissolve skips the story too',booted&&!panels.length&&screen==='title');
+ st(10);Store.del('run');toTitle();titleM.i=0;st(10);key('KeyE');for(let i=0;i<60&&fade;i++)key('KeyE');ok('fade: briefing opened, not passed',screen==='brief'&&panels.length===1);st(60);key('KeyE');st(30);inp.k={Mouse0:true};key('KeyE');const a=!!fade;let shots=0,t0=null;for(let i=0;i<60&&fade;i++){inp.k.Mouse0=true;key('Mouse0');if(screen==='play'){if(t0===null)t0=GS.t;shots+=bul.length;}}ok('fade: game waits on its first frame, no shot',a&&screen==='play'&&!shots&&GS.t===t0&&!GS.trans);}}
+ return out.join('\n');}
  if(part!==2){
  {fresh(0);const next=L.rooms[L.cur].toCore;enterRoom(rm.doors[next],OPP[next]);step(90);ents=[];marks=[];GS.waves=[['moth']];GS.waveT=99;pl.res=90;inp.k.Space=true;for(let q=0;q<300&&!GS.gaze;q++)step(1);inp.k={};ok('gaze opens at full resonance',!!GS.gaze);GS.stop=0;let h0=run.hp;pl.x=300;pl.y=146;GS.gaze.x=300;const s0=run.sus;step(150);ok('gaze punishes standing around',run.hp<h0&&run.sus>s0+1,(h0-run.hp)+' '+(run.sus-s0).toFixed(1));}
  // the Gaze: waiting never closes it; cover, a missed strike and kills do
@@ -81,20 +116,20 @@ window.CHECKS=part=>{const out=[],ok=(n,c,x)=>out.push((c?'ok   ':'FAIL ')+n+(x!
   put('meta',m1);for(const[n,t]of[['cut','{"v":1,'],['level',JSON.stringify({...r1,level:9})],['dead',JSON.stringify({...r1,hp:0})]]){put('run',t);const e=loadPart('run');ok('save: unusable run ('+n+') goes alone',e===null&&LS.getItem(K+'run')===null&&LS.getItem(K+'backup.run')===t&&loadPart('meta').agent===440);}
   put('meta',{...a,saveVersion:99,future:{x:1}});const f=loadPart('meta');ok('save: a newer save is not downgraded',f.saveVersion===99&&f.future.x===1&&f.agent===440);
   // stop in a cleared room, come back to the same place
-  const cont=()=>{panels=[];toTitle();titleM.items[0].go();panels[panels.length-1]&&(panels=[]);screen='play';startLevel();GS.trans=null;};
+  const cont=()=>{panels=[];toTitle();titleM.items[0].go();melt();panels[panels.length-1]&&(panels=[]);screen='play';startLevel();GS.trans=null;};
   fresh(1);const k1=L.path[1];enterRoom(k1,OPP[L.rooms[L.path[0]].toCore]);GS.trans=null;ents=[];marks=[];GS.waves=[];step(3);picks.length=0;drop('file',200,140);run.wallet.coins=5;pl.x=300;pl.y=150;pl.res=0;GS.clock=33;saveNow();cont();ok('save: resumes in the same room',L.cur===k1&&rm.cleared&&!GS.fight&&picks.length===1&&run.wallet.coins===5&&Math.abs(pl.x-300)<20&&GS.clock>=33);
   const k2=L.path[2];enterRoom(k2,OPP[rm.toCore]);autosave();run.wallet.coins=50;step(90);cont();ok('save: a fight restarts from its door',L.cur===k2&&GS.fight&&run.wallet.coins===5&&L.rooms[k1].cleared);
   const s=Store.get('run');s.floor.print++;put('run',s);cont();ok('save: a changed floor restarts, the run stays',L.cur===L.path[0]&&!L.rooms[k1].cleared&&run.wallet.coins===5&&!!GS.banner);
   enterRoom(L.core,OPP[L.rooms[L.path[L.path.length-2]].toCore]);autosave();cont();ok('save: resumes at the boss',L.cur===L.core&&bosses.length>0);
   console.warn=warn;for(const k of['run','backup.meta','backup.run'])LS.removeItem(K+k);saveNote='';for(const k in META)delete META[k];Object.assign(META,JSON.parse(keep));saveMeta();}
- for(const e of['B','C']){fresh(3);enterRoom(L.core,Object.keys(L.rooms[L.core].doors)[0]);step(60);run.sagesEncounterState.phase='open';bosses.slice().forEach(b=>hitBoss(b,999,'r'));step(200);const th=!!GS.thr;pl.x=AW/2;pl.y=AH-50;if(e==='B'){inp.k.Space=true;step(60*8);}else{inp.k.KeyS=true;step(150);}inp.k={};ok('ending '+e,th&&screen==='end'&&META.ends.includes(e));step(30);}
+ for(const e of['B','C']){fresh(3);enterRoom(L.core,Object.keys(L.rooms[L.core].doors)[0]);step(60);run.sagesEncounterState.phase='open';bosses.slice().forEach(b=>hitBoss(b,999,'r'));step(200);const th=!!GS.thr;seenAll();const nw=rm.way==='n';pl.x=AW/2;pl.y=nw?60:AH-50;if(e==='B'){inp.k.Space=true;step(60*8);}else{inp.k[nw?'KeyW':'KeyS']=true;step(150);}inp.k={};ok('ending '+e,th&&screen==='end'&&META.ends.includes(e));step(30);}
  // cutscenes, every scripted level: length, short replay, hold-to-skip, pause, and every branch reaches its next screen
  for(const lv of[0,4,5,6,1,2]){const N='L'+(lv+1)+' ',core=()=>{fresh(lv);enterRoom(L.core,Object.keys(L.rooms[L.core].doors)[0]);GS.trans=null;},cnt=()=>{let n=0;while(GS.cs&&!GS.cs.done&&n<3000){step(1);n++;}return n/60;};
  {const seen=META.cs;META.cs=[];for(const ph of[1,2,3]){META.cs=[];core();GS.cs.P=[4,3.6,3.2][ph-1];const t=cnt();ok(N+'pre-boss length, phase '+ph,t>=8&&t<=15,t.toFixed(1)+'s');}
   ok(N+'fight waits for the scene',!GS.cs&&GS.fight&&bosses[0].hp===bosses[0].max&&!bul.length);core();let t=cnt();ok(N+'pre-boss replay is short',t<5.2,t.toFixed(1)+'s');
   META.cs=[];inp.k.KeyE=true;fresh(lv);inp.k.KeyE=true;enterRoom(L.core,Object.keys(L.rooms[L.core].doors)[0]);GS.trans=null;step(60);ok(N+'key held on entry does not skip',!!GS.cs);inp.k={};step(2);inp.k.KeyE=true;step(40);ok(N+'holding USE skips',!GS.cs);inp.k={};
   META.cs=[];core();step(60);const s0=GS.cs.s;inp.h.Escape=true;step(1);step(60);ok(N+'pause holds the scene',panels.length===1&&GS.cs.s-s0<.2);panels=[];
-  for(const[i,k]of['obey','steal','spare'].entries())for(const rp of[0,1]){core();if(GS.cs)cnt();hitBoss(bosses[0],9999,'r');step(160);for(let q=0;q<i;q++){inp.h.ArrowRight=true;step(1);}step(10);inp.h.KeyE=true;step(1);const kd=GS.cs&&GS.cs.kind,t=cnt();ok(N+'post-boss '+k+(rp?' replay':''),kd===k&&(rp?t<5.6:t>=7.9&&t<=15)&&(k==='obey'||lv===2?panels.length===1&&screen==='play':screen==='brief'&&run.level===ORDER[posOf(lv)+1])&&!!run[KEEP[lv]]===(k==='steal'),t.toFixed(1)+'s');if(k==='obey'){step(20);inp.h.KeyE=true;step(1);ok(N+'requisition then next step',lv===2?panels.length===1&&run.acquiredUpgrades.length===1:screen==='brief'&&run.level===ORDER[posOf(lv)+1]);}}
+  for(const[i,k]of['obey','steal','spare'].entries())for(const rp of[0,1]){core();if(GS.cs)cnt();hitBoss(bosses[0],9999,'r');step(160);for(let q=0;q<i;q++){inp.h.ArrowRight=true;step(1);}step(10);inp.h.KeyE=true;step(1);const kd=GS.cs&&GS.cs.kind,t=cnt();ok(N+'post-boss '+k+(rp?' replay':''),kd===k&&(rp?t<5.6:t>=7.9&&t<=15)&&(k==='obey'?panels.length===1&&screen==='play'&&!run.floorCleared:(melt(),!panels.length&&screen==='play'&&run.floorCleared&&run.level===lv))&&!!run[KEEP[lv]]===(k==='steal'),t.toFixed(1)+'s');if(k==='obey'){step(20);inp.h.KeyE=true;step(1);melt();ok(N+'requisition then the open floor',!panels.length&&screen==='play'&&run.floorCleared&&run.acquiredUpgrades.length===1&&run.level===lv);}}
   META.cs=seen;}}
  // the Ex-Agent: reachable counter, honest till, every item works, coins stay in the run
  {const sh=lv=>{fresh(lv);const r=Object.values(L.rooms).find(q=>q.type==='shop');enterRoom(r.k,Object.keys(r.doors)[0]);GS.trans=null;step(5);};
@@ -189,12 +224,12 @@ window.CHECKS=part=>{const out=[],ok=(n,c,x)=>out.push((c?'ok   ':'FAIL ')+n+(x!
   fresh(1);run.conn=1;run.resCarry=S.absorb;startLevel();const c0=pl.res;step(600);ok('resonance: a siphoned connection follows you',c0===S.layer+S.absorb&&pl.res===S.layer);
   arm(1,0,1);pl.res=85;update(STEP);const k3=AU.k===3;draw();panels=[];pl.res=0;update(STEP);ok('resonance: the music filter follows',k3&&AU.k===0);}
  // briefing: once by itself, skippable, never in the way of a retry; variants follow what past runs did
- {const keep=JSON.stringify(META),key=k=>{inp.h={[k]:true};update(STEP);inp.h={};},top=()=>panels[panels.length-1],lang=OPT.lang;
+ {const keep=JSON.stringify(META),key=k=>{inp.h={[k]:true};update(STEP);inp.h={};melt();},top=()=>panels[panels.length-1],lang=OPT.lang;
   let long=0;for(const l of['it','en']){OPT.lang=l;for(let i=0;i<PLATES.length;i++)for(let v=0;v<3;v++)if(wrap(introText(i,v),390).length>2)long++;}OPT.lang=lang;ok('briefing: captions fit two lines',!long,long);
   Object.assign(META,{files:[],ends:[],trace:null,seenIntroBriefing:false,introKnown:0});panels=[];booted=false;screen='boot';step(30);const quiet=!panels.length;draw();key('Mouse0');ok('briefing: only after the click on the start page',quiet&&booted&&!!top().intro&&screen==='title'&&PLATES.length===6&&!Store.get('meta').seenIntroBriefing);
   draw();key('KeyE');draw();key('KeyE');ok('briefing: one key completes, the next turns the plate',top().intro()===1);key('ArrowLeft');ok('briefing: LEFT goes back',top().intro()===0);
   key('Escape');ok('briefing: BACK skips to the menu',!panels.length&&screen==='title'&&!AU.muf&&Store.get('meta').seenIntroBriefing===true);
-  for(const k of['Space','Enter','Mouse0']){META.seenIntroBriefing=false;booted=false;inp.k={[k]:true};key(k);step(40);const from=top().intro();inp.k={};step(2);inp.k={[k]:true};key(k);step(20);const early=!!top()&&!!top().intro;step(12);ok('briefing: holding '+k+' half a second skips it all, the start click does not',from===0&&early&&!panels.length&&!AU.muf&&META.seenIntroBriefing===true);inp.k={};}
+  for(const k of['Space','Enter','Mouse0']){META.seenIntroBriefing=false;booted=false;inp.k={[k]:true};key(k);step(40);const from=top().intro();inp.k={};step(2);inp.k={[k]:true};key(k);step(20);const early=!!top()&&!!top().intro;step(12);melt();ok('briefing: holding '+k+' half a second skips it all, the start click does not',from===0&&early&&!panels.length&&!AU.muf&&META.seenIntroBriefing===true);inp.k={};}
   META.seenIntroBriefing=true;booted=false;key('Enter');ok('briefing: next time the click goes to the menu',!panels.length&&screen==='title');
   panels=[];toTitle();beginRun();ok('briefing: not shown twice',panels.length===1&&!top().intro);
   run.sus=45;screen='play';onDeath();ok('briefing: past suspicion raises variant 1',introLevel()===1&&introNew());key('KeyE');for(let i=0;i<9;i++)update(STEP);key('KeyE');ok('briefing: retry goes straight in',screen==='brief'&&!top().intro&&run.introVariant===1);
@@ -228,7 +263,7 @@ window.CHECKS=part=>{const out=[],ok=(n,c,x)=>out.push((c?'ok   ':'FAIL ')+n+(x!
  // HUD and full map
  {fresh(0);let near=0,on=0;for(let s=0;s<60;s++)for(let b=0;b<7;b++){run.level=b;const l=genLevel('M'+s,b),p=mapLayout(l),v=Object.keys(l.rooms).map(k=>p[k]);v.forEach((q,i)=>{if(q[0]<26||q[0]>284||q[1]<32||q[1]>252)on++;for(let j=0;j<i;j++)if(Math.max(Math.abs(q[0]-v[j][0]),Math.abs(q[1]-v[j][1]))<19)near++;});}
   ok('map: 420 floors, no icon overlaps or leaves the panel',!near&&!on,near+' '+on);
-  const im=Object.keys(MI).map(k=>MI[k].join('/'));ok('map: nine distinct 11x11 icons, all named',new Set(im).size===9&&Object.values(MI).every(m=>m.length===11&&m.every(q=>q.length===11))&&Object.keys(MI).every(k=>TX.it.mk[k]&&TX.en.mk[k]));
+  const im=Object.keys(MI).map(k=>MI[k].join('/'));ok('map: ten distinct 11x11 icons, all named',new Set(im).size===10&&Object.values(MI).every(m=>m.length===11&&m.every(q=>q.length===11))&&Object.keys(MI).every(k=>TX.it.mk[k]&&TX.en.mk[k]));
   for(const close of['KeyM','Tab','Escape']){fresh(1);const tap=c=>{inp.h={[c]:true};update(STEP);inp.h={};};tap(close==='Escape'?'KeyM':close);const o=panels.length===1&&!!panels[0].map,t=GS.clock,x=GS.t;step(30);const still=GS.clock===t&&GS.t===x;tap(close);ok('map: '+close+' closes, game waits meanwhile',o&&still&&!panels.length,o+' '+still);}
   fresh(1);GS.deadT=.1;inp.h={KeyM:true};update(STEP);inp.h={};ok('map: not while dying',!panels.length);
   const wide=['it','en'].flatMap(l=>['floorNew','squad','gaze','gazeHint','phaseUp','spared'].map(k=>TX[l][k]).concat(Object.values(TX[l].elite).flat(),TX[l].sages.protocol,TX[l].sages.open,TX[l].sages.sealed,TX[l].storm,TX[l].sandstorm,TX[l].heat,TX[l].torch)).filter(q=>typeof q==='string'&&tw(q)>250);ok('hud: banners fit between the corners',!wide.length,wide.join('|'));}
@@ -246,7 +281,7 @@ window.CHECKS=part=>{const out=[],ok=(n,c,x)=>out.push((c?'ok   ':'FAIL ')+n+(x!
   let free=0,lanes=0;sm(5);bosses[0].hp=bosses[0].max*.3;for(let i=0;i<60*90;i++){pl.inv=9;pl.res=0;pl.x=60+i%300;pl.y=50+F(i/200)*37%160;bosses[0].hp=bosses[0].max*.3;step(1);const h=hz.filter(q=>q.k==='snow'&&q.t<=STEP*1.5&&!q.done);if(h.length===1){lanes++;const taken=new Set(hz.filter(q=>q.k==='snow'&&!q.done).map(q=>(q.y-32)/48)),mine=clamp(F((pl.y-33)/48),0,3),l=(h[0].y-32)/48;if(taken.size===3&&h[0].warn>=1.25&&[0,1,2,3].some(q=>!taken.has(q)&&Math.abs(q-l)===1))free++;}}ok('avalanche: two lanes clear, one shuts late, the other is next to it',lanes>8&&free===lanes,free+'/'+lanes);ok('avalanche buries the ice',!rm.ice.some(v=>v)&&!GS.belt);
   sm(1);run.acquiredPowers=[];gainPower('frost');pl.x=200;pl.y=150;pl.ax=300;pl.ay=141;pl.res=0;usePower(0);const sl=hz.find(h=>h.sh==='slab');bul=[{x:sl.x,y:sl.y-9,vx:10,vy:0,o:'e',r:3,t:0,k:'orb',d:1},{x:sl.x,y:sl.y-9,vx:10,vy:0,o:'p',r:3,t:0,k:'shot',d:1}];const q0=sl.x;updateBullets(.1);ok('frost: slows theirs, not yours, and costs 25',Math.abs(bul[0].x-q0-.4)<.01&&Math.abs(bul[1].x-q0-1)<.01&&pl.res===25);
   fresh(1);const cx=pl.x;ok('ice and storm stay on the Summit',surfaceFriction()===1&&visibilityMask()===0&&!rm.ice&&cx>0);
-  sm(5);hitBoss(bosses[0],9999,'r');step(160);inp.h.ArrowRight=true;step(1);step(10);inp.h.KeyE=true;step(1);for(let q=0;q<900&&screen!=='brief';q++)step(1);ok('summit: siphon gives Frost and the Desert comes next',hasPower('frost')&&run.rime&&run.level===5&&screen==='brief');
+  sm(5);hitBoss(bosses[0],9999,'r');step(160);inp.h.ArrowRight=true;step(1);step(10);inp.h.KeyE=true;step(1);for(let q=0;q<900&&!run.floorCleared;q++)step(1);leave();ok('summit: siphon gives Frost and the Desert comes next',hasPower('frost')&&run.rime&&run.level===5&&screen==='brief');
   fresh(3);['roots','kinetic','protocol','frost'].forEach(gainPower);run.conn=6;ok('resonance floor never locks the Gaze open',resFloor()<RT[0]*RM());inp.h={Digit4:true};pl.res=0;step(1);ok('fourth power on key 4',run.activePowerIndex===3&&run.acquiredPowers[3].ch===0);
   for(const l of['it','en'])for(const k in TX[l].tn){const s=TX[l].tn[k],i=tw(s,2)>228?s.indexOf(' ',s.length>>1):-1;ok('briefing: name fits '+l+' '+k,(i>0?Math.max(tw(s.slice(0,i),2),tw(s.slice(i+1),2)):tw(s,2))<=236);}}
  // the Desert: heat, shade, ambushes, camel, mirage, old runs
@@ -270,7 +305,7 @@ window.CHECKS=part=>{const out=[],ok=(n,c,x)=>out.push((c?'ok   ':'FAIL ')+n+(x!
    GS.mounted=true;L.rooms[L.path[1]].cleared=true;enterRoom(L.path[1],'e');ok('desert: you ride through cleared rooms',GS.mounted);GS.mounted=false;}
   {dm(1,open);run.acquiredPowers=[];gainPower('mirage');pl.x=100;pl.y=140;pl.res=0;usePower(0);const e=mkEnemy('scorpion',240,140);e.a=0;ents=[e];for(let i=0;i<150;i++){pl.inv=9;pl.x=400;pl.y=140;step(1);}const fooled=Math.abs(Math.cos(e.a)+1)<.1;for(let i=0;i<60*6;i++){pl.inv=9;pl.x=400;pl.y=140;step(1);}ok('mirage: they aim at it for 4 s, then at you',fooled&&!GS.mir&&Math.cos(e.a)>.9);}
   fresh(1);step(30);ok('heat stays in the Desert',pl.thermalExposure===0&&!GS.camel&&sunK()===1);
-  dm(5);hitBoss(bosses[0],9999,'r');step(160);inp.h.ArrowRight=true;step(1);step(10);inp.h.KeyE=true;step(1);for(let q=0;q<900&&screen!=='brief';q++)step(1);ok('desert: siphon gives Mirage and the Seabed comes next',hasPower('mirage')&&run.dune&&run.level===6&&screen==='brief');
+  dm(5);hitBoss(bosses[0],9999,'r');step(160);inp.h.ArrowRight=true;step(1);step(10);inp.h.KeyE=true;step(1);for(let q=0;q<900&&!run.floorCleared;q++)step(1);leave();ok('desert: siphon gives Mirage and the Seabed comes next',hasPower('mirage')&&run.dune&&run.level===6&&screen==='brief');
   fresh(3);['roots','frost','mirage','kinetic','protocol'].forEach(gainPower);inp.h={Digit5:true};pl.res=0;step(1);ok('fifth power on key 5',run.activePowerIndex===4&&run.acquiredPowers[4].ch===0);}
  }
  // the three Sitters off the route: held breath, poise, gate, answers
@@ -301,7 +336,7 @@ window.CHECKS=part=>{const out=[],ok=(n,c,x)=>out.push((c?'ok   ':'FAIL ')+n+(x!
   {wm(5);let lo=0,hi=0;const qs=new Set();for(let i=0;i<60*40;i++){hold(240,200);bosses[0].hp=bosses[0].max*.5;step(1);if(GS.dq!==null&&GS.dq!==undefined)qs.add(GS.dq);if(GS.dqN!==null&&GS.dqN!==undefined)lo++;}ok('seabed: phase II puts out all four lamps in turn, each one announced',qs.size===4&&lo>100,[...qs].join()+' '+lo);}
   {wm(1,open);run.acquiredPowers=[];gainPower('whirl');pl.x=100;pl.y=150;pl.ax=300;pl.ay=134;pl.res=0;usePower(0);const w=hz.find(h=>h.sh==='whirl');ents=[mkEnemy('jelly',340,140),mkEnemy('siphon',300,100)];ents.forEach(e=>e.stun=9);bul=[{x:280,y:131,vx:-60,vy:0,o:'e',r:3,t:0,k:'orb',d:1},{x:280,y:131,vx:-60,vy:0,o:'p',r:3,t:0,k:'shot',d:1}];const mine=bul[1],x0=ents[0].x;for(let i=0;i<40;i++){pl.inv=9;pl.x=100;pl.y=150;step(1);}ok('whirl: pulls enemies, swallows theirs, spares yours, costs 25',!!w&&ents[0].x<x0-12&&Math.abs(ents[1].x-300)<2&&!bul.some(b=>b.o==='e')&&mine.vx===-60&&pl.res>=20,[R(ents[0].x),bul.length,pl.res.toFixed(0)].join());}
   fresh(1);step(30);ok('current, dark and torch stay on the Seabed',currentAt(240,140)===null&&depthFactor()===0&&!torchOn()&&!GS.dk);
-  wm(5);hitBoss(bosses[0],9999,'r');step(160);inp.h.ArrowRight=true;step(1);step(10);inp.h.KeyE=true;step(1);for(let q=0;q<900&&screen!=='brief';q++)step(1);ok('seabed: siphon gives the Whirlpool and the Base comes next',hasPower('whirl')&&run.tide&&run.level===1&&screen==='brief');
+  wm(5);hitBoss(bosses[0],9999,'r');step(160);inp.h.ArrowRight=true;step(1);step(10);inp.h.KeyE=true;step(1);for(let q=0;q<900&&!run.floorCleared;q++)step(1);leave();ok('seabed: siphon gives the Whirlpool and the Base comes next',hasPower('whirl')&&run.tide&&run.level===1&&screen==='brief');
   fresh(3);['roots','frost','mirage','whirl','kinetic','protocol'].forEach(gainPower);inp.h={Digit6:true};pl.res=0;step(1);ok('sixth power on key 6',run.activePowerIndex===5&&run.acquiredPowers[5].ch===0);}
  fresh(0);run.hp=1;pl.inv=0;hurt('bullet');step(150);ok('death clears the run save',screen==='end'&&!Store.get('run'));
  panels=[];run=null;toTitle();return out.join('\n');};

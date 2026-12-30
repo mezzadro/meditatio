@@ -20,10 +20,12 @@ function snapshot(){if(!CS.pv)Store.set('run',run);}
 let resuming=false,savedAt=0; // Continue puts the floor back; every other start builds it new
 function autosave(){run.floor=captureFloor();savedAt=GS.t;snapshot();}
 function saveNow(){if(run&&L&&screen==='play'&&!CS.pv&&!GS.fight&&!GS.over&&!GS.thr&&!GS.cs&&!GS.deadT&&!GS.trans)autosave();} // on entering a room, then once a second while no fight is on: a fight is resumed from its door
-function startLevel(){const back=resuming?run.floor:null;resuming=false;GS.cs=null;GS.banner=null;pl=pl||mkPlayer();shopInit();{const q=GS.synQ;refreshSynergies(false);GS.synQ=q;}snapshot();L=genLevel(run.seed,run.level);L.print=floorPrint(L);GS.met={};[PH2,PH3]=PHT[run.level];GS.clock=run.carry||0;run.carry=0;GS.phase=phaseOf();pl=mkPlayer();pl.res=resFloor()+(run.resCarry||0);run.resCarry=0;pl.fuse=pl.lung=true;GS.trail=GS.steps=null;GS.gaze=null;GS.over=null;GS.deadT=0;GS.thr=null;GS.trans=null;GS.cause='';GS.stop=0;GS.gazeLock=false;GS.storm=null;GS.heatSaid=GS.mounted=GS.torchSaid=false;GS.seen=GS.dk=GS.dq=GS.dqN=null;BR.t=0;BR.i=0;
+function startLevel(){const back=resuming?run.floor:null;resuming=false;GS.cs=null;GS.banner=null;pl=pl||mkPlayer();shopInit();{const q=GS.synQ;refreshSynergies(false);GS.synQ=q;}snapshot();L=genLevel(run.seed,run.level);L.print=floorPrint(L);GS.met={};[PH2,PH3]=PHT[run.level];GS.clock=run.carry||0;run.carry=0;GS.phase=phaseOf();pl=mkPlayer();pl.res=resFloor();pl.fuse=pl.lung=true;GS.trail=GS.steps=null;GS.gaze=null;GS.over=null;GS.deadT=0;GS.thr=null;GS.trans=null;GS.cause='';GS.stop=0;GS.gazeLock=false;GS.storm=null;GS.heatSaid=GS.mounted=GS.torchSaid=false;GS.seen=GS.dk=GS.dq=GS.dqN=null;BR.t=0;BR.i=0;
   GS.tut=(run.level===0&&!META.tut)?1:0;
   const ok=back&&restoreFloor(back),q=ok?back.player||{}:0;if(ok){GS.clock=back.clock;GS.phase=phaseOf();if(Number.isFinite(q.res))pl.res=clamp(q.res,resFloor(),RM()*.95);if(q.ammo>0)pl.ammo=Math.min(magSize(),F(q.ammo));pl.fuse=q.fuse!==false;pl.lung=q.lung!==false;}
-  if(!ok||back.currentRoom!==L.core){run.sagesEncounterState=clone(DEFAULT_SAVE_STATE.run.sagesEncounterState);run.preBossAttritionSnapshot=null;}
+  if(!ok&&!run.floorCleared){pl.res+=run.resCarry||0;run.resCarry=0;} // what was drawn from the Sitter is felt on the next floor
+  if(run.floorCleared&&run.level!==LAST)L.rooms[L.core].cleared=true;
+  if(!run.floorCleared&&(!ok||back.currentRoom!==L.core)){run.sagesEncounterState=clone(DEFAULT_SAVE_STATE.run.sagesEncounterState);run.preBossAttritionSnapshot=null;}
   enterRoom(ok?back.currentRoom:L.cur,ok&&DOOR[back.from]?back.from:null);if(ok&&rm.cleared&&Number.isFinite(q.x)&&Number.isFinite(q.y)){pl.x=clamp(q.x,20,460);pl.y=clamp(q.y,40,220);unstickP();}
   if(ok&&onDesert()){if(Number.isFinite(back.thermalExposure))pl.thermalExposure=clamp(back.thermalExposure,0,1);GS.mounted=back.mounted===true&&!!GS.camel&&!!rm.cleared;}
   if(ok&&onDeep())pl.torchActive=back.torchActive===true;
@@ -41,12 +43,12 @@ function shk(){return GS.shake>0&&Math.random()*100<OPT.shake?R(rnd(-1,1)*Math.m
 
 // ---- Rooms -------------------------------------------------------------------------
 function enterRoom(k,from){
-  L.cur=k;rm=L.rooms[k];setArena(rm);rm.seen=true;rm.from=from;for(const d in rm.doors)L.rooms[rm.doors[d]].near=true;
+  L.cur=k;rm=L.rooms[k];setArena(rm);rm.seen=true;rm.from=from;GS.thr=null;for(const d in rm.doors)if(L.rooms[rm.doors[d]])L.rooms[rm.doors[d]].near=true;
   ents=[];bul=[];hz=[];parts=[];texts=[];picks=rm.items||(rm.items=[]);bosses=[];marks=[];covers=rm.cov;rm.sg=solidGrid(rm);GS.belt=null;GS.gust=null;GS.black=0;GS.waves=[];GS.waveT=0;GS.fight=false;GS.flowT=0;GS.mir=GS.seen=GS.dq=GS.dqN=null;for(const q of picks)if(q.k==='relic')pedOffer(q);
   GS.bg=bakeRoom(rm,run.level,GS.phase);
   if(from){const D=DOOR[from];pl.x=D.x-D.dx*13;pl.y=D.y-D.dy*(from==='n'?14:8)+(from==='w'||from==='e'?4:0);}else{pl.x=AW/2;pl.y=AH/2+20;}
   pl.vx=pl.vy=0;if(pl.still)leaveStill(true);pl.inv=Math.max(pl.inv,.5);roomReset();placeCamel(from);stepCam(0);
-  if(rm.cleared)return;
+  if(rm.cleared){if(rm.type==='core')settleCore();return;}
   if(rm.type==='fight'||rm.type==='relic'||rm.type==='archive'){
     const w=encounter(rm,run.level,GS.phase,run.al);if(rm.type==='archive')w.length=1;
     const er=RNG(rm.seed+'squad');const n=run.sus>=75?(er.chance(.7)?2:1):run.sus>=40?(er.chance(.45)?1:0):0;
@@ -158,7 +160,7 @@ function updatePlayer(dt){
   // facing
   const ca=Math.cos(aimA),sa=Math.sin(aimA);if(Math.abs(ca)>Math.abs(sa)*.8){p.dir=1;p.fl=ca<0;}else{p.dir=sa>0?0:2;p.fl=false;}
   // doors
-  if(doorsOpen()&&!GS.trans){const d=p.y<22?'n':p.y>AH-9?'s':p.x<8?'w':p.x>AW-8?'e':null;if(d&&rm.doors[d]){if(GS.thr)return finish('C');if(p.still)leaveStill(true);GS.trans={t:0,d:.16,k:rm.doors[d],from:OPP[d]};AU.play('step');}}
+  if(doorsOpen()&&!GS.trans){const d=p.y<22?'n':p.y>AH-9?'s':p.x<8?'w':p.x>AW-8?'e':null;if(d&&rm.doors[d]==='exit'){const D=DOOR[d];p.x-=D.dx*20;p.y-=D.dy*20;p.vx=p.vy=0;return askLeave(()=>finish('C'),true);}if(d&&rm.doors[d]){if(p.still)leaveStill(true);GS.trans={t:0,d:.16,k:rm.doors[d],from:OPP[d]};AU.play('step');}}
 }
 function unstickP(){const p=pl;if(bodyHit(p.x,p.y-3,3,2,true))unstick(p);}
 // Synchrony: going still on the peak halts the room, wipes what every enemy was about to do and opens a critical window.
@@ -376,6 +378,7 @@ function updatePicks(dt){const p=pl;GS.near=null;
   for(let i=picks.length-1;i>=0;i--)if(picks[i].dead)picks.splice(i,1);
   stepCamel();
   if(shopNear()){GS.near={k:'shop',x:240,y:214};if(inp.hit('use')){inp.clear();openShop();}}
+  if(rm.exit&&!GS.near&&!GS.trans&&!p.still&&dist(rm.exit.x,rm.exit.y,p.x,p.y)<28){GS.near=rm.exit;if(inp.hit('use')){inp.clear();useExit();}}
   if(rm.type==='rest'&&rm.rest>0&&p.still&&dist(p.x,p.y,240,132)<24){GS.clock+=dt*1.5;rm.rt=(rm.rt||0)+dt;if(rm.rt>1.7){rm.rt=0;if(run.hp<run.max){run.hp++;float('+1',p.x,p.y-28,P.W);}rm.rest--;AU.play('sync');}}
 }
 
@@ -412,5 +415,5 @@ function updatePlay(dt){
   if(GS.thr)updateThrone(dt);
   if(Math.abs(GS.t-savedAt)>1&&!panels.length)saveNow();
 }
-function startThrone(again){if(!again)autosave();GS.over=null;GS.fight=false;GS.thr={t:0,still:0};bosses.forEach(b=>b.gone=true);rm.doors={s:'exit'};GS.bg=bakeRoom(rm,3,1);AU.play('open');for(const c of covers)rm.sg[c.r*COLS+c.c]=0;covers.length=0;GS.gaze=null;pl.res=0;if(!again){run.st.res+=20;META.residue+=20;saveMeta();snapshot();}}
-function updateThrone(dt){const t=GS.thr;t.t+=dt;if(pl.still){t.still+=dt;if(t.still>7)return finish('B');}else t.still=Math.max(0,t.still-dt*2);}
+function startThrone(again){if(!again)autosave();GS.over=null;GS.fight=false;GS.thr={t:0,still:0};bosses.forEach(b=>b.gone=true);run.floorCleared=run.extractionUnlocked=true;rm.way=rm.way||(rm.doors.s?'n':'s');rm.doors[rm.way]='exit';GS.bg=bakeRoom(rm,3,1);AU.play('open');for(const c of covers)rm.sg[c.r*COLS+c.c]=0;covers.length=0;GS.gaze=null;pl.res=0;if(!again){run.st.res+=20;META.residue+=20;saveMeta();snapshot();}}
+function updateThrone(dt){const t=GS.thr;t.t+=dt;if(pl.still){t.still+=dt;if(t.still>7){t.still=0;return askLeave(()=>{GS.thr=null;finish('B');},true);}}else t.still=Math.max(0,t.still-dt*2);}

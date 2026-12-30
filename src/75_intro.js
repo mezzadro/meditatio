@@ -85,8 +85,8 @@ function eyeMask(s){const c=newC(s.width,s.height),x=c.getContext('2d');x.drawIm
 const HOLD=.5;
 function openIntro(v,done){let i=0,t=0,key='in'+UT,st=false,hk=null,ht=0;const sr=[0,0,0,0],last=PLATES.length-1;AU.hold(true);
   const go=n=>{i=n;t=0;st=false;key='in'+UT+'.'+n;},over=r=>inp.mx>=r[0]&&inp.mx<r[0]+r[2]&&inp.my>=r[1]&&inp.my<r[1]+r[3];
-  const close=()=>{AU.hold(false);META.seenIntroBriefing=true;META.introKnown=Math.max(META.introKnown||0,v);saveMeta();pop();if(done)done();};
-  push({intro:()=>i,update(){t+=STEP;
+  const close=()=>fadeTo(()=>{AU.hold(false);META.seenIntroBriefing=true;META.introKnown=Math.max(META.introKnown||0,v);saveMeta();pop();if(done)done();});
+  push({intro:()=>i,skip:close,update(){t+=STEP;
     if(!hk)hk=[...BIND.ok,'Mouse0'].find(c=>inp.h[c])||null;if(hk&&inp.k[hk]){ht+=STEP;if(ht>=HOLD){AU.play('ok');close();return;}}else{hk=null;ht=0;}
     if(v&&!st&&t>.9){st=true;AU.play(v>1?'stamp':'type');}
     if(inp.hit('back')||inp.h.Mouse0&&over(sr)){AU.play('ok');close();return;}

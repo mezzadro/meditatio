@@ -4,7 +4,7 @@ const AU={ctx:null,init(){
   const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=this.ctx=new C();
   this.master=c.createDynamicsCompressor();this.master.threshold.value=-14;this.master.ratio.value=5;this.duck=c.createGain();this.vm=c.createGain();this.master.connect(this.vm);this.vm.connect(this.duck);this.duck.connect(c.destination);
   this.mus=c.createGain();this.sfx=c.createGain();this.lp=c.createBiquadFilter();this.lp.type='lowpass';this.lp.frequency.value=9000;
-  this.amb=c.createGain();this.brt=c.createGain();this.cutG=c.createGain();this.amb.connect(this.master);this.brt.connect(this.master);this.mus.connect(this.cutG);this.cutG.connect(this.lp);this.lp.connect(this.master);this.sfx.connect(this.master);
+  this.amb=c.createGain();this.brt=c.createGain();this.cutG=c.createGain();this.fd=c.createGain();this.fd.connect(this.master);this.amb.connect(this.fd);this.brt.connect(this.fd);this.mus.connect(this.cutG);this.cutG.connect(this.lp);this.lp.connect(this.fd);this.sfx.connect(this.master);
   const n=this.noise=c.createBuffer(1,c.sampleRate,c.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   this.drone=[55,82.5,110.3].map((f,i)=>{const o=c.createOscillator(),q=c.createGain();o.type=i?'triangle':'sawtooth';o.frequency.value=f;q.gain.value=0;const l=c.createBiquadFilter();l.type='lowpass';l.frequency.value=220;o.connect(l);l.connect(q);q.connect(this.mus);o.start();return{o,q,l};});
   {const s=c.createBufferSource(),l=c.createBiquadFilter();this.rg=c.createGain();s.buffer=n;s.loop=true;l.type='bandpass';l.frequency.value=3400;l.Q.value=.5;this.rg.gain.value=0;s.connect(l);l.connect(this.rg);this.rg.connect(this.amb);s.start();}
@@ -23,6 +23,7 @@ const AU={ctx:null,init(){
  vol(){if(!this.ctx)return;this.vm.gain.value=OPT.mute?0:(OPT.master/10)**2;this.mus.gain.value=this.amb.gain.value=this.lev('amb');this.sfx.gain.value=this.lev('sfx');this.brt.gain.value=this.lev('breath')*1.55;},
  // the Gaze: lock 0..1 raises a thin whine and, half way, takes the music out; -1 lets go
  gz:-1,gaze(l){l=l<0?-1:R(l*20)/20;if(!this.ctx||l===this.gz)return;this.gz=l;const t=this.ctx.currentTime;this.wg.gain.setTargetAtTime(l<0?0:.004+.03*l,t,.03);this.wo.forEach((o,i)=>o.frequency.setTargetAtTime((1700+1900*Math.max(0,l))*[1,1.013][i],t,.04));this.cutG.gain.setTargetAtTime(l>=.5?0:1,t,l>=.5?.008:.15);},
+ fade(v,d){if(!this.ctx)return;const q=this.fd.gain,t=this.ctx.currentTime,a=q.value;q.cancelScheduledValues(t);q.setValueAtTime(a,t);q.linearRampToValueAtTime(v,t+d);}, // screens crossfade here: music, ambience and breath dip together, effects stay
  hv:0,sages(v){if(!this.ctx||v===this.hv)return;this.hv=v;this.hg.gain.setTargetAtTime(v*.16,this.ctx.currentTime,v?.5:.08);}, // the Sages' hum: low, level, never stopping while they sit
  cut0(d){if(!this.ctx)return;const q=this.duck.gain,t=this.ctx.currentTime;q.cancelScheduledValues(t);q.setValueAtTime(0,t);q.setValueAtTime(1,t+d);}, // zero-dB cut
  tone(f,t,o){const c=this.ctx;if(!c||c.state!=='running')return;o=o||{};const s=c.createOscillator(),q=c.createGain(),n=c.currentTime+(o.d||0);s.type=o.w||'square';

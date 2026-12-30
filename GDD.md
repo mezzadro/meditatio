@@ -255,6 +255,15 @@ Da non confondere con l'Altare di contagio, che è il Nucleo dopo la sconfitta d
 - **UX & Web (JS/HTML):** avanzamento a clic/tasto, *skip* sempre attivo, *ducking* leggero dell'audio ambientale e salvataggio in `runState` / `localStorage` (`seenIntroBriefing`) per poterla rivedere da un pulsante "Dossier" senza bloccare il retry.
 - **Nel gioco:** parte da sola una volta, dopo il clic sulla pagina d'avvio; *Nuovo incarico*, *Riprendi* e *Nuovo agente* non la mostrano mai. Si salta con `Esc`, con un clic su SALTA o tenendo premuto Spazio, Invio o il clic per mezzo secondo. Si rivede dalla voce *Dossier* nel menu e nella schermata di morte, che segnala quando c'è una variante non letta. `seenIntroBriefing` sta nel salvataggio permanente. Poiché sospetto e contagio si azzerano a ogni run, le varianti usano il massimo raggiunto nelle run concluse, oltre ai dossier. Prima variante: nota a margine; seconda: timbro, frase e dettaglio cambiati. Testi e soglie stanno in `src/75_intro.js`.
 
+### Dissolvenze tra le Schermate
+*Stato: realizzate (`src/76_fade.js`).*
+
+- **Dove:** pagina d'avvio → intro → menu → scheda del bersaglio → primo frame della run; poi arena dopo la scelta e passaggio al piano seguente.
+- **Resa:** l'immagine si chiude a blocchi di 16 px che si riempiono di `#0A0A0C` per soglie Bayer, con un quadratino `#F2F2F0` al centro finché il blocco è a metà. Il cambio avviene a schermo pieno, poi i blocchi si riaprono. Nessuna sfocatura e nessuna trasparenza.
+- **Durata:** 0,20 s per chiudere, 0,05 s pieno, 0,26 s per riaprire.
+- **Audio:** musica, ambiente e respiro scendono insieme al 10% e risalgono con l'immagine; gli effetti restano.
+- **Input:** mentre dura, clic e tasti non hanno effetto e il gioco aspetta fermo sul primo frame. `Esc` la taglia; se si apre sull'intro, salta l'intro.
+
 ## 4. Progressione dei Livelli / Boss (Natura → Controllo → Automazione)
 1. **Livello 1 — La Foresta (L'Eremita):** controllo biologico e istintivo.
    - *Periferia/Fase 1:* rami mobili, fauna ostile ma leggibile.
@@ -268,6 +277,18 @@ Da non confondere con l'Altare di contagio, che è il Nucleo dopo la sconfitta d
    - *Periferia/Fase 1:* dipendenti in trance con pattern rigidi, blocchi d'accesso.
    - *Intermedia/Fase 2:* stampanti, droni e bracci robotici come torrette mobili; formazioni coordinate.
    - *Soglia-Nucleo/Fase 3:* architettura riconfigurata come catena di montaggio/espulsione.
+
+### Dopo il Boss — Piano Libero e Soglia d'Uscita
+*Stato: realizzato (`src/77_extract.js`).*
+
+- **Regola:** nessun boss chiude il piano. Dopo la scelta e la sua cutscene l'agente torna nell'arena, le porte si riaprono e può visitare le stanze rimaste, i piedistalli, l'Ex Agente, l'archivio e il rifugio.
+- **Arena:** con Sopprimi o Sottrai resta spoglia e grigia, come alla fine della cutscene; con Risparmia il Meditante resta al suo posto e respira. Il boss non torna.
+- **Il piano continua:** orologio della meditazione, fasi, freddo, caldo, buio e correnti valgono come prima. Esplorare dopo il boss ha lo stesso costo di esplorare prima.
+- **Soglia d'uscita:** una lastra con gradini sul lato dell'arena opposto alla porta. Si attiva con USA e nella mappa il Nucleo diventa *Uscita*. Dopo l'Ufficio porta all'ascensore, da cui si può ancora tornare indietro.
+- **Conferma:** compare solo se resta qualcosa. Elenca stanze mai viste, moduli e dossier lasciati; rifugio e cure solo se l'agente è ferito. La scelta iniziale è *Resta*; da lì si può aprire la mappa.
+- **Tre Saggi:** caduti loro, si riapre la porta d'ingresso e se ne apre una nuova. Restare immobili o uscire dalla porta nuova chiude la run, con la stessa conferma.
+- **Stato:** `floorCleared` e `extractionUnlocked` nel salvataggio della run; tornano `false` al piano seguente. I salvataggi precedenti li ricevono con il valore iniziale, senza migrazione. Se la run non registra la sorte del Meditante, i due valori vengono annullati.
+- **Contagio:** la Risonanza assorbita aspetta il piano successivo, anche se si esce e si riprende la partita.
 
 ### Boss Fight Aggiuntive — Meditanti Fuori Rotta (Vetta, Deserto, Fondale)
 *Stato: Vetta, Deserto e Fondale realizzati, con le loro cutscene.*
@@ -469,7 +490,7 @@ Tre meditanti isolati, lontani da ogni struttura. Ognuno ha un piano proprio, co
   - *Arena:* 3 s sigillata, con i Meditanti dei due schieramenti a schermo; poi *Protocollo I*, *II* e *III* con tre, due e un Saggio. Vita 108 ciascuno.
   - *Interventi:* con sei risparmiati uno ogni 2 respiri, con uno solo ogni 6; ognuno toglie 9 punti vita. I poteri ceduti occupano un turno a testa in un giro di 6 respiri, che scende a 5 e poi a 4 quando cadono i Saggi.
   - *Regia:* il *hum* suona solo nell'arena e tace in pausa; lo *Zero-DB Cut* dura 0,4 s a ogni cambio di fase e ferma anche l'azione.
-  - *Ripresa:* se i Saggi sono già caduti, la run riprende dal trono.
+  - *Ripresa:* se i Saggi sono già caduti, la run riprende dal trono, o dalla stanza in cui l'agente era tornato.
   - *Misure (bot prudente, non giocatori; 21 moduli, ingresso con 5 punti su 12, 48 scontri per caso):* vince il 62% con sei uccisi e il 96% con sei risparmiati. Con 12 moduli e 6 punti su 11 (32 scontri): 44% con sei uccisi, 72% con tre e tre. Lo scontro dura circa 100 s. La Risonanza media passa da 13 con tre Saggi a 28 con due e 46 con uno.
   - *Discesa (deciso: si mantiene):* scendendo al quarto livello si recuperano 2 punti di integrità, il caricatore torna pieno e la risonanza riparte dal minimo della run.
 
