@@ -36,6 +36,9 @@ const AU={ctx:null,init(){
  play(k){if(!this.ctx)return;const n=this.ctx.currentTime;if(n-(this.last[k]||-9)<.035)return;this.last[k]=n;BGM.dip(k);const v=1+rnd(-.05,.05),T=(f,t,o)=>this.tone(f*v,t,o),N=(t,o)=>this.nz(t,o);
   switch(k){
    case'shot':N(.09,{f:2200,to:500,v:.34});T(260,.07,{to:70,v:.2,w:'square'});break;
+   case'dart':N(.07,{f:4200,to:1500,v:.26});T(1150,.06,{to:520,v:.09,w:'triangle'});break;
+   case'charge':T(92,.62,{to:190,v:.13,w:'triangle',a:.35});N(.6,{f:240,to:900,v:.07,a:.4});break;
+   case'wave':N(.24,{f:900,to:110,v:.4,ft:'lowpass'});T(150,.26,{to:46,v:.3,w:'sawtooth'});T(75,.3,{to:38,v:.22,w:'sine'});break;
    case'empty':T(900,.03,{v:.06});break;
    case'reload':N(.03,{f:3000,v:.2});N(.04,{f:1800,v:.25,d:.09});break;
    case'hit':N(.05,{f:1500,v:.25});T(180,.06,{to:90,v:.12});break;

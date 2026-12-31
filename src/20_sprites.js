@@ -54,6 +54,7 @@ const AG={leg:P.D1,coat:P.D2,hi:P.D4,seam:P.K,shirt:P.S,hand:P.S,hood:P.D1,hoodH
 const RIG={head:0,neck:7,sh:8,waist:11,skirt:13,hem:17,foot:22};
 function agentRig(o,dir,f,sk){const st=f===4,ds=f===5,b=f===1||f===3?1:0,side=dir===1,lean=ds&&side?1:0,y=ds?1:b,sw=sk&&sk.tails&&sk.tails.id==='frame'?0:f===1?-1:f===3?1:0;
   const c=mk(14,22,p=>{const A=RIG,T=A.sh+y,X=lean;
+    if(o.rig){const h=o.rig(p,o,{dir,f,st,ds,side,y,T,X,sw});if(sk)paintSkin(p,sk,dir,f,{T,X,H:A.head+y,N:X*2,y,h,sw,side,st,wide:!!o.wide});return;} // the other agents: src/25_agents.js
     // legs: 2px each with a gap; a lifted foot shortens from below
     if(st){p(5,A.hem,3,5,o.leg);p(5,A.hem,1,4,o.legHi);}
     else if(side){const q=ds?[3,8]:f===1?[3,8]:f===3?[5,6]:[4,7];p(q[0],A.hem,2,ds||f===1?4:5,o.leg);p(q[1],A.hem,2,f===3?4:5,o.leg);if(ds)p(2,A.hem+3,2,1,o.leg);p(q[0],A.hem,1,4,o.legHi);p(q[1],A.hem,1,4,o.legHi);}

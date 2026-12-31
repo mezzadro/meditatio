@@ -21,7 +21,7 @@ function introLevel(){const f=META.files.length,t=META.trace||{sus:0,mark:0};ret
 function introTrace(){const t=META.trace||{sus:0,mark:0};META.trace={sus:Math.max(t.sus,F(run.sus)),mark:Math.max(t.mark,(run.leaf?1:0)+(run.shell?1:0)+(run.sheet?1:0)+(run.rime?1:0)+(run.dune?1:0)+(run.tide?1:0))};}
 const introNew=()=>!!META.seenIntroBriefing&&introLevel()>(META.introKnown||0);
 const introLabel=short=>INT(introNew()?(short?'updS':'upd'):(short?'btnS':'btn'));
-function beginRun(){resuming=false;newRun();openBrief();}
+function beginRun(){resuming=false;panels=[];push(agentSelect());} // the run is only created once an agent is confirmed
 // the click on the start page: the story the first time, then the menu
 function leaveStart(){booted=true;inp.clear();toTitle();if(!META.seenIntroBriefing)openIntro(introLevel());}
 

@@ -9,8 +9,8 @@ const SAVE_VERSION=9;
 const CONTENT_REV={intro:2,cs:1};
 const DEFAULT_SAVE_STATE={
  meta:{saveVersion:SAVE_VERSION,agent:431,residue:0,files:[],shop:{},tut:false,best:0,runs:0,ends:[],alertMax:0,alert:0,
-  cs:[],seenIntroBriefing:false,introKnown:0,trace:{sus:0,mark:0},rev:CONTENT_REV},
- run:{saveVersion:SAVE_VERSION,seed:'',level:0,agent:431,hp:5,max:5,assist:false,al:0,introVariant:0,
+  cs:[],seenIntroBriefing:false,introKnown:0,trace:{sus:0,mark:0},rev:CONTENT_REV,lastClass:'standard',classSeen:['standard']},
+ run:{saveVersion:SAVE_VERSION,seed:'',level:0,agent:431,selectedAgentClass:'standard',hp:5,max:5,assist:false,al:0,introVariant:0,
   acquiredUpgrades:[],activeSynergies:[],skinModifiers:[],upgradeMiss:0,acquiredPowers:[],activePowerIndex:0,sagesEncounterState:{phase:'sealed',hp:[]},preBossAttritionSnapshot:null,sus:0,sparedBossIds:[],killedBossIds:[],org:0,conn:0,leaf:false,shell:false,sheet:false,rime:false,dune:false,tide:false,carry:0,resCarry:0,floorCleared:false,extractionUnlocked:false,lastUsed:false,tro:{hurt:false,hot:0,full:[]},
   st:{time:0,kills:0,ret:0,rooms:0,res:0},wallet:{coins:0,n:0},shopState:{level:-1,stock:[],talk:[]},
   floor:null}, // floorCleared: the Sitter of this floor is settled; extractionUnlocked: its way out works. acquiredPowers: [{id,ch:charges left,cd:seconds to the next one}]; floor: {level,print,currentRoom,from,clock,player:{x,y,res,ammo,fuse,lung},thermalExposure,mounted,torchActive,enemyStates:{room:'cleared'},rooms:{room:{seen,near,rest,cov,items}}}; tro: what the run's own trophies count (integrity lost on this floor, rooms cleared hot, floors left empty)
@@ -58,7 +58,7 @@ function migrateSave(data,part='meta'){
   return d;}
 const CHECK={
  meta(m){const n=(k,lo,hi)=>m[k]=clamp(F(m[k]),lo,hi);n('agent',1,1e6);n('residue',0,1e9);n('alertMax',0,5);n('alert',0,m.alertMax);
-  m.files=[...new Set(m.files)].filter(i=>Number.isInteger(i)&&i>=0&&i<FILES.length);m.ends=m.ends.filter(k=>'ABC'.includes(k));
+  m.files=[...new Set(m.files)].filter(i=>Number.isInteger(i)&&i>=0&&i<FILES.length);m.ends=m.ends.filter(k=>'ABC'.includes(k));m.lastClass=classOf(m.lastClass);m.classSeen=[...new Set(m.classSeen)].filter(k=>CLASSK.includes(k));
   for(const o of SHOP)if(m.shop[o.id]!==undefined)m.shop[o.id]=clamp(F(+m.shop[o.id]||0),0,o.max);
   if(m.rev.intro<CONTENT_REV.intro)m.seenIntroBriefing=false;if(m.rev.cs<CONTENT_REV.cs)m.cs=[];for(const k in CONTENT_REV)m.rev[k]=Math.max(m.rev[k],CONTENT_REV[k]);return m;},
  // ids this build does not know are kept: they belong to a newer or older catalogue
@@ -66,7 +66,7 @@ const CHECK={
   for(const k of t.unlockedIds){const q=t.unlockedAt[k];if(isObj(q)&&Number.isFinite(q.at))at[k]=q;}t.unlockedAt=at;
   for(const k in t.progressById){const v=t.progressById[k];if(Array.isArray(v))pr[k]=[...new Set(v.filter(q=>typeof q==='string'))];else if(Number.isFinite(v))pr[k]=Math.max(0,v);}t.progressById=pr;
   if(!Number.isFinite(t.platinumUnlockedAt))t.platinumUnlockedAt=at.platinum?at.platinum.at:null;return t;},
- run(r){if(!r.seed||!Number.isInteger(r.level)||!BIOMES[r.level]||!(r.hp>0)||!(r.max>0))throw new Error('run cannot be resumed');
+ run(r){if(!r.seed||!Number.isInteger(r.level)||!BIOMES[r.level]||!(r.hp>0)||!(r.max>0))throw new Error('run cannot be resumed');r.selectedAgentClass=classOf(r.selectedAgentClass);
   {const got=new Set();r.acquiredUpgrades=r.acquiredUpgrades.filter(q=>{if(!isObj(q))return false;const k=q.id==='stitch'?'stitch:'+q.tag:q.id;return(q.id==='stitch'?!!TAGS[q.tag]:!!MODS[q.id])&&!got.has(k)&&got.add(k);});} // content removed by an update
   const powers=l=>{const got=new Set();return l.filter(q=>isObj(q)&&POWERS[q.id]&&PWR[q.id]&&!got.has(q.id)&&got.add(q.id)).map(q=>{const w=PWR[q.id],ch=Number.isInteger(q.ch)?clamp(q.ch,0,w.max):w.max;return{id:q.id,ch,cd:ch<w.max?clamp(+q.cd||w.cd,0,w.cd):0};});};r.acquiredPowers=powers(r.acquiredPowers);checkSages(r,powers);
   {const got=new Set(),ids=l=>l.filter(k=>BOSS_IDS.includes(k)&&!got.has(k)&&got.add(k));r.killedBossIds=ids(r.killedBossIds);r.sparedBossIds=ids(r.sparedBossIds);}

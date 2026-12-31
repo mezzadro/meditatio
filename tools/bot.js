@@ -13,7 +13,7 @@ window.BOT={
   if(GS.thr){if(choice==='sit')this.set('still',true);else{const n=rm.way==='n',v=this.nav(AW/2,n?44:AH-20);(n?p.y<58:p.y>AH-35)?this.move(0,n?-1:1):this.move(...v);}return;}
   if(e){const ex=e.x+(e.vx||0)*.1-CAM.x,ey=e.y-(e.ch||16)-CAM.y,ax=p.x-CAM.x,ay=p.y-9-CAM.y,m=Math.max(1,Math.abs(ex-ax)/200,Math.abs(ey-ay)/90);inp.mx=ax+(ex-ax)/m;inp.my=ay+(ey-ay)/m+(pol.aimErr?rnd(-pol.aimErr,pol.aimErr):0);}
   if(GS.fight){
-    let mx=0,my=0;if(e){const dx=p.x-e.x,dy=p.y-e.y,d=bd||1,w=bosses.length?95:105;const s=this.sp||(this.sp=1);if(rnd()<.006)this.sp*=-1;mx=(d<w?dx/d:-dx/d*.5)-dy/d*.8*s;my=(d<w?dy/d:-dy/d*.5)+dx/d*.8*s;}
+    let mx=0,my=0;if(e){const dx=p.x-e.x,dy=p.y-e.y,d=bd||1,w=cls().reach?cls().reach-56:bosses.length?95:105;const s=this.sp||(this.sp=1);if(rnd()<.006)this.sp*=-1;mx=(d<w?dx/d:-dx/d*.5)-dy/d*.8*s;my=(d<w?dy/d:-dy/d*.5)+dx/d*.8*s;}
     if(e&&ents.includes(e)&&!e.fly&&bd>30&&!los(p.x,p.y-3,e.x,e.y-3)){const v=this.nav(e.x,e.y),m=Math.hypot(...v)||1;mx=v[0]/m*1.3;my=v[1]/m*1.3;}let near=0;for(const b of bul)if(b.o==='e'&&!b.h){const d=dist(b.x,b.y,p.x,p.y-9);if(d<(pol.see||50)){const tt=((p.x-b.x)*b.vx+(p.y-9-b.y)*b.vy)>0;if(tt){near++;if(pol.blind&&((b.vx*977|0)%10+10)%10<pol.blind)continue;const k=(50-d)/50*2.2,s=Math.sign((p.x-b.x)*b.vy-(p.y-9-b.y)*b.vx)||1;const v=Math.hypot(b.vx,b.vy)||1;mx+=b.vy/v*k*s;my+=-b.vx/v*k*s;}}}
     let inH=false;for(const h of hz)if((h.sh==='c'||h.sh==='r')&&!h.done&&h.k!=='snow'){const cx=h.sh==='c'?h.x:h.x+h.w/2,cy=h.sh==='c'?h.y:h.y+h.h/2;if(inHz(h,p.x,p.y)||Math.hypot(p.x-cx,p.y-cy)<(h.r||30)+5){inH=true;mx+=(p.x-cx||1)/8;my+=(p.y-cy||1)/8;}}
     {const sn=hz.filter(h=>h.k==='snow'&&!h.done&&h.t>.45);if(sn.length){const l=[0,1,2,3].find(i=>!sn.some(h=>(h.y-32)/48===i)),y=56+l*48;if(Math.abs(p.y-y)>12){const v=this.nav(p.x,y),m=Math.hypot(...v)||1;mx=mx*.4+v[0]/m*2;my=v[1]/m*2.5;}else my*=.3;}} // walks to the lane left clear
@@ -46,7 +46,7 @@ window.BOT={
   const D=DOOR[go];if(D.dx?(p.x-D.x)*D.dx>-14&&Math.abs(p.y-131)<9:(p.y-D.y)*D.dy>-14&&Math.abs(p.x-240)<8){this.move(D.dx,D.dy);return;}if(Math.hypot(p.x-(D.x-D.dx*8),p.y-(D.y-D.dy*8+(D.dx?4:0)))<12)this.move(D.dx,D.dy);else this.move(...this.nav(D.x-D.dx*8,D.y-D.dy*(go==='n'?-10:8)+(D.dx?4:0)));
  },
  // plays one run; returns a trace
- play(seed,pol,o){o=o||{};window.__manual=true;booted=true;panels=[];META.tut=!o.tut;newRun(seed);if(o.level!==undefined)run.level=o.level;if(o.setup)o.setup();openBrief();const log=[];let last='',t0=0,hp0=run.hp,lastS=0;this.want=undefined;
+ play(seed,pol,o){o=o||{};window.__manual=true;booted=true;panels=[];META.tut=!o.tut;newRun(seed,o.cls);if(o.level!==undefined)run.level=o.level;if(o.setup)o.setup();openBrief();const log=[];let last='',t0=0,hp0=run.hp,lastS=0;this.want=undefined;
   for(let i=0;i<60*60*(o.min||14);i++){if(screen==='end'||(o.until&&o.until()))break;UT+=0;this.think(pol,o.choice);update(STEP);inp.h={};if((o.draw&&i%o.draw===0)||(panels.length&&i%20===0))draw();
     if(L&&run&&screen==='play'){const k=run.level+':'+L.cur;if(k!==last){if(last)log.push([last,this.rt,+(run.st.time-t0).toFixed(1),hp0-run.hp]);last=k;this.rt=rm.type+rm.zone;t0=run.st.time;hp0=run.hp;}}
     if(o.god)run.hp=Math.max(run.hp,3);}

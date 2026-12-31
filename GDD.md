@@ -316,10 +316,41 @@ Si comprano con i residui, dal menu iniziale o direttamente dalla schermata di m
 - **UX & Web (JS/HTML):** avanzamento a clic/tasto, *skip* sempre attivo, *ducking* leggero dell'audio ambientale e salvataggio in `runState` / `localStorage` (`seenIntroBriefing`) per poterla rivedere da un pulsante "Dossier" senza bloccare il retry.
 - **Nel gioco:** parte da sola una volta, dopo il clic sulla pagina d'avvio; *Nuovo incarico*, *Riprendi* e *Nuovo agente* non la mostrano mai. Si salta con `Esc`, con un clic su SALTA o tenendo premuto Spazio, Invio o il clic per mezzo secondo. Si rivede dalla voce *Dossier* nel menu e nella schermata di morte, che segnala quando c'è una variante non letta. `seenIntroBriefing` sta nel salvataggio permanente. Poiché sospetto e contagio si azzerano a ogni run, le varianti usano il massimo raggiunto nelle run concluse, oltre ai dossier. Prima variante: nota a margine; seconda: timbro, frase e dettaglio cambiati. Testi e soglie stanno in `src/75_intro.js`.
 
+### Agenti — Scelta della Classe
+*Stato: realizzati (`src/25_agents.js`).*
+
+- **Flusso:** avvio → intro (la prima volta) → menu → *Nuova missione* → **scelta dell'agente** → scheda del bersaglio → Foresta. Passa di qui anche chi riprova dopo la morte: il cursore parte sull'ultimo agente inviato, basta confermare. *Continua* salta la scelta, perché l'agente è già nella run.
+- **La run nasce alla conferma.** `Esc` torna al menu senza toccare la partita salvata.
+- **Schermata (480×270):** tre schede 150×112 con sagoma ×3 in idle e quattro barre da cinque tacche (Mobilità, Cadenza, Portata, Rigenerazione); sotto, un riquadro 456×90 con arma, stile di gioco e tre tratti. Bordi da 1 px, ombra a dithering, palette di base.
+- **Comandi:** frecce o WASD sui due assi, `Spazio`/`Invio`/tasto d'uso o clic per confermare. Con il mouse la scheda sotto il puntatore è già scelta.
+- **Sblocchi:** chi è bloccato si vede come sagoma a retino, con lucchetto, requisito e avanzamento. Chi si è appena liberato porta l'etichetta *Nuovo*, e la schermata di morte lo annuncia.
+
+| | Bonifica (`standard`) | Infiltrazione (`infiltrator`) | Soppressione (`suppressor`) |
+|---|---|---|---|
+| Sblocco | subito | Foresta superata, in qualunque missione | 3 livelli di Requisizioni acquistati |
+| Arma | Fucile a Impulsi Sincronizzati | Doppie Lame Risonanti | Cannone a Risonanza Pesante |
+| Attacco | un colpo da 1 ogni 0,17 s | tre dardi da 0,45 ogni 0,20 s, a ventaglio, circa 110 px | onda a carica: 0,7 s, danno 4,5, costa 2 colpi |
+| Tratto proprio | preciso a ogni distanza | lo scatto taglia per 2 danni, una volta per nemico | l'onda trapassa la fila, respinge e assorbe fino a 3 proiettili (+0,5 danni l'uno) |
+| Velocità | ×1 | ×1,18 | ×0,84 |
+| Attesa dello scatto | ×1 | ×0,62 | ×1,35 |
+| Ricarica | ×1 | ×0,8 | ×1,25 |
+| Aura di immobilità | ×1 | ×0,8 | ×1,35 |
+| Finestra di Sincronizzazione | ±0,20 s | ±0,13 s | ±0,20 s |
+| Colpi critici | ×2 | ×3 | ×2 |
+| Risonanza | ×1 | cala ×1,25 | sale ×1,35 fuori sincronia, cala ×0,8 |
+| Raggio colpibile | 3,5 px | 3 px | 4,5 px |
+
+- **Fattori, non eccezioni:** ogni numero moltiplica quello dello standard, quindi moduli, sinergie e Requisizioni pesano allo stesso modo su tutti. Il prezzo in Risonanza dei poteri resta quello mostrato, uguale per tutti.
+- **Onda:** un tocco lancia comunque un'onda piccola (danno 1, un colpo). Contro un Meditante si ferma come ogni proiettile.
+- **Tenuta dei Meditanti fuori rotta:** un ventaglio critico la consuma quanto un colpo critico solo.
+- **Sagome:** cappotto lungo; mantella corta con visore luminoso; spallacci e piastre più larghi della testa. Stessa cella e stesso appoggio dei piedi: skin, ricordi dei Meditanti e cutscene valgono per tutti. Sul corpo largo spalline e falde escono di 1 px.
+- **Stato:** `run.selectedAgentClass`; un valore assente o sconosciuto vale `standard`. In `meta`: `lastClass`, `classSeen`. Nessuna migrazione: `SAVE_VERSION` resta 9.
+- **Misura (bot, 22–30 prove per caso, ±15 punti circa):** contro l'Eremita vincono 63% Bonifica, 73% Infiltrazione se combatte da vicino e 65% Soppressione. Il bot che resta a distanza con l'Infiltratore scende al 50%.
+
 ### Dissolvenze tra le Schermate
 *Stato: realizzate (`src/76_fade.js`).*
 
-- **Dove:** pagina d'avvio → intro → menu → scheda del bersaglio → primo frame della run; poi arena dopo la scelta e passaggio al piano seguente.
+- **Dove:** pagina d'avvio → intro → menu → scelta dell'agente → scheda del bersaglio → primo frame della run; poi arena dopo la scelta e passaggio al piano seguente.
 - **Resa:** l'immagine si chiude a blocchi di 16 px che si riempiono di `#0A0A0C` per soglie Bayer, con un quadratino `#F2F2F0` al centro finché il blocco è a metà. Il cambio avviene a schermo pieno, poi i blocchi si riaprono. Nessuna sfocatura e nessuna trasparenza.
 - **Durata:** 0,20 s per chiudere, 0,05 s pieno, 0,26 s per riaprire.
 - **Audio:** musica, ambiente e respiro scendono insieme al 10% e risalgono con l'immagine; gli effetti restano.

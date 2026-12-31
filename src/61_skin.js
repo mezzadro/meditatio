@@ -1,17 +1,17 @@
 // What a synergy leaves on the agent, and the monolith that holds a module. Overlays on the same rig: same cell, same feet, same hit area.
 const accOf=id=>TAGS[SYNX[id].tag].c;
-const SKN={b:humC.agent,set:{}}; // the plain coat, and every coat worn so far
-function dressAgent(mods){const key=mods.map(m=>m.zone+m.synergy).join();
+const SKN={get b(){return CLASS_BODY[classId()];},set:{}}; // the plain body of the agent sent, and every coat worn so far
+function dressAgent(mods){const k=classId(),key=mods.length?k+':'+mods.map(m=>m.zone+m.synergy).join():'';
   if(!key){humC.agent=SKN.b;return;}if(SKN.set[key]){humC.agent=SKN.set[key];return;}
   const sk={belt:[]},two=[];for(const m of mods){const c=accOf(m.synergy);if(m.zone==='belt'){sk.belt.push(c);continue;}if(!two.includes(c)&&two.length<2)two.push(c);sk[m.zone]={id:m.synergy,c:two.includes(c)?c:P.S};}
-  humC.agent=SKN.set[key]=[0,1,2].map(d=>[0,1,2,3,4,5].map(f=>agentRig({...AG,legHi:P.D3,belt:P.D1},d,f,sk)));}
-// p paints on the bare rig before the outline. q: where the parts of this frame are.
-function paintSkin(p,sk,dir,f,q){const{T,X,H,N,y,h,sw,side,st}=q,A=RIG,front=dir===0,w=h-A.skirt-y;
+  humC.agent=SKN.set[key]=classSet(k,sk);}
+// p paints on the bare rig before the outline. q: where the parts of this frame are. On the wide body tails and shoulders move one pixel out.
+function paintSkin(p,sk,dir,f,q){const{T,X,H,N,y,h,sw,side,st}=q,A=RIG,front=dir===0,w=h-A.skirt-y,D=q.wide?1:0;
   // tails
   if(sk.tails){const{id,c}=sk.tails,x0=3+(side&&f===5?-1:0);
-    if(id==='absent')for(let j=A.skirt+y+1;j<h;j++)for(let i=3;i<10;i++)if((i+j)&1)p(i,j,1,1,j>h-3?c:P.D4);
-    if(id==='engine'){for(const[i,k]of[[0,1],[2,3],[3,1],[5,2],[6,4]])p(x0+i,h-k,1,k>2?2:1,c);p(x0+1,h-1,1,1,P.K);p(x0+4,h-2,1,2,P.K);p(x0+2,h-1,1,1,P.K);p(x0+6,h-2,1,2,P.K);}
-    if(id==='frame'){p(3,h-1,7,1,c);p(3,h-2,7,1,P.D3);p(2,h-1,1,1,c);p(10,h-1,1,1,c);}}
+    if(id==='absent')for(let j=A.skirt+y+1;j<h;j++)for(let i=3-D;i<10+D;i++)if((i+j)&1)p(i,j,1,1,j>h-3?c:P.D4);
+    if(id==='engine'){for(const[i,k]of[[0,1],[2,3],[3,1],[5,2],[6,4]])p(x0+i,h-k,1,k>2?2:1,c);p(x0+1,h-1,1,1,P.K);p(x0+4,h-2,1,2,P.K);p(x0+2,h-1,1,1,P.K);p(x0+6,h-2,1,2,P.K);if(D){p(2,h-2,1,2,c);p(10,h-3,1,3,c);}}
+    if(id==='frame'){p(3-D,h-1,7+D*2,1,c);p(3-D,h-2,7+D*2,1,P.D3);p(2-D,h-1,1,1,c);p(10+D,h-1,1,1,c);}}
   // seams
   if(sk.seams){const{id,c}=sk.seams,cx=side?8+X:6;
     if(id==='workshop'){if(side)for(const j of[1,3])p(8+X,T+j,1,1,c);else for(const[i,j]of[[4,1],[8,1],[4,4],[8,4]])p(i,T+j,1,1,c);p(4,A.skirt-1+y,5,1,P.S);}
@@ -19,9 +19,9 @@ function paintSkin(p,sk,dir,f,q){const{T,X,H,N,y,h,sw,side,st}=q,A=RIG,front=dir
     if(id==='ground')for(let j=T+1;j<h;j++)p(cx,j,1,1,'#7E2024');}
   // shoulders
   if(sk.pads){const{id,c}=sk.pads;
-    if(id==='workshop'){if(side){p(3+X,T-1,5,3,P.S);p(3+X,T-1,5,1,P.W);p(5+X,T,1,1,c);}else{p(1,T-1,4,3,P.S);p(8,T-1,4,3,P.G);p(1,T-1,4,1,P.W);p(8,T-1,4,1,P.S);p(2,T,1,1,c);p(10,T,1,1,c);}}
-    if(id==='slope'){const x=side?5+X:dir===2?1:8;p(x,T-1,4,3,P.S);p(x,T-1,4,1,c);p(x+(dir===2?0:3),T-2,1,1,c);}
-    if(id==='static'){if(side){p(4+X,T+1,1,1,c);p(5+X,T,1,1,c);p(6+X,T-1,1,1,c);}else for(const s of[[1,2,3],[11,10,9]])s.forEach((x,i)=>p(x,T+1-i,1,1,c));}}
+    if(id==='workshop'){if(side){p(3+X,T-1,5,3,P.S);p(3+X,T-1,5,1,P.W);p(5+X,T,1,1,c);}else{p(1-D,T-1,4,3,P.S);p(8+D,T-1,4,3,P.G);p(1-D,T-1,4,1,P.W);p(8+D,T-1,4,1,P.S);p(2-D,T,1,1,c);p(10+D,T,1,1,c);}}
+    if(id==='slope'){const x=side?5+X:dir===2?1-D:8+D;p(x,T-1,4,3,P.S);p(x,T-1,4,1,c);p(x+(dir===2?0:3),T-2,1,1,c);}
+    if(id==='static'){if(side){p(4+X,T+1,1,1,c);p(5+X,T,1,1,c);p(6+X,T-1,1,1,c);}else for(const s of[[1-D,2-D,3-D],[11+D,10+D,9+D]])s.forEach((x,i)=>p(x,T+1-i,1,1,c));}}
   // mask
   if(sk.mask){const{id,c}=sk.mask;
     if(id==='absent'){if(front){p(4,H+2,5,4,P.W);p(5,H+6,3,1,P.W);p(5,H+3,3,3,P.K);p(5,H+3,1,1,c);p(7,H+3,1,1,c);}else if(side){p(7+N,H+2,3,4,P.W);p(7+N,H+6,2,1,P.W);p(8+N,H+3,2,2,P.K);p(8+N,H+3,1,1,c);}else p(4,H+2,5,1,c);}

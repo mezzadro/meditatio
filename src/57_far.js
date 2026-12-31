@@ -14,7 +14,7 @@ function farDrop(b){hz=hz.filter(h=>h.done||h.ally||h.warn===undefined);GS.gust=
 function farHurt(b,d,src,crit,resid){ // returns the damage that goes through
   if(d>=b.max)return d;const LIM=[.7,.36];b.g=b.g||0;while(b.g<2&&b.hp<b.max*LIM[b.g])b.g++;
   if(b.g<2&&b.hp-d<b.max*LIM[b.g]){d=b.hp-b.max*LIM[b.g]+.01;b.g++;b.gate=FAR.gate;b.stg=0;farDrop(b);}
-  else if(!(b.stg>0)&&!(b.prest>0)){b.po=(b.po===undefined?FAR.poise:b.po)-(src==='r'?1:0)-(crit?1:0)-(resid?1:0);
+  else if(!(b.stg>0)&&!(b.prest>0)){b.po=(b.po===undefined?FAR.poise:b.po)-(src==='r'?1:0)-(+crit||0)-(resid?1:0);
     if(b.po<=0){b.po=FAR.poise;b.stg=FAR.stag;b.prest=FAR.rest;b.held=false;farDrop(b);AU.play('break');shake(3);spark(b.x,b.y-14,26,[P.W,'#D99B26',BM().hi],130,.6);float(FT[OPT.lang].poise,b.x,b.y-46,'#D99B26');}}
   return d;}
 function farStep(b,B,start,dt){const p=pl,F0=FAR;b.stg=Math.max(0,(b.stg||0)-dt);b.gate=Math.max(0,(b.gate||0)-dt);b.prest=Math.max(0,(b.prest||0)-dt);if(b.po!==undefined)b.po=Math.min(F0.poise,b.po+F0.mend*dt);
