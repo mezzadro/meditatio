@@ -11,10 +11,10 @@ const AGENT_CLASSES={
   it:['Infiltrazione','Doppie Lame Risonanti','Rapido e fragile nei tempi. Entra, apre il ventaglio da vicino ed esce con uno scatto che taglia.',['Tre dardi a ventaglio: da vicino vanno tutti a segno','Lo scatto torna presto e fa 2 danni a chi attraversi','Culmine e aura più stretti, colpi critici x3']],
   en:['Infiltration','Twin Resonant Blades','Fast, with little room for error. Steps in, opens the fan up close and leaves with a dash that cuts.',['Three fanned darts: up close they all land','The dash returns early and deals 2 damage','Tighter peak and aura, critical shots x3']]},
  suppressor:{speed:.84,dash:1.35,dashV:240,aura:1.35,sync:.2,crit:2,decay:.8,gain:1.35,hurtR:4.5,rel:1.25,reach:0,bar:[1,1,5,2],
-  wave:{full:.7,least:.25,d:4.5,r:9,v:225,eat:3,cost:2,wait:.16},
+  wave:{full:.72,least:.25,d:4.2,r:9,v:225,eat:2,fed:.5,cost:2,wait:.18,res:.5},
   need:()=>{const n=Object.values(META.shop).reduce((s,k)=>s+k,0);return n>=3?null:['need2',n,3];},
-  it:['Soppressione','Cannone a Risonanza Pesante','Lento e largo. Carica l’onda, trapassa la fila e svuota l’aria davanti a sé.',['Tieni premuto: l’onda piena trapassa i nemici e li respinge','Ogni onda assorbe fino a 3 proiettili e ne trae danno','Aura ampia. Fuori sincronia la risonanza sale del 35% in più']],
-  en:['Suppression','Heavy Resonance Cannon','Slow and wide. Charges the wave, cuts through the line and empties the air ahead.',['Hold to charge: a full wave pierces enemies and shoves them','Each wave absorbs up to 3 shots and feeds on them','Wide aura. Out of synchrony, resonance climbs 35% faster']]}};
+  it:['Soppressione','Cannone a Risonanza Pesante','Lento e largo. Carica l’onda, trapassa la fila e svuota l’aria davanti a sé.',['Tieni premuto: l’onda piena trapassa i nemici e li respinge','Ogni onda assorbe fino a 2 proiettili e ne trae danno','Aura ampia. Fuori sincronia ogni onda alza la risonanza']],
+  en:['Suppression','Heavy Resonance Cannon','Slow and wide. Charges the wave, cuts through the line and empties the air ahead.',['Hold to charge: a full wave pierces enemies and shoves them','Each wave absorbs up to 2 shots and feeds on them','Wide aura. Out of synchrony every wave raises resonance']]}};
 const CLASSK=Object.keys(AGENT_CLASSES);
 const classOf=k=>CLASSK.includes(k)?k:'standard'; // whatever a save or a caller says, one of the three
 const classId=()=>run?classOf(run.selectedAgentClass):'standard';
@@ -73,7 +73,7 @@ function fireDarts(p,a,b){const W=cls().dart;p.fireT=W.wait;p.gun=.12;p.hand=-(p
   AU.play('dart');p.vx+=Math.cos(a)*22;p.vy+=Math.sin(a)*22;}
 function fireWave(p,a,b,k){const W=cls().wave,c=Math.cos(a),s=Math.sin(a);p.fireT=W.wait;p.gun=.16;
   bul.push({x:p.x+c*12,y:p.y-9+s*12,vx:c*W.v,vy:s*W.v,o:'p',d:Math.max(1,W.d*k*k)*b.d,crit:b.crit,cw:k<1?1:3,frag:b.last,r:R(4+(W.r-4)*k)+(b.heavy?1:0),t:0,k:'wave',thru:[],eat:Math.round(W.eat*k),fed:0});
-  AU.play('wave');if(k>=1)shake(1);p.vx-=c*70;p.vy-=s*70;}
+  if(!b.crit&&GS.fight)addRes(W.res*k);AU.play('wave');if(k>=1)shake(1);p.vx-=c*70;p.vy-=s*70;}
 function shotBonus(p,cost,k){const hot=p.res>=HOT,one=hot&&has('hotplate')&&p.ammo===magSize(),br=has('brake')&&p.brakeT>0,crit=critNow(),d=(one?3:1)*dmgBonus((hot&&has('lens')?.4:0)+(br?.5:0))*(crit?critMul():1);
   p.ammo=Math.max(0,p.ammo-cost);GS.bossShots++;p.brakeT=0;return{d,crit,heavy:one||br,last:crit&&p.ammo===0&&syn('workshop')};}
 function stepWeapon(p,dt,aimA){const C=cls(),W=C.wave,ready=!p.still&&p.dash<=0&&p.fireT<=0&&p.rel<=0&&!GS.over&&!GS.noFire&&!GS.mounted&&p.ammo>0,held=inp.down('fire');let shot=false;
@@ -83,18 +83,32 @@ function stepWeapon(p,dt,aimA){const C=cls(),W=C.wave,ready=!p.still&&p.dash<=0&
   else if(held&&ready){(C.dart?fireDarts:fireRifle)(p,aimA,shotBonus(p,1));shot=true;}
   if(shot&&p.ammo===0){p.rel=.95;AU.play('reload');}}
 // a wave drinks the shots it meets, a few at most, and hits harder for each
-function waveEat(b){for(const q of bul){if(b.eat<=0)return;if(q.o!=='e'||q.h||q.dead||q.ram||dist(q.x,q.y,b.x,b.y)>b.r+q.r+2)continue;q.dead=true;b.eat--;b.fed++;b.d+=.5;spark(q.x,q.y,4,[P.W,P.S],50,.25);AU.play('freeze');}}
+function waveEat(b){for(const q of bul){if(b.eat<=0)return;if(q.o!=='e'||q.h||q.dead||q.ram||dist(q.x,q.y,b.x,b.y)>b.r+q.r+2)continue;q.dead=true;b.eat--;b.fed++;b.d+=cls().wave?cls().wave.fed:.3;spark(q.x,q.y,4,[P.W,P.S],50,.25);AU.play('freeze');}}
 // the light agent's dash is a blade of its own
 function dashCut(p){const C=cls();if(!C.cut)return;for(const e of ents)if(!e.under&&!e.dead&&p.cuts&&!p.cuts.includes(e)&&dist(e.x,e.y-6,p.x,p.y-6)<16){p.cuts.push(e);hitEnemy(e,C.cut*dmgBonus(0)*(critNow()?critMul():1),'d');}}
 // changing agent inside a room (debug): body, magazine and charge follow, the run stays as it is
 function setAgentClass(k){if(pl)pl.hand=1;run.selectedAgentClass=classOf(k);refreshSynergies(false);if(pl){pl.charge=0;pl.cuts=null;pl.ammo=Math.min(pl.ammo,magSize());}}
 
-function drawOwnShot(b,x,y,a){const c=Math.cos(a),s=Math.sin(a),hot=b.crit?'#D99B26':P.S;
-  if(b.k==='dart'){pxLine(x-c*(b.crit?9:6),y-s*(b.crit?9:6),x,y,hot);g.fillStyle=P.W;g.fillRect(R(x)-(b.r>2?1:0),R(y)-(b.r>2?1:0),b.r>2?3:2,b.r>2?3:2);return true;}
-  if(b.k==='wave'){for(const[o,col,n]of[[-7,P.D4,3],[-3,hot,2],[0,P.W,1]])for(let i=-b.r;i<=b.r;i++){if(i%n)continue;const u=o-i*i/b.r*.55,X=R(x+c*u-s*i),Y=R(y+s*u+c*i);if(!o){g.fillStyle=P.K;g.fillRect(X-1,Y-1,3,3);}}
-    for(const[o,col,n]of[[-7,P.D4,3],[-3,hot,2],[0,P.W,1]])for(let i=-b.r;i<=b.r;i++){if(i%n)continue;const u=o-i*i/b.r*.55;g.fillStyle=col;g.fillRect(R(x+c*u-s*i),R(y+s*u+c*i),o?1:2,o?1:2);}
-    for(let i=0;i<b.fed;i++){g.fillStyle='#D99B26';g.fillRect(R(x-c*(10+i*3))-1,R(y-s*(10+i*3))-1,2,2);}return true;}
-  return false;}
+// An enemy sends a shot back: it keeps what it is (projectileShape: kind, radius, critical, span) and only changes side and course.
+// What the weapon had lent it stays behind: a wave no longer drinks shots, itself included, nor goes through a line.
+const projectileShape=b=>({k:b.k,r:b.r,crit:b.crit,life:b.life});
+function turnShot(b,a,v,src){const s=projectileShape(b);Object.assign(b,s,{h:null,o:'e',reflected:true,vx:Math.cos(a)*v,vy:Math.sin(a)*v,d:1,t:0,eat:0,thru:null,vo:null,frag:false,pierce:0});if(b.k==='wave'){b.vx*=WAVE_BACK.v;b.vy*=WAVE_BACK.v;b.back=true;b.l=WAVE_BACK.t;}if(src)b.src=src;}
+// a wave sent back is heavy: it returns slower than the other shots and dies out on the way, so distance is a defence
+const WAVE_BACK={v:.6,t:.9};
+// the front of a wave: at distance i from its middle, along the front, it lags i*i/r*.55 behind. Drawing and hit test share it
+const waveLag=(b,i)=>i*i/b.r*.55;
+const shotTouch=(b,x,y,pad)=>{if(b.k!=='wave'||!b.reflected)return dist(b.x,b.y,x,y)<b.r+pad;const v=Math.hypot(b.vx,b.vy)||1,c=b.vx/v,s=b.vy/v,dx=x-b.x,dy=y-b.y,u=dx*c+dy*s,w=dy*c-dx*s;for(let i=-b.r;i<=b.r;i++)if(Math.hypot(u+waveLag(b,i),w-i)<pad+1)return true;return false;};
+const OWNK=['shot','heavy','dart','wave'];
+function drawOwnShot(b,x,y,a,B){const c=Math.cos(a),s=Math.sin(a),foe=b.o==='e',gold='#D99B26',hot=foe?b.c||B.hi:b.crit||b.k==='heavy'?gold:P.S,X0=R(x),Y0=R(y);
+  if(b.k==='wave'){ // pixel by pixel in the frame of the wave, so no angle leaves holes: white front, ink around it, a wake that thins through the Bayer matrix
+    const n=b.r+9;for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const w=j*c-i*s;if(Math.abs(w)>b.r+1.5)continue;const u=i*c+j*s+w*w/b.r*.55,in_=Math.abs(w)<=b.r+.5;let q=null;
+      if(in_&&u>=-1&&u<1)q=P.W;else if(u>=-2&&u<2)q=P.K;else if(in_&&u<-2&&u>-9&&BAYER[((Y0+j)&3)*4+((X0+i)&3)]<(u+9)*1.7)q=u>-6?hot:P.D4;if(q){g.fillStyle=q;g.fillRect(X0+i,Y0+j,1,1);}}
+    if(!foe)for(let i=0;i<b.fed;i++){g.fillStyle=gold;g.fillRect(R(x-c*(11+i*3))-1,R(y-s*(11+i*3))-1,2,2);}
+    if(foe)for(let i=-b.r;i<=b.r;i+=3){const u=4-waveLag(b,i);g.fillStyle=P.W;g.fillRect(R(x+c*u-s*i),R(y+s*u+c*i),1,1);} // already turned once: the white ring of the other shots, as a second front
+    return;}
+  if(b.k==='dart'){pxLine(x-c*(b.crit?9:6),y-s*(b.crit?9:6),x,y,hot);g.fillStyle=P.W;g.fillRect(X0-(b.r>2?1:0),Y0-(b.r>2?1:0),b.r>2?3:2,b.r>2?3:2);}
+  else{const l=b.crit?13:b.k==='heavy'?9:6,m=b.k==='heavy'?3:2;pxLine(x-c*l,y-s*l,x,y,hot);g.fillStyle=P.W;g.fillRect(X0-1,Y0-1,m,m);}
+  if(foe){pxRing(x,y,7,P.K,1);pxRing(x,y,6,P.W,3);}}
 
 // ---- The screen ------------------------------------------------------------------------------------------------
 // w: 78x34, drawn at the pixel; the weapon on the bench

@@ -144,7 +144,7 @@ function updateSages(dt,alive){const p=pl,S=run.sagesEncounterState,n=alive.leng
     sageAura(b,peak);if(dist(b.x,b.y-8,p.x,p.y-6)<16)hurt('contact');
     if(t<o&&!(b.frz>0)){const q=b.q;b.q=[];for(const w of q)castSage(b,w);}stepLock(b,dt);}}
 function sageAura(b,peak){const p=pl;if(!bOpen(b)){let n=bul.filter(q=>q.h===b).length;for(const q of bul)if(q.o==='p'&&!q.h&&dist(q.x,q.y,b.x,b.y-14)<38){if(n++<12){q.h=b;q.o='x';AU.play('freeze');}else q.dead=true;}}
-  if(peak)for(const q of bul)if(q.h===b){const a=Math.atan2(p.y-9-q.y,p.x-q.x);q.h=null;q.o='e';q.reflected=true;q.vx=Math.cos(a)*165;q.vy=Math.sin(a)*165;q.d=1;q.k='slug';q.r=3;q.t=0;}}
+  if(peak)for(const q of bul)if(q.h===b){const a=Math.atan2(p.y-9-q.y,p.x-q.x);turnShot(q,a,165);}}
 // Direction: the institution is symmetrical; the powers you carry bring in pieces of other places, briefly and off the axis.
 const fragments=()=>run.acquiredPowers.map(q=>['roots','kinetic','protocol','','frost','mirage','whirl'].indexOf(q.id)).filter(i=>i>=0);
 const POWM={archive:['#####','#.#.#','#####','#.#.#','#####'],protocol:['#....','###..','#####','###..','#....'],threshold:['.###.','#...#','#.#.#','#...#','.###.']};

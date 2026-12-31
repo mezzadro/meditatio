@@ -299,7 +299,7 @@ function updateEnemies(dt){
   for(let i=0;i<ents.length;i++)for(let j=i+1;j<ents.length;j++){const a=ents[i],b=ents[j];if(a.stat&&b.stat||a.st===2||b.st===2||a.orb||b.orb)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;if(d<14){const k=(14-d)*4*dt;if(!a.stat)moveE(a,-dx/d*k,-dy/d*k);if(!b.stat)moveE(b,dx/d*k,dy/d*k);}}
   ents=ents.filter(e=>!e.dead);
 }
-function relHeld(e){e.held=false;for(const b of bul)if(b.h===e){const a=Math.atan2(pl.y-9-b.y,pl.x-b.x);b.h=null;b.o='e';b.reflected=true;b.vx=Math.cos(a)*170;b.vy=Math.sin(a)*170;b.d=1;b.k='slug';b.r=3;b.src='exec';b.t=0;}}
+function relHeld(e){e.held=false;for(const b of bul)if(b.h===e){const a=Math.atan2(pl.y-9-b.y,pl.x-b.x);turnShot(b,a,170,'exec');}}
 
 // ---- Bosses: the level itself. The body never moves. ----------------------------------------------
 function setupBoss(){GS.fight=true;GS.bossHurt=false;GS.bossShots=0;AU.play('door');const id=BM().boss;const hp=[110,170,215,0,140,155,165][run.level]*(1+.1*(run.al||0));
@@ -320,7 +320,7 @@ function updateBosses(dt){
   for(const b of alive){b.fl-=dt;const o=b.pt===undefined?bT(b):b.pt,t=bT(b);b.pt=t;const start=t<o;if(start)b.n++;if(isFar(b))farStep(b,B,start,dt);const peak=o<openAt(b)&&t>=openAt(b);const A=Math.atan2(tgt().y-9-(b.y-16),tgt().x-b.x),S={x:b.x,y:b.y,ch:16,type:b.id};
     // the aura mirrors yours: closed on the inhale, it keeps your shots and returns them on the exhale
     if(!bOpen(b)){let n=bul.filter(q=>q.h===b).length;for(const q of bul)if(q.o==='p'&&!q.h&&dist(q.x,q.y,b.x,b.y-14)<auraOf(b)){if(n++<12){q.h=b;q.o='x';AU.play('freeze');}else q.dead=true;}}
-    let i=0;if(peak)for(const q of bul)if(q.h===b){const a=Math.atan2(p.y-9-q.y,p.x-q.x);q.h=null;q.o='e';q.reflected=true;{const v=b.held?225:165,s=b.held?(i++%3-1)*.16:0;q.vx=Math.cos(a+s)*v;q.vy=Math.sin(a+s)*v;}q.d=1;q.k='slug';q.r=3;q.t=0;}
+    let i=0;if(peak)for(const q of bul)if(q.h===b){const a=Math.atan2(p.y-9-q.y,p.x-q.x);turnShot(q,a+(b.held?(i++%3-1)*.16:0),b.held?225:165);}
     if(b.id==='hermit'){
       if(peak){const n=[12,16,18][B-1],off=b.n*.21;for(let i=0;i<n;i++)shoot(S,A+off+i/n*TAU,[58,64,70][B-1],{k:'spore',m:20});AU.play('espit');}
       if(start){const k=B;for(let j=0;j<k;j++){const a=A+(j-(k-1)/2)*.6;for(let i=0;i<9;i++)hz.push({sh:'c',x:b.x+Math.cos(a)*(34+i*21),y:b.y+Math.sin(a)*(34+i*21)*.85,r:12,t:0,warn:.75+i*.07,k:'root'});}
@@ -360,7 +360,7 @@ function updateBullets(dt){const p=pl,ar=auraR(),slab=hz.some(h=>h.sh==='slab');
     {const k=slab&&b.o==='e'?slabK(b.x,b.y+9):1;b.x+=b.vx*dt*k;b.y+=b.vy*dt*k;}
     if(b.life&&b.t>b.life){b.dead=true;spark(b.x,b.y,1,[P.S],20,.12);continue;}
     if(b.t>9||b.back&&b.o==='e'&&b.t>b.l||b.x<14||b.x>AW-14||b.y<18||b.y>AH-18||(solid(b.x,b.y+7)&&rm.sg[F((b.y+7)/16)*COLS+F(b.x/16)]!==3)){b.dead=true;if(b.ram)ramHit(b);spark(b.x,b.y,3,b.o==='e'?[BM().hi]:[P.S,P.W],45,.2);continue;}
-    if(b.o==='e'){if(dist(b.x,b.y,p.x,p.y-9)<b.r+cls().hurtR&&p.dash<=0){if(hurt(b.src==='exec'?'exec':'bullet')){b.dead=true;if(b.slow)chill();if(b.ram)shove(b.vx,b.vy);}}}
+    if(b.o==='e'){if(shotTouch(b,p.x,p.y-9,cls().hurtR)&&p.dash<=0){if(hurt(b.src==='exec'?'exec':'bullet')){b.dead=true;if(b.slow)chill();if(b.ram)shove(b.vx,b.vy);}}}
     else if(b.o==='p'||b.o==='r'){
       for(const e of ents)if(!e.dead&&!e.under&&b.skip!==e&&!(b.thru&&b.thru.includes(e))&&dist(b.x,b.y,e.x,e.y-e.ch-e.al*.3)<e.r+b.r){if(b.crit)critFx(b);{const c=clawed(e,b);if(c)AU.play('empty');hitEnemy(e,c?b.d*.5:b.d,b.o);}{const k=e.stat?0:b.thru?.1*b.r:.12;e.kx+=b.vx*k;e.ky+=b.vy*k;}if(b.o==='r'&&has('frostglass'))e.cold=2;if(b.frag){b.frag=false;splinters(b,e);}if(b.thru)b.thru.push(e);else if(b.pierce>0){b.pierce--;b.skip=e;if(b.up>0){b.up--;b.d++;}}else{b.dead=true;}break;}
       if(!b.dead)for(const q of bosses)if(!q.dead&&b.skip!==q&&dist(b.x,b.y,q.x,q.y-14)<q.r+b.r){if(b.crit)critFx(b);hitBoss(q,b.d,b.o,b.crit&&(b.cw||1),b.o==='r'&&b.resid);if(b.frag&&!q.dead)splinters(b,q);b.dead=true;break;}}

@@ -145,6 +145,9 @@ La rarità misura quanto un modulo cambia uno scontro. Decide quanto spesso esce
 - Un colpo già rimandato dai nemici ha un anello bianco. L'immobilità lo ferma ancora, quindi resta una difesa, ma al rilascio cade a terra. Anche Spinta, *Eco ritardata* e *Secondo strato* non lo restituiscono.
 - L'unica eccezione è il modulo raro *Doppio specchio*.
 
+- **Forma conservata (`projectileShape`):** il colpo del giocatore rimandato da un nemico resta lo stesso oggetto, con tipo, raggio, critico e disegno di partenza. Cambiano padrone, rotta e danno (1). Il segno di colpo già riflesso resta.
+- **Onda respinta:** è lo stesso arco, girato sulla nuova rotta, con scia Bayer nel colore del bioma e un secondo fronte punteggiato al posto dell'anello. Colpisce lungo l'arco disegnato, non in un cerchio. Torna al 60% della velocità degli altri colpi e si dissolve dopo 0,9 s (circa 90 px). Non assorbe e non trapassa più.
+
 #### Pool per piano (`upgradePoolByFloor`)
 
 | Piano | Stasi | Attrito | Vetro | Protocollo | Soglia | Profondità |
@@ -329,15 +332,15 @@ Si comprano con i residui, dal menu iniziale o direttamente dalla schermata di m
 |---|---|---|---|
 | Sblocco | subito | Foresta superata, in qualunque missione | 3 livelli di Requisizioni acquistati |
 | Arma | Fucile a Impulsi Sincronizzati | Doppie Lame Risonanti | Cannone a Risonanza Pesante |
-| Attacco | un colpo da 1 ogni 0,17 s | tre dardi da 0,45 ogni 0,20 s, a ventaglio, circa 110 px | onda a carica: 0,7 s, danno 4,5, costa 2 colpi |
-| Tratto proprio | preciso a ogni distanza | lo scatto taglia per 2 danni, una volta per nemico | l'onda trapassa la fila, respinge e assorbe fino a 3 proiettili (+0,5 danni l'uno) |
+| Attacco | un colpo da 1 ogni 0,17 s | tre dardi da 0,45 ogni 0,20 s, a ventaglio, circa 110 px | onda a carica: 0,72 s più 0,18 s di recupero, danno 4,2, costa 2 colpi |
+| Tratto proprio | preciso a ogni distanza | lo scatto taglia per 2 danni, una volta per nemico | l'onda trapassa la fila, respinge e assorbe fino a 2 proiettili (+0,5 danni l'uno) |
 | Velocità | ×1 | ×1,18 | ×0,84 |
 | Attesa dello scatto | ×1 | ×0,62 | ×1,35 |
 | Ricarica | ×1 | ×0,8 | ×1,25 |
 | Aura di immobilità | ×1 | ×0,8 | ×1,35 |
 | Finestra di Sincronizzazione | ±0,20 s | ±0,13 s | ±0,20 s |
 | Colpi critici | ×2 | ×3 | ×2 |
-| Risonanza | ×1 | cala ×1,25 | sale ×1,35 fuori sincronia, cala ×0,8 |
+| Risonanza | ×1 | cala ×1,25 | sale ×1,35 fuori sincronia, più 0,5 (×1,35) per ogni onda piena lanciata fuori finestra; cala ×0,8 |
 | Raggio colpibile | 3,5 px | 3 px | 4,5 px |
 
 - **Fattori, non eccezioni:** ogni numero moltiplica quello dello standard, quindi moduli, sinergie e Requisizioni pesano allo stesso modo su tutti. Il prezzo in Risonanza dei poteri resta quello mostrato, uguale per tutti.
@@ -345,7 +348,8 @@ Si comprano con i residui, dal menu iniziale o direttamente dalla schermata di m
 - **Tenuta dei Meditanti fuori rotta:** un ventaglio critico la consuma quanto un colpo critico solo.
 - **Sagome:** cappotto lungo; mantella corta con visore luminoso; spallacci e piastre più larghi della testa. Stessa cella e stesso appoggio dei piedi: skin, ricordi dei Meditanti e cutscene valgono per tutti. Sul corpo largo spalline e falde escono di 1 px.
 - **Stato:** `run.selectedAgentClass`; un valore assente o sconosciuto vale `standard`. In `meta`: `lastClass`, `classSeen`. Nessuna migrazione: `SAVE_VERSION` resta 9.
-- **Misura (bot, 22–30 prove per caso, ±15 punti circa):** contro l'Eremita vincono 63% Bonifica, 73% Infiltrazione se combatte da vicino e 65% Soppressione. Il bot che resta a distanza con l'Infiltratore scende al 50%.
+- **Misura (bot, 22–30 prove per caso, ±15 punti circa):** contro l'Eremita vincono 63% Bonifica, 73% Infiltrazione se combatte da vicino e 65% Soppressione (prima del ritocco qui sotto). Il bot che resta a distanza con l'Infiltratore scende al 50%.
+- **Ritocco della Soppressione (bot, 80 prove per caso, ±10 punti):** contro i Meditanti scende da 62% a 29% nella Foresta, da 84% a 45% nel Deserto, da 72% a 38% nell'Ufficio. Nelle stanze normali resta al 96%. Gran parte del calo viene dalle onde respinte: prima assorbivano sé stesse e sparivano, ora tornano davvero. Da confermare giocando.
 
 ### Armi sul Corpo (`weaponAnchor`)
 *Stato: realizzate (`src/26_weapon.js`). Solo disegno: danno, cadenza, traiettorie e riflessione non cambiano.*
