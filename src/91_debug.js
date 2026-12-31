@@ -40,7 +40,7 @@ function debugPanel(){
   if(run&&!DBG.seed)DBG.seed=run.seed;if(!DBG.seed)DBG.seed='DBG'+(Date.now()%1e6).toString(36).toUpperCase();
   const close=()=>{pop();if(!panels.length)AU.muffle(false);AU.play('ui');},live=run&&L&&screen==='play',FL=[...ORDER,'hall'];
   let col=0,rows=[0,0,0];const lvAt=()=>FL[rows[0]]==='hall'?LAST:FL[rows[0]];
-  const acts=[{s:()=>DT('reset'),off:()=>!DBG.arr,go:debugReset},{s:()=>DT('end'),go:debugFinale},{s:()=>DT('seed'),go(){DBG.seed='DBG'+F(rnd(1e8)).toString(36).toUpperCase();rows[1]=0;}},{s:()=>DT('dry'),v:()=>DBG.dryRun?DT('no'):DT('yes'),off:()=>!DBG.on,go(){DBG.dryRun=!DBG.dryRun;if(!DBG.dryRun)snapshot();}},{s:()=>DT('close'),go:close}];
+  const acts=[{s:()=>DT('reset'),off:()=>!DBG.arr,go:debugReset},{s:()=>DT('end'),go:debugFinale},{s:()=>DT('seed'),go(){DBG.seed='DBG'+F(rnd(1e8)).toString(36).toUpperCase();rows[1]=0;}},{s:()=>DT('dry'),v:()=>DBG.dryRun?DT('no'):DT('yes'),off:()=>!DBG.on,go(){DBG.dryRun=!DBG.dryRun;if(!DBG.dryRun)snapshot();}},...(typeof jukePanel==='function'?[{s:()=>JKN[OPT.lang].open,go(){push(jukePanel());}}]:[]),{s:()=>DT('close'),go:close}];
   if(live&&debugLive(run.level)){rows[0]=rm.big?FL.length-1:posOf(run.level);rows[1]=Math.max(0,debugRooms(L).indexOf(L.cur));}
   const items=c=>c===0?FL.map(f=>({s:()=>f==='hall'?DT('hall'):f===LAST?DT('sages'):DT('f')[f],c:BIOMES[f==='hall'?LAST:f].hi})):c===1?debugRooms(debugFloor(lvAt())).map((k,i)=>{const l=debugFloor(lvAt()),r=l.rooms[k];return{k,s:()=>(i<l.path.length?i+1:'+')+' '+DT('k')[r.type]+(r.gift?' *':''),v:()=>l===L&&k===L.cur?DT('here'):'z'+r.zone};}):acts;
   const pick=()=>{rows[1]=FL[rows[0]]==='hall'?debugFloor(LAST).path.length-1:0;},

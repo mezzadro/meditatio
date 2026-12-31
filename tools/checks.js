@@ -47,6 +47,32 @@ window.CHECKS=part=>{const out=[],ok=(n,c,x)=>out.push((c?'ok   ':'FAIL ')+n+(x!
    panels=[];}
  }
  if(part===3)return out.join('\n');
+ if(part===undefined||part===8){ // the bosses' music: scores, clock, triggers, fallback. An audio clock moved by hand stands in for the speakers
+  const real=AU.ctx,AC=window.AudioContext;let now=0;window.AudioContext=function(){const c=new OfflineAudioContext(1,44100,44100);Object.defineProperty(c,'state',{get:()=>'running'});Object.defineProperty(c,'currentTime',{get:()=>now});c.resume=c.suspend=()=>{};return c;};
+  AU.ctx=null;BGM.on=false;BGM.id=-1;BGM.bad=false;AU.init();const go=n=>{for(let i=0;i<n;i++){now+=STEP;pl&&(pl.inv=9,run&&(run.hp=run.max),pl.res=pl.keep||0,GS.gaze=null);update(STEP);inp.h={};}};
+  let bad=[];for(const l of ORDER){const M=TUNES[l];if(!M){bad.push(l);continue;}const n=M.n,row=(s,name)=>{if(n%s.length||/[^0-9a-z.\-X]/.test(s))bad.push(l+name+s.length);};M.tune.forEach(s=>{if(s.length!==n)bad.push(l+'tune'+s.length);});M.k.forEach(s=>row(s,'k'));M.s.forEach(s=>row(s,'s'));M.h.forEach(s=>row(s,'h'));M.m.forEach(s=>row(s,'m'));M.bs.forEach(s=>row(s,'b'));M.prog.forEach(c=>{if(n%c.length)bad.push(l+'prog');});if(M.voice)Object.values(M.voice).forEach(v=>row(v[0],'v'));if(!M.name.it||!M.name.en)bad.push(l+'name');}
+  ok('music: seven scores, every line fits its breath',!bad.length,bad.join());ok('music: no two themes share metre, line and drums',new Set(ORDER.map(l=>TUNES[l].n+TUNES[l].tune[0]+TUNES[l].k[0])).size===7);
+  const log=[],st0=BGM.step;BGM.step=function(S,i,t,sd){log.push({lv:S.lv,p:S.p,i,bar:S.bar,t,sd,crit:S.crit,k:S.k,seal:S.seal,v:S.sg&&S.sg.v.flat().length,n:S.sg&&S.sg.v.length,ahead:t-now});return st0.call(this,S,i,t,sd);};
+  const core=lv=>{panels=[];fade=null;booted=true;META.tut=true;newRun('MUS'+lv);screen='play';run.level=lv;startLevel();enterRoom(L.core,OPP[L.rooms[L.path[L.path.length-2]].toCore]);GS.trans=null;log.length=0;},low=q=>bosses.forEach(b=>{if(!b.dead)b.hp=Math.min(b.hp,b.max*q);});
+  for(const lv of ORDER.filter(l=>l!==LAST)){const N='music L'+lv+': ';core(lv);go(60);ok(N+'silent while the scene plays',!!GS.cs&&!log.length&&!BGM.on);GS.cs=null;go(300);const M=TUNES[lv];
+   const gaps=log.slice(1).map((q,i)=>q.t-log[i].t),want=4/M.n;ok(N+'starts with the fight, steady, no step lost or doubled',BGM.id===lv&&log.every((q,i)=>!i||q.bar*M.n+q.i===log[i-1].bar*M.n+log[i-1].i+1)&&gaps.every(g=>Math.abs(g-want)<.006)&&log.every(q=>q.ahead>0&&q.ahead<.2),Math.max(...gaps.map(g=>Math.abs(g-want))).toFixed(4));
+   low(.6);go(40);const p1=BGM.lp;low(.3);go(40);ok(N+'the phases move it',p1===1&&BGM.lp===2);
+   pl.syncCritTimer=3;go(6);ok(N+'the critical window reaches it',log[log.length-1].crit===true);pl.keep=85;go(20);ok(N+'a full bar reaches it',log[log.length-1].k>=2&&AU.k>=2);pl.keep=0;
+   GS.stop=.18;const n0=log.length;go(9);const held=log.length-n0;go(60);ok(N+'a hit stop holds it, then it goes on in order',held<=2&&log.every((q,i)=>!i||q.bar*M.n+q.i===log[i-1].bar*M.n+log[i-1].i+1)&&log.every((q,i)=>!i||q.t>log[i-1].t-.001),held);
+   push(pausePanel());const n1=log.length;go(60);ok(N+'nothing is written while paused',log.length===n1);panels=[];go(30);ok(N+'and it comes back',log.length>n1);
+   hitBoss(bosses[0],99999,'p');go(2);const n2=log.length;go(200);ok(N+'victory ends it',!BGM.on&&log.length===n2);}
+  core(LAST);go(60);ok('music sages: silent before',!log.length);endSages();go(30);ok('music sages: the sealed phase is only a build-up',log.length>0&&log.every(q=>q.seal));go(260);const a=log[log.length-1];const kill=()=>hitBoss(bosses.find(b=>!b.dead),99999,'p');kill();go(90);const b=log[log.length-1];kill();go(90);const c=log[log.length-1];
+  ok('music sages: three, two, one, with the powers gathering in the last',!a.seal&&a.n===3&&a.p===0&&b.n===2&&b.p===1&&c.n===1&&c.p===2&&c.v===3,[a,b,c].map(q=>q.n+'/'+q.v).join(' '));kill();go(5);ok('music sages: over with the last one',!BGM.on);
+  core(0);GS.cs=null;go(30);run.hp=1;pl.inv=0;hurt('bullet');now+=STEP;update(STEP);go(1);ok('music: death fades it out',!BGM.on);
+  core(1);GS.cs=null;go(30);toTitle();go(2);ok('music: the title has none',!BGM.on&&BGM.id===-1);
+  core(2);GS.cs=null;go(100);BR.t=0;BR.i=0;GS.bar=0;const n3=log.length;go(30);ok('music: a room started over starts it over at once',log.length>n3+2&&log[n3].i<=1,log[n3]&&log[n3].i);
+  if(typeof jukePanel==='function'){core(3);endSages();go(40);const keep=JSON.stringify(META),sv=localStorage['meditatio.run'];push(debugPanel());push(jukePanel());const J=panels[1];go(2);ok('jukebox: takes over from the fight',!BGM.on&&BGM.demo===true);
+   const press=k=>{inp.h={[k]:true};now+=STEP;update(STEP);inp.h={};},heard=[];go(10);for(const l of ORDER){log.length=0;press('Enter');go(12);heard.push(log.length&&log.every(q=>q.lv===l));draw();press('ArrowDown');}ok('jukebox: seven themes, keys only',heard.every(Boolean),heard.join());
+   press('ArrowRight');press('ArrowRight');press('Enter');ok('jukebox: mute',BGM.mute.drums===true);press('ArrowRight');press('Enter');ok('jukebox: solo',BGM.solo==='drums');J.close();ok('jukebox: leaves nothing behind',!BGM.on&&!BGM.demo&&!BGM.solo&&!Object.values(BGM.mute).some(Boolean)&&AU.dk===-1&&panels.length===1&&JSON.stringify(META)===keep&&localStorage['meditatio.run']===sv);panels=[];AU.muffle(false);go(20);ok('jukebox: the fight has its theme again',BGM.on&&BGM.id===3);
+   for(const l of['it','en']){const sc=o=>typeof o==='string'?[...o].filter(c=>!GL[c]):typeof o==='object'?Object.values(o).flatMap(sc):[];ok('jukebox glyphs '+l,!sc(JKN[l]).length&&!sc(ORDER.map(q=>TUNES[q].name[l])).length,sc(JKN[l]).join());}}
+  {const w=console.warn;console.warn=()=>{};BGM.step=()=>{throw new Error('x');};core(4);GS.cs=null;let gen=0;const tn=AU.tone;AU.tone=function(...q){if(q[2]&&q[2].m)gen++;return tn.apply(this,q);};go(120);ok('music: if a theme breaks, the plain accompaniment is back and the fight goes on',BGM.bad&&!BGM.on&&gen>3&&GS.fight,gen);AU.tone=tn;console.warn=w;}
+  BGM.step=st0;BGM.bad=false;BGM.on=false;BGM.id=-1;AU.ctx=real;window.AudioContext=AC;panels=[];toTitle();}
+ if(part===8)return out.join('\n');
  if(part===undefined||part===7){
   // the two scenes of the Sages: they lie over a state that is already right
   {const door=()=>OPP[L.rooms[L.path[L.path.length-2]].toCore],ids=['hermit','climber','nomad','diver','soldier','manager'],enter=(n,k)=>{fresh(3);run.sparedBossIds=ids.slice(0,n);run.killedBossIds=ids.slice(n,k===undefined?6:n+k);enterRoom(L.core,door());GS.trans=null;},

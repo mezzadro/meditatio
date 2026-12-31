@@ -12,6 +12,7 @@ function update(dt){UT+=dt;
   if(panels.length){panels[panels.length-1].update();if(screen!=='play')stepBreath(dt);}
   else if(screen==='title'){titleM.update();stepBreath(dt);}
   else if(screen==='play'){if(CS.pv&&inp.hit('pause')){inp.clear();endPreview();}else if(inp.hit('pause')&&!GS.deadT){push(pausePanel());AU.muffle(true);AU.play('ui');}else if(inp.hit('map')&&!GS.deadT&&!GS.cs&&!GS.trans&&!GS.over&&!CS.pv){push(mapPanel());AU.muffle(true);AU.play('ui');}else updatePlay(dt);}
+  stepMusic(dt);
   AU.gaze(screen==='play'&&!panels.length&&!GS.cs&&!GS.deadT&&GS.gaze&&GS.gaze.st!=='open'?GS.gaze.lock:-1);
   AU.sages(screen==='play'&&!panels.length&&!GS.deadT&&sagesOn()?1:0);
   AU.wind(screen==='play'&&!GS.cs&&!GS.deadT&&stormy()?(onDesert()?.05:.15)+.85*Math.max(stormNear()*.45,visibilityMask()):screen==='play'&&!GS.deadT&&onDeep()?.1:screen==='play'&&GS.cs?GS.cs.wind||0:0);

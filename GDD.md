@@ -657,6 +657,28 @@ Tutte le cutscene rispettano l'estetica brutalista/editoriale: **poche battute o
 - **Salvataggio:** `meta.cs` conserva `sagesPre` e `sagesPost`. Nessun campo nuovo in `runState`, `SAVE_VERSION` resta 9.
 - **Visualizer:** voce *I Tre Saggi* nel menu provvisorio, con lati, condizione e versione intera o breve. Il salto *Meditazione finale* arriva al seggio senza scena.
 
+### 🎵 Temi dei Boss
+*Stato: realizzati, in `src/12_music.js`. Tutto è sintetizzato dal gioco: nessun file audio.*
+
+- **Regola:** ogni tema divide il respiro in un numero di passi tutto suo. Metro e velocità cambiano da boss a boss, ma il culmine del respiro cade sempre su un accento, e il tema accelera quando il respiro si accorcia (4 → 3,6 → 3,2 s).
+- **Mappa:**
+
+  | Boss | Tema | Passi | Ritmo e BPM | Timbro | Fase II | Fase III |
+  |---|---|---|---|---|---|---|
+  | Foresta | *Radice che corre* | 36 | galoppo in terzine, 180→225 | tamburi, lead legnoso | contrappunto | dal ritornello, +3 semitoni |
+  | Base | *Adunata* | 32 | marcia in 4/4, 120→150 | metallo, ottoni | rullate | doppia cassa, +2 |
+  | Ufficio | *Quaranta piani* | 40 | 5/4 meccanico, 150→187 | clic, campanello, onde quadre | tasti in ostinato | +2 |
+  | Vetta | *Vetro* | 48 | batteria a metà tempo, 180→225 | cristalli | rullante sul tempo | +1 |
+  | Deserto | *Sette passi* | 42 | tre battute di 7/8, 158→197 | percussioni secche, ancia, corde | corde in ostinato | +3 |
+  | Fondale | *Due atmosfere* | 32 | battito a due colpi, 120→150 | *sub-bass*, sonar | bolle | colpi più fitti, +1 |
+  | Tre Saggi | *Quorum* | 48 | cerimoniale, 180→225 | coro, organo, ottoni, gong | due voci insieme | tre voci e il tema sopra |
+
+- **Tre Saggi:** ogni potere è una voce, Archivio (organo), Protocollo (ottoni), Soglia (coro). Con tre Saggi vivi cantano a turno, scordate da `interferenceFactor`; con due insieme; l'ultimo le ha tutte. Ogni quattro respiri torna il motivo di un Meditante consegnato con il suo timbro, e quello di un risparmiato come campana. Durante il sigillo si sente solo la salita.
+- **Eventi:** il tema parte a cutscene finita e tace durante le scene. Finestra critica: una linea acuta su ogni passo. Risonanza da 60: un tritono batte sul tempo, sotto il *lowpass* delle soglie. Vittoria: un colpo finale e una coda. Morte: dissolvenza di 0,5 s.
+- **Leggibilità:** gli avvisi vengono prima. A ogni avviso il tema si abbassa per circa 0,1 s (`DIP`), e durante i temi avvisi e colpi in arrivo suonano più forti.
+- **Bus:** strati (batteria, basso, melodia, armonia, accenti) → compressore → `mus`. Valgono quindi volume *Ambiente*, soglie di risonanza, Sguardo, tagli a zero dB e pausa. Se un tema dà errore torna la musica generica e lo scontro continua.
+- **Prova (provvisoria):** F8 → *Musica dei boss*, in `src/92_jukebox.js`: tema, fase, finestra critica, risonanza, *muto* e *solo* per strato, *Verifica bus*. Non salva nulla.
+
 ## 5. Direzione Artistica (Pixel Art 2D)
 - **Estetica:** *Brutalismo Surreale & Chiaroscuro Editoriale* tradotto in pixel art pulita, ad alta leggibilità e a **bassa risoluzione nativa** (es. `480×270` o `320×180` scalata con integer scaling). Niente neon cyberpunk, anti-aliasing morbido o sfumature sporche ("pillow shading").
 - **Trattamento Pixel:**

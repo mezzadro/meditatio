@@ -11,7 +11,7 @@ const AU={ctx:null,init(){
   {const s=c.createBufferSource(),l=this.wf=c.createBiquadFilter();this.wdg=c.createGain();s.buffer=n;s.loop=true;s.playbackRate.value=.6;l.type='bandpass';l.frequency.value=380;l.Q.value=1.1;this.wdg.gain.value=0;s.connect(l);l.connect(this.wdg);this.wdg.connect(this.amb);s.start();}
   {const q=this.wg=c.createGain();q.gain.value=0;this.wo=[1,1.013].map(k=>{const o=c.createOscillator();o.frequency.value=1700*k;o.connect(q);o.start();return o;});q.connect(this.brt);}
   {const q=this.hg=c.createGain(),l=c.createBiquadFilter();q.gain.value=0;l.type='lowpass';l.frequency.value=170;for(const f of[41.2,41.9,82.4,123.9]){const o=c.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(l);o.start();}l.connect(q);q.connect(this.amb);}
-  this.vol();},
+  this.vol();try{BGM.build(c,this.mus,n);}catch(e){BGM.bad=true;console.warn('Meditatio: no boss music here',e);}},
  // cutscene desk: rain bed, true silence, drone level, one drawn breath
  rain(v){if(this.ctx)this.rg.gain.setTargetAtTime(v,this.ctx.currentTime,.03);},
  wv:0,wind(v){v=R(v*20)/20;if(!this.ctx||v===this.wv)return;this.wv=v;const t=this.ctx.currentTime;this.wdg.gain.setTargetAtTime(v*.5,t,.4);this.wf.frequency.setTargetAtTime(300+v*520,t,.6);}, // the Summit: 0 none, low when calm, 1 in a storm
@@ -33,7 +33,7 @@ const AU={ctx:null,init(){
   l.type=o.ft||'bandpass';l.frequency.setValueAtTime(o.f||1200,n);if(o.to)l.frequency.exponentialRampToValueAtTime(o.to,n+t);l.Q.value=o.q||.8;
   q.gain.setValueAtTime(.0001,n);q.gain.linearRampToValueAtTime(o.v||.2,n+(o.a||.003));q.gain.exponentialRampToValueAtTime(.0001,n+t);s.connect(l);l.connect(q);q.connect(o.m?this.mus:o.b?this.brt:this.sfx);s.start(n,Math.random()*.5);s.stop(n+t+.02);},
  last:{},
- play(k){if(!this.ctx)return;const n=this.ctx.currentTime;if(n-(this.last[k]||-9)<.035)return;this.last[k]=n;const v=1+rnd(-.05,.05),T=(f,t,o)=>this.tone(f*v,t,o),N=(t,o)=>this.nz(t,o);
+ play(k){if(!this.ctx)return;const n=this.ctx.currentTime;if(n-(this.last[k]||-9)<.035)return;this.last[k]=n;BGM.dip(k);const v=1+rnd(-.05,.05),T=(f,t,o)=>this.tone(f*v,t,o),N=(t,o)=>this.nz(t,o);
   switch(k){
    case'shot':N(.09,{f:2200,to:500,v:.34});T(260,.07,{to:70,v:.2,w:'square'});break;
    case'empty':T(900,.03,{v:.06});break;
@@ -46,8 +46,8 @@ const AU={ctx:null,init(){
    case'release':N(.22,{f:600,to:3200,v:.3});T(330,.18,{to:990,v:.12,w:'triangle'});break;
    case'sync':[392,587,784].forEach((f,i)=>T(f,.7,{v:.1,w:'sine',d:i*.05}));N(.4,{f:5000,v:.04});break;
    case'dash':N(.14,{f:700,to:2400,v:.2});break;
-   case'espit':T(420,.08,{to:240,v:.07,w:'triangle'});N(.05,{f:900,v:.09});break;
-   case'warn':T(620,.06,{v:.05,w:'square'});break;
+   case'espit':{const u=BGM.on?2.4:1;T(420,.08*(BGM.on?1.4:1),{to:240,v:.07*u,w:'triangle'});N(.05,{f:900,v:.09*u});}break;
+   case'warn':if(BGM.on)T(620,.13,{v:.2,w:'square'});else T(620,.06,{v:.05,w:'square'});break;
    case'boom':N(.4,{f:300,to:60,v:.6,ft:'lowpass'});T(80,.35,{to:30,v:.35,w:'sine'});break;
    case'root':N(.18,{f:420,to:120,v:.4});break;
    case'stamp':T(70,.16,{to:35,v:.5,w:'square'});N(.08,{f:900,v:.3});break;
@@ -115,7 +115,8 @@ const AU={ctx:null,init(){
   }},
  scale:[[0,3,5,7,10],[0,1,5,7,8],[0,2,3,7,9],[0,1,4,7,11],[0,2,5,7,10],[0,1,4,5,7],[0,1,3,7,10]],root:[55,49,58.27,51.91,61.74,65.41,46.25],
  // called 16 times per breath
- step(i,m){if(!this.ctx||this.ctx.state!=='running')return;const b=m.biome|0,rt=this.root[b],sc=this.scale[b],inten=m.inten;
+ step(i,m){if(!this.ctx||this.ctx.state!=='running')return;if(BGM.on||BGM.demo){for(const d of this.drone)d.q.gain.setTargetAtTime(0,this.ctx.currentTime,.4);return;} // a boss theme is playing
+  const b=m.biome|0,rt=this.root[b],sc=this.scale[b],inten=m.inten;
   const n=(d,o)=>rt*Math.pow(2,(sc[((d%5)+5)%5]+12*F(d/5)+(o||0)*12)/12);
   if(i===0){this.tone(rt,1.1,{m:1,v:.32,w:'sine'});}
   if(i===8){this.tone(rt*2,.7,{m:1,v:.2,w:'triangle',to:rt*1.98});if(m.fight)this.nz(.16,{m:1,f:180,v:.5,ft:'lowpass'});}
@@ -134,7 +135,7 @@ const AU={ctx:null,init(){
  },
  // resonance notches close the music filter; warnings live on the effects bus and stay clear
  k:0,muf:false,base(){return[9000,3200,1500,650,650][this.k];},
- res(k){if(k===this.k)return;this.k=k;if(this.ctx&&!this.muf)this.lp.frequency.setTargetAtTime(this.base(),this.ctx.currentTime,.25);},
+ dk:-1,res(k){if(this.dk>=0)k=this.dk;if(k===this.k)return;this.k=k;if(this.ctx&&!this.muf)this.lp.frequency.setTargetAtTime(this.base(),this.ctx.currentTime,.25);},
  hd:false,nudge(v){if(this.ctx)this.mus.gain.setTargetAtTime(this.lev('amb')*(v||this.hd?.55:1),this.ctx.currentTime,v?.04:.25);}, // the music steps back under a trophy
  hold(v){this.muf=this.hd=!!v;if(!this.ctx)return;const t=this.ctx.currentTime;this.lp.frequency.setTargetAtTime(v?1500:this.base(),t,.1);this.mus.gain.setTargetAtTime(this.lev('amb')*(v?.55:1),t,.12);}, // a light duck while he talks
  muffle(v){this.muf=!!v;this.hush(false);if(v)this.rain(0);if(this.ctx)this.lp.frequency.setTargetAtTime(v?420:this.base(),this.ctx.currentTime,.08);}
