@@ -4,7 +4,7 @@
 <style>html,body{margin:0;height:100%;background:#0A0A0C;overflow:hidden;cursor:none}body{display:flex;align-items:center;justify-content:center}canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;touch-action:none;outline:none}</style></head>
 <body><canvas id="c" width="480" height="270" tabindex="0"></canvas>
 <script>
-(()=>{'use strict';const VERSION='0.1.15';
+(()=>{'use strict';const VERSION='0.1.16';
 // MEDITATIO — core: canvas, palette, dithering, bitmap font, input, rng
 const W=480,H=270,RH=240,TS=16;
 let COLS=30,ROWS=15,AW=480,AH=240; // the room in play: one screen, except the Sages' hall (setArena)
@@ -510,7 +510,7 @@ function agentRig(o,dir,f,sk){const st=f===4,ds=f===5,b=f===1||f===3?1:0,side=di
     else{p(6,T,1,h-T,o.seam);if(dir===0){p(5,T,1,2,o.shirt);p(7,T,1,1,o.shirt);}p(4,A.skirt-1+y,5,1,o.belt);}
     // arms: a column of floor shows between sleeve and waist
     if(st){p(2,T+1,1,3,o.hi);p(10,T+1,1,3,o.coat);p(3,T+3,7,2,o.hi);p(5,T+3,3,2,o.hand);}
-    else if(side){const s=f===1?1:f===3?-1:0;const e=ds?-1:s;p(5+X,T+1,1,2,o.hi);p(5+X+e,T+3,1,2,o.hi);p(5+X+e,T+5,1,1,o.hand);p(4+X+e,T+3,1,2,o.seam);}
+    else if(o.free);else if(side){const s=f===1?1:f===3?-1:0;const e=ds?-1:s;p(5+X,T+1,1,2,o.hi);p(5+X+e,T+3,1,2,o.hi);p(5+X+e,T+5,1,1,o.hand);p(4+X+e,T+3,1,2,o.seam);}
     else{const l=f===1?1:0,r=f===3?1:0;p(2,T+1,1,4-l,o.hi);p(10,T+1,1,4-r,o.coat);p(2,T+5-l,1,1,o.hand);p(10,T+5-r,1,1,o.hand);}
     // neck, then a head that tapers to the chin
     const H=A.head+y,N=X*2;p(5+X,A.neck+y,3,1,P.K);
@@ -712,9 +712,9 @@ function legsFrom(p,o,q,top,w){const{f,st,ds,side}=q,k=RIG.hem-top;
 // short cape, long legs, a lit visor under a pointed hood
 function rigLight(p,o,q){const{dir,f,st,ds,side,y,T,X,sw}=q,A=RIG,h=A.hem-2+(st?1:0),H=y,N=X*2;legsFrom(p,o,q,h,2);
   p(4+X,T,5,h-T,o.coat);p(4+X,T,1,h-T,o.seam);p(4,A.skirt-1+y,5,1,o.belt);
-  if(side){const t=ds?-2:f===1?-1:0;p(3+X,T,6,2,o.cape);p(3+X,T,3,1,o.hi);p(2+X+t,T+2,4,h-T-3,o.cape);p(1+X+t,h-2,4,2,o.cape);p(2+X+t,T+2,1,h-T-3,o.hi);p(7+X,T+3,1,2,o.hi);p(8+X,T+4,1,1,o.hand);}
+  if(side){const t=ds?-2:f===1?-1:0;p(3+X,T,6,2,o.cape);p(3+X,T,3,1,o.hi);p(2+X+t,T+2,4,h-T-3,o.cape);p(1+X+t,h-2,4,2,o.cape);p(2+X+t,T+2,1,h-T-3,o.hi);if(!o.free){p(7+X,T+3,1,2,o.hi);p(8+X,T+4,1,1,o.hand);}}
   else if(dir===2){p(2,T,9,2,o.cape);p(3,T+2,7,h-T-2,o.cape);p(3+sw,h,3,1,o.cape);p(2,T,4,1,o.hi);p(3,T+2,1,h-T-2,o.hi);p(6,T+3,1,h-T-3,o.seam);}
-  else{p(2,T,9,2,o.cape);p(2,T,4,1,o.hi);p(2+Math.min(0,sw),T+2,2,h-T-3,o.cape);p(2+Math.min(0,sw),T+2,1,h-T-3,o.hi);p(9,T+2,2,2,o.cape);p(4,T+1,5,1,o.hood);p(4,T+2,2,1,o.hi);p(6,T+3,2,1,o.hi);if(!st){p(10,T+4,1,1,o.hand);p(2,h-1,1,1,o.hand);}}
+  else{p(2,T,9,2,o.cape);p(2,T,4,1,o.hi);p(2+Math.min(0,sw),T+2,2,h-T-3,o.cape);p(2+Math.min(0,sw),T+2,1,h-T-3,o.hi);p(9,T+2,2,2,o.cape);p(4,T+1,5,1,o.hood);p(4,T+2,2,1,o.hi);p(6,T+3,2,1,o.hi);if(!st&&!o.free){p(10,T+4,1,1,o.hand);p(2,h-1,1,1,o.hand);}}
   if(st){p(3,T+3,7,2,o.hi);p(5,T+3,3,2,o.hand);}
   p(5+X,A.neck+y,3,1,P.K);p(5+N-(side?1:0),H,3,1,o.hood);p(3+N,H+1,7,5,o.hood);p(4+N,H+6,5,1,o.hood);p(3+N,H+1,1,3,o.hoodHi);p(4+N,H+1,2,1,o.hoodHi);if(side)p(2+N,H+2,1,3,o.hood);
   if(dir===0){p(4,H+3,5,2,st?o.maskS:o.mask);if(st)p(4,H+3,5,1,o.hood);else p(4,H+4,5,1,o.maskS);}
@@ -724,9 +724,9 @@ function rigLight(p,o,q){const{dir,f,st,ds,side,y,T,X,sw}=q,A=RIG,h=A.hem-2+(st?
 function rigHeavy(p,o,q){const{dir,f,st,ds,side,y,T,X}=q,A=RIG,h=A.hem-1,H=y,N=X*2;legsFrom(p,o,q,h,3);
   p((side?3:2)+X,T,side?7:9,3,o.coat);p(3+X,T+3,7,2,o.coat);p(2,A.skirt+y,9,h-A.skirt-y,o.coat);
   p(2,A.skirt+y,9,1,o.belt);p(3,A.skirt+2+y,7,1,o.seam);p(3+X,T+3,7,1,o.seam);p(2,A.skirt+1+y,1,h-A.skirt-1-y,o.hi);
-  if(side){p(1+X,T+1,2,5,o.tank);p(1+X,T+1,1,5,o.hi);const e=ds?-1:f===1?1:f===3?-1:0;p(4+X+e,T+3,3,3,o.plate);p(5+X+e,T+6,2,1,o.hand);p(3+X,T-1,6,4,o.plate);p(3+X,T-1,6,1,o.top);p(3+X,T+1,6,1,o.seam);}
+  if(side){p(1+X,T+1,2,5,o.tank);p(1+X,T+1,1,5,o.hi);const e=ds?-1:f===1?1:f===3?-1:0;if(!o.free){p(4+X+e,T+3,3,3,o.plate);p(5+X+e,T+6,2,1,o.hand);}p(3+X,T-1,6,4,o.plate);p(3+X,T-1,6,1,o.top);p(3+X,T+1,6,1,o.seam);}
   else{if(dir===2){p(4,T+1,5,4,o.tank);p(4,T+1,1,4,o.hi);p(6,T+1,1,4,o.seam);}else{p(5,T+1,3,2,o.plate);p(6,T+1,1,1,o.mask);}
-    const l=f===1?1:0,r=f===3?1:0;if(!st){p(0,T+2,2,3-l,o.plate);p(11,T+2,2,3-r,o.plate);p(0,T+5-l,2,1,o.hand);p(11,T+5-r,2,1,o.hand);}
+    const l=f===1?1:0,r=f===3?1:0;if(!st&&!o.free){p(0,T+2,2,3-l,o.plate);p(11,T+2,2,3-r,o.plate);p(0,T+5-l,2,1,o.hand);p(11,T+5-r,2,1,o.hand);}
     p(0,T-1,4,3,o.plate);p(9,T-1,4,3,o.plate);p(0,T-1,4,1,o.top);p(9,T-1,4,1,o.top);p(0,T+1,4,1,o.seam);p(9,T+1,4,1,o.seam);}
   if(st){p(3,T+3,7,2,o.plate);p(5,T+3,3,2,o.hand);}
   p(3+N,H+1,7,6,o.hood);p(4+N,H,5,1,o.hood);p(4+N,H,5,1,o.hoodHi);p(3+N,H+1,1,5,o.hoodHi);p(4+X,A.neck+y,5,1,o.plate);
@@ -736,8 +736,9 @@ function rigHeavy(p,o,q){const{dir,f,st,ds,side,y,T,X}=q,A=RIG,h=A.hem-1,H=y,N=X
 AGENT_CLASSES.standard.look={...AG,legHi:P.D3,belt:P.D1};
 AGENT_CLASSES.infiltrator.look={...AG,leg:P.D2,legHi:P.D4,boot:P.K,coat:P.D1,seam:P.K,cape:P.D4,hi:P.G,hood:P.D3,hoodHi:P.G,belt:P.G,rig:rigLight};
 AGENT_CLASSES.suppressor.look={...AG,leg:P.D2,legHi:P.D3,boot:P.D4,coat:P.D3,hi:P.D4,seam:P.K,plate:P.D4,top:P.S,tank:P.D2,hood:P.D4,hoodHi:P.S,hand:P.G,belt:P.D1,wide:1,rig:rigHeavy};
-const classSet=(k,sk)=>[0,1,2].map(d=>[0,1,2,3,4,5].map(f=>agentRig(AGENT_CLASSES[k].look,d,f,sk)));
-const CLASS_BODY={standard:humC.agent,infiltrator:classSet('infiltrator'),suppressor:classSet('suppressor')};
+// every frame also carries `free`: the same body without its arms, for when they hold a weapon (src/26_weapon.js)
+const classSet=(k,sk)=>[0,1,2].map(d=>[0,1,2,3,4,5].map(f=>{const o=AGENT_CLASSES[k].look,s=agentRig(o,d,f,sk);s.free=f===4?s:agentRig({...o,free:1},d,f,sk);return s;}));
+const CLASS_BODY={standard:humC.agent=classSet('standard'),infiltrator:classSet('infiltrator'),suppressor:classSet('suppressor')};
 
 // ---- Weapons -------------------------------------------------------------------------------------------------
 // b: bonuses of the shot being fired {d: damage factor, crit, heavy, last}
@@ -765,12 +766,6 @@ function dashCut(p){const C=cls();if(!C.cut)return;for(const e of ents)if(!e.und
 // changing agent inside a room (debug): body, magazine and charge follow, the run stays as it is
 function setAgentClass(k){if(pl)pl.hand=1;run.selectedAgentClass=classOf(k);refreshSynergies(false);if(pl){pl.charge=0;pl.cuts=null;pl.ammo=Math.min(pl.ammo,magSize());}}
 
-function drawWeapon(p,a){const x=p.x,y=p.y-8,k=classId(),dot=(r,q,n,c)=>{g.fillStyle=c;g.fillRect(R(x+Math.cos(q)*r)-(n>>1),R(y+Math.sin(q)*r)-(n>>1),n,n);};
-  if(k==='infiltrator'){const t=p.gun>0?1-p.gun/.12:0,h=p.hand||1;for(const s of[1,-1]){const q=a+s*.75-(p.gun>0&&s===h?h*1.5*t:0);for(let i=4;i<12;i++)dot(i,q,3,P.K);for(let i=4;i<12;i++)dot(i,q,1,i<6?P.G:s===h&&p.gun>0?P.W:P.S);}
-    if(p.gun>0)for(let i=0;i<14;i++){const u=i/13;if(u>t+.25)break;const q=a+h*(.75-1.5*u);dot(15,q,1,P.W);if(i&1)dot(17,q,1,P.S);}return;}
-  if(k==='suppressor'){const c=clamp((p.charge||0)/cls().wave.full,0,1),b=p.gun>.08?2:0;for(let i=2;i<14;i++)dot(i-b,a,i>10?7:5,P.K);for(let i=2;i<14;i++)dot(i-b,a,i>10?5:3,i>11?P.S:i>10?P.G:i%4===2?P.D3:P.D4);
-    if(c>0){const X=x+Math.cos(a)*17,Y=y+Math.sin(a)*17;dDisc(X,Y,2+c*4,P.W,4+c*10);pxRing(X,Y,10-c*5,c>=.98?'#D99B26':P.S,2);}if(p.gun>0)dDisc(x+Math.cos(a)*17,y+Math.sin(a)*17,7,P.W,14);return;}
-  agentGun(x,y,a,P.S);}
 function drawOwnShot(b,x,y,a){const c=Math.cos(a),s=Math.sin(a),hot=b.crit?'#D99B26':P.S;
   if(b.k==='dart'){pxLine(x-c*(b.crit?9:6),y-s*(b.crit?9:6),x,y,hot);g.fillStyle=P.W;g.fillRect(R(x)-(b.r>2?1:0),R(y)-(b.r>2?1:0),b.r>2?3:2,b.r>2?3:2);return true;}
   if(b.k==='wave'){for(const[o,col,n]of[[-7,P.D4,3],[-3,hot,2],[0,P.W,1]])for(let i=-b.r;i<=b.r;i++){if(i%n)continue;const u=o-i*i/b.r*.55,X=R(x+c*u-s*i),Y=R(y+s*u+c*i);if(!o){g.fillStyle=P.K;g.fillRect(X-1,Y-1,3,3);}}
@@ -808,6 +803,73 @@ function agentSelect(){screen='brief';const fresh=freshClasses();if(fresh.length
     if(free)C[3].forEach((s,j)=>{g.fillStyle=P.G;g.fillRect(129,yy+5+j*11,3,3);txt(s,137,yy+3+j*11,P.G);});
     else{box(128,yy+5,330,28,null,red);txt(N[q[0]],136,yy+10,P.W);txt(N.at+': '+q[1]+'/'+q[2],136,yy+21,P.S);for(let c=0;c<q[2];c++)box(200+c*13,yy+22,11,5,c<q[1]?P.S:P.K,c<q[1]?null:P.D4);}
     let X=14;for(const[a,b]of[['« »',N.keys[0]],[K.use+' / '+N.click,N.keys[1]],['ESC',N.keys[2]]]){const s='['+a+'] ';txt(s,X,252,P.S);X+=tw(s);txt(b,X,252,P.G);X+=tw(b)+16;}}};}
+
+// Where a weapon sits on the body, and who covers whom. Only drawing: shots are born and fly exactly as src/25_agents.js says.
+// Everything is in whole pixels of the 14x22 rig cell (axis x=6, shoulders y=8, feet y=22). Bob, dash lean and jitter of the torso are added
+// to every socket, then the cell is placed with the same rounding as the body: nothing can slide by a pixel.
+// Each entry: [facing front, side, back] -> list of pieces {x,y: grip, a: fixed angle (none = aim), z: 1 over the torso, -1 under it, s: hand 0 or 1}
+const AT=(x,y,z,a,s)=>({x,y,z,a,s:s||0});
+const weaponAnchor={
+ standard:{mount:'grip',len:9,kick:2,
+  aim:[[AT(5,12,1)],[AT(7,12,1)],[AT(11,11,-1)]],
+  idle:[[AT(4,12,1,.6)],[AT(6,13,1,.6)],[AT(8,12,-1,2.55)]],
+  still:[[AT(5,12,-1,-.8)],[AT(3,12,-1,-1.95)],[AT(7,12,1,-2.35)]],
+  sh:[[[2,10],[10,10]],[[5,10],[8,10]],[[10,10],[6,10]]],grip:[0,1],rest:[4,1],w:1},
+ infiltrator:{mount:'forearm',len:8,kick:0,reach:2,
+  aim:[[AT(2,12,1,undefined,0),AT(10,12,1,undefined,1)],[AT(7,12,1,undefined,0),AT(4,12,-1,undefined,1)],[AT(10,12,-1,undefined,0),AT(2,12,-1,undefined,1)]],
+  idle:[[AT(2,13,1,1.95,0),AT(10,13,1,1.19,1)],[AT(7,14,1,2.35,0),AT(5,14,-1,2.55,1)],[AT(10,13,-1,1.19,0),AT(2,13,-1,1.95,1)]],
+  still:[[AT(10,8,-1,2.35,0),AT(2,8,-1,.79,1)],[AT(3,8,-1,1.95,0),AT(4,8,-1,1.75,1)],[AT(9,9,1,2.35,0),AT(3,9,1,.79,1)]],
+  sh:[[[3,10],[9,10]],[[6,10],[5,10]],[[9,10],[3,10]]],grip:[0,0],w:1},
+ suppressor:{mount:'shoulder',len:11,kick:3,
+  aim:[[AT(2,10,1)],[AT(5,10,1)],[AT(10,10,-1)]],
+  idle:[[AT(2,9,-1,-1.77)],[AT(3,9,-1,-1.96)],[AT(10,9,1,-1.37)]],
+  still:[[AT(6,11,-1,-.6)],[AT(2,12,-1,-1.57)],[AT(6,11,1,-2.55)]],
+  sh:[[[1,11],[11,11]],[[5,12],[7,12]],[[11,11],[7,11]]],grip:[1,3],rest:[4,3],w:2,hang:[[11,14],[8,14],[1,14]]}};
+// art: one letter a pixel, muzzle to the right; `at` is the grip
+const WPN={standard:{at:[4,1],px:['....GSS.......','4GGGGGSSSSSSSW','44.3K4........','....34........']},
+ infiltrator:{at:[2,1],px:['..G........','SGGSSSSSSSW','..G...444..']},
+ suppressor:{at:[4,2],px:['..SSSSSSSSS.SS.','SGGGKGGGKGGSSSW','SGGGKGGGKGGSKKK','G444K444K44SSSW','..333333333.GG.']}};
+const WPC={G:P.G,S:P.S,W:P.W,K:P.K,4:P.D4,3:P.D3},WPS=32,wpC={}; // 32 directions; the left half is the mirror image of the right one, pixel for pixel
+const wpStep=a=>{const l=Math.cos(a)<-1e-9,q=l?Math.PI-a:a;return{l,n:((R(q/TAU*WPS)%WPS)+WPS)%WPS};};
+function wpArt(k,n){const id=k+n;if(wpC[id])return wpC[id];const A=WPN[k],a=n/WPS*TAU,c=Math.cos(a),s=Math.sin(a);
+  return wpC[id]=mk(33,33,p=>{for(let y=0;y<33;y++)for(let x=0;x<33;x++){const u=x-16,v=y-16,i=R(u*c+v*s)+A.at[0],j=R(v*c-u*s)+A.at[1],q=A.px[j]&&A.px[j][i];if(q&&q!=='.')p(x,y,1,1,WPC[q]);}});}
+// along the barrel i, across it j (down when it points right), from the grip, in whole pixels
+const wpAt=(q,i,j)=>{const a=q.n/WPS*TAU,x=R(i*Math.cos(a)-j*Math.sin(a));return[q.gx+(q.l?-x:x),q.gy+R(i*Math.sin(a)+j*Math.cos(a))];};
+
+const agentJit=()=>resK()>1&&F(GS.t*11)%3===0?1:0; // the tremor of resonance moves body and weapon together
+const agentArmed=()=>!GS.thr&&!GS.mounted&&!GS.cs;
+// drawn for good while fighting or just after a shot; carried low when nothing happens; on the back in stillness
+const weaponState=p=>p.still?'still':GS.fight||p.gun>0||p.charge>0||p.fireT>-1.2?'aim':'idle';
+function weaponPose(p){const k=classId(),W=weaponAnchor[k],st=weaponState(p),d=p.dir,fr=agentFrame(p),y=fr===5||fr===1||fr===3?1:0,X=fr===5&&d===1?1:0,x0=R(p.x+agentJit()),y0=R(p.y)-22,
+   put=(cx,cy)=>[x0+(p.fl?6-cx-X:cx-7+X),y0+cy+y],aim=Math.atan2(p.ay-(p.y-9),p.ax-p.x),out=[];
+  for(const q of W[st][d]){let a=q.a===undefined?aim:p.fl?Math.PI-q.a:q.a;const [bx,by]=put(q.x,q.y);let gx=bx,gy=by;
+    if(st==='aim'){const left=Math.cos(aim)<0?-1:1;
+      if(k==='infiltrator'){const t=p.gun>0?1-p.gun/.12:0,h=p.hand||1,s=q.s?-1:1;gx+=R(Math.cos(aim)*W.reach);gy+=R(Math.sin(aim)*W.reach);a+=(p.fl?-1:1)*(s*.4-(p.gun>0&&s===h?h*1.2*t:0));}
+      else if(p.rel>0)a+=left*.5*Math.sin(Math.PI*clamp(1-p.rel/.95,0,1));}
+    const o={...wpStep(a),gx,gy,bx,by,z:q.z,s:q.s,cell:[q.x,q.y]};
+    if(p.gun>0&&W.kick&&st==='aim'){const u=wpAt(o,-Math.ceil(W.kick*clamp(p.gun/(k==='standard'?.08:.16),0,1)),0);o.gx=u[0];o.gy=u[1];}
+    o.muzzle=wpAt(o,W.len+1,0);out.push(o);}
+  const hands=[];
+  if(st!=='still'){const m=out[0],sh=i=>put(...W.sh[d][i]);
+    if(out.length>1)out.forEach(q=>hands.push({from:sh(q.s),to:[q.gx,q.gy],z:q.z,top:true}));
+    else{hands.push({from:sh(1),to:W.hang&&st==='idle'?put(...W.hang[d]):wpAt(m,...W.rest),z:W.hang&&st==='idle'?1:m.z,top:false});hands.push({from:sh(0),to:wpAt(m,...W.grip),z:m.z,top:true});}}
+  return{k,st,W,aim,parts:out,hands};}
+const weaponMuzzle=p=>{const w=weaponPose(p);return w.parts.length>1?[R((w.parts[0].muzzle[0]+w.parts[1].muzzle[0])/2),R((w.parts[0].muzzle[1]+w.parts[1].muzzle[1])/2)]:w.parts[0].muzzle;};
+
+function drawArm(h,w,hit){const L=AGENT_CLASSES[w.k].look,n=w.W.w,[x0,y0]=h.from,[x1,y1]=h.to,m=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1),c=hit||(w.k==='suppressor'?L.plate:L.hi);
+  for(const ink of[1,0])for(let i=0;i<=m;i++){const x=R(x0+(x1-x0)*i/m),y=R(y0+(y1-y0)*i/m);g.fillStyle=ink?P.K:i>m-1?L.hand:c;ink?g.fillRect(x-(n>1?1:0),y,n+(n>1?1:0),n+1):g.fillRect(x-(n>1?1:0),y,n,n);}}
+// z -1 before the torso, 1 after it: resting arm, weapon, hand that holds it
+function drawWeaponLayer(p,w,z){const hit=p.hitF>0?'#C53030':null;
+  for(const h of w.hands)if(h.z===z&&!h.top)drawArm(h,w,hit);
+  for(const q of w.parts)if(q.z===z){let s=wpArt(w.k,q.n);if(q.l)s=flip(s);if(hit)s=tint(s,hit);g.drawImage(s,q.gx-17,q.gy-17);}
+  for(const h of w.hands)if(h.z===z&&h.top)drawArm(h,w,hit);}
+// light at the mouth of the barrel, arc of the blade
+function drawWeaponFx(p,w){if(w.st!=='aim')return;const m=w.parts[0].muzzle,a=w.aim;
+  if(w.k==='infiltrator'){if(p.gun>0){const t=1-p.gun/.12,h=p.hand||1,q=w.parts[h>0?0:1];for(let i=0;i<12;i++){const u=i/11;if(u>t+.25)break;const b=a+(p.fl?-h:h)*(.6-1.2*u);for(const[r,c]of i&1?[[9,P.W],[11,P.S]]:[[9,P.W]]){g.fillStyle=c;g.fillRect(q.gx+R(Math.cos(b)*r),q.gy+R(Math.sin(b)*r),1,1);}}}return;}
+  if(w.k==='suppressor'){const c=clamp((p.charge||0)/cls().wave.full,0,1);if(c>0){dDisc(m[0],m[1],2+c*4,P.W,4+c*10);pxRing(m[0],m[1],10-c*5,c>=.98?'#D99B26':P.S,2);}if(p.gun>0)dDisc(m[0],m[1],7,P.W,14);return;}
+  if(p.gun>0)dDisc(m[0],m[1],4,P.W,16);}
+// a shot is drawn leaving the barrel and joins its true line within a tenth of a second
+function shotShift(b){if(b.t>=.1||b.o!=='p')return null;if(!b.vo){const m=weaponMuzzle(pl);b.vo=[clamp(m[0]-(b.x-b.vx*b.t),-14,14),clamp(m[1]-(b.y-b.vy*b.t),-14,14)];}const k=1-b.t/.1;return[b.vo[0]*k,b.vo[1]*k];}
 
 const TX={it:{
  tagline:'RESTARE IMMOBILI È UN REATO',newrun:'NUOVO INCARICO',cont:'RIPRENDI INCARICO',archive:'ARCHIVIO',depot:'DOTAZIONI',alert:'ALLERTA',alertUp:'ALLERTA SUPERIORE SBLOCCATA',options:'OPZIONI',quit:'ESCI',back:'INDIETRO',
@@ -2423,7 +2485,6 @@ function drawCover(o,B){const x=o.c*16+8-(o.dx||0)*16*(o.an||0),y=o.r*16+16-(o.d
   dS(cov?sieve(s):s,x+j,y+1);if(o.mv){pxLine(o.c*16+(o.mv[0]*16),o.r*16+15+o.mv[1]*16,o.c*16+15+(o.mv[0]*16),o.r*16+15+o.mv[1]*16,B.hi,2,2,GS.t*8);}}
 function longShadow(o,V){ // covers cast hard shadows away from the nucleus
   if(!V||onDesert())return;const x=o.c*16-(o.dx||0)*16*(o.an||0),y=o.r*16-(o.dy||0)*16*(o.an||0),n=10+rm.zone*9+GS.phase*4;g.fillStyle=dith(P.K,9);for(let i=1;i<=n;i++){g.fillRect(R(x-V[0]*i),R(y+3-V[1]*i*.8),16,V[0]?12:4);}}
-function agentGun(x,y,a,col){const ca=Math.cos(a),sa=Math.sin(a);for(let i=5;i<12;i++){g.fillStyle=P.K;g.fillRect(R(x+ca*i)-1,R(y+sa*i)-1,3,3);}for(let i=5;i<12;i++){g.fillStyle=col;g.fillRect(R(x+ca*i),R(y+sa*i),1,1);}}
 function animF(e,sp){const f=GS.phase>=3||rm.zone>=3?5:sp||9;return F(F((e.t||0)*f)/f*8);} // limited animation when the domain is total
 function drawEnemy(e,B){
   const w=e.fl>0?P.W:null,jt=(rm.zone>=2||GS.phase>=3)&&F(GS.t*9+e.x)%5===0?1:0,x=e.x+jt,y=e.y,warn=!e.stun&&(e.type==='stag'?e.st===1:!['moth','guard','adept','reader','fish','pike'].includes(e.type)&&!(e.type==='clerk'&&GS.phase<2&&rm.zone<1)&&warning(e,e.type==='clerk'?2:1));
@@ -2451,6 +2512,7 @@ function drawEnemy(e,B){
   if(e.hp<e.max&&e.max>3&&!e.under){const n=16,q=Math.ceil(e.hp/e.max*n);g.fillStyle=P.K;g.fillRect(R(x-n/2)-1,R(y+3),n+2,3);g.fillStyle=B.hi;g.fillRect(R(x-n/2),R(y+4),q,1);}
 }
 function drawBullet(b,B){let x=b.x,y=b.y;const held=!!b.h;if(held){x+=F(GS.t*22+b.x)%2;}
+  {const o=shotShift(b);if(o){x+=o[0];y+=o[1];}}
   const mine=b.o==='p'||b.o==='r',c=mine?P.W:held?P.W:b.c||B.hi,x0=R(x),y0=R(y),a=Math.atan2(b.vy,b.vx);
   if(b.o==='p'){if(drawOwnShot(b,x,y,a))return;const l=b.crit?13:b.k==='heavy'?9:6;pxLine(x-Math.cos(a)*l,y-Math.sin(a)*l,x,y,b.crit||b.k==='heavy'?'#D99B26':P.S);g.fillStyle=P.W;g.fillRect(x0-1,y0-1,b.k==='heavy'?3:2,b.k==='heavy'?3:2);return;}
   if(b.o==='r')pxLine(x-Math.cos(a)*(b.crit?15:10),y-Math.sin(a)*(b.crit?15:10),x,y,b.crit?'#D99B26':P.S,b.crit?2:1,1);
@@ -2513,7 +2575,7 @@ function drawPlay(){if(GS.cs)return drawCS();
   for(const h of hz)if(h.done&&(h.k==='root'||h.k==='light'||h.k==='gaze'))list.push([h.y,()=>drawHz(h,B)]);
   if(GS.trunks&&bosses.length&&!GS.over)for(const t of GS.trunks){const x=240+Math.cos(t.a)*68,y=134+Math.sin(t.a)*54;list.push([y+4,()=>{dDisc(x,y+4,24,P.K,8,9);dC(rot(SP.trunk,Math.atan2(Math.sin(t.a)*54,Math.cos(t.a)*68)),x,y-3);}]);}
   if(GS.mir)list.push([GS.mir.y,()=>drawMirage(GS.mir)]);if(GS.camel&&!GS.mounted)list.push([GS.camel.y,()=>drawCamel(GS.camel.x,GS.camel.y,GS.camel.fl,2)]);
-  if(!GS.deadT||GS.deadT<.3)list.push([p.y,()=>{if(GS.mounted)return drawRider(p);if(p.inv>0&&p.hitF<=0&&p.dash<=0&&F(GS.t*18)%2)return;const f=agentFrame(p),s=humC.agent[p.dir][f],j=resK()>1&&F(GS.t*11)%3===0?1:0,a=Math.atan2(p.ay-(p.y-9),p.ax-p.x);if(!p.still&&p.dir===2&&!GS.thr)drawWeapon(p,a);dS(s,p.x+j,p.y+1,p.fl,p.hitF>0?'#C53030':null);if(onDeep()&&!roofed())drawHelm(p,j);drawSkinFx(p,j);if(run.leaf&&p.dash<=0){const q=collar(p);drawLeaf(q[0]+j,q[1]+(p.moving&&f%2?1:0),p.fl);}if(run.sheet&&p.dash<=0)pocketSlip({x:p.x+j,y:p.y,dir:p.dir,fl:p.fl},p.moving&&f%2?1:0);if(run.rime&&p.dash<=0)drawRime(p,j);if(run.dune&&p.dash<=0)drawDune(p,j);if(run.tide&&p.dash<=0&&!onDeep())drawTide(p,j);if(run.shell&&p.dash<=0){const q=shoulder(p);drawCasing(q[0],q[1]+R(Math.sin(GS.t*3)),false);}if(!p.still&&p.dir!==2&&p.dash<=0&&!GS.thr)drawWeapon(p,a);if(p.gun>0&&classId()==='standard'){const c=Math.cos(a),q=Math.sin(a);dDisc(p.x+c*14,p.y-8+q*14,4,P.W,16);}}]);
+  if(!GS.deadT||GS.deadT<.3)list.push([p.y,()=>{if(GS.mounted)return drawRider(p);if(p.inv>0&&p.hitF<=0&&p.dash<=0&&F(GS.t*18)%2)return;const f=agentFrame(p),s0=humC.agent[p.dir][f],j=agentJit(),w=agentArmed()?weaponPose(p):null,s=w?s0.free:s0;if(w)drawWeaponLayer(p,w,-1);dS(s,p.x+j,p.y+1,p.fl,p.hitF>0?'#C53030':null);if(w&&w.st==='still')drawWeaponLayer(p,w,1);if(onDeep()&&!roofed())drawHelm(p,j);drawSkinFx(p,j);if(run.leaf&&p.dash<=0){const q=collar(p);drawLeaf(q[0]+j,q[1]+(p.moving&&f%2?1:0),p.fl);}if(run.sheet&&p.dash<=0)pocketSlip({x:p.x+j,y:p.y,dir:p.dir,fl:p.fl},p.moving&&f%2?1:0);if(run.rime&&p.dash<=0)drawRime(p,j);if(run.dune&&p.dash<=0)drawDune(p,j);if(run.tide&&p.dash<=0&&!onDeep())drawTide(p,j);if(run.shell&&p.dash<=0){const q=shoulder(p);drawCasing(q[0],q[1]+R(Math.sin(GS.t*3)),false);}if(w){if(w.st!=='still')drawWeaponLayer(p,w,1);drawWeaponFx(p,w);if(typeof drawSockets==='function')drawSockets(p,w);}}]);
   else list.push([p.y,()=>{dDisc(p.x,p.y,16,P.K,14,6);g.fillStyle=P.D2;g.fillRect(R(p.x)-9,R(p.y)-4,18,5);g.fillStyle=P.W;g.fillRect(R(p.x)+5,R(p.y)-5,5,5);g.fillStyle=P.K;g.fillRect(R(p.x)+7,R(p.y)-4,1,2);}]);
   for(const e of ents)if(!e.under)shadow(e.x,e.y,e.type==='tank'?14:e.type==='stag'?12:7,e.fly?6:9);if(!GS.deadT){shadow(p.x,p.y,zoneSyn('trace')==='press'?11:7);drawTrace(p);}if(GS.lost){const z=GS.lost;pxRing(z.x,z.y-1,9+Math.sin(GS.t*6)*2,TAGS.threshold.c,2,5);pxRing(z.x,z.y-10,5,P.S,2);}
   list.sort((a,b)=>a[0]-b[0]);for(const q of list)q[1]();
@@ -4007,10 +4069,10 @@ function playSages(kind,v){const ids=ORDER.filter(l=>l!==LAST).map(l=>BIOMES[l].
 // Delete this file and rebuild to remove it (or set DEBUG_JUMP to false to switch it off): both hooks in 99_main.js check for it.
 const DEBUG_JUMP=true;
 // A session starts at the first jump and ends on the title. Meanwhile progress (`meta`) is never written, and the run only when dryRun is off.
-const DBG={on:false,dryRun:true,seed:'',meta:null,arr:null,lv:0,peek:{}};
-const DBN={it:{t:'DEBUG — SALTI (PROVVISORIO)',floor:'PIANO',room:'STANZA',state:'STATO',hall:'Saggi: arena',sages:'Saggi: accesso',reset:'RIAVVIA STANZA [F9]',end:'MEDITAZIONE FINALE',seed:'NUOVO SEME',dry:'SALVA LA RUN',no:'NO',yes:'SÌ',close:'CHIUDI [F8]',tag:'DEBUG F8',here:'qui',cls:'AGENTE',
+const DBG={on:false,dryRun:true,seed:'',meta:null,arr:null,lv:0,peek:{},sock:false};
+const DBN={it:{t:'DEBUG — SALTI (PROVVISORIO)',floor:'PIANO',room:'STANZA',state:'STATO',hall:'Saggi: arena',sages:'Saggi: accesso',reset:'RIAVVIA STANZA [F9]',end:'MEDITAZIONE FINALE',seed:'NUOVO SEME',dry:'SALVA LA RUN',no:'NO',yes:'SÌ',close:'CHIUDI [F8]',tag:'DEBUG F8',here:'qui',cls:'AGENTE',sock:'SOCKET ARMA',
   k:{entry:'Ingresso',fight:'Combattimento',relic:'Altare moduli',archive:'Archivio',rest:'Rifugio',shop:'Ex Agente',core:'Nucleo / Boss'},f:['Foresta','Base Militare','Ufficio','','Vetta Innevata','Deserto','Fondale']},
- en:{t:'DEBUG — JUMPS (TEMPORARY)',floor:'FLOOR',room:'ROOM',state:'STATE',hall:'Sages: hall',sages:'Sages: access',reset:'RESTART ROOM [F9]',end:'FINAL MEDITATION',seed:'NEW SEED',dry:'SAVE THE RUN',no:'NO',yes:'YES',close:'CLOSE [F8]',tag:'DEBUG F8',here:'here',cls:'AGENT',
+ en:{t:'DEBUG — JUMPS (TEMPORARY)',floor:'FLOOR',room:'ROOM',state:'STATE',hall:'Sages: hall',sages:'Sages: access',reset:'RESTART ROOM [F9]',end:'FINAL MEDITATION',seed:'NEW SEED',dry:'SAVE THE RUN',no:'NO',yes:'YES',close:'CLOSE [F8]',tag:'DEBUG F8',here:'here',cls:'AGENT',sock:'WEAPON SOCKETS',
   k:{entry:'Entrance',fight:'Fight',relic:'Module altar',archive:'Archive',rest:'Shelter',shop:'Ex Agent',core:'Core / Boss'},f:['Forest','Military Base','Office','','Snowy Summit','Desert','Seabed']}};
 const DT=k=>DBN[OPT.lang][k];
 {const set=Store.set,del=Store.del,shut=k=>DBG.on&&(k==='meta'||k==='run'&&DBG.dryRun); // settings always go through
@@ -4045,12 +4107,12 @@ function debugPanel(){
   if(run&&!DBG.seed)DBG.seed=run.seed;if(!DBG.seed)DBG.seed='DBG'+(Date.now()%1e6).toString(36).toUpperCase();
   const close=()=>{pop();if(!panels.length)AU.muffle(false);AU.play('ui');},live=run&&L&&screen==='play',FL=[...ORDER,'hall'];
   let col=0,rows=[0,0,0];const lvAt=()=>FL[rows[0]]==='hall'?LAST:FL[rows[0]];
-  const acts=[{s:()=>DT('reset'),off:()=>!DBG.arr,go:debugReset},{s:()=>DT('end'),go:debugFinale},{s:()=>DT('seed'),go(){DBG.seed='DBG'+F(rnd(1e8)).toString(36).toUpperCase();rows[1]=0;}},{s:()=>DT('dry'),v:()=>DBG.dryRun?DT('no'):DT('yes'),off:()=>!DBG.on,go(){DBG.dryRun=!DBG.dryRun;if(!DBG.dryRun)snapshot();}},...(typeof jukePanel==='function'?[{s:()=>JKN[OPT.lang].open,go(){push(jukePanel());}}]:[]),{s:()=>DT('cls'),v:()=>run?className(classId()):'-',off:()=>!live,go(){debugStart();run.debug=true;setAgentClass(CLASSK[(CLASSK.indexOf(classId())+1)%CLASSK.length]);if(DBG.arr)DBG.arr.run.selectedAgentClass=run.selectedAgentClass;}},{s:()=>DT('close'),go:close}];
+  const acts=[{s:()=>DT('reset'),off:()=>!DBG.arr,go:debugReset},{s:()=>DT('end'),go:debugFinale},{s:()=>DT('seed'),go(){DBG.seed='DBG'+F(rnd(1e8)).toString(36).toUpperCase();rows[1]=0;}},{s:()=>DT('dry'),v:()=>DBG.dryRun?DT('no'):DT('yes'),off:()=>!DBG.on,go(){DBG.dryRun=!DBG.dryRun;if(!DBG.dryRun)snapshot();}},...(typeof jukePanel==='function'?[{s:()=>JKN[OPT.lang].open,go(){push(jukePanel());}}]:[]),{s:()=>DT('cls'),v:()=>run?className(classId()):'-',off:()=>!live,go(){debugStart();run.debug=true;setAgentClass(CLASSK[(CLASSK.indexOf(classId())+1)%CLASSK.length]);if(DBG.arr)DBG.arr.run.selectedAgentClass=run.selectedAgentClass;}},{s:()=>DT('sock'),v:()=>DBG.sock?DT('yes'):DT('no'),go(){DBG.sock=!DBG.sock;}},{s:()=>DT('close'),go:close}];
   if(live&&debugLive(run.level)){rows[0]=rm.big?FL.length-1:posOf(run.level);rows[1]=Math.max(0,debugRooms(L).indexOf(L.cur));}
   const items=c=>c===0?FL.map(f=>({s:()=>f==='hall'?DT('hall'):f===LAST?DT('sages'):DT('f')[f],c:BIOMES[f==='hall'?LAST:f].hi})):c===1?debugRooms(debugFloor(lvAt())).map((k,i)=>{const l=debugFloor(lvAt()),r=l.rooms[k];return{k,s:()=>(i<l.path.length?i+1:'+')+' '+DT('k')[r.type]+(r.gift?' *':''),v:()=>l===L&&k===L.cur?DT('here'):'z'+r.zone};}):acts;
   const pick=()=>{rows[1]=FL[rows[0]]==='hall'?debugFloor(LAST).path.length-1:0;},
    go=()=>{const q=items(col)[rows[col]];if(q.off&&q.off()){AU.play('empty');return;}inp.clear();AU.play('ok');if(col===0)col=1;else if(col===1)debugJump(lvAt(),q.k);else q.go();};
-  const X=[24,150,296],WD=[120,140,160],RY=[44,44,166];let t=0;const rect=(c,i)=>[X[c],RY[c]+i*13-3,WD[c],13];
+  const X=[24,150,296],WD=[120,140,160],RY=[44,44,154];let t=0;const rect=(c,i)=>[X[c],RY[c]+i*13-3,WD[c],13];
   return{debug:true,close,update(){t++;if(inp.hit('back')){close();return;}
     const mv=(c,i)=>{if(c===col&&i===rows[c])return;col=c;if(rows[c]!==i){rows[c]=i;if(c===0)pick();}AU.play('ui');};
     if(inp.hit('ndown')||inp.hit('nup')){const n=items(col).length;mv(col,(rows[col]+(inp.hit('ndown')?1:n-1))%n);}
@@ -4061,9 +4123,14 @@ function debugPanel(){
    draw(){const red='#C53030';frame(16,10,448,250,DT('t'),red);['floor','room','state'].forEach((k,i)=>txt(DT(k),X[i]+6,30,P.G));
     for(let c=0;c<3;c++)items(c).forEach((q,i)=>{const r=rect(c,i),sel=c===col&&i===rows[c],y=r[1]+3,off=q.off&&q.off();if(sel){g.fillStyle=off?P.D3:P.W;g.fillRect(...r);}else if(i===rows[c]&&c<col)box(...r,null,P.D4);if(q.c){g.fillStyle=q.c;g.fillRect(X[0]+3,y+1,4,5);}txt(q.s(),X[c]+(c?6:11),y,off?P.D4:sel?P.K:P.S);if(q.v)txt(q.v(),X[c]+WD[c]-5,y,off?P.D4:sel?P.K:P.G,2);});
     const l=live?L:null,rs=l?Object.values(l.rooms):[],lv=lvAt(),pool=upgradePoolByFloor[lv].weights,n=x=>(+x).toFixed(2);
-    [['currentFloor',l?run.level+' '+BIOMES[run.level].id:'-'],['currentRoomId',l?l.cur:'-'],['visitedRooms',l?rs.filter(r=>r.seen).length+'/'+rs.length:'-'],['surfaceFriction',l?n(surfaceFriction()):'-'],['visibilityMask',l?n(visibilityMask()):'-'],['thermalExposure',l?n(pl.thermalExposure):'-'],['depthFactor',l?n(depthFactor()):'-'],['seed',DBG.seed]].forEach(([a,b],i)=>{txt(a,X[2]+6,42+i*10,P.D4);txt(b,X[2]+WD[2]-5,42+i*10,P.W,2);});
-    txt('upgradePoolByFloor',X[2]+6,126,P.D4);TAGK.forEach((k,i)=>{tagMark(k,X[2]+7+i*25,138,TAGS[k].c);txt(pool[k],X[2]+16+i*25,137,P.W);});g.fillStyle=P.D4;g.fillRect(X[2],156,WD[2],1);}};}
-function drawDebugTag(){if(!DBG.on||screen!=='play'||panels.length)return;const s=DT('tag')+(DBG.dryRun?'':' · '+DT('dry')),w=tw(s)+6;box(4,RH-14,w,11,P.K,'#C53030');txt(s,7,RH-11,'#C53030');
+    [['currentFloor',l?run.level+' '+BIOMES[run.level].id:'-'],['currentRoomId',l?l.cur:'-'],['visitedRooms',l?rs.filter(r=>r.seen).length+'/'+rs.length:'-'],['surfaceFriction',l?n(surfaceFriction()):'-'],['visibilityMask',l?n(visibilityMask()):'-'],['thermalExposure',l?n(pl.thermalExposure):'-'],['depthFactor',l?n(depthFactor()):'-'],['seed',DBG.seed]].forEach(([a,b],i)=>{txt(a,X[2]+6,41+i*9,P.D4);txt(b,X[2]+WD[2]-5,41+i*9,P.W,2);});
+    txt('upgradePoolByFloor',X[2]+6,115,P.D4);TAGK.forEach((k,i)=>{tagMark(k,X[2]+7+i*25,127,TAGS[k].c);txt(pool[k],X[2]+16+i*25,126,P.W);});g.fillStyle=P.D4;g.fillRect(X[2],144,WD[2],1);}};}
+// weapon sockets (weaponAnchor in src/26_weapon.js): red the anchor, white the grip after recoil, blue the hands, gold the muzzle; enlarged below on the right
+let sockW=null;
+function drawSockets(p,w){sockW=null;if(!DBG.sock)return;sockW=w;const d=(q,c)=>{g.fillStyle=c;g.fillRect(q[0],q[1],1,1);};for(const h of w.hands){d(h.from,'#2B6CB0');d(h.to,'#4FD1C5');}for(const q of w.parts){d([q.gx,q.gy],P.W);d([q.bx,q.by],'#C53030');d(q.muzzle,'#D99B26');}}
+function drawSocketTag(){const w=sockW;if(!DBG.sock||!w||screen!=='play'||panels.length||GS.deadT)return;const x=R(pl.x-CAM.x)-20,y=R(pl.y-CAM.y)-30,X=352,Y=RH-132;g.drawImage(cv,x,y,40,40,X,Y+8,120,120);box(X-1,Y+7,122,122,null,'#C53030');
+  const s=className(w.k)+' · '+w.W.mount+' · '+w.st,l=w.parts.map(q=>q.cell.join(',')+(q.z>0?' +1':' -1')).join('  ');for(const[i,q]of[s,'weaponAnchor '+l].entries()){box(X-1-tw(q)-10,RH-28+i*12,tw(q)+8,11,P.K,P.D4);txt(q,X-7-tw(q),RH-25+i*12,i?P.W:P.S);}}
+function drawDebugTag(){drawSocketTag();if(!DBG.on||screen!=='play'||panels.length)return;const s=DT('tag')+(DBG.dryRun?'':' · '+DT('dry')),w=tw(s)+6;box(4,RH-14,w,11,P.K,'#C53030');txt(s,7,RH-11,'#C53030');
   if(run.level===LAST&&rm.type==='core')['sagesDefeatedAt','meditationPromptAvailable','finalMeditationCompleted'].forEach((k,i)=>{const s=k+': '+FINALE[k];box(4,RH-47+i*11,tw(s)+6,11,P.K,P.D4);txt(s,7,RH-44+i*11,P.S);});}
 
 // TEMPORARY: the boss themes on demand, from the F8 panel. Delete this file and rebuild to remove it: 91_debug.js checks for it.

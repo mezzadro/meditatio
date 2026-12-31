@@ -2,10 +2,10 @@
 // Delete this file and rebuild to remove it (or set DEBUG_JUMP to false to switch it off): both hooks in 99_main.js check for it.
 const DEBUG_JUMP=true;
 // A session starts at the first jump and ends on the title. Meanwhile progress (`meta`) is never written, and the run only when dryRun is off.
-const DBG={on:false,dryRun:true,seed:'',meta:null,arr:null,lv:0,peek:{}};
-const DBN={it:{t:'DEBUG — SALTI (PROVVISORIO)',floor:'PIANO',room:'STANZA',state:'STATO',hall:'Saggi: arena',sages:'Saggi: accesso',reset:'RIAVVIA STANZA [F9]',end:'MEDITAZIONE FINALE',seed:'NUOVO SEME',dry:'SALVA LA RUN',no:'NO',yes:'SÌ',close:'CHIUDI [F8]',tag:'DEBUG F8',here:'qui',cls:'AGENTE',
+const DBG={on:false,dryRun:true,seed:'',meta:null,arr:null,lv:0,peek:{},sock:false};
+const DBN={it:{t:'DEBUG — SALTI (PROVVISORIO)',floor:'PIANO',room:'STANZA',state:'STATO',hall:'Saggi: arena',sages:'Saggi: accesso',reset:'RIAVVIA STANZA [F9]',end:'MEDITAZIONE FINALE',seed:'NUOVO SEME',dry:'SALVA LA RUN',no:'NO',yes:'SÌ',close:'CHIUDI [F8]',tag:'DEBUG F8',here:'qui',cls:'AGENTE',sock:'SOCKET ARMA',
   k:{entry:'Ingresso',fight:'Combattimento',relic:'Altare moduli',archive:'Archivio',rest:'Rifugio',shop:'Ex Agente',core:'Nucleo / Boss'},f:['Foresta','Base Militare','Ufficio','','Vetta Innevata','Deserto','Fondale']},
- en:{t:'DEBUG — JUMPS (TEMPORARY)',floor:'FLOOR',room:'ROOM',state:'STATE',hall:'Sages: hall',sages:'Sages: access',reset:'RESTART ROOM [F9]',end:'FINAL MEDITATION',seed:'NEW SEED',dry:'SAVE THE RUN',no:'NO',yes:'YES',close:'CLOSE [F8]',tag:'DEBUG F8',here:'here',cls:'AGENT',
+ en:{t:'DEBUG — JUMPS (TEMPORARY)',floor:'FLOOR',room:'ROOM',state:'STATE',hall:'Sages: hall',sages:'Sages: access',reset:'RESTART ROOM [F9]',end:'FINAL MEDITATION',seed:'NEW SEED',dry:'SAVE THE RUN',no:'NO',yes:'YES',close:'CLOSE [F8]',tag:'DEBUG F8',here:'here',cls:'AGENT',sock:'WEAPON SOCKETS',
   k:{entry:'Entrance',fight:'Fight',relic:'Module altar',archive:'Archive',rest:'Shelter',shop:'Ex Agent',core:'Core / Boss'},f:['Forest','Military Base','Office','','Snowy Summit','Desert','Seabed']}};
 const DT=k=>DBN[OPT.lang][k];
 {const set=Store.set,del=Store.del,shut=k=>DBG.on&&(k==='meta'||k==='run'&&DBG.dryRun); // settings always go through
@@ -40,12 +40,12 @@ function debugPanel(){
   if(run&&!DBG.seed)DBG.seed=run.seed;if(!DBG.seed)DBG.seed='DBG'+(Date.now()%1e6).toString(36).toUpperCase();
   const close=()=>{pop();if(!panels.length)AU.muffle(false);AU.play('ui');},live=run&&L&&screen==='play',FL=[...ORDER,'hall'];
   let col=0,rows=[0,0,0];const lvAt=()=>FL[rows[0]]==='hall'?LAST:FL[rows[0]];
-  const acts=[{s:()=>DT('reset'),off:()=>!DBG.arr,go:debugReset},{s:()=>DT('end'),go:debugFinale},{s:()=>DT('seed'),go(){DBG.seed='DBG'+F(rnd(1e8)).toString(36).toUpperCase();rows[1]=0;}},{s:()=>DT('dry'),v:()=>DBG.dryRun?DT('no'):DT('yes'),off:()=>!DBG.on,go(){DBG.dryRun=!DBG.dryRun;if(!DBG.dryRun)snapshot();}},...(typeof jukePanel==='function'?[{s:()=>JKN[OPT.lang].open,go(){push(jukePanel());}}]:[]),{s:()=>DT('cls'),v:()=>run?className(classId()):'-',off:()=>!live,go(){debugStart();run.debug=true;setAgentClass(CLASSK[(CLASSK.indexOf(classId())+1)%CLASSK.length]);if(DBG.arr)DBG.arr.run.selectedAgentClass=run.selectedAgentClass;}},{s:()=>DT('close'),go:close}];
+  const acts=[{s:()=>DT('reset'),off:()=>!DBG.arr,go:debugReset},{s:()=>DT('end'),go:debugFinale},{s:()=>DT('seed'),go(){DBG.seed='DBG'+F(rnd(1e8)).toString(36).toUpperCase();rows[1]=0;}},{s:()=>DT('dry'),v:()=>DBG.dryRun?DT('no'):DT('yes'),off:()=>!DBG.on,go(){DBG.dryRun=!DBG.dryRun;if(!DBG.dryRun)snapshot();}},...(typeof jukePanel==='function'?[{s:()=>JKN[OPT.lang].open,go(){push(jukePanel());}}]:[]),{s:()=>DT('cls'),v:()=>run?className(classId()):'-',off:()=>!live,go(){debugStart();run.debug=true;setAgentClass(CLASSK[(CLASSK.indexOf(classId())+1)%CLASSK.length]);if(DBG.arr)DBG.arr.run.selectedAgentClass=run.selectedAgentClass;}},{s:()=>DT('sock'),v:()=>DBG.sock?DT('yes'):DT('no'),go(){DBG.sock=!DBG.sock;}},{s:()=>DT('close'),go:close}];
   if(live&&debugLive(run.level)){rows[0]=rm.big?FL.length-1:posOf(run.level);rows[1]=Math.max(0,debugRooms(L).indexOf(L.cur));}
   const items=c=>c===0?FL.map(f=>({s:()=>f==='hall'?DT('hall'):f===LAST?DT('sages'):DT('f')[f],c:BIOMES[f==='hall'?LAST:f].hi})):c===1?debugRooms(debugFloor(lvAt())).map((k,i)=>{const l=debugFloor(lvAt()),r=l.rooms[k];return{k,s:()=>(i<l.path.length?i+1:'+')+' '+DT('k')[r.type]+(r.gift?' *':''),v:()=>l===L&&k===L.cur?DT('here'):'z'+r.zone};}):acts;
   const pick=()=>{rows[1]=FL[rows[0]]==='hall'?debugFloor(LAST).path.length-1:0;},
    go=()=>{const q=items(col)[rows[col]];if(q.off&&q.off()){AU.play('empty');return;}inp.clear();AU.play('ok');if(col===0)col=1;else if(col===1)debugJump(lvAt(),q.k);else q.go();};
-  const X=[24,150,296],WD=[120,140,160],RY=[44,44,166];let t=0;const rect=(c,i)=>[X[c],RY[c]+i*13-3,WD[c],13];
+  const X=[24,150,296],WD=[120,140,160],RY=[44,44,154];let t=0;const rect=(c,i)=>[X[c],RY[c]+i*13-3,WD[c],13];
   return{debug:true,close,update(){t++;if(inp.hit('back')){close();return;}
     const mv=(c,i)=>{if(c===col&&i===rows[c])return;col=c;if(rows[c]!==i){rows[c]=i;if(c===0)pick();}AU.play('ui');};
     if(inp.hit('ndown')||inp.hit('nup')){const n=items(col).length;mv(col,(rows[col]+(inp.hit('ndown')?1:n-1))%n);}
@@ -56,7 +56,12 @@ function debugPanel(){
    draw(){const red='#C53030';frame(16,10,448,250,DT('t'),red);['floor','room','state'].forEach((k,i)=>txt(DT(k),X[i]+6,30,P.G));
     for(let c=0;c<3;c++)items(c).forEach((q,i)=>{const r=rect(c,i),sel=c===col&&i===rows[c],y=r[1]+3,off=q.off&&q.off();if(sel){g.fillStyle=off?P.D3:P.W;g.fillRect(...r);}else if(i===rows[c]&&c<col)box(...r,null,P.D4);if(q.c){g.fillStyle=q.c;g.fillRect(X[0]+3,y+1,4,5);}txt(q.s(),X[c]+(c?6:11),y,off?P.D4:sel?P.K:P.S);if(q.v)txt(q.v(),X[c]+WD[c]-5,y,off?P.D4:sel?P.K:P.G,2);});
     const l=live?L:null,rs=l?Object.values(l.rooms):[],lv=lvAt(),pool=upgradePoolByFloor[lv].weights,n=x=>(+x).toFixed(2);
-    [['currentFloor',l?run.level+' '+BIOMES[run.level].id:'-'],['currentRoomId',l?l.cur:'-'],['visitedRooms',l?rs.filter(r=>r.seen).length+'/'+rs.length:'-'],['surfaceFriction',l?n(surfaceFriction()):'-'],['visibilityMask',l?n(visibilityMask()):'-'],['thermalExposure',l?n(pl.thermalExposure):'-'],['depthFactor',l?n(depthFactor()):'-'],['seed',DBG.seed]].forEach(([a,b],i)=>{txt(a,X[2]+6,42+i*10,P.D4);txt(b,X[2]+WD[2]-5,42+i*10,P.W,2);});
-    txt('upgradePoolByFloor',X[2]+6,126,P.D4);TAGK.forEach((k,i)=>{tagMark(k,X[2]+7+i*25,138,TAGS[k].c);txt(pool[k],X[2]+16+i*25,137,P.W);});g.fillStyle=P.D4;g.fillRect(X[2],156,WD[2],1);}};}
-function drawDebugTag(){if(!DBG.on||screen!=='play'||panels.length)return;const s=DT('tag')+(DBG.dryRun?'':' · '+DT('dry')),w=tw(s)+6;box(4,RH-14,w,11,P.K,'#C53030');txt(s,7,RH-11,'#C53030');
+    [['currentFloor',l?run.level+' '+BIOMES[run.level].id:'-'],['currentRoomId',l?l.cur:'-'],['visitedRooms',l?rs.filter(r=>r.seen).length+'/'+rs.length:'-'],['surfaceFriction',l?n(surfaceFriction()):'-'],['visibilityMask',l?n(visibilityMask()):'-'],['thermalExposure',l?n(pl.thermalExposure):'-'],['depthFactor',l?n(depthFactor()):'-'],['seed',DBG.seed]].forEach(([a,b],i)=>{txt(a,X[2]+6,41+i*9,P.D4);txt(b,X[2]+WD[2]-5,41+i*9,P.W,2);});
+    txt('upgradePoolByFloor',X[2]+6,115,P.D4);TAGK.forEach((k,i)=>{tagMark(k,X[2]+7+i*25,127,TAGS[k].c);txt(pool[k],X[2]+16+i*25,126,P.W);});g.fillStyle=P.D4;g.fillRect(X[2],144,WD[2],1);}};}
+// weapon sockets (weaponAnchor in src/26_weapon.js): red the anchor, white the grip after recoil, blue the hands, gold the muzzle; enlarged below on the right
+let sockW=null;
+function drawSockets(p,w){sockW=null;if(!DBG.sock)return;sockW=w;const d=(q,c)=>{g.fillStyle=c;g.fillRect(q[0],q[1],1,1);};for(const h of w.hands){d(h.from,'#2B6CB0');d(h.to,'#4FD1C5');}for(const q of w.parts){d([q.gx,q.gy],P.W);d([q.bx,q.by],'#C53030');d(q.muzzle,'#D99B26');}}
+function drawSocketTag(){const w=sockW;if(!DBG.sock||!w||screen!=='play'||panels.length||GS.deadT)return;const x=R(pl.x-CAM.x)-20,y=R(pl.y-CAM.y)-30,X=352,Y=RH-132;g.drawImage(cv,x,y,40,40,X,Y+8,120,120);box(X-1,Y+7,122,122,null,'#C53030');
+  const s=className(w.k)+' · '+w.W.mount+' · '+w.st,l=w.parts.map(q=>q.cell.join(',')+(q.z>0?' +1':' -1')).join('  ');for(const[i,q]of[s,'weaponAnchor '+l].entries()){box(X-1-tw(q)-10,RH-28+i*12,tw(q)+8,11,P.K,P.D4);txt(q,X-7-tw(q),RH-25+i*12,i?P.W:P.S);}}
+function drawDebugTag(){drawSocketTag();if(!DBG.on||screen!=='play'||panels.length)return;const s=DT('tag')+(DBG.dryRun?'':' · '+DT('dry')),w=tw(s)+6;box(4,RH-14,w,11,P.K,'#C53030');txt(s,7,RH-11,'#C53030');
   if(run.level===LAST&&rm.type==='core')['sagesDefeatedAt','meditationPromptAvailable','finalMeditationCompleted'].forEach((k,i)=>{const s=k+': '+FINALE[k];box(4,RH-47+i*11,tw(s)+6,11,P.K,P.D4);txt(s,7,RH-44+i*11,P.S);});}

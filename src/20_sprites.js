@@ -68,7 +68,7 @@ function agentRig(o,dir,f,sk){const st=f===4,ds=f===5,b=f===1||f===3?1:0,side=di
     else{p(6,T,1,h-T,o.seam);if(dir===0){p(5,T,1,2,o.shirt);p(7,T,1,1,o.shirt);}p(4,A.skirt-1+y,5,1,o.belt);}
     // arms: a column of floor shows between sleeve and waist
     if(st){p(2,T+1,1,3,o.hi);p(10,T+1,1,3,o.coat);p(3,T+3,7,2,o.hi);p(5,T+3,3,2,o.hand);}
-    else if(side){const s=f===1?1:f===3?-1:0;const e=ds?-1:s;p(5+X,T+1,1,2,o.hi);p(5+X+e,T+3,1,2,o.hi);p(5+X+e,T+5,1,1,o.hand);p(4+X+e,T+3,1,2,o.seam);}
+    else if(o.free);else if(side){const s=f===1?1:f===3?-1:0;const e=ds?-1:s;p(5+X,T+1,1,2,o.hi);p(5+X+e,T+3,1,2,o.hi);p(5+X+e,T+5,1,1,o.hand);p(4+X+e,T+3,1,2,o.seam);}
     else{const l=f===1?1:0,r=f===3?1:0;p(2,T+1,1,4-l,o.hi);p(10,T+1,1,4-r,o.coat);p(2,T+5-l,1,1,o.hand);p(10,T+5-r,1,1,o.hand);}
     // neck, then a head that tapers to the chin
     const H=A.head+y,N=X*2;p(5+X,A.neck+y,3,1,P.K);

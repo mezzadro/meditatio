@@ -35,9 +35,9 @@ function legsFrom(p,o,q,top,w){const{f,st,ds,side}=q,k=RIG.hem-top;
 // short cape, long legs, a lit visor under a pointed hood
 function rigLight(p,o,q){const{dir,f,st,ds,side,y,T,X,sw}=q,A=RIG,h=A.hem-2+(st?1:0),H=y,N=X*2;legsFrom(p,o,q,h,2);
   p(4+X,T,5,h-T,o.coat);p(4+X,T,1,h-T,o.seam);p(4,A.skirt-1+y,5,1,o.belt);
-  if(side){const t=ds?-2:f===1?-1:0;p(3+X,T,6,2,o.cape);p(3+X,T,3,1,o.hi);p(2+X+t,T+2,4,h-T-3,o.cape);p(1+X+t,h-2,4,2,o.cape);p(2+X+t,T+2,1,h-T-3,o.hi);p(7+X,T+3,1,2,o.hi);p(8+X,T+4,1,1,o.hand);}
+  if(side){const t=ds?-2:f===1?-1:0;p(3+X,T,6,2,o.cape);p(3+X,T,3,1,o.hi);p(2+X+t,T+2,4,h-T-3,o.cape);p(1+X+t,h-2,4,2,o.cape);p(2+X+t,T+2,1,h-T-3,o.hi);if(!o.free){p(7+X,T+3,1,2,o.hi);p(8+X,T+4,1,1,o.hand);}}
   else if(dir===2){p(2,T,9,2,o.cape);p(3,T+2,7,h-T-2,o.cape);p(3+sw,h,3,1,o.cape);p(2,T,4,1,o.hi);p(3,T+2,1,h-T-2,o.hi);p(6,T+3,1,h-T-3,o.seam);}
-  else{p(2,T,9,2,o.cape);p(2,T,4,1,o.hi);p(2+Math.min(0,sw),T+2,2,h-T-3,o.cape);p(2+Math.min(0,sw),T+2,1,h-T-3,o.hi);p(9,T+2,2,2,o.cape);p(4,T+1,5,1,o.hood);p(4,T+2,2,1,o.hi);p(6,T+3,2,1,o.hi);if(!st){p(10,T+4,1,1,o.hand);p(2,h-1,1,1,o.hand);}}
+  else{p(2,T,9,2,o.cape);p(2,T,4,1,o.hi);p(2+Math.min(0,sw),T+2,2,h-T-3,o.cape);p(2+Math.min(0,sw),T+2,1,h-T-3,o.hi);p(9,T+2,2,2,o.cape);p(4,T+1,5,1,o.hood);p(4,T+2,2,1,o.hi);p(6,T+3,2,1,o.hi);if(!st&&!o.free){p(10,T+4,1,1,o.hand);p(2,h-1,1,1,o.hand);}}
   if(st){p(3,T+3,7,2,o.hi);p(5,T+3,3,2,o.hand);}
   p(5+X,A.neck+y,3,1,P.K);p(5+N-(side?1:0),H,3,1,o.hood);p(3+N,H+1,7,5,o.hood);p(4+N,H+6,5,1,o.hood);p(3+N,H+1,1,3,o.hoodHi);p(4+N,H+1,2,1,o.hoodHi);if(side)p(2+N,H+2,1,3,o.hood);
   if(dir===0){p(4,H+3,5,2,st?o.maskS:o.mask);if(st)p(4,H+3,5,1,o.hood);else p(4,H+4,5,1,o.maskS);}
@@ -47,9 +47,9 @@ function rigLight(p,o,q){const{dir,f,st,ds,side,y,T,X,sw}=q,A=RIG,h=A.hem-2+(st?
 function rigHeavy(p,o,q){const{dir,f,st,ds,side,y,T,X}=q,A=RIG,h=A.hem-1,H=y,N=X*2;legsFrom(p,o,q,h,3);
   p((side?3:2)+X,T,side?7:9,3,o.coat);p(3+X,T+3,7,2,o.coat);p(2,A.skirt+y,9,h-A.skirt-y,o.coat);
   p(2,A.skirt+y,9,1,o.belt);p(3,A.skirt+2+y,7,1,o.seam);p(3+X,T+3,7,1,o.seam);p(2,A.skirt+1+y,1,h-A.skirt-1-y,o.hi);
-  if(side){p(1+X,T+1,2,5,o.tank);p(1+X,T+1,1,5,o.hi);const e=ds?-1:f===1?1:f===3?-1:0;p(4+X+e,T+3,3,3,o.plate);p(5+X+e,T+6,2,1,o.hand);p(3+X,T-1,6,4,o.plate);p(3+X,T-1,6,1,o.top);p(3+X,T+1,6,1,o.seam);}
+  if(side){p(1+X,T+1,2,5,o.tank);p(1+X,T+1,1,5,o.hi);const e=ds?-1:f===1?1:f===3?-1:0;if(!o.free){p(4+X+e,T+3,3,3,o.plate);p(5+X+e,T+6,2,1,o.hand);}p(3+X,T-1,6,4,o.plate);p(3+X,T-1,6,1,o.top);p(3+X,T+1,6,1,o.seam);}
   else{if(dir===2){p(4,T+1,5,4,o.tank);p(4,T+1,1,4,o.hi);p(6,T+1,1,4,o.seam);}else{p(5,T+1,3,2,o.plate);p(6,T+1,1,1,o.mask);}
-    const l=f===1?1:0,r=f===3?1:0;if(!st){p(0,T+2,2,3-l,o.plate);p(11,T+2,2,3-r,o.plate);p(0,T+5-l,2,1,o.hand);p(11,T+5-r,2,1,o.hand);}
+    const l=f===1?1:0,r=f===3?1:0;if(!st&&!o.free){p(0,T+2,2,3-l,o.plate);p(11,T+2,2,3-r,o.plate);p(0,T+5-l,2,1,o.hand);p(11,T+5-r,2,1,o.hand);}
     p(0,T-1,4,3,o.plate);p(9,T-1,4,3,o.plate);p(0,T-1,4,1,o.top);p(9,T-1,4,1,o.top);p(0,T+1,4,1,o.seam);p(9,T+1,4,1,o.seam);}
   if(st){p(3,T+3,7,2,o.plate);p(5,T+3,3,2,o.hand);}
   p(3+N,H+1,7,6,o.hood);p(4+N,H,5,1,o.hood);p(4+N,H,5,1,o.hoodHi);p(3+N,H+1,1,5,o.hoodHi);p(4+X,A.neck+y,5,1,o.plate);
@@ -59,8 +59,9 @@ function rigHeavy(p,o,q){const{dir,f,st,ds,side,y,T,X}=q,A=RIG,h=A.hem-1,H=y,N=X
 AGENT_CLASSES.standard.look={...AG,legHi:P.D3,belt:P.D1};
 AGENT_CLASSES.infiltrator.look={...AG,leg:P.D2,legHi:P.D4,boot:P.K,coat:P.D1,seam:P.K,cape:P.D4,hi:P.G,hood:P.D3,hoodHi:P.G,belt:P.G,rig:rigLight};
 AGENT_CLASSES.suppressor.look={...AG,leg:P.D2,legHi:P.D3,boot:P.D4,coat:P.D3,hi:P.D4,seam:P.K,plate:P.D4,top:P.S,tank:P.D2,hood:P.D4,hoodHi:P.S,hand:P.G,belt:P.D1,wide:1,rig:rigHeavy};
-const classSet=(k,sk)=>[0,1,2].map(d=>[0,1,2,3,4,5].map(f=>agentRig(AGENT_CLASSES[k].look,d,f,sk)));
-const CLASS_BODY={standard:humC.agent,infiltrator:classSet('infiltrator'),suppressor:classSet('suppressor')};
+// every frame also carries `free`: the same body without its arms, for when they hold a weapon (src/26_weapon.js)
+const classSet=(k,sk)=>[0,1,2].map(d=>[0,1,2,3,4,5].map(f=>{const o=AGENT_CLASSES[k].look,s=agentRig(o,d,f,sk);s.free=f===4?s:agentRig({...o,free:1},d,f,sk);return s;}));
+const CLASS_BODY={standard:humC.agent=classSet('standard'),infiltrator:classSet('infiltrator'),suppressor:classSet('suppressor')};
 
 // ---- Weapons -------------------------------------------------------------------------------------------------
 // b: bonuses of the shot being fired {d: damage factor, crit, heavy, last}
@@ -88,12 +89,6 @@ function dashCut(p){const C=cls();if(!C.cut)return;for(const e of ents)if(!e.und
 // changing agent inside a room (debug): body, magazine and charge follow, the run stays as it is
 function setAgentClass(k){if(pl)pl.hand=1;run.selectedAgentClass=classOf(k);refreshSynergies(false);if(pl){pl.charge=0;pl.cuts=null;pl.ammo=Math.min(pl.ammo,magSize());}}
 
-function drawWeapon(p,a){const x=p.x,y=p.y-8,k=classId(),dot=(r,q,n,c)=>{g.fillStyle=c;g.fillRect(R(x+Math.cos(q)*r)-(n>>1),R(y+Math.sin(q)*r)-(n>>1),n,n);};
-  if(k==='infiltrator'){const t=p.gun>0?1-p.gun/.12:0,h=p.hand||1;for(const s of[1,-1]){const q=a+s*.75-(p.gun>0&&s===h?h*1.5*t:0);for(let i=4;i<12;i++)dot(i,q,3,P.K);for(let i=4;i<12;i++)dot(i,q,1,i<6?P.G:s===h&&p.gun>0?P.W:P.S);}
-    if(p.gun>0)for(let i=0;i<14;i++){const u=i/13;if(u>t+.25)break;const q=a+h*(.75-1.5*u);dot(15,q,1,P.W);if(i&1)dot(17,q,1,P.S);}return;}
-  if(k==='suppressor'){const c=clamp((p.charge||0)/cls().wave.full,0,1),b=p.gun>.08?2:0;for(let i=2;i<14;i++)dot(i-b,a,i>10?7:5,P.K);for(let i=2;i<14;i++)dot(i-b,a,i>10?5:3,i>11?P.S:i>10?P.G:i%4===2?P.D3:P.D4);
-    if(c>0){const X=x+Math.cos(a)*17,Y=y+Math.sin(a)*17;dDisc(X,Y,2+c*4,P.W,4+c*10);pxRing(X,Y,10-c*5,c>=.98?'#D99B26':P.S,2);}if(p.gun>0)dDisc(x+Math.cos(a)*17,y+Math.sin(a)*17,7,P.W,14);return;}
-  agentGun(x,y,a,P.S);}
 function drawOwnShot(b,x,y,a){const c=Math.cos(a),s=Math.sin(a),hot=b.crit?'#D99B26':P.S;
   if(b.k==='dart'){pxLine(x-c*(b.crit?9:6),y-s*(b.crit?9:6),x,y,hot);g.fillStyle=P.W;g.fillRect(R(x)-(b.r>2?1:0),R(y)-(b.r>2?1:0),b.r>2?3:2,b.r>2?3:2);return true;}
   if(b.k==='wave'){for(const[o,col,n]of[[-7,P.D4,3],[-3,hot,2],[0,P.W,1]])for(let i=-b.r;i<=b.r;i++){if(i%n)continue;const u=o-i*i/b.r*.55,X=R(x+c*u-s*i),Y=R(y+s*u+c*i);if(!o){g.fillStyle=P.K;g.fillRect(X-1,Y-1,3,3);}}

@@ -347,6 +347,24 @@ Si comprano con i residui, dal menu iniziale o direttamente dalla schermata di m
 - **Stato:** `run.selectedAgentClass`; un valore assente o sconosciuto vale `standard`. In `meta`: `lastClass`, `classSeen`. Nessuna migrazione: `SAVE_VERSION` resta 9.
 - **Misura (bot, 22–30 prove per caso, ±15 punti circa):** contro l'Eremita vincono 63% Bonifica, 73% Infiltrazione se combatte da vicino e 65% Soppressione. Il bot che resta a distanza con l'Infiltratore scende al 50%.
 
+### Armi sul Corpo (`weaponAnchor`)
+*Stato: realizzate (`src/26_weapon.js`). Solo disegno: danno, cadenza, traiettorie e riflessione non cambiano.*
+
+Coordinate intere nella cella 14×22 del rig: asse `x=6`, spalle `y=8`, piedi `y=22`. Ordine: fronte / lato / schiena.
+
+| Classe | Aggancio | `offsetIdle` | `offsetAim` | `layerOrder` in mira |
+|---|---|---|---|---|
+| `standard` | *grip* | 4,12 / 6,13 / 8,12, canna bassa | 5,12 / 7,12 / 11,11 | fronte e lato: torso → braccio d'appoggio → fucile → mano; schiena: braccia e fucile → torso |
+| `infiltrator` | *forearm*, due lame | 2,13 + 10,13 / 7,14 + 5,14 / 10,13 + 2,13, punte in basso | 2,12 + 10,12 / 7,12 + 4,12 / 10,12 + 2,12, più 2 px verso la mira | fronte: torso → lame; lato: lama lontana → torso → lama vicina; schiena: lame → torso |
+| `suppressor` | *shoulder* | 2,9 / 3,9 / 10,9, canna in alto | 2,10 / 5,10 / 10,10 | fronte e lato: torso → cannone → mano; schiena: cannone → torso |
+
+- **Stati:** mira durante lo scontro e per 1,2 s dopo un colpo; riposo a stanza tranquilla; in meditazione l'arma va sulla schiena (dietro al torso di fronte e di lato, sopra di spalle).
+- **Solidale col torso:** dondolio, inclinazione dello scatto e tremolio della Risonanza spostano corpo e arma insieme. Il rinculo arretra l'arma di 2 px (fucile) o 3 px (cannone) e la mano la segue; nel fermo immagine tutto resta fermo.
+- **Rotazione:** 32 direzioni a pixel interi. La metà sinistra è lo specchio esatto della destra.
+- **Braccia:** con l'arma in mano il corpo usa fotogrammi senza braccia (`free`), ridisegnate da spalla a impugnatura. Le skin delle sinergie valgono su entrambi.
+- **Proiettili:** nascono dove nascevano. Il disegno parte dalla bocca dell'arma e rientra sulla linea vera in 0,1 s.
+- **Debug:** `F8` → *SOCKET ARMA* mostra anchor (rosso), impugnatura (bianco), spalle e mani (blu e azzurro), bocca (oro), con ingrandimento ×3.
+
 ### Dissolvenze tra le Schermate
 *Stato: realizzate (`src/76_fade.js`).*
 
