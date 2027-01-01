@@ -81,10 +81,11 @@ Ogni modulo ha un solo tag, riconoscibile da colore e forma, così si legge anch
 | *Protocollo* | Sospetto, poteri | `#2B6CB0` | quadrato | Ufficio | Protocollo |
 | *Soglia* | tacche di Risonanza | `#C53030` | due barre | Deserto | Miraggio |
 | *Profondità* | vicinanza al Nucleo, ambiente | `#4FD1C5` | rombo | Fondale | Gorgo |
+| *Inchiostro* | silenzio, carta, Custodi | `#B79CF0` | segnalibro | Archivio | Parola |
 
 - **Punti:** un modulo vale 1 punto del suo tag. Valgono 1 punto anche il potere rubato corrispondente e la *Cucitura* del banco, al massimo una per tag. Il Contagio avvicina quindi alle sinergie, ma resta il suo costo in Risonanza.
 
-#### Catalogo (36 moduli, 6 per tag)
+#### Catalogo (43 moduli: 6 per tag, 7 per Inchiostro)
 
 | Tag | `id` | Modulo | Effetto |
 |---|---|---|---|
@@ -124,6 +125,13 @@ Ogni modulo ha un solo tag, riconoscibile da colore e forma, così si legge anch
 | Profondità | `brasslung` | Polmone d'ottone *(solo Fondale)* | una volta per piano, entrando in soglia: +1 integrità |
 | Profondità | `samples` | Carotaggio | dalla zona intermedia in poi, ogni stanza ripulita lascia 2 monete |
 | Profondità | `sounding` | Scandaglio | +3% di danno per ogni stanza vista nel piano, fino a +30% |
+| Inchiostro | `carpet` | Tappeto portatile | dopo 1,5 s senza sparare il primo sparo fa +35%; nell'Archivio il rumore cala il 60% più in fretta |
+| Inchiostro | `bookmark` | Segnalibro teso | ogni quarto sparo a segno lega un nemico minore (fino a 9 punti vita, non élite, non Custode) per 1 s |
+| Inchiostro | `ink` | Inchiostro denso | gli spari rallentano per 1,2 s; chi muore macchiato fa 2 danni entro 28 px |
+| Inchiostro | `shade` | Ombra del Custode | una volta per stanza, la prima uccisione manda un Custode sul bersaglio più vicino: 6 danni |
+| Inchiostro | `margin` | Nota a margine | spari critici contro chi è legato o stordito, e al primo sparo entro 2 s da una restituzione |
+| Inchiostro | `fireproof` | Carta ignifuga | il fuoco ferisce dopo 1,2 s invece di 0,2; una volta per stanza, un colpo subìto libera 4 danni entro 44 px |
+| Inchiostro | `index` | Indice sigillato | scatto nella finestra critica, una volta per finestra: -15 Risonanza, rumore a zero per 2 s, cadono i colpi nemici entro 80 px |
 
 - **«Solo» riguarda dove si trova:** una volta preso, il modulo funziona in tutti i piani. *Zavorra* fa eccezione: agisce solo dove c'è un modificatore ambientale.
 
@@ -132,13 +140,14 @@ La rarità misura quanto un modulo cambia uno scontro. Decide quanto spesso esce
 
 | Rarità | Moduli | Prezzo | Via principale | Stanza reperto | *Sopprimi* | Banco | Modulo iniziale |
 |---|---|---|---|---|---|---|---|
-| Comune | 15 | 6 | 60 | 48 | 36 | 54 | 70 |
-| Non comune | 15 | 8 | 32 | 38 | 42 | 34 | 30 |
-| Raro | 6, uno per tag | 13 | 8 | 14 | 22 | 12 | 0 |
+| Comune | 17 | 6 | 60 | 48 | 36 | 54 | 70 |
+| Non comune | 17 | 8 | 32 | 38 | 42 | 34 | 30 |
+| Raro | 9, uno per tag e tre per Inchiostro | 13 | 8 | 14 | 22 | 12 | 0 |
 
 - I pesi valgono fra i moduli del tag estratto. Il peso dei rari cresce del 15% per ogni piano già passato e del 40% con *Canale riservato*.
-- **Comuni:** `tar`, `kneeler`, `brake`, `drum`, `bearing`, `cullet`, `seal`, `carbon`, `ledger`, `valve`, `notch`, `overflow`, `ballast`, `lantern`, `samples`.
-- **Rari:** `deadpoint`, `flywheel`, `mirror`, `waiver`, `redline`, `sounding`. Tutti gli altri sono non comuni. La rarità sta nel catalogo e non si salva.
+- **Peso proprio (`w`):** a pari rarità i moduli più trasformativi escono meno: `index` 0,5, `mirror` 0,7, `redline` e `flywheel` 0,8, gli altri 1. Non c'è una quarta fascia.
+- **Comuni:** `tar`, `kneeler`, `brake`, `drum`, `bearing`, `cullet`, `seal`, `carbon`, `ledger`, `valve`, `notch`, `overflow`, `ballast`, `lantern`, `samples`, `carpet`, `bookmark`.
+- **Rari:** `deadpoint`, `flywheel`, `mirror`, `waiver`, `redline`, `sounding`, `margin`, `fireproof`, `index`. Tutti gli altri sono non comuni. La rarità sta nel catalogo e non si salva.
 
 #### Riflessione dei colpi (`reflected`)
 - Un proiettile cambia padrone una volta sola. Il segno `reflected` lo mette chiunque lo rimandi: immobilità, Spinta, sinergie, aura dell'esecutore, dei Meditanti e dei Saggi.
@@ -150,16 +159,16 @@ La rarità misura quanto un modulo cambia uno scontro. Decide quanto spesso esce
 
 #### Pool per piano (`upgradePoolByFloor`)
 
-| Piano | Stasi | Attrito | Vetro | Protocollo | Soglia | Profondità |
-|---|---|---|---|---|---|---|
-| Foresta | **4** | 2 | 1 | 0 | 2 | 1 |
-| Vetta Innevata | 2 | 1 | **4** | 0 | 2 | 1 |
-| Deserto | 1 | 2 | 1 | 0 | **4** | 2 |
-| Fondale Marino | 1 | 1 | 2 | 1 | 1 | **4** |
-| Archivio Silente | **4** | 1 | 2 | 2 | 1 | 1 |
-| Base Militare | 1 | **4** | 2 | 2 | 1 | 0 |
-| Ufficio | 1 | 1 | 1 | **4** | 2 | 1 |
-| Tre Saggi | 1 | 1 | 1 | 1 | 1 | 1 |
+| Piano | Stasi | Attrito | Vetro | Protocollo | Soglia | Profondità | Inchiostro |
+|---|---|---|---|---|---|---|---|
+| Foresta | **4** | 2 | 1 | 0 | 2 | 1 | 0 |
+| Vetta Innevata | 2 | 1 | **4** | 0 | 2 | 1 | 1 |
+| Deserto | 1 | 2 | 1 | 0 | **4** | 2 | 1 |
+| Fondale Marino | 1 | 1 | 2 | 1 | 1 | **4** | 1 |
+| Archivio Silente | 3 | 1 | 2 | 2 | 1 | 1 | **4** |
+| Base Militare | 1 | **4** | 2 | 2 | 1 | 0 | 1 |
+| Ufficio | 1 | 1 | 1 | **4** | 2 | 1 | 1 |
+| Tre Saggi | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
 
 - **Estrazione:** si estrae prima il tag in base al peso, poi la rarità in base alla fonte, poi un modulo tra quelli disponibili e non ancora presi. Peso 0 vuol dire che il tag non esce. Se un tag è esaurito, il suo peso va agli altri.
 - **Scelte vere:** le opzioni proposte insieme hanno sempre tag diversi, finché ce ne sono.
@@ -184,7 +193,14 @@ Si attivano appena il requisito è soddisfatto e durano fino a fine run.
 | 10 | **Copertura d'ufficio** | 3 punti Protocollo | una volta per stanza, un colpo subìto alza il Sospetto di 12 invece di togliere integrità |
 | 11 | **Scarico a terra** | 3 punti Soglia | uscendo dall'immobilità sopra 60, spendi 20 di Risonanza e respingi nemici e proiettili entro 48 px |
 | 12 | **Pressione** | 3 punti Profondità | in soglia e nel Nucleo la prima Sincronizzazione di ogni stanza non costa Risonanza |
+| 13 | **Inchiostro di ritorno** | `ink` + un modulo Vetro | i colpi restituiti fanno 2 danni e rallentano entro 30 px; +1 danno sui Meditanti |
+| 14 | **Voto del silenzio** | `index` + un modulo Stasi | ogni Sincronizzazione apre il silenzio dell'Indice, senza costo |
+| 15 | **Carta che cova** | `fireproof` + un modulo Soglia | sopra 60 di Risonanza gli spari danno fuoco ai nemici: 3 danni in 1,5 s |
+| 16 | **Fuori posto** | `bookmark` + un modulo Attrito | attraversare un nemico con lo scatto lega i nemici minori entro 50 px per 1 s |
+| 17 | **Sala di lettura** | 3 punti Inchiostro | nelle stanze, dopo 2,5 s senza sparare i nemici ti perdono per 3 s; di nuovo dopo 12 s |
 
+- **Modulo più tag (13–16):** il tag conta solo quando si possiede già il modulo della biblioteca, così chi ha un vetro qualsiasi non si vede proporre *Inchiostro di ritorno*. Gli effetti dell'Inchiostro sono in `src/58_ink.js`, i valori in `INK`.
+- **Misure dell'Inchiostro (bot, non giocatori; 40–60 piani per caso):** nella Base i moduli presi da soli danno 14,7–15,6 s a stanza, i vecchi 15,1–15,5. Nell'Archivio tutti e sette insieme portano da 17,1 a 12,9 s e da 0,36 a 0,13 colpi subiti a stanza.
 - **Precisazioni:** il danno triplo di *Piastra rovente* è il danno base di quel colpo, il limite di +100% vale solo per i bonus. *Polmone d'ottone* si consuma solo se manca integrità. *Eco ritardata* prende i colpi nemici ancora in volo.
 - **Misure (bot, non giocatori; 120 partite per caso):** il profilo umano che sopprime arriva in media al piano 3,9, come con il vecchio catalogo. Se ruba il potere arriva al 3,0 contro il 3,6 di prima. Chi completa la run ha quasi tutte le sinergie: ogni piano dà circa 4 moduli. Con 36 moduli e le rarità, su 88 partite per caso, il piano medio è 3,45 contro 3,8 prima: la differenza rientra nell'incertezza della misura.
 - **Regola dei proiettili:** la Sincronizzazione continua a non toccare i proiettili in volo. *Eco ritardata* e *Secondo strato* sono le uniche deroghe, e valgono solo con la sinergia attiva.
@@ -209,6 +225,11 @@ Si attivano appena il requisito è soddisfatto e durano fino a fine run.
 | 10 | Copertura d'ufficio | cuciture | cucitura verticale ed etichetta 2×2 sul petto | `#2B6CB0` |
 | 11 | Scarico a terra | cuciture | le cuciture si accendono dal basso, una per ogni tacca di Risonanza | `#C53030` |
 | 12 | Pressione | traccia | tre impronte che svaniscono e ombra più larga | `#4FD1C5` |
+| 13 | Inchiostro di ritorno | traccia | gocce d'inchiostro accanto alle impronte | `#B79CF0` |
+| 14 | Voto del silenzio | maschera | bocca cucita con tre punti | `#B79CF0` |
+| 15 | Carta che cova | spalline | fogli gesso piegati, con braci nell'accento | `#B79CF0` |
+| 16 | Fuori posto | falde | un segnalibro appeso all'orlo, lontano dall'arma | `#B79CF0` |
+| 17 | Sala di lettura | cuciture | dorso e righe di pagina sul petto | `#B79CF0` |
 
 - **Priorità:** vince il numero più basso della tabella. Chi perde la zona lascia comunque un punto del suo accento sulla cintura, così nessuna sinergia diventa invisibile. A parità di sinergie il risultato è sempre lo stesso, in qualunque ordine siano state prese.
 - **Convivenza:** foglia, bossolo e gli altri ricordi dei Meditanti restano sopra la skin. Nel Fondale il casco copre la maschera: l'accento passa sul bordo dell'oblò.
@@ -392,7 +413,7 @@ Trentasei trofei in tre gruppi da 12, più il Platino. Tutti si possono ottenere
 
 - **Fasce:** 13 Bronzo (`#B8693D`), 14 Argento (`#C4C9CD`), 9 Oro (`#E0A92E`), 1 Platino (`#BFE3F0`). La fascia si legge anche senza colore: da uno a quattro punti sotto l'icona.
 - **Percorso:** sei boss dei piani (bronzo; il Bibliotecario non ha un trofeo suo), *Ancora in vita* (risparmiarne uno, bronzo), *Ordini eseguiti* (ucciderne sei in un incarico, argento), *Ordini rifiutati* (risparmiarne sei, oro), *Promosso* (argento), *Il quarto seggio* e *Uscita* (oro, segreti).
-- **Contagio:** *Primo contagio* (bronzo), *Più di una voce* (3 poteri, argento), *Coro completo* (6 poteri, oro), *Cambio di pelle* (prima sinergia, bronzo), *Fuori ordinanza* (8 sinergie insieme, argento), *Guardaroba* (tutte e 12, anche in incarichi diversi, argento), *Tasche piene* (20 moduli in un incarico, argento), *Andata e ritorno* (rimandare un colpo già riflesso con *Doppio specchio*, argento), *Tra colleghi* (primo acquisto, bronzo), *Firma qui* (prima dotazione, bronzo), *Magazzino vuoto* (tutte le dotazioni al massimo, oro), *Senza omissis* (12 dossier, argento).
+- **Contagio:** *Primo contagio* (bronzo), *Più di una voce* (3 poteri, argento), *Coro completo* (6 poteri, oro), *Cambio di pelle* (prima sinergia, bronzo), *Fuori ordinanza* (8 sinergie insieme, argento), *Guardaroba* (12 sinergie diverse, anche in incarichi diversi, argento), *Tasche piene* (20 moduli in un incarico, argento), *Andata e ritorno* (rimandare un colpo già riflesso con *Doppio specchio*, argento), *Tra colleghi* (primo acquisto, bronzo), *Firma qui* (prima dotazione, bronzo), *Magazzino vuoto* (tutte le dotazioni al massimo, oro), *Senza omissis* (12 dossier, argento).
 - **Disciplina:** *A tempo* (3 respiri sincronizzati di fila, bronzo), *Mai stato qui* (chiudere lo Sguardo senza perdere integrità, argento), *Chi fissa chi* (25 s sotto lo Sguardo e poi chiuderlo, argento, segreto), *Febbre* (8 stanze liberate con risonanza a 60 o più in un incarico, argento), *Giro di ronda* (uscire da un piano senza lasciare nulla, bronzo), *Nulla da dichiarare* (sei piani così nello stesso incarico, oro), *Distanza giusta* (boss senza perdere integrità, argento), *Divisa pulita* (piano intero senza perdere integrità, oro), *Respiro intatto* (Tre Saggi senza perdere integrità, oro), *Mani in tasca* (boss senza sparare, argento, segreto), *Senza modifiche* (boss del Deserto o successivo senza moduli raccolti, argento), *Allerta rossa* (concludere con allerta 3 o più, oro).
 - **Platino — *Archivio completo*:** arriva da solo con l'ultimo degli altri 36.
 - **Avviso:** riquadro di 91×24 px all'estremità destra della striscia sotto l'arena, l'unico tratto che l'HUD non usa. Prima la fascia, poi il nome; 3,9 s in tutto. Due note leggere sul bus degli effetti, musica al 55% per 0,8 s. Se ne arrivano più d'uno si mettono in fila; durante cutscene e intro aspettano.

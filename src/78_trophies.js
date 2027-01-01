@@ -24,7 +24,7 @@ const TROPHIES=[
  {id:'multi6',g:'build',tier:'gold',goal:6,it:['Coro completo','Porta sei poteri insieme.'],en:['Full choir','Carry six powers at once.']},
  {id:'syn1',g:'build',tier:'bronze',it:['Cambio di pelle','Attiva una sinergia: la divisa cambia con te.'],en:['Change of skin','Activate a synergy: the uniform changes with you.']},
  {id:'syn8',g:'build',tier:'silver',goal:8,it:['Fuori ordinanza','Tieni attive otto sinergie insieme.'],en:['Out of uniform','Have eight synergies active at once.']},
- {id:'synAll',g:'build',tier:'silver',goal:SYN.length,it:['Guardaroba','Attiva tutte e 12 le sinergie, anche in incarichi diversi.'],en:['Wardrobe','Activate all 12 synergies, across any number of assignments.']},
+ {id:'synAll',g:'build',tier:'silver',goal:12,it:['Guardaroba','Attiva 12 sinergie diverse, anche in incarichi diversi.'],en:['Wardrobe','Activate 12 different synergies, across any number of assignments.']},
  {id:'coat',g:'build',tier:'silver',goal:20,it:['Tasche piene','Raccogli 20 moduli nello stesso incarico.'],en:['Full pockets','Collect 20 modules in the same assignment.']},
  {id:'mirror',g:'build',tier:'silver',it:['Andata e ritorno','Rimanda indietro un colpo già riflesso. Serve il modulo raro Doppio specchio.'],en:['There and back','Send back a shot that was already reflected. It takes the rare module Double mirror.']},
  {id:'buy',g:'build',tier:'bronze',it:['Tra colleghi','Compra qualcosa dall’Ex Agente.'],en:['Between colleagues','Buy something from the Ex Agent.']},

@@ -4,7 +4,7 @@
 <style>html,body{margin:0;height:100%;background:#0A0A0C;overflow:hidden;cursor:none}body{display:flex;align-items:center;justify-content:center}canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;touch-action:none;outline:none}</style></head>
 <body><canvas id="c" width="480" height="270" tabindex="0"></canvas>
 <script>
-(()=>{'use strict';const VERSION='0.1.18';
+(()=>{'use strict';const VERSION='0.1.19';
 // MEDITATIO — core: canvas, palette, dithering, bitmap font, input, rng
 const W=480,H=270,RH=240,TS=16;
 let COLS=30,ROWS=15,AW=480,AH=240; // the room in play: one screen, except the Sages' hall (setArena)
@@ -770,8 +770,8 @@ function fireDarts(p,a,b){const W=cls().dart;p.fireT=W.wait;p.gun=.12;p.hand=-(p
 function fireWave(p,a,b,k){const W=cls().wave,c=Math.cos(a),s=Math.sin(a);p.fireT=W.wait;p.gun=.16;
   bul.push({x:p.x+c*12,y:p.y-9+s*12,vx:c*W.v,vy:s*W.v,o:'p',d:Math.max(1,W.d*k*k)*b.d,crit:b.crit,cw:k<1?1:3,frag:b.last,r:R(4+(W.r-4)*k)+(b.heavy?1:0),t:0,k:'wave',thru:[],eat:Math.round(W.eat*k),fed:0});
   if(!b.crit&&GS.fight)addRes(W.res*k);AU.play('wave');if(k>=1)shake(1);p.vx-=c*70;p.vy-=s*70;}
-function shotBonus(p,cost,k){const hot=p.res>=HOT,one=hot&&has('hotplate')&&p.ammo===magSize(),br=has('brake')&&p.brakeT>0,crit=critNow(),d=(one?3:1)*dmgBonus((hot&&has('lens')?.4:0)+(br?.5:0))*(crit?critMul():1);
-  p.ammo=Math.max(0,p.ammo-cost);GS.bossShots++;p.brakeT=0;return{d,crit,heavy:one||br,last:crit&&p.ammo===0&&syn('workshop')};}
+function shotBonus(p,cost,k){const hot=p.res>=HOT,one=hot&&has('hotplate')&&p.ammo===magSize(),br=has('brake')&&p.brakeT>0,note=has('margin')&&p.margin>0,qs=quietShot(),crit=critNow()||note,d=(one?3:1)*dmgBonus((hot&&has('lens')?.4:0)+(br?.5:0)+(qs?INK.first:0))*(crit?critMul():1);
+  p.ammo=Math.max(0,p.ammo-cost);GS.bossShots++;p.brakeT=p.margin=p.quietT=0;return{d,crit,heavy:one||br||qs,last:crit&&p.ammo===0&&syn('workshop')};}
 function stepWeapon(p,dt,aimA){const C=cls(),W=C.wave,ready=!p.still&&p.dash<=0&&p.fireT<=0&&p.rel<=0&&!GS.over&&!GS.noFire&&!GS.mounted&&p.ammo>0,held=inp.down('fire');let shot=false;
   if(W){if(!ready)p.charge=0;else if(held){if(!p.charge)AU.play('charge');p.charge=(p.charge||0)+dt;}
     else if(p.charge>0&&p.charge<W.least)p.charge+=dt; // a tap still becomes a small wave
@@ -1291,7 +1291,7 @@ function spawnWave(list){const r=RNG(rm.seed+'pos'+GS.waves.length+'|'+list.leng
 function solid(x,y){const c=F(x/16),r=F(y/16);if(c<0||r<0||c>=COLS||r>=ROWS)return true;return rm.sg[r*COLS+c]>0;}
 function inDoor(x,y){for(const d in rm.doors){const D=DOOR[d];if(D.dy?Math.abs(x-D.x)<15&&(D.dy<0?y<34:y>AH-18):Math.abs(y-D.y)<16&&(D.dx<0?x<18:x>AW-18))return d;}return null;}
 function bodyHit(x,y,hw,hh,player){for(const[a,b]of[[-hw,-hh],[hw,-hh],[-hw,hh],[hw,hh]])if(solid(x+a,y+b)&&!(player&&doorsOpen()&&inDoor(x+a,y+b)))return true;return false;}
-function moveE(e,dx,dy,player){const hw=e.hw||5,hh=e.hh||3;let hit=false;if(!player){const k=slabK(e.x,e.y)*(e.cold>0?.55:1);dx*=k;dy*=k;}if(e.fly){e.x=clamp(e.x+dx,24,AW-24);e.y=clamp(e.y+dy,46,AH-20);return false;}
+function moveE(e,dx,dy,player){const hw=e.hw||5,hh=e.hh||3;let hit=false;if(!player&&e.root>0)return false;if(!player){const k=slabK(e.x,e.y)*(e.cold>0?.55:1);dx*=k;dy*=k;}if(e.fly){e.x=clamp(e.x+dx,24,AW-24);e.y=clamp(e.y+dy,46,AH-20);return false;}
   if(dx){if(!bodyHit(e.x+dx,e.y-3,hw,hh,player))e.x+=dx;else hit=Math.abs(dy)>Math.abs(dx)*.5||!corner(e,dx,0,hw,hh,player);}if(dy){if(!bodyHit(e.x,e.y+dy-3,hw,hh,player))e.y+=dy;else hit=Math.abs(dx)>Math.abs(dy)*.5||!corner(e,0,dy,hw,hh,player)||hit;}
   return hit;}
 // slide round a corner clipped by a few pixels instead of snagging on it
@@ -1351,7 +1351,7 @@ function updatePlayer(dt){
   }else if(!p.still){
     const k=1-Math.pow(.0001,dt*2.2*fr);p.vx=lerp(p.vx,mx*spd,k);p.vy=lerp(p.vy,my*spd*.92,k);moveE(p,p.vx*dt,p.vy*dt,true);
     if(m>.15){p.moving=true;const o=F(p.walk);p.walk+=dt*9;if(F(p.walk)!==o&&F(p.walk)%2)AU.play('step');}
-    if(inp.hit('dash')&&p.dashCd<=0&&!GS.mounted){let dx=mx,dy=my;if(m<.15){dx=Math.cos(aimA);dy=Math.sin(aimA);}const q=Math.hypot(dx,dy);p.dx=dx/q;p.dy=dy/q;p.dash=.17;p.cuts=[];p.dashCd=dashWait();p.inv=Math.max(p.inv,.24);AU.play('dash');noisy(NOISE.dash);spark(p.x,p.y,5,syn('static')?[TAGS.friction.c,P.G]:[P.D4,P.G],40,.3);}
+    if(inp.hit('dash')&&p.dashCd<=0&&!GS.mounted){let dx=mx,dy=my;if(m<.15){dx=Math.cos(aimA);dy=Math.sin(aimA);}const q=Math.hypot(dx,dy);p.dx=dx/q;p.dy=dy/q;p.dash=.17;p.cuts=[];p.dashCd=dashWait();p.inv=Math.max(p.inv,.24);AU.play('dash');noisy(NOISE.dash);hushDash();spark(p.x,p.y,5,syn('static')?[TAGS.friction.c,P.G]:[P.D4,P.G],40,.3);}
   }else if(fr<1){const q=Math.max(1,Math.hypot(p.vx,p.vy)/ICE.slide),k=Math.pow(.0001,dt*2.2*fr);p.vx*=k/q;p.vy*=k/q;moveE(p,p.vx*dt,p.vy*dt,true); // no brakes on ice
   }else{p.vx=p.vy=0;}
   if(GS.belt&&p.dash<=0)moveE(p,GS.belt[0]*dt,GS.belt[1]*dt,true);
@@ -1378,7 +1378,7 @@ function unstickP(){const p=pl;if(bodyHit(p.x,p.y-3,3,2,true))unstick(p);}
 const SYNC={crit:3,stun:.8}; // the critical factor belongs to the agent: critMul()
 function resetAction(e){if(e.aura>0){e.aura=0;relHeld(e);}e.st=0;e.n=0;e.burst=0;e.bt=0;e.dsh=0;e.mv=0;e.cool=Math.max(e.cool,rnd(.7,1.1));}
 function enterStill(){const p=pl;p.still=true;p.stillT=0;p.held=0;p.free=has('kneeler')?.8:.12;AU.play('still');
-  const q=toPeak();if(Math.abs(q)<cls().sync&&(GS.fight||GS.tut)&&p.syncBar!==GS.bar){p.syncRun=GS.bar-p.syncBar===1?p.syncRun+1:1;p.syncBar=GS.bar;troMax('sync3',p.syncRun);p.syncCritTimer=p.critMax=critTime();p.grazed=0;if(syn('press')&&p.press&&rm.zone>=2)p.press=false;else addRes(resonanceGainSources.sync*p.syncRun);for(const b of bul)if(b.o==='e')b.resid=true;if(has('windup')){p.ammo=magSize();p.rel=0;}if(has('deadpoint'))for(const e of ents)e.cold=Math.max(e.cold||0,critTime());AU.play('sync');float(T('sync')+(p.syncRun>1?' x'+p.syncRun:''),p.x,p.y-30,p.syncRun>1?'#D99B26':P.W);hz.push({sh:'ring',x:p.x,y:p.y-6,t:0,l:.5,R:300});for(const e of ents)if(!e.tut){e.stun=Math.max(e.stun||0,has('sap')?1.2:SYNC.stun);resetAction(e);}}}
+  const q=toPeak();if(Math.abs(q)<cls().sync&&(GS.fight||GS.tut)&&p.syncBar!==GS.bar){p.syncRun=GS.bar-p.syncBar===1?p.syncRun+1:1;p.syncBar=GS.bar;troMax('sync3',p.syncRun);p.syncCritTimer=p.critMax=critTime();p.grazed=0;inkSync();if(syn('press')&&p.press&&rm.zone>=2)p.press=false;else addRes(resonanceGainSources.sync*p.syncRun);for(const b of bul)if(b.o==='e')b.resid=true;if(has('windup')){p.ammo=magSize();p.rel=0;}if(has('deadpoint'))for(const e of ents)e.cold=Math.max(e.cold||0,critTime());AU.play('sync');float(T('sync')+(p.syncRun>1?' x'+p.syncRun:''),p.x,p.y-30,p.syncRun>1?'#D99B26':P.W);hz.push({sh:'ring',x:p.x,y:p.y-6,t:0,l:.5,R:300});for(const e of ents)if(!e.tut){e.stun=Math.max(e.stun||0,has('sap')?1.2:SYNC.stun);resetAction(e);}}}
 // A shot turns back once. `reflected` is set by whoever turns it, agent or enemy; from then on stillness still stops it, but it falls instead of leaving again.
 // Only the rare module `mirror` returns it a second time, for +1 damage.
 const canReflect=b=>!b.reflected||has('mirror');
@@ -1386,7 +1386,7 @@ function dropShot(b){b.dead=true;b.h=null;spark(b.x,b.y,4,[P.G,P.D4],35,.35);}
 function leaveStill(silent){const p=pl;p.still=false;p.cd=.16;let n=0,first=null;
   for(const b of bul)if(b.h==='p'){if(silent){b.dead=true;continue;}if(!canReflect(b)){dropShot(b);continue;}n++;let dx=p.ax-b.x,dy=p.ay-b.y,m=Math.hypot(dx,dy);if(m<14){dx=Math.cos(p.aim);dy=Math.sin(p.aim);m=1;}b.h=null;b.o='r';b.vx=dx/m*285;b.vy=dy/m*285;b.crit=p.syncCritTimer>0;b.d=((b.resid&&has('cullet')?3:2)+(b.reflected?1:0))*dmgBonus(0)*(b.crit?critMul():1);if(b.reflected)tro('mirror');b.reflected=true;first=first||b;if(n<5)noisy(NOISE.bounce);b.t=0;b.tk=0;b.hom=0;b.r=Math.max(b.r,3);pierceOf(b);b.hs=null;}
   if(first&&has('prism'))for(const s of[-.2,.2]){const c=Math.cos(s),q=Math.sin(s);bul.push(Object.assign({},first,{vx:first.vx*c-first.vy*q,vy:first.vx*q+first.vy*c,d:first.d/2}));}
-  if(n&&!silent){run.st.ret+=n;AU.play('release');shake(1);hz.push({sh:'ring',x:p.x,y:p.y-6,t:0,l:.2,R:auraR()+14});}p.held=0;if(!silent)earth();}
+  if(n&&!silent){run.st.ret+=n;if(has('margin'))p.margin=INK.margin;AU.play('release');shake(1);hz.push({sh:'ring',x:p.x,y:p.y-6,t:0,l:.2,R:auraR()+14});}p.held=0;if(!silent)earth();}
 // Powers taken from the Sitters live side by side: each has its own charges and its own clock. Using one costs resonance as well.
 const PWR={roots:{max:2,cd:5},kinetic:{max:1,cd:6},protocol:{max:1,cd:9},frost:{max:1,cd:7},mirage:{max:1,cd:8},whirl:{max:1,cd:9},word:{max:2,cd:6}};
 const hasPower=id=>run.acquiredPowers.some(q=>q.id===id);
@@ -1431,7 +1431,7 @@ function hurt(cause){const p=pl;if(p.inv>0||p.dash>0||GS.over||GS.thr||GS.deadT)
   if(officeCover())return true;
   troHurt();p.clean=false;run.hp--;p.inv=1.15;p.hitF=.25;GS.stop=.09;shake(3);if(OPT.flash)GS.flash=.07;AU.play('hurt');spark(p.x,p.y-9,14,[P.W,'#C53030',P.K],90);
   if(p.still)leaveStill(true);for(const b of bul)if(b.o==='e'&&dist(b.x,b.y,p.x,p.y-9)<34)b.dead=true;
-  if(has('overflow'))loseRes(25);
+  if(has('overflow'))loseRes(25);flare();
   if(run.hp<=0&&shop('last')&&!run.lastUsed){run.lastUsed=true;run.hp=1;p.inv=2.2;AU.play('stamp');banner(T('lastS')[0],P.W,T('lastS')[1]);snapshotLast();}
   if(run.hp<=0){GS.cause=cause;GS.deadT=.01;GS.stop=.35;AU.play('break');AU.muffle(true);}return true;}
 
@@ -1448,7 +1448,7 @@ function hitEnemy(e,d,src){if(e.dead)return;if(e.tut&&src!=='r'){AU.play('empty'
   if(e.hp<=0){e.dead=true;GS.stop=Math.max(GS.stop,.04);shake(1);AU.play('kill');spark(e.x,e.y-e.ch,14,[BM().hi,BM().lo,P.W,P.K],110,.5);run.st.kills++;if(!e.tut)streak();
     if(has('recoil')&&pl.syncCritTimer>0){pl.ammo=Math.min(magSize(),pl.ammo+2);if(pl.rel>0&&pl.ammo===2)pl.rel=0;}
     if(has('flywheel')&&!e.tut){pl.dashCd=0;if(pl.rel<=0)pl.ammo=Math.min(magSize(),pl.ammo+1);}
-    if(e.type==='blot')inkSplit(e);
+    if(e.type==='blot')inkSplit(e);inkKill(e);
     if(e.type==='pod'&&!e.tut)hz.push({sh:'cloud',x:e.x,y:e.y,r:24,t:0,l:4});
     const q=ED[e.type].res;let n=F(q)+(rnd()<q%1?1:0);if(rm.type!=='core')while(n--)picks.push({k:'orb',x:e.x+rnd(-8,8),y:e.y+rnd(-4,4),vx:rnd(-40,40),vy:rnd(-40,40),t:0});
     dropCoins(e);if(e.type==='exec')addSus(4);if(e.tut){META.tut=true;saveMeta();GS.tut=5;}}}
@@ -1568,8 +1568,8 @@ function updateBullets(dt){const p=pl,ar=auraR(),slab=hz.some(h=>h.sh==='slab');
     if(b.t>9||b.back&&b.o==='e'&&b.t>b.l||b.x<14||b.x>AW-14||b.y<18||b.y>AH-18||(solid(b.x,b.y+7)&&rm.sg[F((b.y+7)/16)*COLS+F(b.x/16)]!==3)){b.dead=true;if(b.ram)ramHit(b);if(b.o!=='e')lampHit(b.x,b.y);spark(b.x,b.y,3,b.o==='e'?[BM().hi]:[P.S,P.W],45,.2);continue;}
     if(b.o==='e'){if(shotTouch(b,p.x,p.y-9,cls().hurtR)&&p.dash<=0){if(hurt(b.src==='exec'?'exec':'bullet')){b.dead=true;if(b.slow)chill();if(b.ram)shove(b.vx,b.vy);}}}
     else if(b.o==='p'||b.o==='r'){
-      for(const e of ents)if(!e.dead&&!e.under&&b.skip!==e&&!(b.thru&&b.thru.includes(e))&&dist(b.x,b.y,e.x,e.y-e.ch-e.al*.3)<e.r+b.r){if(b.crit)critFx(b);{const c=clawed(e,b);if(c)AU.play('empty');hitEnemy(e,c?b.d*.5:b.d,b.o);if(e.dead)inkBack(e,b);}{const k=e.stat?0:b.thru?.1*b.r:.12;e.kx+=b.vx*k;e.ky+=b.vy*k;}if(b.o==='r'&&has('frostglass'))e.cold=2;if(b.frag){b.frag=false;splinters(b,e);}if(b.thru)b.thru.push(e);else if(b.pierce>0){b.pierce--;b.skip=e;if(b.up>0){b.up--;b.d++;}}else{b.dead=true;}break;}
-      if(!b.dead)for(const q of bosses)if(!q.dead&&b.skip!==q&&dist(b.x,b.y,q.x,q.y-14)<q.r+b.r){if(b.crit)critFx(b);hitBoss(q,b.d,b.o,b.crit&&(b.cw||1),b.o==='r'&&b.resid);if(b.frag&&!q.dead)splinters(b,q);b.dead=true;break;}}
+      for(const e of ents)if(!e.dead&&!e.under&&b.skip!==e&&!(b.thru&&b.thru.includes(e))&&dist(b.x,b.y,e.x,e.y-e.ch-e.al*.3)<e.r+b.r){if(b.crit)critFx(b);{const c=clawed(e,b);if(c)AU.play('empty');hitEnemy(e,(c?b.d*.5:b.d)*inkTouch(e,b),b.o);if(e.dead)inkBack(e,b);if(b.o==='r'&&syn('reflux'))inkBlot(e.x,e.y,e,INK.backR);}{const k=e.stat?0:b.thru?.1*b.r:.12;e.kx+=b.vx*k;e.ky+=b.vy*k;}if(b.o==='r'&&has('frostglass'))e.cold=2;if(b.frag){b.frag=false;splinters(b,e);}if(b.thru)b.thru.push(e);else if(b.pierce>0){b.pierce--;b.skip=e;if(b.up>0){b.up--;b.d++;}}else{b.dead=true;}break;}
+      if(!b.dead)for(const q of bosses)if(!q.dead&&b.skip!==q&&dist(b.x,b.y,q.x,q.y-14)<q.r+b.r){if(b.crit)critFx(b);hitBoss(q,b.d+(b.o==='r'&&syn('reflux')?1:0),b.o,b.crit&&(b.cw||1),b.o==='r'&&b.resid);if(b.frag&&!q.dead)splinters(b,q);b.dead=true;break;}}
   }
   bul=bul.filter(b=>!b.dead);if(bul.length>420)bul.splice(0,bul.length-420);
   if(p.still)p.held=bul.reduce((n,b)=>n+(b.h==='p'?1:0),0);
@@ -1773,7 +1773,8 @@ const TAGS={
  glass:{c:'#BFE3F0',power:'frost',it:'Vetro',en:'Glass',px:['..#..','..#..','.#.#.','.#.#.','#####']},
  protocol:{c:'#2B6CB0',power:'protocol',it:'Protocollo',en:'Protocol',px:['#####','#...#','#...#','#...#','#####']},
  threshold:{c:'#C53030',power:'mirage',it:'Soglia',en:'Threshold',px:['##.##','##.##','##.##','##.##','##.##']},
- depth:{c:'#4FD1C5',power:'whirl',it:'Profondità',en:'Depth',px:['..#..','.#.#.','#...#','.#.#.','..#..']}};
+ depth:{c:'#4FD1C5',power:'whirl',it:'Profondità',en:'Depth',px:['..#..','.#.#.','#...#','.#.#.','..#..']},
+ ink:{c:'#B79CF0',power:'word',it:'Inchiostro',en:'Ink',px:['.###.','.###.','.###.','.###.','.#.#.']}};
 const TAGK=Object.keys(TAGS);
 const MODS={
  pendulum:{tag:'stasis',rarity:'uncommon',it:['Pendolo fermo','La finestra critica dura 0,5 s in più.'],en:['Still pendulum','The critical window lasts 0.5 s longer.']},
@@ -1787,13 +1788,13 @@ const MODS={
  drum:{tag:'friction',rarity:'common',it:['Tamburo maggiorato','+4 colpi nel caricatore.'],en:['Oversized drum','+4 rounds per magazine.']},
  recoil:{tag:'friction',rarity:'uncommon',only:[1],it:['Rinculo guidato','Uccidere nella finestra critica rimette 2 colpi nel caricatore.'],en:['Guided recoil','A kill in the critical window puts 2 rounds back.']},
  bearing:{tag:'friction',rarity:'common',it:['Cuscinetto a sfere','Lo scatto si ricarica il 25% più in fretta.'],en:['Ball bearing','Your dash is ready 25% sooner.']},
- flywheel:{tag:'friction',rarity:'rare',it:['Volano','Ogni uccisione ricarica subito lo scatto e rimette 1 colpo nel caricatore.'],en:['Flywheel','Every kill readies your dash at once and puts 1 round back.']},
+ flywheel:{tag:'friction',rarity:'rare',w:.8,it:['Volano','Ogni uccisione ricarica subito lo scatto e rimette 1 colpo nel caricatore.'],en:['Flywheel','Every kill readies your dash at once and puts 1 round back.']},
  shard:{tag:'glass',rarity:'uncommon',it:['Scheggia','I colpi restituiti attraversano un nemico.'],en:['Splinter','Returned shots pass through one enemy.']},
  cullet:{tag:'glass',rarity:'common',it:['Cascame','I proiettili già in volo quando ti sincronizzi fanno +1 danno, se li restituisci.'],en:['Cullet','Shots already in the air when you synchronise deal +1 damage once returned.']},
  lens:{tag:'glass',rarity:'uncommon',it:['Lente incrinata','Sopra 60 di risonanza i tuoi spari fanno +40% di danno.'],en:['Cracked lens','Above 60 resonance your own shots deal +40% damage.']},
  frostglass:{tag:'glass',rarity:'uncommon',only:[4],it:['Vetro brinato','I colpi restituiti rallentano chi colpiscono per 2 s.'],en:['Frosted glass','Returned shots slow whatever they hit for 2 s.']},
  prism:{tag:'glass',rarity:'uncommon',it:['Prisma','Il primo colpo che restituisci si divide in tre: i due in più fanno metà danno.'],en:['Prism','The first shot you return splits in three: the two extra ones deal half damage.']},
- mirror:{tag:'glass',rarity:'rare',it:['Doppio specchio','Restituisci anche i proiettili già rimbalzati, con +1 danno.'],en:['Double mirror','You also return shots that have already bounced, for +1 damage.']},
+ mirror:{tag:'glass',rarity:'rare',w:.7,it:['Doppio specchio','Restituisci anche i proiettili già rimbalzati, con +1 danno.'],en:['Double mirror','You also return shots that have already bounced, for +1 damage.']},
  seal:{tag:'protocol',rarity:'common',it:['Ceralacca','Il sospetto cresce del 35% in meno.'],en:['Sealing wax','Suspicion grows 35% slower.']},
  carbon:{tag:'protocol',rarity:'common',it:['Carta carbone','Il primo potere usato in ogni stanza costa metà risonanza.'],en:['Carbon paper','The first power used in each room costs half the resonance.']},
  badge:{tag:'protocol',rarity:'uncommon',it:['Cartellino altrui','I nemici di ogni stanza attendono 0,6 s prima di agire.'],en:['Someone’s badge','Enemies in every room wait 0.6 s before they act.']},
@@ -1805,13 +1806,21 @@ const MODS={
  fuse:{tag:'threshold',rarity:'uncommon',it:['Fusibile','Una volta per piano: a 100 la risonanza scende a 70 e lo Sguardo non si apre.'],en:['Fuse','Once per floor: at 100, resonance drops to 70 and the Gaze stays shut.']},
  hotplate:{tag:'threshold',rarity:'uncommon',only:[5],it:['Piastra rovente','Sopra 60 di risonanza il primo colpo del caricatore fa danno triplo.'],en:['Hot plate','Above 60 resonance the first round of a magazine deals triple damage.']},
  overflow:{tag:'threshold',rarity:'common',it:['Troppopieno','Quando perdi integrità, la risonanza scende di 25.'],en:['Overflow','When you lose integrity, resonance drops by 25.']},
- redline:{tag:'threshold',rarity:'rare',it:['Fondo scala','Sopra 80 di risonanza i tuoi spari sono sempre critici.'],en:['Full scale','Above 80 resonance your own shots are always critical.']},
+ redline:{tag:'threshold',rarity:'rare',w:.8,it:['Fondo scala','Sopra 80 di risonanza i tuoi spari sono sempre critici.'],en:['Full scale','Above 80 resonance your own shots are always critical.']},
  plumb:{tag:'depth',rarity:'uncommon',it:['Filo a piombo','Danno +10% in zona intermedia, +20% in soglia e nel Nucleo.'],en:['Plumb line','+10% damage in the middle zone, +20% at the threshold and in the Nucleus.']},
  ballast:{tag:'depth',rarity:'common',only:[4,5,6],it:['Zavorra','Ghiaccio, calore e corrente pesano il 40% in meno.'],en:['Ballast','Ice, heat and current weigh on you 40% less.']},
  lantern:{tag:'depth',rarity:'common',it:['Lume di scavo','La risonanza che viene dal Nucleo cresce alla metà.'],en:['Mining lamp','The resonance drawn from the Nucleus grows at half speed.']},
  brasslung:{tag:'depth',rarity:'uncommon',only:[6],it:['Polmone d’ottone','Una volta per piano, entrando ferito in soglia: +1 integrità.'],en:['Brass lung','Once per floor, entering the threshold wounded: +1 integrity.']},
  samples:{tag:'depth',rarity:'common',it:['Carotaggio','Dalla zona intermedia in poi, ogni stanza ripulita lascia 2 monete.'],en:['Core sample','From the middle zone on, every cleared room leaves 2 coins.']},
- sounding:{tag:'depth',rarity:'rare',it:['Scandaglio','+3% di danno per ogni stanza vista in questo piano, fino a +30%.'],en:['Sounding line','+3% damage for each room seen on this floor, up to +30%.']}};
+ sounding:{tag:'depth',rarity:'rare',it:['Scandaglio','+3% di danno per ogni stanza vista in questo piano, fino a +30%.'],en:['Sounding line','+3% damage for each room seen on this floor, up to +30%.']},
+ // the library. w: how often one module comes up against its equals of the same rarity (1 if missing)
+ carpet:{tag:'ink',rarity:'common',it:['Tappeto portatile','Primo sparo dopo 1,5 s di silenzio: +35% di danno. In Archivio il rumore cala più in fretta: +60%.'],en:['Portable carpet','First shot after 1.5 s of silence: +35% damage. In the Archive noise fades 60% faster.']},
+ bookmark:{tag:'ink',rarity:'common',it:['Segnalibro teso','Ogni quarto sparo a segno lega un nemico minore per 1 s.'],en:['Taut bookmark','Every fourth shot that lands binds a lesser enemy for 1 s.']},
+ ink:{tag:'ink',rarity:'uncommon',it:['Inchiostro denso','I tuoi spari rallentano i nemici. Chi muore macchiato schizza: 2 danni attorno.'],en:['Thick ink','Your shots slow enemies. Whoever dies stained splashes: 2 damage around.']},
+ shade:{tag:'ink',rarity:'uncommon',it:['Ombra del Custode','Una volta per stanza, la prima uccisione manda un Custode sul bersaglio più vicino: 6 danni.'],en:['Keeper’s shade','Once per room, your first kill sends a Keeper to the nearest target: 6 damage.']},
+ margin:{tag:'ink',rarity:'rare',it:['Nota a margine','Spari critici contro chi è legato o stordito, e al primo sparo entro 2 s da una restituzione.'],en:['Marginal note','Critical shots against the bound or stunned, and on the first shot within 2 s of a return.']},
+ fireproof:{tag:'ink',rarity:'rare',it:['Carta ignifuga','Il fuoco ferisce dopo 1,2 s. Una volta per stanza, se ferito, vampata da 4 danni.'],en:['Fireproof paper','Fire hurts only after 1.2 s. Once per room, a hit taken releases a blaze: 4 damage around.']},
+ index:{tag:'ink',rarity:'rare',w:.5,it:['Indice sigillato','Scatto nella finestra critica: -15 risonanza, rumore zero per 2 s, cadono i colpi vicini.'],en:['Sealed index','Dashing in the critical window costs 15 resonance: nearby shots drop, no noise for 2 s.']}};
 // ---- Rarity: how much a module changes a fight, and so how often it turns up and what it costs
 const RARITY={common:{n:1,price:6,c:P.G,it:'Comune',en:'Common'},uncommon:{n:2,price:8,c:P.W,it:'Non comune',en:'Uncommon'},rare:{n:3,price:13,c:'#D99B26',it:'Raro',en:'Rare'}};
 const RARK=Object.keys(RARITY);for(const k in MODS)MODS[k].price=RARITY[MODS[k].rarity].price;
@@ -1819,9 +1828,9 @@ const RARK=Object.keys(RARITY);for(const k in MODS)MODS[k].price=RARITY[MODS[k].
 const rarityWeights={path:[60,32,8],relic:[48,38,14],order:[36,42,22],shop:[54,34,12],start:[70,30,0]};
 const rarityAt=(src,lv)=>rarityWeights[src].map((w,i)=>i<2?w:w*(1+.15*posOf(lv))*(1+.4*shop('rare')));
 // Floor ids as in run.level. Tag weights; `only` marks what a floor alone can offer. The last floor has nothing of its own.
-const upgradePoolByFloor=(()=>{const w=(...a)=>Object.fromEntries(TAGK.map((k,i)=>[k,a[i]])),o={0:w(4,2,1,0,2,1),4:w(2,1,4,0,2,1),5:w(1,2,1,0,4,2),6:w(1,1,2,1,1,4),7:w(4,1,2,2,1,1),1:w(1,4,2,2,1,0),2:w(1,1,1,4,2,1),3:w(1,1,1,1,1,1)};
+const upgradePoolByFloor=(()=>{const w=(...a)=>Object.fromEntries(TAGK.map((k,i)=>[k,a[i]])),o={0:w(4,2,1,0,2,1,0),4:w(2,1,4,0,2,1,1),5:w(1,2,1,0,4,2,1),6:w(1,1,2,1,1,4,1),7:w(3,1,2,2,1,1,4),1:w(1,4,2,2,1,0,1),2:w(1,1,1,4,2,1,1),3:w(1,1,1,1,1,1,1)};
  return Object.fromEntries(Object.keys(o).map(k=>[k,{weights:o[k],only:Object.keys(MODS).filter(m=>MODS[m].only&&MODS[m].only.includes(+k))}]));})();
-// In order of priority: the first wins a contested part of the coat. need: module ids, or a tag that must reach 3 points.
+// In order of priority: the first wins a contested part of the coat. need: module ids, or a tag that must reach 3 points. '#tag' among the ids: any module of that tag, counted only once the named one is owned.
 const SYN=[
  {id:'absent',need:['tar','badge','fuse'],tag:'threshold',zones:['mask','tails'],it:['Uomo assente','Quando scatta il Fusibile o si chiude lo Sguardo, i nemici ti perdono per 3 s.'],en:['Absent man','When the Fuse blows or the Gaze closes, enemies lose you for 3 s.']},
  {id:'workshop',need:['drum','lens','plumb'],tag:'friction',zones:['pads','seams'],it:['Officina chiusa','L’ultimo colpo del caricatore, se critico, libera 4 schegge.'],en:['Closed workshop','The last round of a magazine, if critical, releases 4 splinters.']},
@@ -1834,16 +1843,22 @@ const SYN=[
  {id:'layer',need:'glass',tag:'glass',zones:['mask'],it:['Secondo strato','Nella finestra critica, i primi 3 proiettili che ti sfiorano diventano tuoi.'],en:['Second layer','In the critical window, the first 3 shots that graze you become yours.']},
  {id:'cover',need:'protocol',tag:'protocol',zones:['seams'],it:['Copertura d’ufficio','Una volta per stanza, un colpo subìto alza il sospetto di 12 e non toglie integrità.'],en:['Office cover','Once per room, a hit raises suspicion by 12 and takes no integrity.']},
  {id:'ground',need:'threshold',tag:'threshold',zones:['seams'],it:['Scarico a terra','Uscendo dall’immobilità sopra 60, spendi 20 di risonanza e respingi tutto entro 48 px.'],en:['Earthing','Leaving stillness above 60, you spend 20 resonance and push everything within 48 px away.']},
- {id:'press',need:'depth',tag:'depth',zones:['trace'],it:['Pressione','In soglia e nel Nucleo la prima Sincronizzazione di ogni stanza non costa risonanza.'],en:['Pressure','At the threshold and in the Nucleus, the first Synchrony of each room costs no resonance.']}];
+ {id:'press',need:'depth',tag:'depth',zones:['trace'],it:['Pressione','In soglia e nel Nucleo la prima Sincronizzazione di ogni stanza non costa risonanza.'],en:['Pressure','At the threshold and in the Nucleus, the first Synchrony of each room costs no resonance.']},
+ {id:'reflux',need:['ink','#glass'],tag:'ink',zones:['trace'],it:['Inchiostro di ritorno','I colpi restituiti schizzano: 2 danni e rallentamento entro 30 px, +1 danno sui Meditanti.'],en:['Returning ink','Returned shots splash: 2 damage and a slow within 30 px, +1 damage on Sitters.']},
+ {id:'vow',need:['index','#stasis'],tag:'ink',zones:['mask'],it:['Voto del silenzio','Ogni Sincronizzazione apre il silenzio dell’Indice, senza costo.'],en:['Vow of silence','Every Synchrony opens the silence of the Index, at no cost.']},
+ {id:'ember',need:['fireproof','#threshold'],tag:'ink',zones:['pads'],it:['Carta che cova','Sopra 60 di risonanza i tuoi spari danno fuoco ai nemici: 3 danni in 1,5 s.'],en:['Smouldering paper','Above 60 resonance your shots set enemies alight: 3 damage over 1.5 s.']},
+ {id:'file',need:['bookmark','#friction'],tag:'ink',zones:['tails'],it:['Fuori posto','Attraversare un nemico con lo scatto lega per 1 s i nemici minori entro 50 px.'],en:['Misfiled','Dashing through an enemy binds lesser enemies within 50 px for 1 s.']},
+ {id:'reading',need:'ink',tag:'ink',zones:['seams'],it:['Sala di lettura','Nelle stanze, dopo 2,5 s senza sparare i nemici ti perdono per 3 s. Di nuovo dopo 12 s.'],en:['Reading room','In rooms, after 2.5 s without firing enemies lose you for 3 s. Again after 12 s.']}];
 const SYNX=Object.fromEntries(SYN.map(s=>[s.id,s]));
-const UPT={it:{stitch:['Cucitura','+1 punto a un tag di cui hai già un modulo:'],noStitch:'Niente da cucire. Prima portami della stoffa.',next:'PROSSIMO',miss:'manca',active:'SINERGIE ATTIVE',near:'IN CORSO',mods:'MODULI',build:'MODULI E SINERGIE',done:'completa',points:'punti',empty:'Nessun modulo. Cerca i piedistalli.',nosyn:'nessuna',on:'SINERGIA',stitched:'cucito',fuse:'Il fusibile salta',covered:'Coperto d’ufficio',lost:'Ti hanno perso'},
- en:{stitch:['Stitch','+1 point to a tag you already own a module of:'],noStitch:'Nothing to stitch. Bring me some cloth first.',next:'NEXT',miss:'missing',active:'ACTIVE SYNERGIES',near:'UNDER WAY',mods:'MODULES',build:'MODULES AND SYNERGIES',done:'complete',points:'points',empty:'No modules yet. Look for the pedestals.',nosyn:'none',on:'SYNERGY',stitched:'stitched',fuse:'The fuse blows',covered:'Covered by the office',lost:'They have lost you'}};
+const UPT={it:{stitch:['Cucitura','+1 punto a un tag di cui hai già un modulo:'],noStitch:'Niente da cucire. Prima portami della stoffa.',next:'PROSSIMO',miss:'manca',active:'SINERGIE ATTIVE',near:'IN CORSO',mods:'MODULI',build:'MODULI E SINERGIE',any:'un modulo',done:'completa',points:'punti',empty:'Nessun modulo. Cerca i piedistalli.',nosyn:'nessuna',on:'SINERGIA',stitched:'cucito',fuse:'Il fusibile salta',covered:'Coperto d’ufficio',lost:'Ti hanno perso'},
+ en:{stitch:['Stitch','+1 point to a tag you already own a module of:'],noStitch:'Nothing to stitch. Bring me some cloth first.',next:'NEXT',miss:'missing',active:'ACTIVE SYNERGIES',near:'UNDER WAY',mods:'MODULES',build:'MODULES AND SYNERGIES',any:'a module:',done:'complete',points:'points',empty:'No modules yet. Look for the pedestals.',nosyn:'none',on:'SYNERGY',stitched:'stitched',fuse:'The fuse blows',covered:'Covered by the office',lost:'They have lost you'}};
 const UP=k=>UPT[OPT.lang][k],tagName=t=>TAGS[t][OPT.lang];
 
 // ---- Resolver -----------------------------------------------------------------------------------
 const owned=(r,k)=>r.acquiredUpgrades.some(q=>q.id===k),has=k=>!!run&&owned(run,k);
 const tagPoints=r=>Object.fromEntries(TAGK.map(t=>[t,r.acquiredUpgrades.reduce((n,q)=>n+((q.id==='stitch'?q.tag:(MODS[q.id]||{}).tag)===t?1:0),0)+(r.acquiredPowers.some(q=>q.id===TAGS[t].power)?1:0)]));
-const synHave=(r,s,pts)=>Array.isArray(s.need)?s.need.filter(k=>owned(r,k)).length:Math.min(3,pts[s.need]),synNeed=s=>Array.isArray(s.need)?s.need.length:3;
+const metNeed=(r,k)=>k[0]==='#'?r.acquiredUpgrades.some(q=>MODS[q.id]&&MODS[q.id].tag===k.slice(1)):owned(r,k),needTag=k=>k[0]==='#'?k.slice(1):MODS[k].tag,needName=k=>k[0]==='#'?UP('any')+' '+tagName(k.slice(1)):L2(MODS[k])[0];
+const synHave=(r,s,pts)=>Array.isArray(s.need)?s.need.some(k=>k[0]!=='#'&&owned(r,k))?s.need.filter(k=>metNeed(r,k)).length:0:Math.min(3,pts[s.need]),synNeed=s=>Array.isArray(s.need)?s.need.length:3;
 function resolveSynergies(r){const points=tagPoints(r),active=[];let next=null;
   for(const s of SYN){const have=synHave(r,s,points),need=synNeed(s);if(have>=need)active.push(s.id);else if(have&&(!next||need-have<next.need-next.have||need-have===next.need-next.have&&have>next.have))next={id:s.id,have,need};}
   return{points,active,next};}
@@ -1862,7 +1877,7 @@ function helps(id){const r=withMod(id),p0=synergyResolverState.points,p1=tagPoin
 const poolAt=lv=>Object.keys(MODS).filter(k=>!owned(run,k)&&(!MODS[k].only||MODS[k].only.includes(lv))&&(!MODS[k].when||MODS[k].when(run)));
 // the floor decides the tag, the source decides the rarity among the modules of that tag still to be had
 function pickMods(r,lv,n,first,src='path'){const out=[],Q=rarityAt(src,lv),W=upgradePoolByFloor[lv].weights;let pool=poolAt(lv);
-  const take=l=>{if(!l.length)return false;const ts=TAGK.filter(t=>l.some(k=>MODS[k].tag===t)),sum=ts.reduce((s,t)=>s+(W[t]||.001),0);let x=r()*sum,t=ts[ts.length-1];for(const q of ts){x-=W[q]||.001;if(x<0){t=q;break;}}const c=l.filter(q=>MODS[q].tag===t),rs=RARK.filter((q,i)=>Q[i]>0&&c.some(m=>MODS[m].rarity===q));let z=r()*rs.reduce((s,q)=>s+Q[RARK.indexOf(q)],0),v=rs[rs.length-1];for(const q of rs){z-=Q[RARK.indexOf(q)];if(z<0){v=q;break;}}const k=r.pick(v?c.filter(q=>MODS[q].rarity===v):c);out.push(k);pool=pool.filter(q=>q!==k);return true;};
+  const take=l=>{if(!l.length)return false;const ts=TAGK.filter(t=>l.some(k=>MODS[k].tag===t)),sum=ts.reduce((s,t)=>s+(W[t]||.001),0);let x=r()*sum,t=ts[ts.length-1];for(const q of ts){x-=W[q]||.001;if(x<0){t=q;break;}}const c=l.filter(q=>MODS[q].tag===t),rs=RARK.filter((q,i)=>Q[i]>0&&c.some(m=>MODS[m].rarity===q));let O=q=>Q[RARK.indexOf(q)]*Math.max(...c.filter(m=>MODS[m].rarity===q).map(m=>MODS[m].w||1)),z=r()*rs.reduce((s,q)=>s+O(q),0),v=rs[rs.length-1];for(const q of rs){z-=O(q);if(z<0){v=q;break;}}const u=v?c.filter(q=>MODS[q].rarity===v):c;let y=r()*u.reduce((s,q)=>s+(MODS[q].w||1),0),k=u[u.length-1];for(const q of u){y-=MODS[q].w||1;if(y<0){k=q;break;}}out.push(k);pool=pool.filter(q=>q!==k);return true;};
   if(first)take(pool.filter(k=>first(k)&&(W[MODS[k].tag]>0)));
   while(out.length<n){const used=out.map(k=>MODS[k].tag),live=pool.filter(k=>W[MODS[k].tag]>0);if(!take(live.filter(k=>!used.includes(MODS[k].tag)))&&!take(live)&&!take(pool))break;}
   return out;}
@@ -1886,10 +1901,11 @@ const seenBonus=()=>has('sounding')?Math.min(.3,.03*Object.values(L.rooms).filte
 const dmgBonus=b=>1+Math.min(1,b+depthBonus()+seenBonus());
 const critNow=()=>pl.syncCritTimer>0||has('redline')&&pl.res>=80;
 const ballast=()=>has('ballast')?.6:1;
-function loseSight(){const p=pl;if(!syn('absent'))return;GS.lost={x:p.x,y:p.y,vx:0,vy:0,still:false,stillT:0,moving:false,dash:0,held:0,t:0};float(UP('lost'),p.x,p.y-38,TAGS.threshold.c);}
+function loseSight(){if(syn('absent'))vanish();}
+function vanish(){const p=pl;GS.lost={x:p.x,y:p.y,vx:0,vy:0,still:false,stillT:0,moving:false,dash:0,held:0,t:0};float(UP('lost'),p.x,p.y-38,TAGS.threshold.c);}
 function blowFuse(){const p=pl;if(!has('fuse')||!p.fuse)return false;p.fuse=false;p.res=70;AU.play('stamp');float(UP('fuse'),p.x,p.y-30,TAGS.threshold.c);spark(p.x,p.y-9,12,[TAGS.threshold.c,P.W],90,.4);loseSight();return true;}
 // passing through someone with a dash
-function dashThrough(){const p=pl,cut=has('grit'),eng=syn('engine'),st=syn('static')&&p.syncCritTimer>0;if(!cut&&!eng&&!st)return;
+function dashThrough(){fileAway();const p=pl,cut=has('grit'),eng=syn('engine'),st=syn('static')&&p.syncCritTimer>0;if(!cut&&!eng&&!st)return;
   for(const e of ents)if(!e.under&&!e.wired&&dist(e.x,e.y-6,p.x,p.y-6)<16){e.wired=.4;if(cut)hitEnemy(e,3*dmgBonus(0),'d');if(eng)loseRes(8);if(st&&p.dashCd>0){p.dashCd=0;spark(p.x,p.y-4,6,[TAGS.friction.c,P.W],70,.25);}}}
 // the end of the critical window: a few shots still in the air stop, then go home
 function delayEcho(){const p=pl;if(!syn('delay'))return;bul.filter(b=>b.o==='e'&&!b.h&&!b.dead&&canReflect(b)&&dist(b.x,b.y,p.x,p.y-9)<90).sort((a,b)=>dist(a.x,a.y,p.x,p.y-9)-dist(b.x,b.y,p.x,p.y-9)).slice(0,4).forEach(b=>{b.o='r';b.reflected=true;b.wait=.5;b.d=b.resid&&has('cullet')?3:2;b.r=Math.max(b.r,3);b.tk=0;b.hom=0;b.hs=null;b.crit=false;b.d*=dmgBonus(0);pierceOf(b);AU.play('freeze');});}
@@ -1900,12 +1916,12 @@ function splinters(b,skip){for(let i=0;i<4;i++){const a=i*TAU/4+rnd(1);bul.push(
 function earth(){const p=pl;if(!syn('ground')||p.res<HOT||!GS.fight)return;p.res=Math.max(resFloor(),p.res-20);hz.push({sh:'ring',x:p.x,y:p.y-6,t:0,l:.25,R:48});AU.play('boom');shake(1);
   for(const e of ents){const d=dist(e.x,e.y,p.x,p.y)||1;if(d<48&&!e.stat&&!e.orb){e.kx=(e.x-p.x)/d*190;e.ky=(e.y-p.y)/d*190;}}
   for(const b of bul)if(b.o==='e'&&!b.h){const d=dist(b.x,b.y,p.x,p.y-9)||1;if(d<48){const v=Math.hypot(b.vx,b.vy)||90;b.vx=(b.x-p.x)/d*v;b.vy=(b.y-p.y+9)/d*v;b.hom=0;b.tk=0;b.hs=null;}}}
-function roomReset(){const p=pl;p.carbon=p.press=p.office=p.clean=true;p.grazed=0;GS.lost=null;if(has('brasslung')&&p.lung&&rm.zone>=2&&run.hp<run.max){p.lung=false;run.hp++;AU.play('relic');float('+1',p.x,p.y-28,TAGS.depth.c);}}
+function roomReset(){const p=pl;p.carbon=p.press=p.office=p.clean=true;p.grazed=0;GS.lost=null;inkReset();if(has('brasslung')&&p.lung&&rm.zone>=2&&run.hp<run.max){p.lung=false;run.hp++;AU.play('relic');float('+1',p.x,p.y-28,TAGS.depth.c);}}
 function officeCover(){const p=pl;if(!syn('cover')||!p.office||run.sus+12>=100)return false;p.office=false;addSusRaw(12);p.inv=.9;AU.play('stamp');float(UP('covered'),p.x,p.y-30,P.S);spark(p.x,p.y-9,10,[P.S,TAGS.protocol.c],80);return true;}
 // a new synergy: a flash on the coat, its name low on the screen, no pause
-function stepUpgrades(dt){if(GS.lost&&(GS.lost.t+=dt)>3)GS.lost=null;if(GS.syn){GS.syn.t+=dt;if(GS.syn.t>2.4)GS.syn=null;}else if(GS.synQ.length&&!GS.trans&&!panels.length){GS.syn={id:GS.synQ.shift(),t:0};AU.play('sync');}
+function stepUpgrades(dt){stepInk(dt);if(GS.lost&&(GS.lost.t+=dt)>3)GS.lost=null;if(GS.syn){GS.syn.t+=dt;if(GS.syn.t>2.4)GS.syn=null;}else if(GS.synQ.length&&!GS.trans&&!panels.length){GS.syn={id:GS.synQ.shift(),t:0};AU.play('sync');}
   const p=pl;if(syn('delay')){const T=GS.trail||(GS.trail=[]);T.push([p.x,p.y,p.dir,p.fl,agentFrame(p)]);if(T.length>13)T.shift();}else GS.trail=null;
-  if(syn('press')){const S=GS.steps||(GS.steps=[]),n=F(p.walk);if(p.moving&&n!==GS.stepN&&n%2){S.push([p.x+(n%4>1?2:-2),p.y,GS.t]);if(S.length>3)S.shift();}GS.stepN=n;}else GS.steps=null;}
+  const tr=zoneSyn('trace');if(tr==='press'||tr==='reflux'){const S=GS.steps||(GS.steps=[]),n=F(p.walk);if(p.moving&&n!==GS.stepN&&n%2){S.push([p.x+(n%4>1?2:-2),p.y,GS.t]);if(S.length>3)S.shift();}GS.stepN=n;}else GS.steps=null;}
 
 // ---- What the three Sitters off the route share: Summit, Desert, Seabed ---------------------------
 // Held breath: some breaths stay closed until three quarters, then open for the usual half breath. The ring says so from the first instant.
@@ -2132,6 +2148,43 @@ function bakeHall(rm){const w=HALL.c*16,h=HALL.r*16,B=BIOMES[3],c=newC(w,h),x=c.
   for(const s in rm.doors){const D=DOOR[s];if(D.dy){const n=s==='n',y=n?0:h-16,t=n?32:16;q(D.x-18,y,36,t,P.D4);q(D.x-16,n?2:y,32,n?30:t,P.K);}else{const X=s==='w'?0:w-16;q(X,D.y-18,16,36,P.D4);q(X,D.y-16,16,32,P.K);}}
   return c;}
 
+// What the library's modules do: silence, ink, bookmarks, the Custode's shade, paper that will not burn. Catalogue and synergies are in 56_upgrades.js.
+// Every one of them works on every floor; the noise meter is an extra, in the Archive only. Nothing here is saved: it lives in the room.
+const INK={quiet:1.5,first:.35,hushed:1.6,every:4,bind:1,minor:9,slow:1.2,blot:2,blotR:28,backR:30,shade:6,rise:.5,margin:2,singe:1.2,flare:4,flareR:44,cost:15,hush:2,hushR:80,ember:3,tick:.5,fileR:50,read:2.5,again:12};
+const INKC='#B79CF0';
+const minor=e=>!e.dead&&!e.stat&&!e.orb&&!isKeeper(e)&&!ELITE[e.type]&&ED[e.type].hp<=INK.minor;
+function bindFoe(e,t){if(!minor(e))return false;e.root=Math.max(e.root||0,t);e.kx=e.ky=0;spark(e.x,e.y-4,5,[INKC,'#C53030'],45,.3);return true;}
+// before a shot lands: what it leaves on the target, and how much harder it hits
+function inkTouch(e,b){let k=1;if(b.o==='p'){const p=pl;if(has('margin')&&!b.crit&&(e.stun>0||e.root>0)){k=critMul();critFx(b);}
+    if(has('ink')){e.cold=Math.max(e.cold||0,INK.slow);e.ink=INK.slow;}
+    if(syn('ember')&&p.res>=HOT){e.burn=INK.ember;e.burnT=e.burnT>0?e.burnT:INK.tick;}
+    if(has('bookmark')){p.marks=(p.marks||0)+Math.min(1,b.cw||1);if(p.marks>=INK.every-.01&&bindFoe(e,INK.bind))p.marks=0;}}
+  return k;}
+function inkBlot(x,y,skip,R0){spark(x,y-6,12,['#1A1524','#4A3A6B',INKC],95,.35);hz.push({sh:'ring',x,y:y-6,t:0,l:.2,R:R0});
+  for(const q of ents)if(q!==skip&&!q.dead&&!q.under&&dist(q.x,q.y,x,y)<R0){q.cold=Math.max(q.cold||0,INK.slow);hitEnemy(q,INK.blot,'h');}}
+function inkKill(e){if(has('ink')&&e.ink>0)inkBlot(e.x,e.y,e,INK.blotR);
+  if(has('shade')&&pl.shade&&!e.tut){let t=null,m=1e9;for(const q of ents.concat(bosses)){if(q===e||q.dead||q.under)continue;const d=dist(q.x,q.y,e.x,e.y);if(d<m){m=d;t=q;}}if(t){pl.shade=false;GS.shade={e:t,x:t.x,y:t.y,t:0};AU.play('custode');}}}
+// the sealed index: nothing is heard, and what is already in the air near you falls
+function hushNow(){const p=pl;GS.hushT=INK.hush;p.noise=0;for(const b of bul)if(b.o==='e'&&!b.h&&!b.dead&&dist(b.x,b.y,p.x,p.y-9)<INK.hushR)dropShot(b);hz.push({sh:'ring',x:p.x,y:p.y-6,t:0,l:.35,R:INK.hushR});AU.play('hush');}
+function hushDash(){const p=pl;if(!has('index')||!p.index||p.syncCritTimer<=0||p.res-Math.min(p.res,resFloor())<INK.cost)return;p.index=false;loseRes(INK.cost);hushNow();}
+function inkSync(){pl.index=true;if(syn('vow'))hushNow();}
+function fileAway(){if(!syn('file'))return;const p=pl;for(const e of ents)if(!e.dead&&!e.under&&!e.filed&&dist(e.x,e.y-6,p.x,p.y-6)<16){e.filed=.6;for(const q of ents)if(dist(q.x,q.y,e.x,e.y)<INK.fileR)bindFoe(q,INK.bind);}}
+// wounded with the paper coat on: it catches once per room, away from you
+function flare(){const p=pl;if(!has('fireproof')||!p.flare||GS.deadT)return;p.flare=false;AU.play('fire');hz.push({sh:'ring',x:p.x,y:p.y-6,t:0,l:.3,R:INK.flareR});spark(p.x,p.y-9,26,['#F0783C','#F0B44B','#C53030'],150,.45);
+  for(const b of bul)if(b.o==='e'&&dist(b.x,b.y,p.x,p.y-9)<INK.flareR)b.dead=true;for(const e of ents)if(!e.dead&&!e.under&&dist(e.x,e.y,p.x,p.y)<INK.flareR)hitEnemy(e,INK.flare,'h');}
+const singeTime=()=>has('fireproof')?INK.singe:FIRE.singe;
+const hushDrain=()=>has('carpet')?INK.hushed:1;
+const quietShot=()=>has('carpet')&&pl.quietT>=INK.quiet;
+function inkReset(){const p=pl;p.shade=p.flare=p.index=true;p.marks=p.margin=p.quietT=p.blz=0;p.read=0;GS.shade=null;GS.hushT=GS.singe=0;}
+function stepInk(dt){const p=pl;p.quietT=(p.quietT||0)+dt;if(p.margin>0)p.margin-=dt;if(p.read>0)p.read-=dt;if(GS.hushT>0){GS.hushT-=dt;p.noise=0;}
+  if(syn('reading')&&GS.fight&&rm.type!=='core'&&!GS.gaze&&!GS.lost&&!(p.read>0)&&p.quietT>=INK.read&&ents.length){p.read=INK.again;vanish();}
+  for(const e of ents){if(e.dead)continue;if(e.ink>0)e.ink-=dt;if(e.root>0)e.root-=dt;if(e.filed>0)e.filed-=dt;if(e.burn>0&&(e.burnT-=dt)<=0){e.burn--;e.burnT=INK.tick;spark(e.x,e.y-8,3,['#F0783C','#F0B44B'],40,.3);hitEnemy(e,1,'h');}}
+  const s=GS.shade;if(s){if(!s.e.dead){s.x=s.e.x;s.y=s.e.y;}const o=s.t;s.t+=dt;if(o<INK.rise&&s.t>=INK.rise){shake(1);AU.play('stamp');spark(s.x,s.y-6,10,[INKC,P.K],80,.3);if(!s.e.dead)bosses.includes(s.e)?hitBoss(s.e,INK.shade,'d'):hitEnemy(s.e,INK.shade,'h');}if(s.t>INK.rise+.35)GS.shade=null;}}
+// under the foes: the ribbon that holds them; over them, the shade and its lantern
+function drawInk(){for(const e of ents){if(e.dead||e.under)continue;const x=R(e.x),y=R(e.y);if(e.root>0){pxRing(x,y-1,e.r+3,'#C53030',2,4);g.fillStyle='#C53030';g.fillRect(x+e.r+2,y-1,2,5);}if(e.burn>0){g.fillStyle=F(GS.t*12)%2?'#F0783C':'#F0B44B';g.fillRect(x-3,y-e.ch-e.al-6,1,3);g.fillRect(x+2,y-e.ch-e.al-8,1,4);}if(e.ink>0){g.fillStyle=INKC;g.fillRect(x-4,y-3+F(GS.t*6)%3,1,2);g.fillRect(x+3,y-5+F(GS.t*5)%3,1,2);}}
+  const s=GS.shade;if(s){const c=halfTone(SP.custode[0]),k=s.t<INK.rise?-R((1-s.t/INK.rise)*10):0;dS(c,s.x-14,s.y+1+k,false,s.t>INK.rise&&s.t<INK.rise+.08?P.W:null);}
+  if(GS.hushT>0&&!pl.still)pxRing(pl.x,pl.y-9,15+R(Math.sin(GS.t*5)),INKC,4);}
+
 // The Snowbound Summit: floor id 4, second stop of the run. Three rules of its own: ice, blizzards, cold that slows.
 // surfaceFriction and visibilityMask are read by the loop at every step; on the other floors they stay at 1 and 0.
 const ICE={grip:.18,slide:88};            // on ice the agent takes about .27 s to pick up or lose speed (.05 on snow)
@@ -2269,7 +2322,7 @@ const foesLeft=()=>marks.some(m=>!isKeeper(m))||ents.some(e=>!isKeeper(e)); // a
 function archiveReset(){GS.book=GS.fall=GS.hush=null;GS.fire=new Map();GS.alarm=0;if(pl){pl.bind=null;pl.noise=0;pl.quiet=0;}if(AU.ctx)BGM.low(1);}
 
 // ---- Noise -------------------------------------------------------------------------------------
-function noisy(v){const p=pl;if(!onArchive()||!GS.fight||GS.over||GS.deadT)return;p.noise=Math.min(noiseCap(),p.noise+v*(hushOn()?HUSH.k:1));p.quiet=NOISE.wait;p.nf=.22;}
+function noisy(v){const p=pl;if(GS.hushT>0||!onArchive()||!GS.fight||GS.over||GS.deadT)return;p.noise=Math.min(noiseCap(),p.noise+v*(hushOn()?HUSH.k:1));p.quiet=NOISE.wait;p.nf=.22;}
 const boomAt=(x,y)=>{if(dist(x,y,pl.x,pl.y)<NOISE.hear)noisy(NOISE.boom);};
 function stepArchive(dt){const p=pl;p.nf=(p.nf||0)-dt;if(!onArchive())return;
   if(GS.fight&&!GS.noiseSaid&&!GS.banner&&!GS.trans&&rm.type!=='core'){GS.noiseSaid=true;const q=T('noise');banner(q[0],BM().hi,q[1]);}
@@ -2277,7 +2330,7 @@ function stepArchive(dt){const p=pl;p.nf=(p.nf||0)-dt;if(!onArchive())return;
   if(!GS.fight||GS.over){p.noise=Math.max(0,p.noise-60*dt);return;}
   const D=NOISE.drain,v=Math.hypot(p.vx,p.vy),cap=noiseCap();GS.alarm=Math.max(0,(GS.alarm||0)-dt);
   if(hushOn()&&!p.still&&v>55&&p.moving){p.noise=Math.min(cap,p.noise+HUSH.step*HUSH.k*dt);p.quiet=.2;}
-  p.quiet=(p.quiet||0)-dt;if(p.quiet<=0)p.noise=Math.max(0,p.noise-dt*((p.still?D.still:v<53?D.slow:D.walk)+(rugAt(p.x,p.y)?D.carpet:0)));
+  p.quiet=(p.quiet||0)-dt;if(p.quiet<=0)p.noise=Math.max(0,p.noise-dt*hushDrain()*((p.still?D.still:v<53?D.slow:D.walk)+(rugAt(p.x,p.y)?D.carpet:0)));
   if(p.noise>=cap&&!GS.alarm&&!(GS.book&&GS.book.turn>0)&&!GS.fall||p.noise>=cap&&GS.fall&&GS.fall.done&&!GS.alarm)alarm();
   if(p.noise<cap*.15){if((GS.calm=(GS.calm||0)+dt)>CUSTODE.calm&&ents.some(isKeeper))keepersOut();}else GS.calm=0;}
 function alarm(){const p=pl,here=ents.filter(isKeeper),n=here.length+marks.filter(isKeeper).length,most=NOISE.max[rm.type==='core'?clamp(GS.bp-1,0,2):0];p.noise=noiseCap()*NOISE.after;GS.alarm=NOISE.cool;AU.play('custode');shake(1);
@@ -2358,7 +2411,7 @@ function stepFire(dt){if(!GS.fire)GS.fire=new Map();if(!rm.paper)return;const bu
   for(const[i,f]of GS.fire){const o=f.t;f.t+=dt;if(o<FIRE.glow+FIRE.spread&&f.t>=FIRE.glow+FIRE.spread)near(i%COLS,F(i/COLS));
     if(f.t>FIRE.glow+FIRE.sheet){GS.fire.delete(i);rm.paper[i]=2;const x=GS.bg.getContext('2d'),B=BIOMES[7],q=(X,Y,w,h,c)=>{x.fillStyle=c;x.fillRect(X,Y,w,h);};q(i%COLS*16,F(i/COLS)*16,16,16,B.fl);paintSheet(q,i%COLS*16,F(i/COLS)*16,2,RNG('ash'+i));}}
   for(const o of covers)if(o.fire>=0){const t=o.fire;o.fire+=dt;if(t<FIRE.glow+FIRE.spread&&o.fire>=FIRE.glow+FIRE.spread)near(o.c,o.r);if(o.fire>FIRE.glow+FIRE.shelf)o.fire=-1;}
-  if(!GS.fight||GS.over)return;GS.singe=burning(pl.x,pl.y-1)?(GS.singe||0)+dt:0;if(GS.singe>FIRE.singe)hurt('fire');GS.burn=(GS.burn||0)-dt;if(GS.burn<=0){GS.burn=.5;for(const e of ents)if(!isKeeper(e)&&burning(e.x,e.y-1))hitEnemy(e,1,'h');}}
+  if(!GS.fight||GS.over)return;GS.singe=burning(pl.x,pl.y-1)?(GS.singe||0)+dt:0;if(GS.singe>singeTime())hurt('fire');GS.burn=(GS.burn||0)-dt;if(GS.burn<=0){GS.burn=.5;for(const e of ents)if(!isKeeper(e)&&burning(e.x,e.y-1))hitEnemy(e,1,'h');}}
 
 // ---- Words on the floor ------------------------------------------------------------------------------
 function castWord(w,x,y,o){const D=WORD[w];o=o||{};const W1=o.W||D.w,H1=o.H||D.h;const Z=GS.fall?PLAT():[18,34,AW-18,AH-18];hz.push(Object.assign({sh:'word',w,x:clamp(x,Z[0]+W1/2,Z[2]-W1/2),y:clamp(y,Z[1]+H1/2,Z[3]-H1/2),W:W1,H:H1,t:0,warn:WORD.warn},o));if(!o.t)AU.play('word');}
@@ -2369,7 +2422,7 @@ function stepWord(h){if(h.t<0)return;if(!h.said){h.said=1;if(h.late)AU.play('wor
   for(const e of ents)if(!e.under&&!isKeeper(e)&&inWord(h,e.x,e.y-1)){if(cold)e.stun=Math.max(e.stun||0,1.2);else hitEnemy(e,3,'h');}
   if(cold){if(onArchive())quench(h.x,h.y,h.W,h.H);if(inWord(h,p.x,p.y-1)&&!GS.over){if(p.dash>0){p.dash=0;chill();noisy(NOISE.bounce);}else if(!p.still&&Math.hypot(p.vx,p.vy)>22){if(hurt('word'))chill();}}}
   else{hz.push({sh:'blaze',x:h.x,y:h.y,W:h.W,H:h.H,t:0,l:WORD.FUOCO.burn});if(onArchive()){ignite(h.x,h.y,h.H/2);boomAt(h.x,h.y);}}}
-function stepBlaze(h){if(h.t>h.l)h.dead=true;else if(!GS.over&&inWord(h,pl.x,pl.y-1))hurt('fire');}
+function stepBlaze(h){if(h.t>h.l)h.dead=true;else if(!GS.over&&inWord(h,pl.x,pl.y-1)){h.on=(h.on||0)+STEP;if(!has('fireproof')||h.on>INK.singe)hurt('fire');}}
 // ---- Sliding cases --------------------------------------------------------------------------------------
 function slideCase(i,d,late){hz.push({sh:'case',x:CASE.x[i],d,t:-(late||0),warn:CASE.warn});}
 const caseLen=h=>{const t=h.t-h.warn,C=CASE;return t<0?0:192*(t<C.slide?t/C.slide:t<C.slide+C.hold?1:clamp(1-(t-C.slide-C.hold)/C.back,0,1));};
@@ -2853,7 +2906,7 @@ function drawPlay(){if(GS.cs)return drawCS();
   if(GS.black>0){const l=F(GS.black*13);if(l>0){g.fillStyle=dith(P.K,l);const r=62,cy=R(p.y-8),cx=R(p.x);for(let y=0;y<RH;y++){const d=y-cy;if(Math.abs(d)>=r)g.fillRect(0,y,W,1);else{const w=F(Math.sqrt(r*r-d*d));g.fillRect(0,y,cx-w,1);g.fillRect(cx+w,y,W-cx-w,1);}}for(const e of ents){g.fillStyle=B.hi;g.fillRect(R(e.x)-3,R(e.y-e.ch),2,2);g.fillRect(R(e.x)+2,R(e.y-e.ch),2,2);}}}
   drawSnow();drawStorm(B);drawDark(B);drawExitLamps(B);
   for(const b of bul)drawBullet(b,B);
-  drawEliteCues();drawFrostCues();drawSandCues();drawDeepCues();drawArchiveCues();drawSageLabels(B);
+  drawInk();drawEliteCues();drawFrostCues();drawSandCues();drawDeepCues();drawArchiveCues();drawSageLabels(B);
   if(GS.gaze)drawGaze(GS.gaze,B);
   for(const q of texts){const w=tw(q.s);dRect(q.x-w/2-2,q.y-2,w+4,11,P.K,12);txt(q.s,q.x,q.y,q.c,1);}
   // crosshair
@@ -2903,6 +2956,13 @@ m('valve',(p,c)=>{p(5,0,4,1,c);p(2,1,10,2,c);p(6,3,2,3,P.S);p(1,6,12,4,P.G);p(1,
 m('notch',(p,c)=>{p(1,4,12,5,P.S);p(1,4,12,1,P.W);p(3,6,1,3,P.D3);p(5,6,1,3,P.D3);p(8,3,3,4,P.K);p(8,7,3,2,c);p(12,6,1,3,P.D3);p(1,10,12,1,P.D4);});
 m('fuse',(p,c)=>{p(4,0,6,3,P.S);p(4,11,6,3,P.S);p(4,0,6,1,P.W);p(4,3,6,8,P.D3);p(5,3,1,8,P.G);p(6,3,2,3,c);p(7,6,1,2,c);p(6,8,2,3,c);});
 m('hotplate',(p,c)=>{p(1,8,12,4,P.G);p(1,8,12,2,c);p(1,12,12,1,P.D3);p(3,5,1,2,c);p(4,3,1,2,c);p(3,1,1,2,c);p(7,5,1,2,P.W);p(8,3,1,2,P.W);p(7,1,1,2,P.W);p(11,5,1,2,c);p(12,3,1,2,c);});
+m('carpet',(p,c)=>{p(1,4,12,7,'#6B2E3A');p(1,4,12,1,c);p(1,10,12,1,c);p(3,6,8,3,c);p(4,7,6,1,P.K);p(11,3,3,9,P.S);p(12,4,1,7,P.G);for(let i=0;i<5;i++)p(0,4+i*2-(i>3?1:0),1,1,P.W);});
+m('bookmark',(p,c)=>{p(1,2,12,10,P.S);p(1,2,12,1,P.W);p(6,2,1,10,P.G);p(2,5,3,1,P.G);p(2,7,3,1,P.G);p(8,1,3,11,c);p(8,12,1,2,c);p(10,12,1,2,c);});
+m('ink',(p,c)=>{p(3,5,8,8,'#1A1524');p(3,5,8,1,P.S);p(5,2,4,3,P.S);p(5,2,4,1,P.W);p(4,8,6,4,c);p(4,8,1,3,P.W);p(11,11,3,2,c);p(12,9,1,1,c);});
+m('shade',(p,c)=>{p(4,1,6,5,'#2B2536');p(2,5,10,9,'#2B2536');p(4,1,6,1,c);p(5,3,1,1,P.W);p(8,3,1,1,P.W);p(2,5,1,9,c);p(10,8,3,4,'#F0B44B');p(11,7,1,1,P.W);});
+m('margin',(p,c)=>{p(2,1,10,12,P.W);p(2,12,10,1,P.G);p(5,3,5,1,P.G);p(5,5,5,1,P.G);p(5,7,4,1,P.G);p(3,2,1,10,c);p(8,8,2,2,c);p(10,10,2,2,c);p(12,12,1,1,P.K);});
+m('fireproof',(p,c)=>{p(2,4,10,9,P.W);p(2,12,10,1,P.G);p(4,7,5,1,P.S);p(4,9,6,1,P.S);p(2,4,10,1,c);p(4,1,2,3,'#F0783C');p(8,0,2,4,'#F0783C');p(5,2,1,2,'#F0B44B');p(8,2,1,2,'#F0B44B');p(11,5,1,2,P.K);});
+m('index',(p,c)=>{p(1,3,12,10,'#35241C');p(1,3,12,1,'#8A6248');p(2,6,10,6,P.S);p(2,6,10,1,P.W);p(4,1,6,4,P.W);p(5,8,4,4,c);p(6,9,2,2,P.K);p(3,8,1,3,P.G);p(10,8,1,3,P.G);});
 m('plumb',(p,c)=>{p(2,0,10,2,P.S);p(6,2,2,5,P.W);p(4,7,6,3,c);p(5,10,4,2,c);p(6,12,2,2,c);p(4,7,1,3,P.W);});
 m('ballast',(p,c)=>{p(5,0,4,2,P.S);p(4,2,6,2,P.G);p(2,4,10,9,P.D4);p(2,4,10,1,P.S);p(2,4,1,9,P.G);p(5,7,4,3,c);});
 m('lantern',(p,c)=>{p(5,0,4,1,P.S);p(4,1,6,2,P.G);p(3,3,8,1,P.S);p(3,4,1,7,P.S);p(10,4,1,7,P.S);p(4,4,6,7,c);p(6,5,2,5,P.W);p(2,11,10,2,P.G);});
@@ -2935,20 +2995,26 @@ function paintSkin(p,sk,dir,f,q){const{T,X,H,N,y,h,sw,side,st}=q,A=RIG,front=dir
     if(id==='absent')for(let j=A.skirt+y+1;j<h;j++)for(let i=3-D;i<10+D;i++)if((i+j)&1)p(i,j,1,1,j>h-3?c:P.D4);
     if(id==='engine'){for(const[i,k]of[[0,1],[2,3],[3,1],[5,2],[6,4]])p(x0+i,h-k,1,k>2?2:1,c);p(x0+1,h-1,1,1,P.K);p(x0+4,h-2,1,2,P.K);p(x0+2,h-1,1,1,P.K);p(x0+6,h-2,1,2,P.K);if(D){p(2,h-2,1,2,c);p(10,h-3,1,3,c);}}
     if(id==='frame'){p(3-D,h-1,7+D*2,1,c);p(3-D,h-2,7+D*2,1,P.D3);p(2-D,h-1,1,1,c);p(10+D,h-1,1,1,c);}}
+  // a bookmark hangs from the hem, on the side away from the weapon
+  if(sk.tails&&sk.tails.id==='file'){const c=sk.tails.c,x=side?4+X:dir===2?8+D:3-D;p(x,A.skirt+y,2,h-A.skirt-y,c);p(x,h-1,1,1,P.K);p(3-D,A.skirt+y,7+D*2,1,P.S);}
   // seams
   if(sk.seams){const{id,c}=sk.seams,cx=side?8+X:6;
     if(id==='workshop'){if(side)for(const j of[1,3])p(8+X,T+j,1,1,c);else for(const[i,j]of[[4,1],[8,1],[4,4],[8,4]])p(i,T+j,1,1,c);p(4,A.skirt-1+y,5,1,P.S);}
     if(id==='cover'){for(let j=T+1;j<h;j+=2)p(cx,j,1,1,c);if(front&&!st){p(7,T+2,3,2,P.W);p(7,T+3,3,1,c);}else if(side)p(6+X,T+2,2,2,P.W);else if(!front)p(5,T+2,3,2,P.W);}
     if(id==='ground')for(let j=T+1;j<h;j++)p(cx,j,1,1,'#7E2024');}
+  if(sk.seams&&sk.seams.id==='reading'){const c=sk.seams.c;if(side)for(const j of[1,3,5])p(6+X,T+j,3,1,j===3?c:P.S);else{p(6,T+1,1,Math.max(3,h-T-3),P.K);for(const j of[1,3,5]){p(4,T+j,2,1,P.S);p(7,T+j,2,1,j===3?c:P.S);}}}
   // shoulders
   if(sk.pads){const{id,c}=sk.pads;
     if(id==='workshop'){if(side){p(3+X,T-1,5,3,P.S);p(3+X,T-1,5,1,P.W);p(5+X,T,1,1,c);}else{p(1-D,T-1,4,3,P.S);p(8+D,T-1,4,3,P.G);p(1-D,T-1,4,1,P.W);p(8+D,T-1,4,1,P.S);p(2-D,T,1,1,c);p(10+D,T,1,1,c);}}
     if(id==='slope'){const x=side?5+X:dir===2?1-D:8+D;p(x,T-1,4,3,P.S);p(x,T-1,4,1,c);p(x+(dir===2?0:3),T-2,1,1,c);}
     if(id==='static'){if(side){p(4+X,T+1,1,1,c);p(5+X,T,1,1,c);p(6+X,T-1,1,1,c);}else for(const s of[[1-D,2-D,3-D],[11+D,10+D,9+D]])s.forEach((x,i)=>p(x,T+1-i,1,1,c));}}
+  // folded sheets, lit from below
+  if(sk.pads&&sk.pads.id==='ember'){const c=sk.pads.c;if(side){p(3+X,T-1,5,2,P.W);p(4+X,T+1,4,1,P.G);p(5+X,T,1,1,c);p(7+X,T,1,1,c);}else for(const s of[1-D,8+D]){p(s,T-1,4,2,P.W);p(s,T+1,4,1,P.G);p(s+1,T,1,1,c);p(s+3,T,1,1,c);}}
   // mask
   if(sk.mask){const{id,c}=sk.mask;
     if(id==='absent'){if(front){p(4,H+2,5,4,P.W);p(5,H+6,3,1,P.W);p(5,H+3,3,3,P.K);p(5,H+3,1,1,c);p(7,H+3,1,1,c);}else if(side){p(7+N,H+2,3,4,P.W);p(7+N,H+6,2,1,P.W);p(8+N,H+3,2,2,P.K);p(8+N,H+3,1,1,c);}else p(4,H+2,5,1,c);}
     if(id==='permit'){if(front){p(3,H+3,7,2,P.K);p(8,H+3,2,2,c);}else if(side){p(6+N,H+3,5,2,P.K);p(6+N,H+3,1,2,c);}else{p(3,H+3,7,1,P.K);p(6,H+3,1,1,c);}}
+    if(id==='vow'){if(front){p(4,H+5,5,1,P.K);for(const i of[4,6,8])p(i,H+4,1,3,c);}else if(side){p(7+N,H+5,3,1,P.K);p(7+N,H+4,1,3,c);p(9+N,H+4,1,3,c);}else{p(4,H+4,5,1,P.S);p(6,H+4,1,2,c);}}
     if(id==='layer'){if(front){p(7,H+2,2,4,c);p(6,H+6,2,1,c);p(7,H+3,1,st?1:2,P.K);p(7,H+2,1,1,P.K);p(6,H+3,1,2,P.K);p(5,H+5,1,2,P.K);}else if(side){p(8+N,H+2,2,4,c);p(8+N,H+3,1,st?1:2,P.K);p(9+N,H+2,1,1,P.K);p(7+N,H+5,1,2,P.K);}else{p(7,H+2,1,1,c);p(6,H+3,1,1,c);p(5,H+4,1,1,c);}}}
   // whoever lost a part keeps a dot on the belt
   [6,4,8,5,7].slice(0,sk.belt.length).forEach((x,i)=>p(x,A.skirt-1+y,1,1,sk.belt[i]));}
@@ -2957,7 +3023,8 @@ const agentFrame=p=>p.still?4:p.dash>0?5:p.moving?F(p.walk)%4:0;
 // under the agent: a late silhouette, footprints that fade
 function drawTrace(p){const z=zoneSyn('trace');
   if(z==='delay'&&GS.trail&&GS.trail.length>12){const[x,y,d,fl,f]=GS.trail[0];if(dist(x,y,p.x,p.y)>3){const s=halfTone(humC.agent[d][f]);dS(s,x,y+1,fl,accOf(z));}}
-  if(z==='press'&&GS.steps)for(const[x,y,t]of GS.steps){const k=GS.t-t;if(k>1.6||k>1&&F(GS.t*12)%2)continue;g.fillStyle=accOf(z);g.fillRect(R(x)-1,R(y)-1,3,2);g.fillStyle=P.K;g.fillRect(R(x),R(y),1,1);}}
+  if(z==='press'&&GS.steps)for(const[x,y,t]of GS.steps){const k=GS.t-t;if(k>1.6||k>1&&F(GS.t*12)%2)continue;g.fillStyle=accOf(z);g.fillRect(R(x)-1,R(y)-1,3,2);g.fillStyle=P.K;g.fillRect(R(x),R(y),1,1);}
+  if(z==='reflux'&&GS.steps)GS.steps.forEach(([x,y,t],i)=>{const k=GS.t-t;if(k>1.6)return;const X=R(x),Y=R(y);g.fillStyle=P.K;g.fillRect(X-2,Y-1,4,2);if(k<1){g.fillStyle=accOf(z);g.fillRect(X-1,Y-1,2,1);g.fillRect(X+(i%2?3:-4),Y,1,1);}});}
 const htC=new WeakMap();
 function halfTone(c){let o=htC.get(c);if(o)return o;o=newC(c.width,c.height);const x=o.getContext('2d');x.drawImage(c,0,0);for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++)if((i+j)&1)x.clearRect(i,j,1,1);htC.set(c,o);return o;}
 // over the agent: seams that light up notch by notch, brass that takes the mask's accent, the flash of a new synergy
@@ -3011,9 +3078,9 @@ function pedGlow(){const s=pedState();if(s.st!=='open'||run.level===LAST&&!s.don
 function tagMark(t,x,y,c){g.fillStyle=c;TAGS[t].px.forEach((s,j)=>{for(let i=0;i<5;i++)if(s[i]==='#')g.fillRect(x+i,y+j,1,1);});}
 // rarity: one, two or three squares and, where there is room, the word. al: 1 centred, 2 right-aligned
 function rarMark(id,x,y,al,on){const q=RARITY[MODS[id].rarity],s=q[OPT.lang],w=q.n*4+3+tw(s);x=R(al===1?x-w/2:al===2?x-w:x);for(let i=0;i<q.n;i++){g.fillStyle=q.c;g.fillRect(x+i*4,y+2,3,3);}txt(s,x+q.n*4+3,y,on===false?P.G:q.c);return w;}
-function missing(s){return Array.isArray(s.need)?s.need.filter(k=>!has(k)):[];}
+function missing(s){return Array.isArray(s.need)?s.need.filter(k=>!metNeed(run,k)):[];}
 // tag of the piece that is missing, so the mark says what to look for
-const nextTag=n=>{const s=SYNX[n.id],m=missing(s);return m.length?MODS[m[0]].tag:s.tag;};
+const nextTag=n=>{const s=SYNX[n.id],m=missing(s);return m.length?needTag(m[0]):s.tag;};
 function synHint(h,x,y,al){const s=h.have+'/'+h.need+' '+L2(SYNX[h.id])[0];txt(s,x,y,h.done?accOf(h.id):P.G,al);}
 
 // The Gaze: a slab of concrete with a shutter in it. Straight edges, hard steps, no curves and no glow.
@@ -3177,7 +3244,7 @@ function pausePanel(){let ab=0;const m=new Menu([{s:()=>T('resume'),go:()=>{pop(
     txt(T('relics'),276,44,P.G);let hov=null;const own=modList();own.slice(0,18).forEach((k,i)=>{const x=274+(i%9)*18,y=55+F(i/9)*19;g.drawImage(RI[k],x,y);g.fillStyle=TAGS[MODS[k].tag].c;g.fillRect(x+4,y+16,8,1);if(inp.mx>=x&&inp.mx<x+17&&inp.my>=y&&inp.my<y+17)hov=k;});if(!own.length)txt(T('none'),276,58,P.D4);
     const pw=run.acquiredPowers;if(pw.length){let o=run.activePowerIndex;pw.forEach((s,i)=>{const x=277+i*20;if(inp.mx>=x&&inp.mx<x+17&&inp.my>=96&&inp.my<113)o=i;});pw.forEach((s,i)=>{const x=277+i*20;if(i===o)box(x-1,95,19,19,null,P.W);g.drawImage(RI[s.id],x,96);});const s=pw[o],q=L2(POWERS[s.id]),w=PWR[s.id];const m=pw.length>3;txt(q[0],m?276:280+pw.length*20,m?117:97,P.W);if(m)txt(s.ch+'/'+w.max+' · '+w.cd+' s',434,117,P.G,2);else txt(T('charges')+' '+s.ch+'/'+w.max+' · '+w.cd+' s',280+pw.length*20,107,P.G);para(q[1],276,m?129:119,158,P.S,10);}
     const k=hov||(run.acquiredUpgrades.slice().reverse().find(q=>MODS[q.id])||{}).id;if(k){const q=L2(MODS[k]);txt(q[0],276,160,TAGS[MODS[k].tag].c);rarMark(k,434,160,2);para(q[1],276,171,156,P.S,10);}
-    {const a=synergyResolverState.active,n=synergyResolverState.next;let y=205;a.slice(0,n?1:2).forEach(k=>{tagMark(SYNX[k].tag,276,y+1,accOf(k));txt(L2(SYNX[k])[0]+(a.length>1&&n?' +'+(a.length-1):''),285,y,P.W);y+=11;});if(n){const t=nextTag(n);tagMark(t,276,y+1,TAGS[t].c);txt(n.have+'/'+n.need+' '+L2(SYNX[n.id])[0],285,y,P.G);}}
+    {const a=synergyResolverState.active,n=synergyResolverState.next;let y=k&&wrap(L2(MODS[k])[1],156).length>3?210:205;a.slice(0,n?1:2).forEach(k=>{tagMark(SYNX[k].tag,276,y+1,accOf(k));txt(L2(SYNX[k])[0]+(a.length>1&&n?' +'+(a.length-1):''),285,y,P.W);y+=11;});if(n){const t=nextTag(n);tagMark(t,276,y+1,TAGS[t].c);txt(n.have+'/'+n.need+' '+L2(SYNX[n.id])[0],285,y,P.G);}}
     txt(T('seed')+' '+run.seed,276,232,P.D4);}};}
 const modList=()=>TAGK.flatMap(t=>run.acquiredUpgrades.filter(q=>MODS[q.id]&&MODS[q.id].tag===t).map(q=>q.id));
 function openRelics(q,org){const o=q?pedOffer(q):offerMods('o'+run.level,offerSize()+1,false,'order');if(!o.length){if(q)q.dead=true;else afterChoice();return;}
@@ -3193,15 +3260,15 @@ function buildPanel(){const S=synergyResolverState,act=S.active.map(k=>({id:k}))
   rows=act.concat(near).slice(0,12);let i=0,hov=null;
   return{build:true,update(){if(inp.hit('back')||inp.hit('ok')&&!inp.h.Mouse0||inp.hit('pause')){pop();return;}if(rows.length){if(inp.hit('ndown'))i=(i+1)%rows.length;if(inp.hit('nup'))i=(i+rows.length-1)%rows.length;}
     if(inp.mmoved)rows.forEach((q,j)=>{if(q.r&&inp.mx>=q.r[0]&&inp.mx<q.r[0]+q.r[2]&&inp.my>=q.r[1]&&inp.my<q.r[1]+q.r[3])i=j;});},draw(){frame(16,10,448,250,UP('build'));hov=null;
-    TAGK.forEach((t,j)=>{const y=30+j*25,c=TAGS[t].c,n=S.points[t]||0,l=run.acquiredUpgrades.filter(q=>MODS[q.id]&&MODS[q.id].tag===t);tagMark(t,24,y+1,n?c:P.D4);txt(tagName(t),33,y,n?P.W:P.D4);for(let k=0;k<3;k++){box(24+k*7,y+10,6,4,k<n?c:P.K,k<n?null:P.D4);}
+    TAGK.forEach((t,j)=>{const y=29+j*22,c=TAGS[t].c,n=S.points[t]||0,l=run.acquiredUpgrades.filter(q=>MODS[q.id]&&MODS[q.id].tag===t);tagMark(t,24,y+1,n?c:P.D4);txt(tagName(t),33,y,n?P.W:P.D4);for(let k=0;k<3;k++){box(24+k*7,y+10,6,4,k<n?c:P.K,k<n?null:P.D4);}
       const pw=run.acquiredPowers.find(q=>q.id===TAGS[t].power),st=run.acquiredUpgrades.some(q=>q.id==='stitch'&&q.tag===t),ic=l.map(q=>q.id).concat(pw?[pw.id]:[],st?['stitch']:[]);
-      ic.forEach((k,m)=>{const x=94+m*Math.min(18,F(120/ic.length));g.drawImage(RI[k],x,y-2);if(inp.mx>=x&&inp.mx<x+17&&inp.my>=y-2&&inp.my<y+15)hov=k;});g.fillStyle=P.D2;g.fillRect(24,y+18,186,1);});
+      ic.forEach((k,m)=>{const x=94+m*Math.min(18,F(120/ic.length));g.drawImage(RI[k],x,y-2);if(inp.mx>=x&&inp.mx<x+17&&inp.my>=y-2&&inp.my<y+15)hov=k;});g.fillStyle=P.D2;g.fillRect(24,y+16,186,1);});
     if(!run.acquiredUpgrades.length)txt(UP('empty'),24,184,P.G);
     g.fillStyle=P.D4;g.fillRect(218,28,1,150);let y=30;const X=226;txt(act.length?UP('active'):UP('near'),X,y,P.G);y+=12;if(!rows.length)txt(UP('nosyn'),X,y,P.D4);
     rows.forEach((q,j)=>{if(j===act.length&&act.length){txt(UP('near'),X,y+1,P.G);y+=12;}const s=SYNX[q.id],on=j<act.length,sel=j===i;q.r=[X-3,y-2,232,10];if(sel){g.fillStyle=P.D3;g.fillRect(X-3,y-2,232,10);}tagMark(s.tag,X,y,on?accOf(q.id):P.D4);txt(L2(s)[0],X+9,y-1,on?P.W:P.S);if(!on)txt(q.have+'/'+q.need,454,y-1,q.need-q.have===1?P.W:P.G,2);y+=11;});
     g.fillStyle=P.D4;g.fillRect(24,184+(run.acquiredUpgrades.length?0:12),430,1);
     if(hov){const d=hov==='stitch'?[UP('stitch')[0],'+1']:L2(MODS[hov]||POWERS[hov]);txt(d[0],24,199,P.W);if(MODS[hov])rarMark(hov,454,199,2);para(d[1],24,211,424,P.S,11);}
-    else if(rows[i]){const q=rows[i],s=SYNX[q.id];txt(L2(s)[0],24,199,accOf(q.id));para(L2(s)[1],24,211,424,P.S,11);if(i>=act.length){const m=missing(s);txt(UP('miss')+': '+(m.length?m.map(k=>L2(MODS[k])[0]).join(', '):(q.need-q.have)+' '+UP('points')+' '+tagName(s.need)),24,234,P.W);}}
+    else if(rows[i]){const q=rows[i],s=SYNX[q.id];txt(L2(s)[0],24,199,accOf(q.id));para(L2(s)[1],24,211,424,P.S,11);if(i>=act.length){const m=missing(s);txt(UP('miss')+': '+(m.length?m.map(needName).join(', '):(q.need-q.have)+' '+UP('points')+' '+tagName(s.need)),24,234,P.W);}}
     txt('['+(inp.usePad?'B':'ESC')+'] '+T('back'),454,246,P.D4,2);}};}
 function openFile(){let i=FILES.findIndex((f,j)=>!META.files.includes(j)),old=i<0;if(old)i=F(rnd(FILES.length));if(!old){META.files.push(i);troMax('files',META.files.length);}else{META.residue+=4;run.st.res+=4;}saveMeta();addSus(6);AU.play('relic');push(filePanel(i,old));}
 function filePanel(i,old){const id='f'+UT;return{update(){if(UT-typeS[id]?.t>.3&&(inp.hit('ok')||inp.hit('back')||inp.h.Mouse0)){const d=L2(FILES[i])[1];if(typeS[id].n<d.length)typeS[id].t=-99;else{AU.play('ok');pop();}}},draw(){const d=L2(FILES[i]);dRect(0,0,W,H,P.K,12);box(100,46,280,170,P.S,P.W);g.fillStyle=P.W;g.fillRect(108,40,90,10);g.fillStyle=P.G;g.fillRect(100,216,280,2);txt(T('files')+' '+String(i+1).padStart(2,'0')+'/12',112,42,P.K);txt(d[0].toUpperCase(),112,60,P.K);g.fillStyle=P.G;g.fillRect(112,71,256,1);para(typed(d[1],id,90),112,80,256,P.D1,13);
@@ -3490,7 +3557,7 @@ const TROPHIES=[
  {id:'multi6',g:'build',tier:'gold',goal:6,it:['Coro completo','Porta sei poteri insieme.'],en:['Full choir','Carry six powers at once.']},
  {id:'syn1',g:'build',tier:'bronze',it:['Cambio di pelle','Attiva una sinergia: la divisa cambia con te.'],en:['Change of skin','Activate a synergy: the uniform changes with you.']},
  {id:'syn8',g:'build',tier:'silver',goal:8,it:['Fuori ordinanza','Tieni attive otto sinergie insieme.'],en:['Out of uniform','Have eight synergies active at once.']},
- {id:'synAll',g:'build',tier:'silver',goal:SYN.length,it:['Guardaroba','Attiva tutte e 12 le sinergie, anche in incarichi diversi.'],en:['Wardrobe','Activate all 12 synergies, across any number of assignments.']},
+ {id:'synAll',g:'build',tier:'silver',goal:12,it:['Guardaroba','Attiva 12 sinergie diverse, anche in incarichi diversi.'],en:['Wardrobe','Activate 12 different synergies, across any number of assignments.']},
  {id:'coat',g:'build',tier:'silver',goal:20,it:['Tasche piene','Raccogli 20 moduli nello stesso incarico.'],en:['Full pockets','Collect 20 modules in the same assignment.']},
  {id:'mirror',g:'build',tier:'silver',it:['Andata e ritorno','Rimanda indietro un colpo già riflesso. Serve il modulo raro Doppio specchio.'],en:['There and back','Send back a shot that was already reflected. It takes the rare module Double mirror.']},
  {id:'buy',g:'build',tier:'bronze',it:['Tra colleghi','Compra qualcosa dall’Ex Agente.'],en:['Between colleagues','Buy something from the Ex Agent.']},
@@ -4444,7 +4511,7 @@ function debugPanel(){
     for(let c=0;c<3;c++)items(c).forEach((q,i)=>{const r=rect(c,i),sel=c===col&&i===rows[c],y=r[1]+3,off=q.off&&q.off();if(sel){g.fillStyle=off?P.D3:P.W;g.fillRect(...r);}else if(i===rows[c]&&c<col)box(...r,null,P.D4);if(q.c){g.fillStyle=q.c;g.fillRect(X[0]+3,y+1,4,5);}txt(q.s(),X[c]+(c?6:11),y,off?P.D4:sel?P.K:P.S);if(q.v)txt(q.v(),X[c]+WD[c]-5,y,off?P.D4:sel?P.K:P.G,2);});
     const l=live?L:null,rs=l?Object.values(l.rooms):[],lv=lvAt(),pool=upgradePoolByFloor[lv].weights,n=x=>(+x).toFixed(2);
     [['currentFloor',l?run.level+' '+BIOMES[run.level].id:'-'],['currentRoomId',l?l.cur:'-'],['visitedRooms',l?rs.filter(r=>r.seen).length+'/'+rs.length:'-'],['surfaceFriction',l?n(surfaceFriction()):'-'],['visibilityMask',l?n(visibilityMask()):'-'],['thermalExposure',l?n(pl.thermalExposure):'-'],['depthFactor',l?n(depthFactor()):'-'],['seed',DBG.seed]].forEach(([a,b],i)=>{txt(a,X[2]+6,41+i*9,P.D4);txt(b,X[2]+WD[2]-5,41+i*9,P.W,2);});
-    txt('upgradePoolByFloor',X[2]+6,115,P.D4);TAGK.forEach((k,i)=>{tagMark(k,X[2]+7+i*25,127,TAGS[k].c);txt(pool[k],X[2]+16+i*25,126,P.W);});g.fillStyle=P.D4;g.fillRect(X[2],144,WD[2],1);}};}
+    txt('upgradePoolByFloor',X[2]+6,115,P.D4);TAGK.forEach((k,i)=>{tagMark(k,X[2]+7+i*22,127,TAGS[k].c);txt(pool[k],X[2]+15+i*22,126,P.W);});g.fillStyle=P.D4;g.fillRect(X[2],144,WD[2],1);}};}
 // weapon sockets (weaponAnchor in src/26_weapon.js): red the anchor, white the grip after recoil, blue the hands, gold the muzzle; enlarged below on the right
 let sockW=null;
 function drawSockets(p,w){sockW=null;if(!DBG.sock)return;sockW=w;const d=(q,c)=>{g.fillStyle=c;g.fillRect(q[0],q[1],1,1);};for(const h of w.hands){d(h.from,'#2B6CB0');d(h.to,'#4FD1C5');}for(const q of w.parts){d([q.gx,q.gy],P.W);d([q.bx,q.by],'#C53030');d(q.muzzle,'#D99B26');}}

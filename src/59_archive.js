@@ -20,7 +20,7 @@ const foesLeft=()=>marks.some(m=>!isKeeper(m))||ents.some(e=>!isKeeper(e)); // a
 function archiveReset(){GS.book=GS.fall=GS.hush=null;GS.fire=new Map();GS.alarm=0;if(pl){pl.bind=null;pl.noise=0;pl.quiet=0;}if(AU.ctx)BGM.low(1);}
 
 // ---- Noise -------------------------------------------------------------------------------------
-function noisy(v){const p=pl;if(!onArchive()||!GS.fight||GS.over||GS.deadT)return;p.noise=Math.min(noiseCap(),p.noise+v*(hushOn()?HUSH.k:1));p.quiet=NOISE.wait;p.nf=.22;}
+function noisy(v){const p=pl;if(GS.hushT>0||!onArchive()||!GS.fight||GS.over||GS.deadT)return;p.noise=Math.min(noiseCap(),p.noise+v*(hushOn()?HUSH.k:1));p.quiet=NOISE.wait;p.nf=.22;}
 const boomAt=(x,y)=>{if(dist(x,y,pl.x,pl.y)<NOISE.hear)noisy(NOISE.boom);};
 function stepArchive(dt){const p=pl;p.nf=(p.nf||0)-dt;if(!onArchive())return;
   if(GS.fight&&!GS.noiseSaid&&!GS.banner&&!GS.trans&&rm.type!=='core'){GS.noiseSaid=true;const q=T('noise');banner(q[0],BM().hi,q[1]);}
@@ -28,7 +28,7 @@ function stepArchive(dt){const p=pl;p.nf=(p.nf||0)-dt;if(!onArchive())return;
   if(!GS.fight||GS.over){p.noise=Math.max(0,p.noise-60*dt);return;}
   const D=NOISE.drain,v=Math.hypot(p.vx,p.vy),cap=noiseCap();GS.alarm=Math.max(0,(GS.alarm||0)-dt);
   if(hushOn()&&!p.still&&v>55&&p.moving){p.noise=Math.min(cap,p.noise+HUSH.step*HUSH.k*dt);p.quiet=.2;}
-  p.quiet=(p.quiet||0)-dt;if(p.quiet<=0)p.noise=Math.max(0,p.noise-dt*((p.still?D.still:v<53?D.slow:D.walk)+(rugAt(p.x,p.y)?D.carpet:0)));
+  p.quiet=(p.quiet||0)-dt;if(p.quiet<=0)p.noise=Math.max(0,p.noise-dt*hushDrain()*((p.still?D.still:v<53?D.slow:D.walk)+(rugAt(p.x,p.y)?D.carpet:0)));
   if(p.noise>=cap&&!GS.alarm&&!(GS.book&&GS.book.turn>0)&&!GS.fall||p.noise>=cap&&GS.fall&&GS.fall.done&&!GS.alarm)alarm();
   if(p.noise<cap*.15){if((GS.calm=(GS.calm||0)+dt)>CUSTODE.calm&&ents.some(isKeeper))keepersOut();}else GS.calm=0;}
 function alarm(){const p=pl,here=ents.filter(isKeeper),n=here.length+marks.filter(isKeeper).length,most=NOISE.max[rm.type==='core'?clamp(GS.bp-1,0,2):0];p.noise=noiseCap()*NOISE.after;GS.alarm=NOISE.cool;AU.play('custode');shake(1);
@@ -109,7 +109,7 @@ function stepFire(dt){if(!GS.fire)GS.fire=new Map();if(!rm.paper)return;const bu
   for(const[i,f]of GS.fire){const o=f.t;f.t+=dt;if(o<FIRE.glow+FIRE.spread&&f.t>=FIRE.glow+FIRE.spread)near(i%COLS,F(i/COLS));
     if(f.t>FIRE.glow+FIRE.sheet){GS.fire.delete(i);rm.paper[i]=2;const x=GS.bg.getContext('2d'),B=BIOMES[7],q=(X,Y,w,h,c)=>{x.fillStyle=c;x.fillRect(X,Y,w,h);};q(i%COLS*16,F(i/COLS)*16,16,16,B.fl);paintSheet(q,i%COLS*16,F(i/COLS)*16,2,RNG('ash'+i));}}
   for(const o of covers)if(o.fire>=0){const t=o.fire;o.fire+=dt;if(t<FIRE.glow+FIRE.spread&&o.fire>=FIRE.glow+FIRE.spread)near(o.c,o.r);if(o.fire>FIRE.glow+FIRE.shelf)o.fire=-1;}
-  if(!GS.fight||GS.over)return;GS.singe=burning(pl.x,pl.y-1)?(GS.singe||0)+dt:0;if(GS.singe>FIRE.singe)hurt('fire');GS.burn=(GS.burn||0)-dt;if(GS.burn<=0){GS.burn=.5;for(const e of ents)if(!isKeeper(e)&&burning(e.x,e.y-1))hitEnemy(e,1,'h');}}
+  if(!GS.fight||GS.over)return;GS.singe=burning(pl.x,pl.y-1)?(GS.singe||0)+dt:0;if(GS.singe>singeTime())hurt('fire');GS.burn=(GS.burn||0)-dt;if(GS.burn<=0){GS.burn=.5;for(const e of ents)if(!isKeeper(e)&&burning(e.x,e.y-1))hitEnemy(e,1,'h');}}
 
 // ---- Words on the floor ------------------------------------------------------------------------------
 function castWord(w,x,y,o){const D=WORD[w];o=o||{};const W1=o.W||D.w,H1=o.H||D.h;const Z=GS.fall?PLAT():[18,34,AW-18,AH-18];hz.push(Object.assign({sh:'word',w,x:clamp(x,Z[0]+W1/2,Z[2]-W1/2),y:clamp(y,Z[1]+H1/2,Z[3]-H1/2),W:W1,H:H1,t:0,warn:WORD.warn},o));if(!o.t)AU.play('word');}
@@ -120,7 +120,7 @@ function stepWord(h){if(h.t<0)return;if(!h.said){h.said=1;if(h.late)AU.play('wor
   for(const e of ents)if(!e.under&&!isKeeper(e)&&inWord(h,e.x,e.y-1)){if(cold)e.stun=Math.max(e.stun||0,1.2);else hitEnemy(e,3,'h');}
   if(cold){if(onArchive())quench(h.x,h.y,h.W,h.H);if(inWord(h,p.x,p.y-1)&&!GS.over){if(p.dash>0){p.dash=0;chill();noisy(NOISE.bounce);}else if(!p.still&&Math.hypot(p.vx,p.vy)>22){if(hurt('word'))chill();}}}
   else{hz.push({sh:'blaze',x:h.x,y:h.y,W:h.W,H:h.H,t:0,l:WORD.FUOCO.burn});if(onArchive()){ignite(h.x,h.y,h.H/2);boomAt(h.x,h.y);}}}
-function stepBlaze(h){if(h.t>h.l)h.dead=true;else if(!GS.over&&inWord(h,pl.x,pl.y-1))hurt('fire');}
+function stepBlaze(h){if(h.t>h.l)h.dead=true;else if(!GS.over&&inWord(h,pl.x,pl.y-1)){h.on=(h.on||0)+STEP;if(!has('fireproof')||h.on>INK.singe)hurt('fire');}}
 // ---- Sliding cases --------------------------------------------------------------------------------------
 function slideCase(i,d,late){hz.push({sh:'case',x:CASE.x[i],d,t:-(late||0),warn:CASE.warn});}
 const caseLen=h=>{const t=h.t-h.warn,C=CASE;return t<0?0:192*(t<C.slide?t/C.slide:t<C.slide+C.hold?1:clamp(1-(t-C.slide-C.hold)/C.back,0,1));};

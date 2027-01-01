@@ -74,8 +74,8 @@ function fireDarts(p,a,b){const W=cls().dart;p.fireT=W.wait;p.gun=.12;p.hand=-(p
 function fireWave(p,a,b,k){const W=cls().wave,c=Math.cos(a),s=Math.sin(a);p.fireT=W.wait;p.gun=.16;
   bul.push({x:p.x+c*12,y:p.y-9+s*12,vx:c*W.v,vy:s*W.v,o:'p',d:Math.max(1,W.d*k*k)*b.d,crit:b.crit,cw:k<1?1:3,frag:b.last,r:R(4+(W.r-4)*k)+(b.heavy?1:0),t:0,k:'wave',thru:[],eat:Math.round(W.eat*k),fed:0});
   if(!b.crit&&GS.fight)addRes(W.res*k);AU.play('wave');if(k>=1)shake(1);p.vx-=c*70;p.vy-=s*70;}
-function shotBonus(p,cost,k){const hot=p.res>=HOT,one=hot&&has('hotplate')&&p.ammo===magSize(),br=has('brake')&&p.brakeT>0,crit=critNow(),d=(one?3:1)*dmgBonus((hot&&has('lens')?.4:0)+(br?.5:0))*(crit?critMul():1);
-  p.ammo=Math.max(0,p.ammo-cost);GS.bossShots++;p.brakeT=0;return{d,crit,heavy:one||br,last:crit&&p.ammo===0&&syn('workshop')};}
+function shotBonus(p,cost,k){const hot=p.res>=HOT,one=hot&&has('hotplate')&&p.ammo===magSize(),br=has('brake')&&p.brakeT>0,note=has('margin')&&p.margin>0,qs=quietShot(),crit=critNow()||note,d=(one?3:1)*dmgBonus((hot&&has('lens')?.4:0)+(br?.5:0)+(qs?INK.first:0))*(crit?critMul():1);
+  p.ammo=Math.max(0,p.ammo-cost);GS.bossShots++;p.brakeT=p.margin=p.quietT=0;return{d,crit,heavy:one||br||qs,last:crit&&p.ammo===0&&syn('workshop')};}
 function stepWeapon(p,dt,aimA){const C=cls(),W=C.wave,ready=!p.still&&p.dash<=0&&p.fireT<=0&&p.rel<=0&&!GS.over&&!GS.noFire&&!GS.mounted&&p.ammo>0,held=inp.down('fire');let shot=false;
   if(W){if(!ready)p.charge=0;else if(held){if(!p.charge)AU.play('charge');p.charge=(p.charge||0)+dt;}
     else if(p.charge>0&&p.charge<W.least)p.charge+=dt; // a tap still becomes a small wave

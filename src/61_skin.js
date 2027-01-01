@@ -12,20 +12,26 @@ function paintSkin(p,sk,dir,f,q){const{T,X,H,N,y,h,sw,side,st}=q,A=RIG,front=dir
     if(id==='absent')for(let j=A.skirt+y+1;j<h;j++)for(let i=3-D;i<10+D;i++)if((i+j)&1)p(i,j,1,1,j>h-3?c:P.D4);
     if(id==='engine'){for(const[i,k]of[[0,1],[2,3],[3,1],[5,2],[6,4]])p(x0+i,h-k,1,k>2?2:1,c);p(x0+1,h-1,1,1,P.K);p(x0+4,h-2,1,2,P.K);p(x0+2,h-1,1,1,P.K);p(x0+6,h-2,1,2,P.K);if(D){p(2,h-2,1,2,c);p(10,h-3,1,3,c);}}
     if(id==='frame'){p(3-D,h-1,7+D*2,1,c);p(3-D,h-2,7+D*2,1,P.D3);p(2-D,h-1,1,1,c);p(10+D,h-1,1,1,c);}}
+  // a bookmark hangs from the hem, on the side away from the weapon
+  if(sk.tails&&sk.tails.id==='file'){const c=sk.tails.c,x=side?4+X:dir===2?8+D:3-D;p(x,A.skirt+y,2,h-A.skirt-y,c);p(x,h-1,1,1,P.K);p(3-D,A.skirt+y,7+D*2,1,P.S);}
   // seams
   if(sk.seams){const{id,c}=sk.seams,cx=side?8+X:6;
     if(id==='workshop'){if(side)for(const j of[1,3])p(8+X,T+j,1,1,c);else for(const[i,j]of[[4,1],[8,1],[4,4],[8,4]])p(i,T+j,1,1,c);p(4,A.skirt-1+y,5,1,P.S);}
     if(id==='cover'){for(let j=T+1;j<h;j+=2)p(cx,j,1,1,c);if(front&&!st){p(7,T+2,3,2,P.W);p(7,T+3,3,1,c);}else if(side)p(6+X,T+2,2,2,P.W);else if(!front)p(5,T+2,3,2,P.W);}
     if(id==='ground')for(let j=T+1;j<h;j++)p(cx,j,1,1,'#7E2024');}
+  if(sk.seams&&sk.seams.id==='reading'){const c=sk.seams.c;if(side)for(const j of[1,3,5])p(6+X,T+j,3,1,j===3?c:P.S);else{p(6,T+1,1,Math.max(3,h-T-3),P.K);for(const j of[1,3,5]){p(4,T+j,2,1,P.S);p(7,T+j,2,1,j===3?c:P.S);}}}
   // shoulders
   if(sk.pads){const{id,c}=sk.pads;
     if(id==='workshop'){if(side){p(3+X,T-1,5,3,P.S);p(3+X,T-1,5,1,P.W);p(5+X,T,1,1,c);}else{p(1-D,T-1,4,3,P.S);p(8+D,T-1,4,3,P.G);p(1-D,T-1,4,1,P.W);p(8+D,T-1,4,1,P.S);p(2-D,T,1,1,c);p(10+D,T,1,1,c);}}
     if(id==='slope'){const x=side?5+X:dir===2?1-D:8+D;p(x,T-1,4,3,P.S);p(x,T-1,4,1,c);p(x+(dir===2?0:3),T-2,1,1,c);}
     if(id==='static'){if(side){p(4+X,T+1,1,1,c);p(5+X,T,1,1,c);p(6+X,T-1,1,1,c);}else for(const s of[[1-D,2-D,3-D],[11+D,10+D,9+D]])s.forEach((x,i)=>p(x,T+1-i,1,1,c));}}
+  // folded sheets, lit from below
+  if(sk.pads&&sk.pads.id==='ember'){const c=sk.pads.c;if(side){p(3+X,T-1,5,2,P.W);p(4+X,T+1,4,1,P.G);p(5+X,T,1,1,c);p(7+X,T,1,1,c);}else for(const s of[1-D,8+D]){p(s,T-1,4,2,P.W);p(s,T+1,4,1,P.G);p(s+1,T,1,1,c);p(s+3,T,1,1,c);}}
   // mask
   if(sk.mask){const{id,c}=sk.mask;
     if(id==='absent'){if(front){p(4,H+2,5,4,P.W);p(5,H+6,3,1,P.W);p(5,H+3,3,3,P.K);p(5,H+3,1,1,c);p(7,H+3,1,1,c);}else if(side){p(7+N,H+2,3,4,P.W);p(7+N,H+6,2,1,P.W);p(8+N,H+3,2,2,P.K);p(8+N,H+3,1,1,c);}else p(4,H+2,5,1,c);}
     if(id==='permit'){if(front){p(3,H+3,7,2,P.K);p(8,H+3,2,2,c);}else if(side){p(6+N,H+3,5,2,P.K);p(6+N,H+3,1,2,c);}else{p(3,H+3,7,1,P.K);p(6,H+3,1,1,c);}}
+    if(id==='vow'){if(front){p(4,H+5,5,1,P.K);for(const i of[4,6,8])p(i,H+4,1,3,c);}else if(side){p(7+N,H+5,3,1,P.K);p(7+N,H+4,1,3,c);p(9+N,H+4,1,3,c);}else{p(4,H+4,5,1,P.S);p(6,H+4,1,2,c);}}
     if(id==='layer'){if(front){p(7,H+2,2,4,c);p(6,H+6,2,1,c);p(7,H+3,1,st?1:2,P.K);p(7,H+2,1,1,P.K);p(6,H+3,1,2,P.K);p(5,H+5,1,2,P.K);}else if(side){p(8+N,H+2,2,4,c);p(8+N,H+3,1,st?1:2,P.K);p(9+N,H+2,1,1,P.K);p(7+N,H+5,1,2,P.K);}else{p(7,H+2,1,1,c);p(6,H+3,1,1,c);p(5,H+4,1,1,c);}}}
   // whoever lost a part keeps a dot on the belt
   [6,4,8,5,7].slice(0,sk.belt.length).forEach((x,i)=>p(x,A.skirt-1+y,1,1,sk.belt[i]));}
@@ -34,7 +40,8 @@ const agentFrame=p=>p.still?4:p.dash>0?5:p.moving?F(p.walk)%4:0;
 // under the agent: a late silhouette, footprints that fade
 function drawTrace(p){const z=zoneSyn('trace');
   if(z==='delay'&&GS.trail&&GS.trail.length>12){const[x,y,d,fl,f]=GS.trail[0];if(dist(x,y,p.x,p.y)>3){const s=halfTone(humC.agent[d][f]);dS(s,x,y+1,fl,accOf(z));}}
-  if(z==='press'&&GS.steps)for(const[x,y,t]of GS.steps){const k=GS.t-t;if(k>1.6||k>1&&F(GS.t*12)%2)continue;g.fillStyle=accOf(z);g.fillRect(R(x)-1,R(y)-1,3,2);g.fillStyle=P.K;g.fillRect(R(x),R(y),1,1);}}
+  if(z==='press'&&GS.steps)for(const[x,y,t]of GS.steps){const k=GS.t-t;if(k>1.6||k>1&&F(GS.t*12)%2)continue;g.fillStyle=accOf(z);g.fillRect(R(x)-1,R(y)-1,3,2);g.fillStyle=P.K;g.fillRect(R(x),R(y),1,1);}
+  if(z==='reflux'&&GS.steps)GS.steps.forEach(([x,y,t],i)=>{const k=GS.t-t;if(k>1.6)return;const X=R(x),Y=R(y);g.fillStyle=P.K;g.fillRect(X-2,Y-1,4,2);if(k<1){g.fillStyle=accOf(z);g.fillRect(X-1,Y-1,2,1);g.fillRect(X+(i%2?3:-4),Y,1,1);}});}
 const htC=new WeakMap();
 function halfTone(c){let o=htC.get(c);if(o)return o;o=newC(c.width,c.height);const x=o.getContext('2d');x.drawImage(c,0,0);for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++)if((i+j)&1)x.clearRect(i,j,1,1);htC.set(c,o);return o;}
 // over the agent: seams that light up notch by notch, brass that takes the mask's accent, the flash of a new synergy
@@ -88,7 +95,7 @@ function pedGlow(){const s=pedState();if(s.st!=='open'||run.level===LAST&&!s.don
 function tagMark(t,x,y,c){g.fillStyle=c;TAGS[t].px.forEach((s,j)=>{for(let i=0;i<5;i++)if(s[i]==='#')g.fillRect(x+i,y+j,1,1);});}
 // rarity: one, two or three squares and, where there is room, the word. al: 1 centred, 2 right-aligned
 function rarMark(id,x,y,al,on){const q=RARITY[MODS[id].rarity],s=q[OPT.lang],w=q.n*4+3+tw(s);x=R(al===1?x-w/2:al===2?x-w:x);for(let i=0;i<q.n;i++){g.fillStyle=q.c;g.fillRect(x+i*4,y+2,3,3);}txt(s,x+q.n*4+3,y,on===false?P.G:q.c);return w;}
-function missing(s){return Array.isArray(s.need)?s.need.filter(k=>!has(k)):[];}
+function missing(s){return Array.isArray(s.need)?s.need.filter(k=>!metNeed(run,k)):[];}
 // tag of the piece that is missing, so the mark says what to look for
-const nextTag=n=>{const s=SYNX[n.id],m=missing(s);return m.length?MODS[m[0]].tag:s.tag;};
+const nextTag=n=>{const s=SYNX[n.id],m=missing(s);return m.length?needTag(m[0]):s.tag;};
 function synHint(h,x,y,al){const s=h.have+'/'+h.need+' '+L2(SYNX[h.id])[0];txt(s,x,y,h.done?accOf(h.id):P.G,al);}
