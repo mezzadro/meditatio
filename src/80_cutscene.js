@@ -1,8 +1,8 @@
 // Cutscenes. One clock `s` counts sixteenths of a breath: every picture and every cue hangs on it.
 // The live room is suspended while GS.cs exists; a finished scene stays on screen (done) until the next one opens.
 const CS={rx:240,ry:146,gc:null};
-const SCN=()=>({1:BASE,2:OFFICE,4:SUMMIT,5:DUNES,6:ABYSS})[run.level]||null, csOn=id=>id!=='founders'; // the forest lives in this file
-const KEEP={0:'leaf',1:'shell',2:'sheet',4:'rime',5:'dune',6:'tide'}; // what a stolen connection leaves on the agent
+const SCN=()=>({1:BASE,2:OFFICE,4:SUMMIT,5:DUNES,6:ABYSS,7:STACKS})[run.level]||null, csOn=id=>id!=='founders'; // the forest lives in this file
+const KEEP={0:'leaf',1:'shell',2:'sheet',4:'rime',5:'dune',6:'tide',7:'ribbon'}; // what a stolen connection leaves on the agent
 const csHas=k=>!CS.pv&&(META.cs||[]).includes(k);
 function csSeen(k){if(!CS.pv&&!csHas(k)){META.cs=(META.cs||[]).concat(k);saveMeta();}}
 function startPre(){
@@ -82,7 +82,7 @@ function drawLeaf(x,y,fl,big){x=R(x);y=R(y);const k=fl?-1:1,q=(X,Y,w,h,c)=>{g.fi
 const collar=p=>[p.x+(p.dir===1?(p.fl?0:-3):2),p.y-14];
 
 // ---- Picture -----------------------------------------------------------------------------------
-function csAgent(x,y,walk){const f=walk?F(GS.cs.t*8)%4:0;shadow(x,y,7);dS(humC.agent[pl.dir][f],x,y+1,pl.fl);if(run.leaf){const q=collar({x,y,dir:pl.dir,fl:pl.fl});drawLeaf(q[0],q[1],pl.fl);}if(run.shell){const q=shoulder({x,y,dir:pl.dir,fl:pl.fl});drawCasing(q[0],q[1]+R(Math.sin(GS.cs.t*3)),false);}if(run.sheet)pocketSlip({x,y,dir:pl.dir,fl:pl.fl});if(run.rime)drawRime({x,y},0);if(run.dune)drawDune({x,y,fl:pl.fl},0);if(run.tide)drawTide({x,y},0);}
+function csAgent(x,y,walk){const f=walk?F(GS.cs.t*8)%4:0;shadow(x,y,7);dS(humC.agent[pl.dir][f],x,y+1,pl.fl);if(run.leaf){const q=collar({x,y,dir:pl.dir,fl:pl.fl});drawLeaf(q[0],q[1],pl.fl);}if(run.shell){const q=shoulder({x,y,dir:pl.dir,fl:pl.fl});drawCasing(q[0],q[1]+R(Math.sin(GS.cs.t*3)),false);}if(run.sheet)pocketSlip({x,y,dir:pl.dir,fl:pl.fl});if(run.rime)drawRime({x,y},0);if(run.dune)drawDune({x,y,fl:pl.fl},0);if(run.tide)drawTide({x,y},0);if(run.ribbon)drawRibbon({x,y,fl:pl.fl},0);}
 function csBug(b,a){const x=b.x,y=b.y-(b.fly?9:0),ca=R(Math.cos(a)),sa=R(Math.sin(a));if(b.fly){g.fillStyle=P.K;g.fillRect(x-1,b.y,3,1);}
   g.fillStyle=P.K;g.fillRect(x-2,y-2,5,4);g.fillRect(x+ca*3-1,y+sa*2-1,3,3);g.fillStyle='#D99B26';g.fillRect(x-1,y-1,3,2);if(b.fly){g.fillRect(x-3,y-2,1,2);g.fillRect(x+3,y-2,1,2);}g.fillStyle=P.W;g.fillRect(x+ca*3,y+sa*2,1,1);}
 function csDeer(c,alert){const x=240+c.deer*62,v=!alert?0:c.D.dx?(c.D.dx===-c.deer?2:1):c.D.dy<0?3:1;shadow(x,122,13);dS(SP.deer[v],x,123,c.deer<0);}

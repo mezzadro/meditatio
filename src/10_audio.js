@@ -114,9 +114,19 @@ const AU={ctx:null,init(){
    case'leafdown':N(.12,{f:1700,to:900,v:.12});break;
    case'rip':N(.09,{f:4600,v:.4});N(.24,{f:3600,to:1700,v:.4,d:.07});break;
    case'gavel':N(.05,{f:700,v:.7,d:.42});T(82,.9,{to:41,v:.5,w:'sine',d:.42});T(123,.5,{to:82,v:.16,w:'square',d:.42});break;
+   case'page':N(.07,{f:3600,to:1500,v:.2});N(.05,{f:2400,v:.12,d:.05});break;
+   case'ink':N(.16,{f:420,to:150,v:.26,ft:'lowpass'});T(210,.14,{to:82,v:.13,w:'sine'});break;
+   case'word':T(146.8,.5,{v:.14,w:'square'});T(155.6,.5,{v:.07,w:'square'});N(.1,{f:900,v:.16});break;
+   case'fire':N(.55,{f:520,to:1900,v:.34,a:.03});N(.3,{f:240,to:90,v:.3,ft:'lowpass'});break;
+   case'slide':N(.34,{f:260,to:700,v:.42,a:.04});T(64,.34,{to:96,v:.2,w:'sawtooth'});break;
+   case'custode':T(73.4,1,{to:69,v:.24,w:'sawtooth',a:.03});T(110,.9,{v:.12,w:'square',a:.05,d:.1});N(.2,{f:300,v:.3});break;
+   case'tread':T(62,.12,{to:36,v:.2,w:'sine'});N(.05,{f:260,v:.12});break;
+   case'zero':T(740,.5,{to:110,v:.1,w:'sine'});break;
+   case'hush':T(55,1.2,{v:.12,w:'sine',a:.2});break;
+   case'rumble':N(1.7,{f:90,to:220,v:.5,ft:'lowpass',a:.4});T(41,1.7,{to:33,v:.3,w:'sawtooth',a:.3});break;
    case'march':T(120,.05,{to:60,v:.1});break;
   }},
- scale:[[0,3,5,7,10],[0,1,5,7,8],[0,2,3,7,9],[0,1,4,7,11],[0,2,5,7,10],[0,1,4,5,7],[0,1,3,7,10]],root:[55,49,58.27,51.91,61.74,65.41,46.25],
+ scale:[[0,3,5,7,10],[0,1,5,7,8],[0,2,3,7,9],[0,1,4,7,11],[0,2,5,7,10],[0,1,4,5,7],[0,1,3,7,10],[0,2,3,7,8]],root:[55,49,58.27,51.91,61.74,65.41,46.25,49],
  // called 16 times per breath
  step(i,m){if(!this.ctx||this.ctx.state!=='running')return;if(BGM.on||BGM.demo){for(const d of this.drone)d.q.gain.setTargetAtTime(0,this.ctx.currentTime,.4);return;} // a boss theme is playing
   const b=m.biome|0,rt=this.root[b],sc=this.scale[b],inten=m.inten;
@@ -124,7 +134,7 @@ const AU={ctx:null,init(){
   if(i===0){this.tone(rt,1.1,{m:1,v:.32,w:'sine'});}
   if(i===8){this.tone(rt*2,.7,{m:1,v:.2,w:'triangle',to:rt*1.98});if(m.fight)this.nz(.16,{m:1,f:180,v:.5,ft:'lowpass'});}
   if(m.sages){ // no tune of their own: only the breath, and off-beat scraps from the places whose power you carry
-    for(const k of m.sages)if((i*5+m.bar*3+k*4)%16===2||(i*3+m.bar*7+k*5)%16===6)this.tone(this.root[k]*Math.pow(2,(this.scale[k][(i+m.bar)%5]+24)/12),.13,{m:1,d:.03+.05*k,v:.07,w:['triangle','square','sawtooth','sine','sine','triangle','sine'][k]});
+    for(const k of m.sages)if((i*5+m.bar*3+k*4)%16===2||(i*3+m.bar*7+k*5)%16===6)this.tone(this.root[k]*Math.pow(2,(this.scale[k][(i+m.bar)%5]+24)/12),.13,{m:1,d:.03+.05*k,v:.07,w:['triangle','square','sawtooth','sine','sine','triangle','sine','triangle'][k]});
   }else if(m.fight){
     if(i%4===0)this.tone(66,.1,{m:1,v:.3,to:36,w:'sine'});
     if(inten>0&&i%2===1)this.nz(.025,{m:1,f:7000,v:.05+.02*inten,ft:'highpass'});

@@ -14,9 +14,10 @@ const BIOMES=[
   {id:'vault', lo:'#8C7A58',hi:'#E2C799',lo2:'#3B342A',fl:'#1E1D21',fl2:'#26242A',boss:'founders'},
   {id:'summit',lo:'#5B7C99',hi:'#BFE3F0',lo2:'#33475A',fl:'#3A3F46',fl2:'#454B53',boss:'climber'},
   {id:'desert',lo:'#9C4A2F',hi:'#F0A04B',lo2:'#5A2C1E',fl:'#4A3F38',fl2:'#54473E',boss:'nomad'},
-  {id:'deep',lo:'#12405C',hi:'#4FD1C5',lo2:'#0B2233',fl:'#2A3840',fl2:'#32424B',boss:'diver'}];
+  {id:'deep',lo:'#12405C',hi:'#4FD1C5',lo2:'#0B2233',fl:'#2A3840',fl2:'#32424B',boss:'diver'},
+  {id:'silent',key:'ARCHIVIO_SILENTE',lo:'#4A3A6B',hi:'#B79CF0',lo2:'#261F3A',fl:'#37323C',fl2:'#413B46',boss:'librarian'}];
 // `run.level` is a floor's identity and never changes meaning; ORDER is the road through them. A new floor gets the next id and a place here.
-const ORDER=[0,4,5,6,1,2,3],LAST=3,MAINS=ORDER.length-1,posOf=l=>ORDER.indexOf(l);
+const ORDER=[0,4,5,6,7,1,2,3],LAST=3,MAINS=ORDER.length-1,posOf=l=>ORDER.indexOf(l);
 
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, dist=(ax,ay,bx,by)=>Math.hypot(ax-bx,ay-by);
 const R=Math.round, F=Math.floor, TAU=Math.PI*2;

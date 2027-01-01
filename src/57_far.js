@@ -5,7 +5,7 @@
 const FAR={gap:{1:[2,3],2:[1,2],3:[1,2]},poise:22,mend:1.5,stag:1.7,rest:5,gate:1.2,aura:[38,46],
   dash:{r:19,warn:[.95,.85,.8]},stay:{r:25,near:24,after:2.3,hot:1.5,warn:.9}};
 const FT={it:{held:'TRATTIENE IL RESPIRO',poise:'TENUTA SPEZZATA'},en:{held:'HOLDS THEIR BREATH',poise:'POISE BROKEN'}};
-const isFar=b=>b.id==='climber'||b.id==='nomad'||b.id==='diver';
+const isFar=b=>b.id==='climber'||b.id==='nomad'||b.id==='diver'||b.id==='librarian';
 const openAt=b=>b.held?.75:.5;
 function farOpen(b){if(b.stg>0)return true;if(b.gate>0)return false;const t=bT(b);return t>=openAt(b)||!!b.tail&&t<.25;}
 const openK=b=>{const t=bT(b);return clamp(b.held?(t-.75)*2:b.tail&&t<.25?.5+t*2:(t-.5)*2,0,1);}; // how much of the opening is gone
@@ -23,7 +23,7 @@ function farStep(b,B,start,dt){const p=pl,F0=FAR;b.stg=Math.max(0,(b.stg||0)-dt)
   if(p.dash>0)b.dsh=true;else if(b.dsh){b.dsh=false;if(!b.ans&&!(b.gate>0)&&!(b.stg>0)&&!GS.gaze){b.ans=true;farBlow(b,F0.dash.r,F0.dash.warn[B-1]);}}
   // whoever stays put draws one underfoot, sooner when the resonance is high
   const z=tgt();if(!b.an||dist(z.x,z.y,b.an[0],b.an[1])>F0.stay.near){b.an=[z.x,z.y];b.at=0;}else if(!(b.gate>0)&&!(b.stg>0)&&!GS.gaze&&(b.at+=dt)>(resK()>=2?F0.stay.hot:F0.stay.after)){b.at=-1;farBlow(b,F0.stay.r,F0.stay.warn);}}
-function farBlow(b,r,warn){const z=tgt();hz.push({sh:'c',x:clamp(z.x,30,450),y:clamp(z.y,46,216),r,t:0,warn,k:{climber:'rope',nomad:'sand',diver:'bubble'}[b.id],far:1});}
+function farBlow(b,r,warn){const z=tgt();hz.push({sh:'c',x:clamp(z.x,30,450),y:clamp(z.y,46,216),r,t:0,warn,k:{climber:'rope',nomad:'sand',diver:'bubble',librarian:'sheaf'}[b.id],far:1});}
 // drawn with the boss, and once more above darkness and storm
 function farCue(b,ink){if(!isFar(b)||b.dead||GS.over)return;const x=b.x,y=b.y-13,c=ink||P.W;
   if(b.held&&bT(b)<.75&&!(b.stg>0)){const r=FAR.aura[1],f=F(GS.t*8)%2;pxRing(x,y,r,c,1);for(let i=0;i<4;i++){const a=i*TAU/4+TAU/8,u=Math.cos(a),v=Math.sin(a);g.fillStyle=f?'#C53030':c;g.fillRect(R(x+u*r)-2,R(y+v*r)-2,5,5);}} // four locks on a wider ring

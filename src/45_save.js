@@ -4,14 +4,14 @@
 //   meditatio.trophiesState   trophies (src/78_trophies.js). Neither a lost run nor erasing progress touches them
 // Adding a field? Give it a default below: older saves receive it on load, no migration needed.
 // Renaming, moving or changing a field's meaning? Raise SAVE_VERSION and add one step to MIGRATIONS. Never delete old steps.
-const SAVE_VERSION=9;
+const SAVE_VERSION=10;
 // Rewrote the briefing or the cutscenes? Raise the number: everyone sees the new version in full, once.
 const CONTENT_REV={intro:2,cs:1};
 const DEFAULT_SAVE_STATE={
  meta:{saveVersion:SAVE_VERSION,agent:431,residue:0,files:[],shop:{},tut:false,best:0,runs:0,ends:[],alertMax:0,alert:0,
   cs:[],seenIntroBriefing:false,introKnown:0,trace:{sus:0,mark:0},rev:CONTENT_REV,lastClass:'standard',classSeen:['standard']},
  run:{saveVersion:SAVE_VERSION,seed:'',level:0,agent:431,selectedAgentClass:'standard',hp:5,max:5,assist:false,al:0,introVariant:0,
-  acquiredUpgrades:[],activeSynergies:[],skinModifiers:[],upgradeMiss:0,acquiredPowers:[],activePowerIndex:0,sagesEncounterState:{phase:'sealed',hp:[]},preBossAttritionSnapshot:null,sus:0,sparedBossIds:[],killedBossIds:[],org:0,conn:0,leaf:false,shell:false,sheet:false,rime:false,dune:false,tide:false,carry:0,resCarry:0,floorCleared:false,extractionUnlocked:false,lastUsed:false,tro:{hurt:false,hot:0,full:[]},
+  acquiredUpgrades:[],activeSynergies:[],skinModifiers:[],upgradeMiss:0,acquiredPowers:[],activePowerIndex:0,sagesEncounterState:{phase:'sealed',hp:[]},preBossAttritionSnapshot:null,sus:0,sparedBossIds:[],killedBossIds:[],org:0,conn:0,leaf:false,shell:false,sheet:false,rime:false,dune:false,tide:false,ribbon:false,carry:0,resCarry:0,floorCleared:false,extractionUnlocked:false,lastUsed:false,tro:{hurt:false,hot:0,full:[]},
   st:{time:0,kills:0,ret:0,rooms:0,res:0},wallet:{coins:0,n:0},shopState:{level:-1,stock:[],talk:[]},
   floor:null}, // floorCleared: the Sitter of this floor is settled; extractionUnlocked: its way out works. acquiredPowers: [{id,ch:charges left,cd:seconds to the next one}]; floor: {level,print,currentRoom,from,clock,player:{x,y,res,ammo,fuse,lung},thermalExposure,mounted,torchActive,enemyStates:{room:'cleared'},rooms:{room:{seen,near,rest,cov,items}}}; tro: what the run's own trophies count (integrity lost on this floor, rooms cleared hot, floors left empty)
  trophiesState:{saveVersion:SAVE_VERSION,unlockedIds:[],unlockedAt:{},progressById:{},platinumUnlockedAt:null} // unlockedAt: {id:{at,run,agent}}; progressById: a number, or the list of distinct things seen
@@ -49,7 +49,9 @@ const MIGRATIONS={
  // v8 -> v9: the run remembers whom it spared and whom it killed. Keepsakes and powers name the siphoned; of the others only the counts were kept, so they are dealt out along the road
  8:{meta:d=>d,run:d=>{const road=[['hermit','leaf','roots',0],['climber','rime','frost',4],['nomad','dune','mirage',5],['diver','tide','whirl',6],['soldier','shell','kinetic',1],['manager','sheet','protocol',2]],at=d.level===3?6:road.findIndex(q=>q[3]===d.level),
   met=road.slice(0,Math.max(0,at)),took=met.filter(q=>d[q[1]]||(d.acquiredPowers||[]).some(p=>p&&p.id===q[2])),rest=met.filter(q=>!took.includes(q)),n=clamp(F(+d.spared||0),0,rest.length),cut=rest.length-n;
-  d.sparedBossIds=rest.slice(cut).map(q=>q[0]);d.killedBossIds=met.filter(q=>took.includes(q)||rest.indexOf(q)>=0&&rest.indexOf(q)<cut).map(q=>q[0]);delete d.spared;return d;}}
+  d.sparedBossIds=rest.slice(cut).map(q=>q[0]);d.killedBossIds=met.filter(q=>took.includes(q)||rest.indexOf(q)>=0&&rest.indexOf(q)<cut).map(q=>q[0]);delete d.spared;return d;}},
+ // v9 -> v10: the Silent Archive opens before the Military Base. The furthest floor moves by one for whoever had already got there; a run past it simply never met the Library
+ 9:{meta:d=>{if(d.best>=4)d.best++;return d;},run:d=>d}
 };
 function migrateSave(data,part='meta'){
   if(!isObj(data))throw new Error('not a save');

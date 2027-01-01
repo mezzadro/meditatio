@@ -73,9 +73,9 @@ const SAGE_PLATES={
   dRect(PX,b-12,PW,12,P.K,8);},
  six(c,t){const b=PY+PH,I=[sgIds(run.sparedBossIds),sgIds(run.killedBossIds)],on=i=>t>.5+i*.28;g.fillStyle=P.D1;g.fillRect(PX,PY,PW,PH);g.fillStyle=P.K;g.fillRect(240,PY,PX+PW-240,PH);dRect(240,PY,PX+PW-240,PH,P.D2,6);g.fillStyle=P.G;g.fillRect(240,PY,1,PH);
   const A=humC.agent[2][0];for(const[ox,oy]of[[-1,0],[1,0],[0,-1]])big(tint(A,P.G),66+ox,b+18+oy,3);big(A,66,b+18,3);
-  I[0].forEach((id,i)=>{if(!on(i))return;const x=122+(i%3)*42,y=PY+74+F(i/3)*66;dDisc(x,y-2,20,P.W,5,8);pxRing(x,y-2,20,P.W,2,8);dS(sgSprite(id)[F(t/2)%2],x,y);});
+  I[0].forEach((id,i)=>{if(!on(i))return;const wide=I[0].length>6,x=wide?104+(i%4)*36:122+(i%3)*42,y=PY+74+F(i/(wide?4:3))*66;dDisc(x,y-2,20,P.W,5,8);pxRing(x,y-2,20,P.W,2,8);dS(sgSprite(id)[F(t/2)%2],x,y);});
   for(let i=0;i<3;i++){const x=290+i*56;dDisc(x,PY+60,24,P.K,10,8);dS(SP.founders[i][0],x,PY+62);}
-  I[1].forEach((id,i)=>{if(!on(I[0].length+i))return;const x=265+i*34,y=b-14,X=290+(i%3)*56,C=BIOMES[SITTER[id]].hi,s=sgSprite(id)[0];pxLine(x,y-34,X,PY+64,C,2,3,-t*20);for(const[ox,oy]of[[-1,0],[1,0],[0,-1]])g.drawImage(tint(s,C),R(x-s.width/2)+ox,y-s.height+oy);dS(tint(s,P.K),x,y);});
+  I[1].forEach((id,i)=>{if(!on(I[0].length+i))return;const x=265+i*(I[1].length>6?29:34),y=b-14,X=290+(i%3)*56,C=BIOMES[SITTER[id]].hi,s=sgSprite(id)[0];pxLine(x,y-34,X,PY+64,C,2,3,-t*20);for(const[ox,oy]of[[-1,0],[1,0],[0,-1]])g.drawImage(tint(s,C),R(x-s.width/2)+ox,y-s.height+oy);dS(tint(s,P.K),x,y);});
   const W1=SAGE_T[OPT.lang];if(I[0].length)txt(W1.with,232,PY+6,P.W,2);if(I[1].length)txt(W1.against,PX+PW-8,PY+6,BM().hi,2);},
  wear(c,t){const b=PY+PH,q=c.at,T1=SAGE_T[OPT.lang],k=clamp((t-.3)/.9,0,1),w=sgWear(q),A=humC.agent[2][0];sgBack(5); // three small figures at the end of a long room, and your back
   g.fillStyle=P.W;g.fillRect(206,PY+54,68,40);for(let i=0;i<b-PY-94;i++){const m=34+i*1.3;dRect(240-m,PY+94+i,m*2,1,P.W,7-i*.09);}for(let i=0;i<3;i++)g.drawImage(tint(SP.founders[i][0],P.K),220+i*20-F(SP.founders[i][0].width/2),PY+93-SP.founders[i][0].height+(i===1?3:0));
@@ -89,9 +89,9 @@ const SAGE_PLATES={
   g.fillStyle=P.D3;g.fillRect(180,b-18,120,30);g.fillStyle=P.S;g.fillRect(180,b-18,120,1);dDisc(240,b-20,54,P.K,9,10);
   if(k<1)big(sgFade(i,k),240,b-18,3);
   K.forEach((p,j)=>{const a=t*.7+j*TAU/3,r=24+sgEase((t-1)/3)*70,x=R(240+Math.cos(a)*r*1.5),y=R(PY+70+Math.sin(a)*r*.55),out=t>4&&F(t*12+j)%2;if(out)return;box(x-8,y-8,17,17,P.K,BM().hi);g.save();g.translate(x-5,y-5);g.scale(2,2);powMark(p,0,0,BM().hi);g.restore();});},
- stay(c,t){const b=PY+PH,S=run.sparedBossIds,K=run.killedBossIds;g.fillStyle=P.D1;g.fillRect(PX,PY,PW,PH);g.fillStyle=P.D2;g.fillRect(PX,b-40,PW,40);g.fillStyle=P.G;g.fillRect(PX,b-40,PW,1); // six places along a wall
-  ORDER.filter(v=>v!==LAST).forEach((v,i)=>{const id=BIOMES[v].boss,x=PX+42+i*70,s=S.includes(id),k=K.includes(id),q=clamp((t-.4-i*.22)/.5,0,1),C=BIOMES[v].hi;box(x-33,PY+20,66,104,s?P.D3:P.K,s?P.W:P.D4);
-   if(s){dRect(x-32,PY+21,64,102,C,5*q);dDisc(x,b-30,30,P.W,6*q,8);big(sgSprite(id)[F(t/2+i)%2],x,b-24,2);}
+ stay(c,t){const b=PY+PH,S=run.sparedBossIds,K=run.killedBossIds;g.fillStyle=P.D1;g.fillRect(PX,PY,PW,PH);g.fillStyle=P.D2;g.fillRect(PX,b-40,PW,40);g.fillStyle=P.G;g.fillRect(PX,b-40,PW,1); // one place each along a wall
+  ORDER.filter(v=>v!==LAST).forEach((v,i)=>{const id=BIOMES[v].boss,x=PX+37+i*F((PW-20)/MAINS),s=S.includes(id),k=K.includes(id),q=clamp((t-.4-i*.22)/.5,0,1),C=BIOMES[v].hi;box(x-29,PY+20,58,104,s?P.D3:P.K,s?P.W:P.D4);
+   if(s){dRect(x-28,PY+21,56,102,C,5*q);dDisc(x,b-30,30,P.W,6*q,8);big(sgSprite(id)[F(t/2+i)%2],x,b-24,2);}
    else if(k){const m=sgSprite(id)[0];dDisc(x,b-30,26,P.K,8,7);if(q<1)big(tint(m,P.D4),x,b-24,2);else for(let j=0;j<5;j++){g.fillStyle=P.D4;g.fillRect(x-14+j*6,b-32-(j%2),4,1);}}});
   dRect(PX,PY,PW,18,P.K,9);},
  rest(c,t){const b=PY+PH,v=sgRest(c.last),B=BM();g.fillStyle=P.D1;g.fillRect(PX,PY,PW,PH);

@@ -79,8 +79,9 @@ function shotBonus(p,cost,k){const hot=p.res>=HOT,one=hot&&has('hotplate')&&p.am
 function stepWeapon(p,dt,aimA){const C=cls(),W=C.wave,ready=!p.still&&p.dash<=0&&p.fireT<=0&&p.rel<=0&&!GS.over&&!GS.noFire&&!GS.mounted&&p.ammo>0,held=inp.down('fire');let shot=false;
   if(W){if(!ready)p.charge=0;else if(held){if(!p.charge)AU.play('charge');p.charge=(p.charge||0)+dt;}
     else if(p.charge>0&&p.charge<W.least)p.charge+=dt; // a tap still becomes a small wave
-    if(ready&&p.charge>=W.least&&(p.charge>=W.full||!held)){const k=Math.min(1,p.charge/W.full);fireWave(p,aimA,shotBonus(p,k<.6?1:W.cost),k);shot=true;p.charge=0;}}
+    if(ready&&p.charge>=W.least&&(p.charge>=W.full||!held)){const k=Math.min(1,p.charge/W.full);fireWave(p,aimA,shotBonus(p,k<.6?1:W.cost),k);shot=k;p.charge=0;}}
   else if(held&&ready){(C.dart?fireDarts:fireRifle)(p,aimA,shotBonus(p,1));shot=true;}
+  if(shot)noisy(NOISE.shot[run.selectedAgentClass]*shot);
   if(shot&&p.ammo===0){p.rel=.95;AU.play('reload');}}
 // a wave drinks the shots it meets, a few at most, and hits harder for each
 function waveEat(b){for(const q of bul){if(b.eat<=0)return;if(q.o!=='e'||q.h||q.dead||q.ram||dist(q.x,q.y,b.x,b.y)>b.r+q.r+2)continue;q.dead=true;b.eat--;b.fed++;b.d+=cls().wave?cls().wave.fed:.3;spark(q.x,q.y,4,[P.W,P.S],50,.25);AU.play('freeze');}}

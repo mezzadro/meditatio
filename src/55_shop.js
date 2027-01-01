@@ -30,7 +30,8 @@ const SAY=[
  ['l2',()=>run.level===2,'Al quarantesimo piano firmano gli ordini. Mai visto nessuno salire a vedere chi.','The orders are signed on the fortieth floor. Never saw anyone go up to check by whom.'],
  ['l4',()=>run.level===4,'Lassù l’aria è poca e la usa quasi tutta lui. Muoviti prima che geli.','Thin air up there, and most of it is already being used. Move before it freezes.'],
  ['l5',()=>run.level===5,'Laggiù non c’è riparo, solo ombra. E l’ombra cammina. Vacci dietro.','No shelter out there, only shade. And the shade walks. Walk with it.'],
- ['l6',()=>run.level===6,'Più scendi e meno vedi. La torcia aiuta. Anche loro, a trovarti.','The deeper you go, the less you see. The torch helps. It helps them, too.']];
+ ['l6',()=>run.level===6,'Più scendi e meno vedi. La torcia aiuta. Anche loro, a trovarti.','The deeper you go, the less you see. The torch helps. It helps them, too.'],
+ ['l7',()=>run.level===7,'Lì dentro cammina piano e spara poco. Ho visto cosa viene a prendere chi fa rumore.','Walk softly in there and shoot little. I have seen what comes for the loud ones.']];
 const WORDS=[
  ['w1','Trentuno anni di servizio. Sul tesserino ne risultano nove.','Thirty-one years of service. My badge says nine.'],
  ['w2','Il cappotto era mio. Anche i rammendi.','That coat was mine. So was the mending.'],

@@ -14,14 +14,14 @@ const TROPHIES=[
  {id:'base',g:'road',tier:'bronze',it:['Cessate il fuoco','Supera il Soldato, nella Base Militare.'],en:['Cease fire','Get past the Soldier, in the Military Base.']},
  {id:'office',g:'road',tier:'bronze',it:['Fine turno','Supera il Dirigente, nell’Ufficio.'],en:['End of shift','Get past the Manager, in the Office.']},
  {id:'spare1',g:'road',tier:'bronze',it:['Ancora in vita','Risparmia un boss.'],en:['Still breathing','Spare a boss.']},
- {id:'purge',g:'road',tier:'silver',goal:6,it:['Ordini eseguiti','Uccidi tutti e sei i boss dei piani nello stesso incarico.'],en:['Orders followed','Kill all six floor bosses in the same assignment.']},
- {id:'mercy',g:'road',tier:'gold',goal:6,it:['Ordini rifiutati','Risparmia tutti e sei i boss dei piani nello stesso incarico.'],en:['Orders refused','Spare all six floor bosses in the same assignment.']},
+ {id:'purge',g:'road',tier:'silver',goal:6,it:['Ordini eseguiti','Uccidi sei boss dei piani nello stesso incarico.'],en:['Orders followed','Kill six floor bosses in the same assignment.']},
+ {id:'mercy',g:'road',tier:'gold',goal:6,it:['Ordini rifiutati','Risparmia sei boss dei piani nello stesso incarico.'],en:['Orders refused','Spare six floor bosses in the same assignment.']},
  {id:'endA',g:'road',tier:'silver',it:['Promosso','Dopo l’Ufficio, torna in superficie e chiudi l’incarico.'],en:['Promoted','After the Office, go back up and close the assignment.']},
  {id:'endB',g:'road',tier:'gold',secret:1,it:['Il quarto seggio','Dopo i Tre Saggi, resta immobile e prendi il loro posto.','Quando i Tre Saggi tacciono, la sala chiede solo una cosa: quella che sai fare meglio.'],en:['The fourth seat','After the Three Sages, stay still and take their place.','When the Three Sages fall silent, the hall asks for one thing only: the one you do best.']},
  {id:'endC',g:'road',tier:'gold',secret:1,it:['Uscita','Dopo i Tre Saggi, lascia la sala dalla porta.','Quando i Tre Saggi tacciono, nella sala si apre qualcosa. Nessuno ti ha ordinato di restare.'],en:['Way out','After the Three Sages, leave the hall by the door.','When the Three Sages fall silent, something opens in the hall. No one ordered you to stay.']},
  {id:'steal1',g:'build',tier:'bronze',it:['Primo contagio','Assorbi il potere di un boss.'],en:['First contagion','Absorb a boss’s power.']},
  {id:'multi3',g:'build',tier:'silver',goal:3,it:['Più di una voce','Porta tre poteri insieme.'],en:['More than one voice','Carry three powers at once.']},
- {id:'multi6',g:'build',tier:'gold',goal:6,it:['Coro completo','Porta tutti e sei i poteri insieme.'],en:['Full choir','Carry all six powers at once.']},
+ {id:'multi6',g:'build',tier:'gold',goal:6,it:['Coro completo','Porta sei poteri insieme.'],en:['Full choir','Carry six powers at once.']},
  {id:'syn1',g:'build',tier:'bronze',it:['Cambio di pelle','Attiva una sinergia: la divisa cambia con te.'],en:['Change of skin','Activate a synergy: the uniform changes with you.']},
  {id:'syn8',g:'build',tier:'silver',goal:8,it:['Fuori ordinanza','Tieni attive otto sinergie insieme.'],en:['Out of uniform','Have eight synergies active at once.']},
  {id:'synAll',g:'build',tier:'silver',goal:SYN.length,it:['Guardaroba','Attiva tutte e 12 le sinergie, anche in incarichi diversi.'],en:['Wardrobe','Activate all 12 synergies, across any number of assignments.']},
@@ -36,7 +36,7 @@ const TROPHIES=[
  {id:'stare',g:'mastery',tier:'silver',secret:1,goal:25,it:['Chi fissa chi','Resta 25 secondi sotto lo Sguardo, poi fallo chiudere.','Lo Sguardo ha fretta di vederti cadere. Non dargli fretta di chiudersi.'],en:['Who watches whom','Stay 25 seconds under the Gaze, then make it close.','The Gaze is in a hurry to see you fall. Give it no hurry to close.']},
  {id:'hot',g:'mastery',tier:'silver',goal:8,it:['Febbre','Libera 8 stanze con la risonanza a 60 o più, nello stesso incarico.'],en:['Fever','Clear 8 rooms with resonance at 60 or more, in the same assignment.']},
  {id:'explore',g:'mastery',tier:'bronze',it:['Giro di ronda','Dopo il boss, esci da un piano che non ha più stanze da vedere né oggetti da prendere.'],en:['Night rounds','After the boss, leave a floor with no rooms left to see and nothing left to take.']},
- {id:'exploreAll',g:'mastery',tier:'gold',goal:MAINS,it:['Nulla da dichiarare','Esci così da tutti e sei i piani, nello stesso incarico.'],en:['Nothing to declare','Leave all six floors that way, in the same assignment.']},
+ {id:'exploreAll',g:'mastery',tier:'gold',goal:6,it:['Nulla da dichiarare','Esci così da sei piani, nello stesso incarico.'],en:['Nothing to declare','Leave six floors that way, in the same assignment.']},
  {id:'nohitBoss',g:'mastery',tier:'silver',it:['Distanza giusta','Supera il boss di un piano senza perdere integrità nello scontro.'],en:['The right distance','Get past a floor boss without losing integrity in the fight.']},
  {id:'nohitFloor',g:'mastery',tier:'gold',it:['Divisa pulita','Supera un piano intero, boss compreso, senza perdere integrità.'],en:['Clean uniform','Get past a whole floor, boss included, without losing integrity.']},
  {id:'nohitSages',g:'mastery',tier:'gold',it:['Respiro intatto','Supera i Tre Saggi senza perdere integrità nello scontro.'],en:['Breath unbroken','Get past the Three Sages without losing integrity in the fight.']},
@@ -66,7 +66,7 @@ function troSee(id,k){if(CS.pv||troDry()||troHas(id))return;const l=Array.isArra
 const troReqs=()=>SHOP.reduce((n,o)=>n+Math.min(o.max,shop(o.id)),0);
 // what `meta` proves on its own: dossiers, requisitions, endings, and bosses whose last scene was seen or that lie behind the furthest floor reached
 function troRetro(){if(troDry()||CS.pv)return;const old=[],see=(id,c)=>{if(c&&!troHas(id)){troGive(id,true);old.push(id);}},cs=l=>META.cs.some(k=>k.startsWith('post'+l)),e=META.ends;let ch=false;
-  see('forest',cs(0)||META.best>=1||e.length);see('summit',cs(4));see('desert',cs(5));see('deep',cs(6));see('base',cs(1)||META.best>=5||e.length);see('office',cs(2)||META.best>=6||e.length);
+  see('forest',cs(0)||META.best>=1||e.length);see('summit',cs(4));see('desert',cs(5));see('deep',cs(6));see('base',cs(1)||META.best>=6||e.length);see('office',cs(2)||META.best>=7||e.length);
   see('spare1',META.cs.some(k=>/^post\d+spare$/.test(k)));see('steal1',META.cs.some(k=>/^post\d+steal$/.test(k)));for(const k of e)see('end'+k,true);
   for(const[id,n]of[['files',META.files.length],['reqAll',troReqs()]]){if(n>troProg(id)&&!troHas(id)){TRO.progressById[id]=n;ch=true;}see(id,n>=TROX[id].goal);}see('req1',troReqs()>0);
   see('platinum',TROALL.every(troHas));if(old.length||ch)troSave();if(old.length===1)troQ.push({id:old[0],t:0});else if(old.length)troQ.push({n:old.length,t:0});}

@@ -31,11 +31,15 @@ const TUNES={
  6:{name:{it:'Due atmosfere',en:'Two Atmospheres'},n:32,beat:4,bass:30,lead:66,scale:[0,2,3,5,6,7,10],up:1,ld:'deep',ap:'bubble',
   tune:['0-----6-5-----3-2-----3-0-------','0-----6-7-----a-9-----6-5-3-2-1-','c--b--a--7--6-3-5--6--7--a--9-6-','c--b--a--c--f-e-c--9--6--3--2-1-'],
   prog:[[0,-4],[0,-2],[-4,-5],[-4,-5]],bs:['0.0.0.0.0.0.0.0.','0.000.000.000.00','00c000c000c00070'],arp:'0..2..1..3..2.1.',
-  k:['x..x............','x..x......x.....','x..x..x.x..x..x.'],s:['........X.......','........X......x','....X.......X..x'],h:['....x.......x...','..x...x...x...x.','x.xxx.xxx.xxx.xx'],m:['X...............................','X...............X...............','X.......X.......X.......X.....X.'],mt:'sonar'}};
+  k:['x..x............','x..x......x.....','x..x..x.x..x..x.'],s:['........X.......','........X......x','....X.......X..x'],h:['....x.......x...','..x...x...x...x.','x.xxx.xxx.xxx.xx'],m:['X...............................','X...............X...............','X.......X.......X.......X.....X.'],mt:'sonar'},
+ 7:{name:{it:'Undici scaffali',en:'Eleven Cases'},n:44,beat:11,bass:35,lead:71,scale:[0,2,3,5,7,8,11],up:3,ld:'organ',ap:'key',
+  tune:['0---7---5.32---3---5..7---c---b.87---5---3.2','0---7---8.7c---b---c..8.7.5.3.2.30-------0.2','c.c.c.b.c.ef---e---c..8.8.8.7.8.bc---b---7..','f---e---c.bc---8---7.53.5.7.8.b.ce---b------'],
+  prog:[[0,-5,-4,-5],[0,-4,-7,0],[0,-4,-7,-5],[-4,-7,0,-5]],bs:['0...0...0..','0.0.0.0.0.c','00c000c00c7'],arp:'0..1.2..3.2',
+  k:['x...x...x..','x...x.x.x..','x.x.x.x.xx.'],s:['........X..','....X...X..','....X..xX.x'],h:['..x...x...x','x.x.x.x.x.x','xxxxxxxxxxx'],m:['X...........................................','X.....................X.....................','X..........x..........X..........x..........'],mt:'gong'}};
 const PITCH='0123456789abcdefghijklmnopqrstuvwxyz',semi=ch=>PITCH.indexOf(ch),midi=m=>440*Math.pow(2,(m-69)/12);
 const LAYERS=['drums','bass','lead','chords','fx'],LAYER_V={drums:.5,bass:.3,lead:.85,chords:.55,fx:.5};
 const FORM=[[0,1,0,1,2,3],[0,1,2,3],[2,3,0,1]]; // the third phase starts from the refrain
-const LOUD=[.6,.68,.7,.52,.8,.58,.62],DIP={warn:.25,espit:.35,throb:.4,pulse:.5,alarm:.4,gaze:.35,phase:.5,hurt:.5,stamp:.5,sync:.5};
+const LOUD=[.6,.68,.7,.52,.8,.58,.62,.6],DIP={warn:.25,espit:.35,throb:.4,pulse:.5,alarm:.4,gaze:.35,phase:.5,hurt:.5,stamp:.5,sync:.5};
 const BGM={c:null,on:false,id:-1,bad:false,mute:{},solo:null,
  build(c,dest,noise){ // layers > pump (bass and chords breathe under the kick) > glue > env > the music bus, so every filter, duck and fader of the game still rules it
   this.c=c;this.noise=noise;const G=(v,to)=>{const q=c.createGain();q.gain.value=v;if(to)q.connect(to);return q;};
@@ -97,7 +101,7 @@ const BGM={c:null,on:false,id:-1,bad:false,mute:{},solo:null,
   if(S.crit&&drum)this.inst(id===6?'bubble':'glass',midi(LR+12+snap(ch+tones()[(i*3)%4])),t,sd*.8,id===6?.6:.34,this.lay.fx); // three seconds in which everything lands: a bright line on every step
   const sing=(s,ins,root,v,bus,det)=>{const c=s[i];if(c==='.'||c==='-'||c===undefined)return;let l=1;while(s[i+l]==='-')l++;this.inst(ins,midi(root+semi(c)),t,l*sd*.94,v,bus,det);};
   if(id===3){this.quorum(S,i,t,sd,sing,snap);if(p<2)return;}
-  if(!intro&&drum){const s=M.tune[line],v=S.k>2?.8:1;sing(s,M.ld,LR,v*V(1));if(p===2)sing(s,id===3?'choir':M.ap==='glass'?'glass':'pulse',LR+(id===4||id===3?0:12),id===3?.3:.34,id===3?this.pc:this.lay.lead);}},
+  if(!intro&&drum){const s=M.tune[line],v=S.k>2?.8:1;sing(s,M.ld,LR,v*V(1));if(p===2)sing(s,id===3?'choir':M.ap==='glass'?'glass':'pulse',LR+(id===4||id===3?0:12),id===3?.3:.34,id===3?this.pc:this.lay.lead);if(p===2&&id===7)sing(s,'choir',LR-12,.5,this.pc);}},
  // the Sages: one voice a power. Three alive take turns, out of tune with each other; two sing together; one holds all three, and then the theme itself arrives over them
  quorum(S,i,t,sd,sing,snap){const M=TUNES[3],Q=S.sg;if(!Q||S.seal)return;const n=Q.v.length;Q.v.forEach((pw,j)=>{if(n===3&&(S.bar%3)!==j)return;const list=n===3?pw.slice(0,1):n===2?[pw[S.bar%pw.length]]:pw;
     list.forEach((w,h)=>{const q=M.voice[w];if(q)sing(q[0],q[1],M.lead+(w==='archive'?0:w==='protocol'?(n===1?-12:0):-12),n===1?.42:.85,w==='threshold'?this.pc:n===1?this.lay.chords:undefined,(j-1)*24*Q.inter+h*3);});});
@@ -107,10 +111,12 @@ const BGM={c:null,on:false,id:-1,bad:false,mute:{},solo:null,
  // ---- the clock -------------------------------------------------------------------------------
  // steps are placed ahead at exact audio times; the game's clock only steers them, so frames never shake the rhythm and a hit stop still holds it
  T:0,off:null,nx:0,s0:0,cur:0,LOOK:.11,
- start(S){const c=this.c,t=c.currentTime,q=this.env.gain;this.on=true;this.id=S.lv;this.off=null;this.T=0;this.nx=null;this.lp=S.p;this.ls=!!S.seal;this.s0=S.bar;this.fresh=true;q.cancelScheduledValues(t);q.setValueAtTime(q.value,t);q.linearRampToValueAtTime(LOUD[S.lv],t+.08);this.apply();},
+ start(S){const c=this.c,t=c.currentTime,q=this.env.gain;if(this.fl!==1)this.low(1);this.on=true;this.id=S.lv;this.off=null;this.T=0;this.nx=null;this.lp=S.p;this.ls=!!S.seal;this.s0=S.bar;this.fresh=true;q.cancelScheduledValues(t);q.setValueAtTime(q.value,t);q.linearRampToValueAtTime(LOUD[S.lv],t+.08);this.apply();},
  // a warning outranks the tune: the music gets out of its way for a blink
- dip(k){const d=DIP[k];if(!this.on||!d)return;const q=this.dp.gain,t=this.c.currentTime;q.cancelScheduledValues(t);q.setTargetAtTime(d,t,.004);q.setTargetAtTime(1,t+.11,.05);},
- stop(kind){if(!this.on)return;this.on=false;const c=this.c,t=c.currentTime,q=this.env.gain,M=TUNES[this.id];q.cancelScheduledValues(t);
+ dip(k){const d=DIP[k];if(!this.on||!d)return;const q=this.dp.gain,t=this.c.currentTime;q.cancelScheduledValues(t);q.setTargetAtTime(d*this.fl,t,.004);q.setTargetAtTime(this.fl,t+.11,.05);},
+ // absolute silence holds the music down; a warning dips from there and comes back there
+ fl:1,low(v){this.fl=v;if(!this.c||!this.dp)return;const q=this.dp.gain,t=this.c.currentTime;q.cancelScheduledValues(t);q.setTargetAtTime(v,t,v<1?.03:.09);},
+ stop(kind){if(!this.on)return;if(this.fl!==1)this.low(1);this.on=false;const c=this.c,t=c.currentTime,q=this.env.gain,M=TUNES[this.id];q.cancelScheduledValues(t);
   if(kind==='win'){q.setValueAtTime(LOUD[this.id],t);q.setTargetAtTime(0,t+.35,.35);try{this.kick(t+.02,1,0);this.snare(t+.02,.9,this.id);this.nz(this.lay.fx,t+.02,1.6,{f:4200,to:900,v:.4,q:.3});const r=M.bass+(this.lp===2?M.up:0);for(const k of[0,12,19,24])this.v(this.lay.chords,midi(r+k),t+.02,.9,{w:[['sawtooth',1,-8],['sawtooth',1,8]],v:.2,f:3000,to:300,ft:.9,s:.7,r:.5});}catch(e){}}
   else{q.setValueAtTime(q.value,t);q.linearRampToValueAtTime(0,t+(kind==='cut'?.02:.5));}
   this.id=-1;},

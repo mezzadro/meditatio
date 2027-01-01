@@ -52,7 +52,7 @@ const RARK=Object.keys(RARITY);for(const k in MODS)MODS[k].price=RARITY[MODS[k].
 const rarityWeights={path:[60,32,8],relic:[48,38,14],order:[36,42,22],shop:[54,34,12],start:[70,30,0]};
 const rarityAt=(src,lv)=>rarityWeights[src].map((w,i)=>i<2?w:w*(1+.15*posOf(lv))*(1+.4*shop('rare')));
 // Floor ids as in run.level. Tag weights; `only` marks what a floor alone can offer. The last floor has nothing of its own.
-const upgradePoolByFloor=(()=>{const w=(...a)=>Object.fromEntries(TAGK.map((k,i)=>[k,a[i]])),o={0:w(4,2,1,0,2,1),4:w(2,1,4,0,2,1),5:w(1,2,1,0,4,2),6:w(1,1,2,1,1,4),1:w(1,4,2,2,1,0),2:w(1,1,1,4,2,1),3:w(1,1,1,1,1,1)};
+const upgradePoolByFloor=(()=>{const w=(...a)=>Object.fromEntries(TAGK.map((k,i)=>[k,a[i]])),o={0:w(4,2,1,0,2,1),4:w(2,1,4,0,2,1),5:w(1,2,1,0,4,2),6:w(1,1,2,1,1,4),7:w(4,1,2,2,1,1),1:w(1,4,2,2,1,0),2:w(1,1,1,4,2,1),3:w(1,1,1,1,1,1)};
  return Object.fromEntries(Object.keys(o).map(k=>[k,{weights:o[k],only:Object.keys(MODS).filter(m=>MODS[m].only&&MODS[m].only.includes(+k))}]));})();
 // In order of priority: the first wins a contested part of the coat. need: module ids, or a tag that must reach 3 points.
 const SYN=[

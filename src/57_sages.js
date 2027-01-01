@@ -9,7 +9,7 @@ humanSet('adept',{leg:P.D2,coat:P.S,hi:P.W,seam:P.G,shirt:P.W,hand:P.W,hood:P.S,
 humanSet('bender',{leg:P.K,coat:P.D3,hi:'#8C7A58',seam:P.K,shirt:'#E2C799',hand:'#E2C799',hood:P.D2,hoodHi:P.D4,mask:'#E2C799',maskS:'#8C7A58',eye:P.K,long:1});
 humanSet('reader',{leg:P.K,coat:P.D1,hi:P.D4,seam:P.K,shirt:P.D2,hand:P.S,hood:P.D1,hoodHi:P.D4,mask:P.W,maskS:P.S,eye:'#C53030',long:1});
 function encounterVault(rm,al){const r=RNG(rm.seed+'encV'),n=r.chance(.35)?3:2,out=[];
-  for(let w=0;w<n;w++){const e=r.shuffle(ELITE.types.slice()).slice(0,w?ELITE.max:1),list=e.slice();let k=(12+(MAINS-3)*6-e.length*3+w)*(1+.14*(al||0)),eye=0;
+  for(let w=0;w<n;w++){const e=r.shuffle(ELITE.types.slice()).slice(0,w?ELITE.max:1),list=e.slice();let k=(12+18-e.length*3+w)*(1+.14*(al||0)),eye=0;
     while(k>=2){if(k>=3&&eye<2&&r.chance(.4)){list.push('eye');eye++;k-=3;}else{list.push('guard');k-=2;}}out.push(list);}
   return out;}
 function meetElite(list){const t=list.find(q=>ELITE[q]&&ED[q]&&!GS.met[q]);if(!t)return;GS.met[t]=1;const q=T('elite')[t];banner(q[0],P.W,q[1]);}
@@ -49,9 +49,9 @@ function drawElite(e,B,hot){const x=R(e.x),y=R(e.y),a=Math.atan2(pl.y-e.y,pl.x-e
 const SAGES={hp:108,heal:.3,seal:3,cut:.4,orbit:{x:448,y:240,rx:235,ry:105,w:.09},
  pull:[0,38,26,12],   // share of the bar their presence holds the agent at, by Sages alive: always under the first notch
  round:[0,4,5,6],     // surrendered powers take turns in a round of this many breaths, by Sages alive: each Sitter killed fills one of them
- ally:{every:[0,6,5,4,3,3,2],d:9,warn:1.1,life:2.2}}; // by number of spared Sitters
+ ally:{every:[0,6,5,4,3,3,2,2],d:9,warn:1.1,life:2.2}}; // by number of spared Sitters
 const SAGE_PHASES=['sealed','protocol','open','last','done'],SAGE_POW=['archive','protocol','threshold'];
-const SITTER={hermit:0,soldier:1,manager:2,climber:4,nomad:5,diver:6}; // whose power it is, and the colour it keeps
+const SITTER={hermit:0,soldier:1,manager:2,climber:4,nomad:5,diver:6,librarian:7}; // whose power it is, and the colour it keeps
 // what the loop keeps for the fight; all of it is worked out again from the run at the door, none of it is saved
 const SG={t:0,k:0,sagesAliveCount:3,interferenceFactor:1,inheritedPowersBySide:{sages:[],player:[]},ev:[],broken:[],ally:null,abs:null,rk:0,ak:0,end:null};
 const sagesOn=()=>!!run&&run.level===3&&!!rm&&rm.type==='core'&&bosses.length===3&&run.sagesEncounterState.phase!=='done'&&!GS.over;
@@ -116,8 +116,9 @@ function castLeft(b,id){const p=tgt(),c=BIOMES[SITTER[id]].hi,A=Math.atan2(p.y-9
   else if(id==='manager')hz.push({sh:'r',x:X-24,y:Y-20,w:48,h:40,t:0,warn:1,k:'stamp',c},{sh:'r',x:clamp(X+(p.vx<0?-80:32),16,AW-64),y:Y-20,w:48,h:40,t:0,warn:1.3,k:'stamp',c});
   else if(id==='climber')disc(X,Y,30,1,'frost');
   else if(id==='nomad')for(let i=-1;i<=1;i++)disc(X-Math.sin(A)*i*44,Y+Math.cos(A)*i*36,19,1.05+Math.abs(i)*.15,'sand');
+  else if(id==='librarian'){castWord('FUOCO',p.x,p.y-4);castWord('GELO',p.x,p.y-4,{t:-INDEX.gap,late:1,W:170,H:96});}
   else for(let i=0;i<4;i++)disc(X+Math.cos(i*TAU/4+.8)*48,Y+Math.sin(i*TAU/4+.8)*38,18,1.1+i*.12,'bubble');}
-const SITTER_POW={hermit:'roots',soldier:'kinetic',manager:'protocol',climber:'frost',nomad:'mirage',diver:'whirl'};
+const SITTER_POW={hermit:'roots',soldier:'kinetic',manager:'protocol',climber:'frost',nomad:'mirage',diver:'whirl',librarian:'word'};
 // Whoever was spared: white, with a bell. It appears beside a Sage, strikes with its own power and is gone
 function callAlly(){const l=bosses.filter(b=>!b.dead),I=SG.inheritedPowersBySide.player;if(!l.length||!I.length)return;const b=l.reduce((m,q)=>dist(q.x,q.y,pl.x,pl.y)<dist(m.x,m.y,pl.x,pl.y)?q:m),id=I[SG.ak++%I.length],s=b.x<AW/2?1:-1;
   SG.ally={id,b,t:0,x:clamp(b.x+s*62,40,AW-40),y:clamp(b.y+26,60,AH-30)};AU.play('ally');float(T('tn')[id]+' '+T('sages').ally,SG.ally.x,SG.ally.y-42,P.W);}
@@ -128,6 +129,7 @@ function stepAlly(dt){const a=SG.ally;if(!a)return;const o=a.t,b=a.b,D=SAGES.all
   else if(a.id==='manager'){b.mute=2;stop();} // struck off the agenda for two breaths
   else if(a.id==='climber'){b.frz=3;stop();}
   else if(a.id==='nomad'){const q=pl;GS.mir={x:a.x,y:a.y,vx:0,vy:0,still:false,stillT:0,moving:false,dash:0,held:0,t:0,dir:q.dir,fl:q.fl};AU.play('mirage');} // for a while they aim at someone else
+  else if(a.id==='librarian'){for(const s of bosses)if(!s.dead){s.q=[];s.mute=Math.max(s.mute||0,1);}SG.ev=[];hz=hz.filter(h=>h.ally||h.done||h.warn===undefined);AU.play('hush');float(WT[OPT.lang].hush,a.x,a.y-54,BIOMES[7].hi);} // not a word from any of the three, for a breath
   else for(const q of bul)if(q.o==='e'&&!q.h&&(dist(q.x,q.y,b.x,b.y-14)<130||dist(q.x,q.y,pl.x,pl.y-9)<90)){q.dead=true;spark(q.x,q.y,2,['#4FD1C5',P.W],50,.3);} // the water takes the shots back
   hitBoss(b,D.d,'r');}
 function updateSages(dt,alive){const p=pl,S=run.sagesEncounterState,n=alive.length,O=SAGES.orbit;SG.t+=dt;countSages();S.hp=bosses.map(b=>Math.max(0,b.hp));if(SG.abs&&(SG.abs.t+=dt)>1.2)SG.abs=null;
@@ -146,7 +148,7 @@ function updateSages(dt,alive){const p=pl,S=run.sagesEncounterState,n=alive.leng
 function sageAura(b,peak){const p=pl;if(!bOpen(b)){let n=bul.filter(q=>q.h===b).length;for(const q of bul)if(q.o==='p'&&!q.h&&dist(q.x,q.y,b.x,b.y-14)<38){if(n++<12){q.h=b;q.o='x';AU.play('freeze');}else q.dead=true;}}
   if(peak)for(const q of bul)if(q.h===b){const a=Math.atan2(p.y-9-q.y,p.x-q.x);turnShot(q,a,165);}}
 // Direction: the institution is symmetrical; the powers you carry bring in pieces of other places, briefly and off the axis.
-const fragments=()=>run.acquiredPowers.map(q=>['roots','kinetic','protocol','','frost','mirage','whirl'].indexOf(q.id)).filter(i=>i>=0);
+const fragments=()=>run.acquiredPowers.map(q=>['roots','kinetic','protocol','','frost','mirage','whirl','word'].indexOf(q.id)).filter(i=>i>=0);
 const POWM={archive:['#####','#.#.#','#####','#.#.#','#####'],protocol:['#....','###..','#####','###..','#....'],threshold:['.###.','#...#','#.#.#','#...#','.###.']};
 function powMark(p,x,y,c){g.fillStyle=c;POWM[p].forEach((s,j)=>{for(let i=0;i<5;i++)if(s[i]==='#')g.fillRect(R(x)+i,R(y)+j,1,1);});}
 function drawSages(B){const on=sagesOn();if(!on)return;const O=SAGES.orbit;

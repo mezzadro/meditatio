@@ -12,7 +12,8 @@ const deepCore=()=>onDeep()&&rm.type==='core';
 function darkGoal(){const d=depthFactor();if(d<TORCH.from)return null;if(rm.type==='core')return GS.over||GS.thr?DARK.calm:(GS.bp|0)>=3?DARK.abyss:DARK.calm;return d>=.7?DARK.abyss:DARK.mid;}
 const pitch=()=>onDeep()&&!!GS.dk&&GS.dk[1]>11.5; // dark enough to hide in
 // px per second. Rooms: one way each, seeded. Nucleus: the Sitter breathes the water, in and then out.
-function currentAt(x,y){if(!onDeep()||roofed()||GS.over||GS.thr)return null;
+const wetPage=()=>!!GS.book&&GS.book.bi===6&&!GS.book.turn;
+function currentAt(x,y){if(!onDeep()&&!wetPage()||roofed()||GS.over||GS.thr)return null;
   if(rm.type==='core'){const b=bosses[0];if(!b||b.dead)return null;const dx=x-b.x,dy=y-b.y,m=Math.hypot(dx,dy)||1,v=-Math.sin(BR.t*TAU)*(GS.bp>=3?CURR.low:CURR.core);return[dx/m*v,dy/m*v];}
   const D=DIRS[rm.flow||(rm.flow=RNG(rm.seed+'flow').pick(['n','s','e','w']))];return[D[0]*CURR.room,D[1]*CURR.room];}
 function drift(p,dt){const c=currentAt(p.x,p.y),k=ballast()*dt;if(c&&p.dash<=0)moveE(p,c[0]*k,c[1]*k);} // never through a door: the way out is a choice
@@ -116,7 +117,7 @@ function drawDeepCues(){if(!onDeep())return;const s=GS.seen;
     if(e.type==='siphon'){if(on)for(let i=0;i<7;i++){const[x,y]=chainAt(e,i);if(hot||(F(GS.t*8)+i)%4)lamp(x,y,1,hot&&(F(GS.t*18)+i)%3===0);}
       if(hot){const c=Math.cos(e.a),q=Math.sin(e.a);let l=12;while(l<420&&!solid(e.x+c*l,e.y-3+q*l))l+=5;pxLine(e.x+c*12,e.y-13+q*12,e.x+c*l,e.y-13+q*l,B.hi,2,4,-GS.t*40);}}}
   if(s&&s.t>TORCH.lose&&!GS.mir&&ents.some(e=>e.type==='angler'||e.type==='siphon')&&dist(s.x,s.y,pl.x,pl.y)>14)pxRing(s.x,s.y-6,7+Math.sin(GS.t*5)*2,P.G,3);} // where they think you are
-function drawWater(){if(!onDeep()||roofed())return;const n=34,core=rm.type==='core'; // motes: the current, made visible
+function drawWater(){if(!onDeep()&&!wetPage()||roofed())return;const n=34,core=rm.type==='core'; // motes: the current, made visible
   for(let i=0;i<n;i++){const v=.7+(i*37%50)/80;let x,y,c;if(core){const a=i*2.399,b=bosses[0]||{x:240,y:140},q=30+((i*53)%170)-Math.cos(BR.t*TAU)*-9*v;x=b.x+Math.cos(a)*q;y=b.y-6+Math.sin(a)*q*.66;c=currentAt(x,y)||[0,0];}
     else{c=currentAt(240,128)||[0,0];x=16+(((i*97.3+c[0]*GS.t*2*v)%448)+448)%448;y=34+(((i*53.7+c[1]*GS.t*2*v)%188)+188)%188;}
     if(x<17||x>462||y<33||y>222)continue;const m=Math.hypot(c[0],c[1])||1,l=core?2+m*.14:4;g.fillStyle=i%3?'#5F8797':'#A9BFC4';for(let k=0;k<l;k++)g.fillRect(R(x-c[0]/m*k),R(y-c[1]/m*k),1,1);}}

@@ -47,7 +47,7 @@ function drawSkinFx(p,j){const s=zoneSyn('seams'),m=zoneSyn('mask'),b=p.moving&&
 // 32x40 on a 44px cell (the cable runs out to the right). Cut top corner, clamp above, one slit; the light is painted live.
 const PEDM=[ // face, light edge, dark side, top, clamp
  ['#5B5750','#8A8478','#38343A','#80767B','#6A5F5A'],['#2F6B4C','#5FB487','#1B3D2E','#3E9A6B',P.G],[P.G,P.S,P.D3,P.S,P.D4],['#8C7A58','#E2C799',P.D1,'#E2C799','#8C7A58'],
- ['#5B7C99','#BFE3F0','#33475A','#A9C6D8','#7FA0B8'],['#A5673F','#E0A468','#6B3A24','#C98A56','#6B4126'],['#3F5A66','#8A959A','#1E333D','#5F8797','#B0703C']];
+ ['#5B7C99','#BFE3F0','#33475A','#A9C6D8','#7FA0B8'],['#A5673F','#E0A468','#6B3A24','#C98A56','#6B4126'],['#3F5A66','#8A959A','#1E333D','#5F8797','#B0703C'],['#5A3E30','#8A6248','#35241C','#8A6248','#A9805A']];
 function pedArt(lv,st){const[a,hi,dk,top,cl]=PEDM[lv];return mk(44,40,(p,x)=>{const d=(X,Y,w,h,c,n)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(BAYER[((Y+j)&3)*4+((X+i)&3)]<n)p(X+i,Y+j,1,1,c);};
   const X=4,Y=17;
   // cable
@@ -65,6 +65,7 @@ function pedArt(lv,st){const[a,hi,dk,top,cl]=PEDM[lv];return mk(44,40,(p,x)=>{co
   if(lv===4){p(X,Y,14,3,P.W);p(X+2,Y+3,3,4,P.W);p(X+7,Y+3,2,6,hi);p(X+11,Y+3,1,3,P.W);p(X+19,Y+3,2,5,hi);p(X+5,Y+12,5,1,hi);p(X+4,Y+13,2,4,hi);p(X-1,Y+19,10,3,P.W);}
   if(lv===5){for(const j of[7,11,16])p(X+1,Y+j,j===11?10:11,1,dk);p(X+18,Y+9,5,1,dk);x.clearRect(X-1,Y+17,2,3);p(X-3,Y+20,8,3,top);p(X+22,Y+19,10,4,a);p(X+25,Y+18,4,1,top);p(X+2,Y+18,4,2,top);}
   if(lv===6){for(let i=0;i<5;i++){p(X+2+i*5+(i>2?1:0),Y+5,1,1,hi);p(X+2+i*5+(i>2?1:0),Y+18,1,1,hi);}p(X+3,Y+9,6,1,dk);p(X+8,Y+10,1,6,dk);p(X,Y+14,4,6,'#B0703C');p(X+1,Y+12,2,2,'#E0A468');p(X+20,Y+14,3,3,'#A9BFC4');p(X+19,Y+17,2,2,'#A9BFC4');}
+  if(lv===7){for(let i=0;i<4;i++){p(X+4+i*4,Y+6,3,1,'#D8CDB8');p(X+4+i*4,Y+8,2,1,hi);}p(X+10,Y+3,3,13,'#C53030');p(X+10,Y+3,1,13,'#E8766E');p(X,Y+14,4,6,'#6B2E3A');p(X+1,Y+15,3,4,'#D8CDB8');p(X+20,Y+14,3,6,'#3D5A45');}
   // clamp
   if(st==='empty'){p(X+3,Y-2,9,2,cl);p(X+18,Y-2,8,2,cl);p(X+3,Y-2,9,1,hi);p(X+18,Y-2,8,1,hi);}
   else{const o=st==='shut'?3:0;p(X+5,Y-2,20,2,cl);p(X+5,Y-2,20,1,hi);p(X+3+o,Y-12,2,11,cl);p(X+25-o,Y-12,2,11,cl);p(X+3+o,Y-12,1,11,hi);p(X+3+o,Y-13,4,2,cl);p(X+23-o,Y-13,4,2,cl);p(X+3+o,Y-13,4,1,hi);p(X+23-o,Y-13,4,1,hi);

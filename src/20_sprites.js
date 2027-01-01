@@ -190,6 +190,7 @@ function bakeRoom(rm,bi,phase){if(rm.big)return bakeHall(rm);
   }else if(bi===4)summitFloor(rm,q,r,flat);
   else if(bi===5)desertFloor(rm,q,r,flat);
   else if(bi===6)deepFloor(rm,q,r,flat);
+  else if(bi===7)archiveFloor(rm,q,r,flat);
   else{
     for(let k=0;k<6;k++){const X=16+k*36,Y=32+k*16;q(X,Y,448-k*72,1,B.lo2);q(X,223-k*16,448-k*72,1,B.lo2);q(X,Y,1,192-k*32,B.lo2);q(463-k*36,Y,1,192-k*32,B.lo2);}
     for(let j=2;j<14;j++)for(let i=1;i<29;i++)if((i*j)%7===0)q(i*16+7,j*16+7,2,2,B.lo2);
@@ -202,9 +203,9 @@ function bakeRoom(rm,bi,phase){if(rm.big)return bakeHall(rm);
     const lv=clamp(t,0,1)*maxA*16,b=BAYER[(y&3)*4+(X&3)];if(b<lv){const p=(y*W+X)*4,k=b<lv*.62?cl:dk;d[p]=k[0];d[p+1]=k[1];d[p+2]=k[2];}
     if(z===3&&bi===0){const e=Math.hypot(X-240,y-128),k=e>94&&e<95.5?ring:e>95.5&&b<8?dk:null;if(k){const p=(y*W+X)*4;d[p]=k[0];d[p+1]=k[1];d[p+2]=k[2];}}
     if(z===3&&bi===1){const e=Math.hypot(X-240,y-132);if([36,60,84].some(r=>Math.abs(e-r)<.6)&&(X+y)%2||e<88&&(X===240&&y%4===0||y===132&&X%4===0)){const p=(y*W+X)*4;d[p]=cl[0];d[p+1]=cl[1];d[p+2]=cl[2];}}} // the clearing is a perfect circle
-  x.putImageData(im,0,0);if(bi===4)paintIce(rm,q);
+  x.putImageData(im,0,0);if(bi===4)paintIce(rm,q);if(bi===7)paintArchive(rm,q);
   // walls
-  const cap=bi===3?P.K:P.D1,face=[ '#2B2A2C','#4A4C50','#5A5C66','#17161A','#2A2E35','#4A2A24','#143C54'][bi],face2=['#3A3533','#3C3E42','#4C4E58',B.lo2,'#3A414B','#5A2C1E','#0D1F2C'][bi];
+  const cap=bi===3?P.K:P.D1,face=[ '#2B2A2C','#4A4C50','#5A5C66','#17161A','#2A2E35','#4A2A24','#143C54','#1C1821'][bi],face2=['#3A3533','#3C3E42','#4C4E58',B.lo2,'#3A414B','#5A2C1E','#0D1F2C','#2D2933'][bi];
   q(0,0,W,32,face);
   if(bi===0){for(let i=0;i<W;i+=r.int(7,13)){const w=r.int(5,9);q(i,4,w,28,'#4A4244');q(i,4,2,28,'#6A5F5A');q(i+w-1,4,1,28,P.K);}
     for(let i=0;i<W;i+=5){const h=r.int(7,15);q(i,0,7,h,B.lo2);if(r()<.5)q(i,h-4,4,3,B.lo);}
@@ -214,6 +215,7 @@ function bakeRoom(rm,bi,phase){if(rm.big)return bakeHall(rm);
   else if(bi===4)summitWall(q,r);
   else if(bi===5)desertWall(q,r);
   else if(bi===6)deepWall(rm,q,r);
+  else if(bi===7)archiveWall(q,r);
   else{for(let i=0;i<W;i+=24){q(i,4,3,28,B.lo);q(i,4,1,28,B.hi);}q(0,4,W,1,B.hi);}
   if(flat&&bi!==3){for(let y=4;y<32;y++)for(let X=0;X<W;X++)if(BAYER[(y&3)*4+(X&3)]<6){x.fillStyle=P.K;x.fillRect(X,y,1,1);}}
   q(0,0,W,4,cap);q(0,4,W,1,P.D4);q(0,31,W,1,P.K);

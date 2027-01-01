@@ -156,6 +156,7 @@ La rarità misura quanto un modulo cambia uno scontro. Decide quanto spesso esce
 | Vetta Innevata | 2 | 1 | **4** | 0 | 2 | 1 |
 | Deserto | 1 | 2 | 1 | 0 | **4** | 2 |
 | Fondale Marino | 1 | 1 | 2 | 1 | 1 | **4** |
+| Archivio Silente | **4** | 1 | 2 | 2 | 1 | 1 |
 | Base Militare | 1 | **4** | 2 | 2 | 1 | 0 |
 | Ufficio | 1 | 1 | 1 | **4** | 2 | 1 |
 | Tre Saggi | 1 | 1 | 1 | 1 | 1 | 1 |
@@ -347,7 +348,7 @@ Si comprano con i residui, dal menu iniziale o direttamente dalla schermata di m
 - **Onda:** un tocco lancia comunque un'onda piccola (danno 1, un colpo). Contro un Meditante si ferma come ogni proiettile.
 - **Tenuta dei Meditanti fuori rotta:** un ventaglio critico la consuma quanto un colpo critico solo.
 - **Sagome:** cappotto lungo; mantella corta con visore luminoso; spallacci e piastre più larghi della testa. Stessa cella e stesso appoggio dei piedi: skin, ricordi dei Meditanti e cutscene valgono per tutti. Sul corpo largo spalline e falde escono di 1 px.
-- **Stato:** `run.selectedAgentClass`; un valore assente o sconosciuto vale `standard`. In `meta`: `lastClass`, `classSeen`. Nessuna migrazione: `SAVE_VERSION` resta 9.
+- **Stato:** `run.selectedAgentClass`; un valore assente o sconosciuto vale `standard`. In `meta`: `lastClass`, `classSeen`. Nessuna migrazione.
 - **Misura (bot, 22–30 prove per caso, ±15 punti circa):** contro l'Eremita vincono 63% Bonifica, 73% Infiltrazione se combatte da vicino e 65% Soppressione (prima del ritocco qui sotto). Il bot che resta a distanza con l'Infiltratore scende al 50%.
 - **Ritocco della Soppressione (bot, 80 prove per caso, ±10 punti):** contro i Meditanti scende da 62% a 29% nella Foresta, da 84% a 45% nel Deserto, da 72% a 38% nell'Ufficio. Nelle stanze normali resta al 96%. Gran parte del calo viene dalle onde respinte: prima assorbivano sé stesse e sparivano, ora tornano davvero. Da confermare giocando.
 
@@ -390,9 +391,9 @@ Coordinate intere nella cella 14×22 del rig: asse `x=6`, spalle `y=8`, piedi `y
 Trentasei trofei in tre gruppi da 12, più il Platino. Tutti si possono ottenere sullo stesso salvataggio, anche con le dotazioni al massimo e con l'aiuto attivo.
 
 - **Fasce:** 13 Bronzo (`#B8693D`), 14 Argento (`#C4C9CD`), 9 Oro (`#E0A92E`), 1 Platino (`#BFE3F0`). La fascia si legge anche senza colore: da uno a quattro punti sotto l'icona.
-- **Percorso:** i sei boss dei piani (bronzo), *Ancora in vita* (risparmiarne uno, bronzo), *Ordini eseguiti* (ucciderli tutti in un incarico, argento), *Ordini rifiutati* (risparmiarli tutti, oro), *Promosso* (argento), *Il quarto seggio* e *Uscita* (oro, segreti).
+- **Percorso:** sei boss dei piani (bronzo; il Bibliotecario non ha un trofeo suo), *Ancora in vita* (risparmiarne uno, bronzo), *Ordini eseguiti* (ucciderne sei in un incarico, argento), *Ordini rifiutati* (risparmiarne sei, oro), *Promosso* (argento), *Il quarto seggio* e *Uscita* (oro, segreti).
 - **Contagio:** *Primo contagio* (bronzo), *Più di una voce* (3 poteri, argento), *Coro completo* (6 poteri, oro), *Cambio di pelle* (prima sinergia, bronzo), *Fuori ordinanza* (8 sinergie insieme, argento), *Guardaroba* (tutte e 12, anche in incarichi diversi, argento), *Tasche piene* (20 moduli in un incarico, argento), *Andata e ritorno* (rimandare un colpo già riflesso con *Doppio specchio*, argento), *Tra colleghi* (primo acquisto, bronzo), *Firma qui* (prima dotazione, bronzo), *Magazzino vuoto* (tutte le dotazioni al massimo, oro), *Senza omissis* (12 dossier, argento).
-- **Disciplina:** *A tempo* (3 respiri sincronizzati di fila, bronzo), *Mai stato qui* (chiudere lo Sguardo senza perdere integrità, argento), *Chi fissa chi* (25 s sotto lo Sguardo e poi chiuderlo, argento, segreto), *Febbre* (8 stanze liberate con risonanza a 60 o più in un incarico, argento), *Giro di ronda* (uscire da un piano senza lasciare nulla, bronzo), *Nulla da dichiarare* (tutti e sei i piani così, oro), *Distanza giusta* (boss senza perdere integrità, argento), *Divisa pulita* (piano intero senza perdere integrità, oro), *Respiro intatto* (Tre Saggi senza perdere integrità, oro), *Mani in tasca* (boss senza sparare, argento, segreto), *Senza modifiche* (boss del Deserto o successivo senza moduli raccolti, argento), *Allerta rossa* (concludere con allerta 3 o più, oro).
+- **Disciplina:** *A tempo* (3 respiri sincronizzati di fila, bronzo), *Mai stato qui* (chiudere lo Sguardo senza perdere integrità, argento), *Chi fissa chi* (25 s sotto lo Sguardo e poi chiuderlo, argento, segreto), *Febbre* (8 stanze liberate con risonanza a 60 o più in un incarico, argento), *Giro di ronda* (uscire da un piano senza lasciare nulla, bronzo), *Nulla da dichiarare* (sei piani così nello stesso incarico, oro), *Distanza giusta* (boss senza perdere integrità, argento), *Divisa pulita* (piano intero senza perdere integrità, oro), *Respiro intatto* (Tre Saggi senza perdere integrità, oro), *Mani in tasca* (boss senza sparare, argento, segreto), *Senza modifiche* (boss del Deserto o successivo senza moduli raccolti, argento), *Allerta rossa* (concludere con allerta 3 o più, oro).
 - **Platino — *Archivio completo*:** arriva da solo con l'ultimo degli altri 36.
 - **Avviso:** riquadro di 91×24 px all'estremità destra della striscia sotto l'arena, l'unico tratto che l'HUD non usa. Prima la fascia, poi il nome; 3,9 s in tutto. Due note leggere sul bus degli effetti, musica al 55% per 0,8 s. Se ne arrivano più d'uno si mettono in fila; durante cutscene e intro aspettano.
 - **Schermata:** voce *TROFEI X/37* nel menu del titolo. Griglia, conteggio per gruppo e per fascia, e per ogni trofeo descrizione, progresso, data, numero dell'incarico e agente. I segreti mostrano `?` e un indizio.
@@ -432,7 +433,7 @@ Trentasei trofei in tre gruppi da 12, più il Platino. Tutti si possono ottenere
 Tre meditanti isolati, lontani da ogni struttura. Ognuno ha un piano proprio, con le stesse regole degli altri: tre fasi, gradiente di prossimità, bersaglio immobile nel Nucleo. Cambia una cosa sola per piano: come ci si muove, dove si può sostare, quanto si vede.
 
 - **Posto nella run (deciso):** sono tappe obbligatorie, presenti in ogni run. *Fuori rotta* descrive i meditanti, lontani da ogni struttura, non il percorso.
-  - *Ordine (deciso):* Foresta → Vetta → Deserto → Fondale → Base → Ufficio → Tre Saggi. Prima i paesaggi naturali, poi i luoghi costruiti dall'uomo. L'Ufficio resta l'ultimo prima dell'ascensore, quindi il primo finale e la discesa dai Saggi funzionano come oggi.
+  - *Ordine (deciso):* Foresta → Vetta → Deserto → Fondale → Archivio Silente → Base → Ufficio → Tre Saggi. Prima i paesaggi naturali, poi i luoghi costruiti dall'uomo. L'Ufficio resta l'ultimo prima dell'ascensore, quindi il primo finale e la discesa dai Saggi funzionano come oggi.
   - *Regole comuni ai tre boss* (`src/57_far.js`): chiedono di leggere le aperture, senza più vita né nugoli di colpi.
     - *Respiro trattenuto:* ogni 3 o 4 respiri il Meditante resta chiuso fino a tre quarti del respiro, poi si apre per il solito tempo. Lo annuncia un anello più largo con quattro fermi. I colpi sparati a memoria tornano indietro più veloci.
     - *Tenuta:* 22 punti. La consumano solo i colpi restituiti, i critici e quelli rimasti in aria durante una Sincronizzazione. Spezzata, annulla gli attacchi in preparazione e lascia il boss aperto per 1,7 s.
@@ -440,8 +441,8 @@ Tre meditanti isolati, lontani da ogni struttura. Ognuno ha un piano proprio, co
     - *Risposta allo scatto:* un colpo annunciato nel punto di arrivo, una volta per respiro.
     - *Risposta alla stasi:* chi resta nello stesso punto per 2,3 s ne riceve uno sotto i piedi; 1,5 s dalla seconda tacca di risonanza in su.
     - *Misura (bot, non giocatori; 60 scontri per caso, prima 60 o 40):* chi gioca di fretta vince 18% sulla Vetta (prima 38%), 18% nel Deserto (58%), 38% nel Fondale (63%). Il bot esperto resta tra il 95% e il 100%.
-  - *Durata:* la run passa da tre a sei piani prima dell'ascensore. Difficoltà, monete, cure e potenziamenti vanno ritarati sull'intero percorso; se risulta troppo lunga, si accorciano le stanze di ogni piano, non i boss.
-  - *Misura (bot, non giocatori):* 14 run intere con il profilo prudente, tutti e sette i piani: 12 arrivano ai Saggi e li battono, in 22–25 minuti.
+  - *Durata:* la run passa da tre a sette piani prima dell'ascensore. Difficoltà, monete, cure e potenziamenti vanno ritarati sull'intero percorso; se risulta troppo lunga, si accorciano le stanze di ogni piano, non i boss.
+  - *Misura (bot, non giocatori):* 14 run intere con il profilo prudente, tutti e sette i piani: 12 arrivano ai Saggi e li battono, in 22–25 minuti. Con l'Archivio (8 piani, 6 run): le 3 che superano la Foresta arrivano in fondo in 23–31 minuti, e l'Archivio ne occupa 2–3,5.
 
 #### 1. Vetta Innevata — Il Meditante della Cima (`#5B7C99` + `#BFE3F0`)
 - **Contesto:** ha finito la scalata e non è più sceso. Si sale verso di lui tra neve compatta e lastre di ghiaccio, sempre più estese vicino al Nucleo.
@@ -528,6 +529,33 @@ Tre meditanti isolati, lontani da ogni struttura. Ognuno ha un piano proprio, co
   - *Misura (bot, non giocatori):* piano superato 24 volte su 30 con la torcia sempre accesa, 28 su 30 sempre spenta, 0 su 10 senza mai fermarsi. Il bot non soffre il buio: misura solo il prezzo della luce.
   - *Cutscene:* realizzata, vedi la sezione Cutscene.
 
+#### 4. Archivio Silente — Il Meditante Bibliotecario (`#4A3A6B` + `#B79CF0`)
+*Stato: realizzato, in `src/59_archive.js`; cutscene in `src/87_cut_archive.js`. Quinto piano, subito prima della Base Militare.*
+
+- **Contesto:** ha letto tutto e da 62 giorni non apre bocca. Il piano punisce il rumore, non la lentezza.
+- **Silenzio (`noiseMeter`, costanti `NOISE`):** soglia 100, 70 nella terza fase del boss.
+
+  | Aumenta | | Cala, al secondo | |
+  |---|---|---|---|
+  | colpo `standard` / `infiltrator` / `suppressor` | 2,2 / 1,4 / 8 | immobile | 20 |
+  | scatto | 6 | passo lento | 14 |
+  | esplosione | 8 | passo normale | 7 |
+  | rimbalzo | 2 | sopra un tappeto, in più | 16 |
+
+  - Il calo riparte 0,4 s dopo l'ultimo rumore. Il colpo del `suppressor` si riduce se l'onda non è carica.
+  - *Dove si legge:* una linea di 2 px nell'HUD e un anello attorno all'agente. Nessun grafico in più.
+- **Custodi:** a soglia piena ne arriva uno, annunciato per 1,1 s e mai entro `spawnSafeRadius`. Al massimo due insieme, uno solo nella terza fase del boss; tra un arrivo e l'altro passano 7 s. Lenti, 24 punti vita, tolgono 2 punti; il secondo punto non uccide mai da solo. Se ce ne sono già abbastanza accelerano per 2,5 s. Se ne vanno dopo 5 s di quiete o a stanza finita, e non tengono chiusa la stanza.
+- **Nemici:** stormi di libri; macchie d'inchiostro, che restituiscono il colpo con la forma e il raggio originali (un'onda resta un'onda) e morendo si dividono in due; segnalibri, che legano l'agente a un cerchio finché non scatta, abbattono il segnalibro o passa il tempo.
+- **Carta e fuoco (`FIRE`):** lampade colpite e parola `FUOCO` accendono i fogli; il fuoco passa ai fogli e agli scaffali vicini, poi resta cenere. `GELO` lo spegne. Brucia chi ci resta più di 0,2 s.
+- **Boss, 205 punti vita:** le fasi seguono solo la vita, così si giocano sempre tutte e tre.
+  1. *Scaffali* che scorrono su sei corsie (avviso 1,1 s), *Pagine taglienti* in tre ventagli, *Parola scritta* con 1 s di anticipo (da `FUOCO` si esce, in `GELO` si sta fermi), *Silenzio assoluto* (2,4 s: il rumore vale 2,5 volte e anche camminare svelti conta).
+  2. *Libro gigante:* una pagina ogni 2 respiri, nell'ordine Foresta, Vetta, Deserto, Fondale, ognuna con la sua arena e il suo attacco.
+  3. *L'Indice Vuoto:* dopo 1,6 s di avviso gli scaffali crollano e resta una pedana di 16×9 caselle. Otto pagine in orbita, parole in coppia a 0,75 s, soglia del rumore a 70. Il colpo finale è uno *Zero-DB Cut* che toglie Custodi, parole, orbite e fuoco insieme.
+- **Dopo:** il piano resta aperto e si esce a mano verso la Base. *Sottrai* dà `word` (*Parola*): scrive `FUOCO`, poi `GELO`, nel punto mirato; 25 risonanza, 2 cariche.
+- **Tre Saggi:** risparmiato, zittisce tutti e tre per un respiro e cancella i loro attacchi annunciati. Ucciso, lascia ai Saggi la coppia `FUOCO` e `GELO`.
+- **Salvataggio:** `SAVE_VERSION` 10: campo `ribbon` nella run e `meta.best` spostato di uno dalla Base in poi. Una run già arrivata alla Base o oltre resta dov'è e non incontra il Bibliotecario.
+- **Misure (bot, non giocatori):** 40 scontri per agente, vinti 95% `standard`, 100% `infiltrator`, 85% `suppressor`, in 48, 32 e 50 s. Nelle stanze 75–85% dei piani finiti. Nella Base lo stesso bot vince 92% e 78%.
+
 #### Regole comuni e integrazione tecnica (JS/Canvas + Web Audio)
 - **Leggibilità:** neve, sabbia e buio stanno sotto proiettili, telegraph e HUD, che restano sempre visibili. Le scene più fitte non superano due pressioni ambientali insieme.
 - **Rendering:** `480×270`, *integer scaling* e *Bayer dithering* a livelli; nessun *blur*. Il gioco oggi disegna solo in Canvas 2D: la maschera si può fare con i retini già in uso e WebGL non è necessario.
@@ -543,8 +571,8 @@ Tre meditanti isolati, lontani da ogni struttura. Ognuno ha un piano proprio, co
   | `torchActive` | `false` | scelta del giocatore | sì |
 
 - **Salvataggio:** in `run.floor` bastano `thermalExposure`, `torchActive` e `mounted` (in sella o no), campi nuovi con un valore predefinito. Ci sono tutti e tre.
-  - *Piani:* `run.level` resta l'identificativo del piano. Foresta, Base, Ufficio e Saggi tengono 0, 1, 2 e 3; Vetta, Deserto e Fondale prendono 4, 5 e 6. L'ordine sta in una tabella a parte, così le run già salvate restano valide.
-  - *Record:* `meta.best` conta i piani superati e cambia scala a ogni piano aggiunto: `SAVE_VERSION` 5 per la Vetta, 6 per il Deserto e 7 per il Fondale, ognuno con il suo passo di `migrateSave`.
+  - *Piani:* `run.level` resta l'identificativo del piano. Foresta, Base, Ufficio e Saggi tengono 0, 1, 2 e 3; Vetta, Deserto, Fondale e Archivio prendono 4, 5, 6 e 7. L'ordine sta in una tabella a parte, così le run già salvate restano valide.
+  - *Record:* `meta.best` conta i piani superati e cambia scala a ogni piano aggiunto: `SAVE_VERSION` 5 per la Vetta, 6 per il Deserto, 7 per il Fondale e 10 per l'Archivio, ognuno con il suo passo di `migrateSave`.
   - *Nel gioco:* l'ordine è `ORDER` in `src/00_core.js`, la difficoltà delle stanze `HARD` in `src/40_level.js`.
 - **Da decidere:** niente in sospeso per i tre piani.
 
@@ -688,7 +716,12 @@ Tutte le cutscene rispettano l'estetica brutalista/editoriale: **poche battute o
   - *Inizio dello scontro:* l'occhio si chiude e le lampade tornano.
   - *Durata e salto:* come nella Foresta.
 
-#### 7. I Tre Saggi — Prima e Dopo (`#E2C799` su `#0A0A0C`)
+#### 7. Archivio Silente — Il Meditante Bibliotecario (`#4A3A6B` + `#B79CF0`)
+- **Pre-Boss:** le lampade della corsia si spengono, le lettere si staccano dai fogli e girano attorno al Meditante. Sul pavimento compare il numero dell'agente.
+- **Post-Boss:** con *Sopprimi* la sala diventa un foglio e le righe vengono censurate; con *Sottrai* resta un nastro rosso addosso all'agente; con *Risparmia* le lampade si riaccendono.
+- **Nel gioco:** in `src/87_cut_archive.js`, stessa durata e stesso salto delle altre.
+
+#### 8. I Tre Saggi — Prima e Dopo (`#E2C799` su `#0A0A0C`)
 *Stato: realizzata, in `src/86_cut_sages.js`.*
 
 - **Forma:** tavole come quelle del dossier, 432×164 px, bordo da 1 px, una battuta sotto. Le prime cinque durano circa 25 s se non si tocca nulla: è l'unica eccezione agli 8–15 s, e solo la prima volta.
@@ -707,7 +740,7 @@ Tutte le cutscene rispettano l'estetica brutalista/editoriale: **poche battute o
 - **Comandi:** USA o conferma completa la battuta o gira la tavola; tenuto premuto 0,45 s salta tutto. Il fuoco non fa nulla, un tasto già premuto all'ingresso non conta, la pausa ferma la scena.
 - **Sicurezza:** la scena sta sopra uno stato già pronto. Prima, lo scontro è sigillato e i 3 s del sigillo partono alla fine. Dopo, il seggio è già offerto e la run già salvata: saltare o chiudere il gioco non toglie la meditazione finale. Alla ripresa la scena non si ripete.
 - **Suono:** musica abbassata come nel dossier, *hum* dei Saggi acceso prima e spento dopo, un suono per tavola tra quelli esistenti. Alla fine i bus tornano come prima.
-- **Salvataggio:** `meta.cs` conserva `sagesPre` e `sagesPost`. Nessun campo nuovo in `runState`, `SAVE_VERSION` resta 9.
+- **Salvataggio:** `meta.cs` conserva `sagesPre` e `sagesPost`. Nessun campo nuovo in `runState`.
 - **Visualizer:** voce *I Tre Saggi* nel menu provvisorio, con lati, condizione e versione intera o breve. Il salto *Meditazione finale* arriva al seggio senza scena.
 
 ### 🎵 Temi dei Boss
@@ -724,6 +757,7 @@ Tutte le cutscene rispettano l'estetica brutalista/editoriale: **poche battute o
   | Vetta | *Vetro* | 48 | batteria a metà tempo, 180→225 | cristalli | rullante sul tempo | +1 |
   | Deserto | *Sette passi* | 42 | tre battute di 7/8, 158→197 | percussioni secche, ancia, corde | corde in ostinato | +3 |
   | Fondale | *Due atmosfere* | 32 | battito a due colpi, 120→150 | *sub-bass*, sonar | bolle | colpi più fitti, +1 |
+  | Archivio | *Undici scaffali* | 44 | quattro gruppi da undici passi, 60→75 per gruppo | organo, gong, tasti | tasti in ostinato | coro in più, +3 |
   | Tre Saggi | *Quorum* | 48 | cerimoniale, 180→225 | coro, organo, ottoni, gong | due voci insieme | tre voci e il tema sopra |
 
 - **Tre Saggi:** ogni potere è una voce, Archivio (organo), Protocollo (ottoni), Soglia (coro). Con tre Saggi vivi cantano a turno, scordate da `interferenceFactor`; con due insieme; l'ultimo le ha tutte. Ogni quattro respiri torna il motivo di un Meditante consegnato con il suo timbro, e quello di un risparmiato come campana. Durante il sigillo si sente solo la salita.
@@ -763,6 +797,7 @@ Palette ristretta: pochi toni netti per evitare rumore visivo, massima leggibili
   - *1. Foresta:* Verde Muschio Ossido `#3D5A45` + Ocra Spore `#D99B26`
   - *2. Base Militare:* Verde Notturno/Radar `#2F855A` + Arancione Balistico `#DD6B20`
   - *3. Ufficio:* Blu Fluorescente/Freddo `#2B6CB0` + Rosso Timbro/Allarme `#C53030`
+  - *Archivio Silente:* Viola Inchiostro `#4A3A6B` + Lilla `#B79CF0`
   - *Endgame (Capi Immortali):* Oro Pallido / Avorio `#E2C799` su `#0A0A0C`
 
 ## 7. Istruzioni per l'Assistente (Claude)
